@@ -315,7 +315,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261120-d388nutriunits';   // FRIDAY 11-20 run 1 — D388/D424 (A112 pass): the nutrition card's Water and Protein carry '1 bottle = 32 oz' and '1 fist = 25 g'. Reversing line: '20261120-f24defaultalt'
+  var APP_BUILD = '20261124-b18bottlecell';   // TUESDAY 11-24 run 2 — B18: the bottle's ounces come from his cell (targets.bottle); the card reads the same '1 bottle = 32 oz'. Reversing line: '20261120-d388nutriunits'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -1127,7 +1127,7 @@
   // D388 (Phil 2026-11-17, verbatim): "A103 counts carry no units. Bottle = 24 or 32 oz, 1 fist protein = 25 g, 1 fist fruit or
   // veg = 1 serving." D424 (2026-11-19, verbatim): "A110 add "1 fist = 25 g" on protein, and the bottle's size in small text. Use
   // 32 oz unless I say otherwise." So Water and Protein carry the same grey line Fruit & veg already does. 25 is the engine's
-  // REGEN_PROT_G_PER_FIST; the bottle has no cell, so 32 is his word here. GUARD: held off every phone until his A-id answers
+  // REGEN_PROT_G_PER_FIST; the bottle is his cell Thresholds REGEN_BOTTLE_OZ, served as targets.bottle (B18, 11-24); no cell, no line. GUARD: held off every phone until his A-id answers
   // (REFUSALS row 27). BP_FLAGS=NUTRI_UNITS_ON=true arms it for qa/journeys/f22-nutrition-shot.mjs. Reversing line: false.
   var NUTRI_UNITS_ON = true;   // A112 pass (2026-11-20 14:24). Reversing line: false
   // D425 (Phil 2026-11-19, verbatim): "A110 show each goal as the athlete's own number: protein g (1 g per lb), 8 servings, water
@@ -1150,7 +1150,7 @@
     card.appendChild(el('div', 'regen-sub', 'Coach sees this.'));
     var s = el('div', 'regen-q'), h = el('div', 'regen-qh');
     h.appendChild(el('span', 'regen-qi', '🥗')); h.appendChild(el('span', 'regen-qh-t', 'FUEL')); s.appendChild(h);
-    var items = [['water', 'Water (bottles)', nutriLine(nutriGoal(tg, 'oz'), NUTRI_UNITS_ON ? '1 bottle = 32 oz' : '')], ['protein', 'Protein (fists)', nutriLine(nutriGoal(tg, 'g'), NUTRI_UNITS_ON ? '1 fist = 25 g' : '')], ['plants', 'Fruit & veg (fists)', nutriLine(nutriGoal(tg, 'plants'), '1 fist = 1 serving')]], vals = {};
+    var items = [['water', 'Water (bottles)', nutriLine(nutriGoal(tg, 'oz'), NUTRI_UNITS_ON && tg && Number(tg.bottle) > 0 ? '1 bottle = ' + Number(tg.bottle) + ' oz' : '')], ['protein', 'Protein (fists)', nutriLine(nutriGoal(tg, 'g'), NUTRI_UNITS_ON ? '1 fist = 25 g' : '')], ['plants', 'Fruit & veg (fists)', nutriLine(nutriGoal(tg, 'plants'), '1 fist = 1 serving')]], vals = {};
     var next = el('button', 'regen-start nutri-next', 'Next'); next.type = 'button'; next.disabled = true;
     function sync() { var all = items.every(function (it) { return vals[it[0]] != null; }); next.disabled = !all; next.classList.toggle('ready', all); }
     items.forEach(function (it) {

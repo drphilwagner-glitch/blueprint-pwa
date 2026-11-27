@@ -315,7 +315,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261126-j33openfold';   // THURSDAY 11-26 run 1 — J33-OPENFOLD: the open's late answer keeps a round the athlete tapped open (ORDERS TAB 22:42). Reversing line: '20261124-b18bottlecell'
+  var APP_BUILD = '20261124-b18bottlecell';   // TUESDAY 11-24 run 2 — B18: the bottle's ounces come from his cell (targets.bottle); the card reads the same '1 bottle = 32 oz'. Reversing line: '20261120-d388nutriunits'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -8173,25 +8173,6 @@
     });
     app.appendChild(b);
   }
-  // J33-OPENFOLD: which slots and rounds stand open on the board, by place; and the same places opened on the board built over it.
-  function openFolds() {
-    var f = { slots: [], rounds: [], ns: 0, nr: 0 };
-    try {
-      ['slot', 'round'].forEach(function (k) {
-        var all = app.querySelectorAll('.' + k); f[k === 'slot' ? 'ns' : 'nr'] = all.length;
-        Array.prototype.forEach.call(all, function (n, i) { if (n.classList.contains('open')) f[k + 's'].push(i); });
-      });
-    } catch (e) {}
-    return f;
-  }
-  function openFoldsAgain(f) {
-    try {
-      var ss = app.querySelectorAll('.slot'), rs = app.querySelectorAll('.round');
-      if (ss.length !== f.ns || rs.length !== f.nr) return;
-      f.slots.forEach(function (i) { ss[i].classList.add('open'); });
-      f.rounds.forEach(function (i) { rs[i].classList.add('open'); });
-    } catch (e) {}
-  }
   function safeRender(s, sessionId) {
     try { render(s); return true; }
     catch (e) {
@@ -8399,14 +8380,7 @@
           }
         } catch (eBm) { boardMoved = false; }
         if (!painted || !screenTouched() || srvLogged || boardMoved) {
-          // J33-OPENFOLD (ORDERS TAB 2026-11-26 22:42): a round or slot the athlete tapped open over the cached paint was folded
-          // shut by this repaint, 10 taps of 10 on either engine (the answer lands 2 to 4 s after the tile tap; a reopened
-          // session with logged sets always repaints). The fold is the athlete's: the same board keeps it. A board the coach
-          // moved, or one with a different count of rounds, is a new board and opens as it is built.
-          // Reversing line: delete `foldsWere` and its two uses.
-          var foldsWere = (painted && !boardMoved) ? openFolds() : null;
           var okPaint = safeRender(data.session, sessionId);
-          if (okPaint && foldsWere) openFoldsAgain(foldsWere);
           if (okPaint && boardMoved) toast('Your coach updated this workout — the board was refreshed.');
           if (okPaint) { try { regenCardMaybe(data.session, data.regen); } catch (eRc2) {} }   // R1000: the card over the network paint, once per date; R1612: with the status that rode this very answer
           // R996: the first paint of this open came from the network — time it against the 8 s line

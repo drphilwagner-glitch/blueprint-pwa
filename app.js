@@ -315,7 +315,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261127-f49intake';   // FRIDAY 11-27 run 1 — F49-INJURY: the setup card asks injury history (his A120 pass, 12:15). Reversing line: '20261126-j33openfold'
+  var APP_BUILD = '20261128-regenkeyoff';   // SATURDAY 11-28 run 1 — A122 B: the Regen key, its screen and the Profile block go; A123: the Workout icon's stopped screen. Reversing line: '20261127-f49intake'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -1479,7 +1479,7 @@
   // has its own tab." So the pain-list redraw is gone and, flag on, the Profile draws no REGEN block and asks no regen_status.
   // GUARD: D325_PROFILE_REGEN_OFF=false, held off every phone until his A-id answers (REFUSALS row 27). BP_FLAGS=
   // D325_PROFILE_REGEN_OFF=true arms it for qa/journeys/d325-profile-regen-shot.mjs. Reversing line: D325_PROFILE_REGEN_OFF = false.
-  var D325_PROFILE_REGEN_OFF = false;
+  var D325_PROFILE_REGEN_OFF = true;   // A122 B (his word 2026-11-28 12:03): the Profile's REGEN block goes. Reversing line: false
   function regenProfileBlock(hist, mean, meta) {
     var sec = el('section', 'p-block regen');
     var m = meta || {};
@@ -6646,7 +6646,7 @@
   // version itself), and that door answers `action=regen_module` for an athlete's own token with his row 41.
   // So the fifth icon lands on a screen the server can already serve, which is the order the frontier
   // of 10-28 23:14 named: engine first, client second. Reversing line: REGEN_MODULE_ON = false.
-  var REGEN_MODULE_ON = true;
+  var REGEN_MODULE_ON = false;   // A122 B (his word 2026-11-28 12:03): the Regen key and its screen go; the pain question in front of the workout stays. Reversing line: true
   // R1711 — F1 item G's client half, held OFF a phone until Phil answers its A-id (REFUSALS row 27:
   // a kid-screen change ships only after its 390px screenshot is in an approval). With this false the
   // engine never carries `parts` either (its own flag is false too), so the screen is byte-identical
@@ -6899,6 +6899,13 @@
     show('Loading…'); renderNav('wo');
     fetch(planUrl()).then(function (r) { return r.json(); }).then(function (data) {
       if (!isCurrent(mine)) return;                 // do not yank the athlete back from a newer screen
+      // A123 (his word 2026-11-28 12:03, ORDERS TAB 12:05): the Workout icon's stopped screen says what the workout's stopped screen says, with Try again,
+      // never the link-denial words. Reversing line: delete this `if`.
+      if (!data.ok && data.error === 'small_serve_stopped') {
+        app.innerHTML = ''; app.appendChild(el('p', 'slowload', 'This workout did not load. (small_serve_stopped)'));
+        var rb = el('button', 'retry-open', 'Try again'); rb.type = 'button'; rb.addEventListener('click', function () { openToday(); }); app.appendChild(rb);
+        return;
+      }
       if (!data.ok) return show('Access denied — check your link.', 'err');
       if (!data.session) return show('All caught up — no upcoming session.');
       render(data.session);

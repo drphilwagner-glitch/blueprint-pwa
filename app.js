@@ -315,7 +315,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261126-j33openfold';   // THURSDAY 11-26 run 1 — J33-OPENFOLD: the open's late answer keeps a round the athlete tapped open (ORDERS TAB 22:42). Reversing line: '20261124-b18bottlecell'
+  var APP_BUILD = '20261127-f49intake';   // FRIDAY 11-27 run 1 — F49-INJURY: the setup card asks injury history (his A120 pass, 12:15). Reversing line: '20261126-j33openfold'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -5927,6 +5927,7 @@
               // must never read as "you have nothing". The kid did everything right — he finished his
               // round. The refusal is ours and it pages the morning report, not him.
               show('Nice work — you finished the round! 💪 Your next one is being built. Check back soon.');
+            } else if (F49_INJURY_INTAKE && data.first_board_building) { show('Building your first workout — about ' + (Number(data.first_board_minutes) || 5) + ' minutes. Keep this open, or come back.');
             } else { show('No workouts scheduled yet.'); }
           }
           // BW card renders on the pre-start screen TOO (found before it bit: an athlete opening his
@@ -5967,7 +5968,7 @@
     body.appendChild(inp);   // the BW field sits under its own label, ahead of the sex/sport fields
     var sexSel = null, sportSel = null;
     if (threeField) {
-      body.appendChild(el('div', 'ex-note', 'Sex:'));
+      body.appendChild(el('div', 'ex-note', F49_INJURY_INTAKE ? 'Sex assigned at birth:' : 'Sex:'));
       if (pf.sex) {
         body.appendChild(el('div', 'ex-note', pf.sex === 'M' ? 'Male — set by your coach' : 'Female — set by your coach'));
       } else {
@@ -5989,6 +5990,24 @@
         body.appendChild(sportSel);
       }
     }
+    var injRows = [];   // F49-INJURY (A119b): one injury at a time; a region picked asks its pain now, 0 to 10; up to three
+    if (F49_INJURY_INTAKE && threeField && data.intake_regions && data.intake_regions.length) {
+      body.appendChild(el('div', 'ex-note', 'Any past injury?'));
+      var addInj = el('button', 'p-more', '+ Add another injury'); addInj.type = 'button';
+      var injSync = function () { var lastI = injRows[injRows.length - 1]; addInj.style.display = (injRows.length < 3 && lastI && lastI.sel.value) ? '' : 'none'; };
+      var injAdd = function () {
+        if (injRows.length >= 3) return;
+        var selI = document.createElement('select'); selI.className = 'bw-in';
+        var opN = document.createElement('option'); opN.value = ''; opN.textContent = 'None'; selI.appendChild(opN);
+        data.intake_regions.forEach(function (rg) { var opR = document.createElement('option'); opR.value = rg; opR.textContent = rg; selI.appendChild(opR); });
+        var painL = el('div', 'ex-note', 'Pain there now? 0 = none … 10'), painS = document.createElement('select'); painS.className = 'bw-in';
+        for (var pn = 0; pn <= 10; pn++) { var opP = document.createElement('option'); opP.value = String(pn); opP.textContent = String(pn); painS.appendChild(opP); }
+        painL.style.display = painS.style.display = 'none';
+        selI.addEventListener('change', function () { painL.style.display = painS.style.display = selI.value ? '' : 'none'; injSync(); });
+        [selI, painL, painS].forEach(function (nd) { body.insertBefore(nd, addInj); }); injRows.push({ sel: selI, pain: painS }); injSync();
+      };
+      addInj.addEventListener('click', injAdd); body.appendChild(addInj); injAdd();
+    }
     var save = el('button', 'roundlog', 'Save'); save.type = 'button';
     var note = el('div', 'ex-note', '');
     save.addEventListener('click', function () {
@@ -6002,7 +6021,8 @@
       var url = threeField
         ? cfg.WEBAPP_URL + '?action=setintake&athlete=' + encodeURIComponent(athlete) +
           '&token=' + encodeURIComponent(token) + '&bw=' + encodeURIComponent(v2) +
-          '&sex=' + encodeURIComponent(sexV) + '&sport=' + encodeURIComponent(sportV)
+          '&sex=' + encodeURIComponent(sexV) + '&sport=' + encodeURIComponent(sportV) +
+          injRows.filter(function (q) { return q.sel.value; }).map(function (q, n) { return '&inj' + (n + 1) + '=' + encodeURIComponent(q.sel.value) + '&pain' + (n + 1) + '=' + encodeURIComponent(q.pain.value); }).join('')
         : cfg.WEBAPP_URL + '?action=setbw&athlete=' + encodeURIComponent(athlete) +
           '&token=' + encodeURIComponent(token) + '&bw=' + encodeURIComponent(v2);
       fetchJson(url)
@@ -6485,6 +6505,11 @@
   // sentences on the payload (no mint since the engine half, or no Token cell) = the clock rows, exactly as before. Held off every
   // phone until his pass on the shot (REFUSALS row 27). Reversing line: false
   var F57_PROFILE_SENTENCES = false;
+  // F49-INJURY (ORDERS TAB 2026-11-27 11:08, Phil 11:05: "injury history: go with your recommendation"): the intake card asks 'Any past injury?'
+  // (up to three regions, his Regions key words on the week payload as intake_regions), and a new athlete whose first board is being built reads
+  // that it is, not 'No workouts scheduled yet.' A119 (KID SCREEN): false until his pass of the two 390px shots. Reversing line: delete the flag,
+  // the injRows block, the 'Sex assigned at birth' label and the &inj/&pain params in renderBwIntake, and the first_board_building line in loadHome.
+  var F49_INJURY_INTAKE = true;   // his A120 pass, ORDERS TAB 2026-11-27 12:15 ('pass on the attached card'); the engine half is at the doors since 22:40
   function tellCoachFrom() {
     var scr = 'app';
     try { var onB = NAV && NAV.querySelector('.nav-b.on'); if (onB && onB.dataset.k) scr = { cal: 'calendar', wo: 'workout', prof: 'profile' }[onB.dataset.k] || onB.dataset.k; } catch (e) {}

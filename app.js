@@ -315,7 +315,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261128-regenkeyoff';   // SATURDAY 11-28 run 1 — A122 B: the Regen key, its screen and the Profile block go; A123: the Workout icon's stopped screen. Reversing line: '20261127-f49intake'
+  var APP_BUILD = '20261128-g3setup';   // SATURDAY 11-28 run 1 — A124 pass: the setup card asks days a week and the start date; the Baseline counting screen is gone with the engine half. Reversing line: '20261128-regenkeyoff'.
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -5990,6 +5990,20 @@
         body.appendChild(sportSel);
       }
     }
+    var daysSel = null, startIn = null;
+    if (G3_SETUP_DAYS_START && threeField && Number(data.intake_days) > 0) {
+      body.appendChild(el('div', 'ex-note', 'Days a week you train:'));
+      if (pf.days) body.appendChild(el('div', 'ex-note', pf.days + ' days a week — set by your coach'));
+      else {
+        daysSel = document.createElement('select'); daysSel.className = 'bw-in';
+        var opD = document.createElement('option'); opD.value = ''; opD.textContent = 'Choose…'; daysSel.appendChild(opD);
+        for (var dn = 1; dn <= Number(data.intake_days); dn++) { var opN2 = document.createElement('option'); opN2.value = String(dn); opN2.textContent = String(dn); daysSel.appendChild(opN2); }
+        body.appendChild(daysSel);
+      }
+      body.appendChild(el('div', 'ex-note', 'The day you start:'));
+      if (data.start_date) body.appendChild(el('div', 'ex-note', String(data.start_date) + ' — set by your coach'));
+      else { startIn = document.createElement('input'); startIn.type = 'date'; startIn.className = 'bw-in'; body.appendChild(startIn); }
+    }
     var injRows = [];   // F49-INJURY (A119b): one injury at a time; a region picked asks its pain now, 0 to 10; up to three
     if (F49_INJURY_INTAKE && threeField && data.intake_regions && data.intake_regions.length) {
       body.appendChild(el('div', 'ex-note', 'Any past injury?'));
@@ -6017,11 +6031,13 @@
       if (threeField && !sexV) { note.textContent = 'Choose Male or Female.'; return; }
       var sportV = pf.sport ? '' : (sportSel ? sportSel.value : '');   // a coach-set sport is never re-sent
       if (threeField && !pf.sport && !sportV) { note.textContent = 'Choose your sport & position.'; return; }
+      if (daysSel && !daysSel.value) { note.textContent = 'Choose how many days a week you train.'; return; }
+      if (startIn && !startIn.value) { note.textContent = 'Choose the day you start.'; return; }
       save.disabled = true; note.textContent = 'Saving…';
       var url = threeField
         ? cfg.WEBAPP_URL + '?action=setintake&athlete=' + encodeURIComponent(athlete) +
           '&token=' + encodeURIComponent(token) + '&bw=' + encodeURIComponent(v2) +
-          '&sex=' + encodeURIComponent(sexV) + '&sport=' + encodeURIComponent(sportV) +
+          '&sex=' + encodeURIComponent(sexV) + '&sport=' + encodeURIComponent(sportV) + (daysSel ? '&days=' + encodeURIComponent(daysSel.value) : '') + (startIn ? '&start=' + encodeURIComponent(startIn.value) : '') +
           injRows.filter(function (q) { return q.sel.value; }).map(function (q, n) { return '&inj' + (n + 1) + '=' + encodeURIComponent(q.sel.value) + '&pain' + (n + 1) + '=' + encodeURIComponent(q.pain.value); }).join('')
         : cfg.WEBAPP_URL + '?action=setbw&athlete=' + encodeURIComponent(athlete) +
           '&token=' + encodeURIComponent(token) + '&bw=' + encodeURIComponent(v2);
@@ -6509,6 +6525,11 @@
   // (up to three regions, his Regions key words on the week payload as intake_regions), and a new athlete whose first board is being built reads
   // that it is, not 'No workouts scheduled yet.' A119 (KID SCREEN): false until his pass of the two 390px shots. Reversing line: delete the flag,
   // the injRows block, the 'Sex assigned at birth' label and the &inj/&pain params in renderBwIntake, and the first_board_building line in loadHome.
+  // G3-SETUP (GATE 3, Phil 2026-11-28 08:15: "There's no need to put in the number of days training because that's a key part of the onboarding
+  // questions."): the setup card also asks how many days a week he trains (1 to intake_days, his P3 Schedule's days, off the week) and the day he
+  // starts; each is written only into a blank cell (a value the coach typed reads 'set by your coach'). KID SCREEN: false until his pass of the 390px
+  // shots. Reversing line: delete the flag, the daysSel/startIn block in renderBwIntake and the &days/&start params.
+  var G3_SETUP_DAYS_START = true;   // his A124 pass, ORDERS TAB 2026-11-28 14:55 ('Option 1. Pass on all.'); the engine half is at the doors since 15:35
   var F49_INJURY_INTAKE = true;   // his A120 pass, ORDERS TAB 2026-11-27 12:15 ('pass on the attached card'); the engine half is at the doors since 22:40
   function tellCoachFrom() {
     var scr = 'app';

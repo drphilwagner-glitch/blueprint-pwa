@@ -315,7 +315,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261128-g3setup';   // SATURDAY 11-28 run 1 — A124 pass: the setup card asks days a week and the start date; the Baseline counting screen is gone with the engine half. Reversing line: '20261128-regenkeyoff'.
+  var APP_BUILD = '20261201-d425goals';   // 12-01 run 1 — A113 pass: the nutrition card leads each row with the kid's own goal (Goal 65 oz / 130 g / 8 servings). Reversing line: '20261128-g3setup'.
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -1136,7 +1136,7 @@
   // "Goal 130 g" etc. No BW cell, no goal printed for water or protein (never an invented number). GUARD: held off every phone
   // until his A-id answers (REFUSALS row 27). BP_FLAGS=NUTRI_GOALS_ON=true arms it for qa/journeys/f22-nutrition-shot.mjs.
   // Reversing line: false.
-  var NUTRI_GOALS_ON = false;
+  var NUTRI_GOALS_ON = true;   // A113 pass (2026-11-20 14:24). Reversing line: false
   function nutriGoal(t, k) {
     var v = t && t[k] != null && t[k] !== '' && isFinite(Number(t[k])) && Number(t[k]) > 0 ? Number(t[k]) : null;
     if (!NUTRI_GOALS_ON || v == null) return '';

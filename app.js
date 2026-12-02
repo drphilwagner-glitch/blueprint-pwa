@@ -315,7 +315,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261201-d425goals';   // 12-01 run 1 — A113 pass: the nutrition card leads each row with the kid's own goal (Goal 65 oz / 130 g / 8 servings). Reversing line: '20261128-g3setup'.
+  var APP_BUILD = '20261202-k5warmmove';   // 12-02 run 1 — K4-FELT: a moved session's server copy is fetched into the cache at the move, so the next tap paints at once. Reversing line: '20261201-d425goals'.
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -556,10 +556,25 @@
         delete MOVE_INFLIGHT[key];
         // R1490: a moved session may be re-laid under its new date — the copy this phone kept is no longer the board (j73 arm E)
         if (res && res.ok) { try { localStorage.removeItem(sessCacheKey(sessionId)); } catch (eMc) {} }
+        // K4-FELT (KPI 5, 12-02): and the server's copy is fetched into its place at once. June 12-01 moved a session to today,
+        // tapped it ~10 s later onto an empty cache and waited the whole cold read (10.8 s, KPI 5's one open); this fetch lands
+        // in that gap and the open's 500 ms poll paints it. Reversing line: delete the warmMoved call.
+        if (res && res.ok) warmMoved(sessionId);
         return res; },
             function (e) { delete MOVE_INFLIGHT[key]; throw e; });
     MOVE_INFLIGHT[key] = p;
     return p;
+  }
+  // The server's copy of a session the move just re-dated, into the cache the open paints from (R1490: never the pre-move copy).
+  // A background call (bg=prefetch, 0 tries), the prefetch's own in-flight guard; a tap already opening it keeps its own fetch.
+  function warmMoved(sid) {
+    try {
+      if (PREFETCH_INFLIGHT[sid]) return;
+      PREFETCH_INFLIGHT[sid] = 1;
+      fetchJson(readUrl() + '?action=session&athlete=' + encodeURIComponent(athlete) + '&session_id=' + encodeURIComponent(sid) + '&token=' + encodeURIComponent(token) + '&bg=prefetch' + regenAskParam(), 0)
+        .then(function (data) { delete PREFETCH_INFLIGHT[sid]; if (data && data.ok && data.session && !cachedSession(sid)) cacheSession(sid, data.session); })
+        .catch(function () { delete PREFETCH_INFLIGHT[sid]; });
+    } catch (eWm) {}
   }
   // Did the write land? The week route is the Plan's own answer. Unreachable or silent on this
   // session -> we still do not know, and 'offline' is the honest word for that.

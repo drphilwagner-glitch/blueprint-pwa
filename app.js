@@ -315,7 +315,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261202-k5warmmove';   // 12-02 run 1 — K4-FELT: a moved session's server copy is fetched into the cache at the move, so the next tap paints at once. Reversing line: '20261201-d425goals'.
+  var APP_BUILD = '20261206-swapsave-notarget';   // 12-06 run 1 — SWAP-SAVE (GRADER row 464: a reopened swapped card saves under the card the athlete was on) and the no-target card (F61, his pass row 465). Reversing line: '20261202-k5warmmove'.
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -3426,6 +3426,24 @@
     if (d.reps != null) a2.reps = d.reps;
     return a2;
   }
+  // SWAP-SAVE (GRADER 12-06 06:12 row 463, Phil 06:11: "Mason swapped Overhead Press to Seated Overhead Press and the app saved those sets as Front
+  // Press"). A swap lived only in the rendered rows, so a REOPENED workout was drawn as the planned card again (planned variant, planned target) with
+  // the logged numbers put back into it, and a late set, an Update or a re-check went to Sessions under the planned variant (Mason_2026-11-27, sets 3
+  // and 4: 'Front Press' 45 x 11 and 45 x 10 beside a target of 110 x 5; his next Front Press card then asked 55). Two halves. HERE: the engine names
+  // the variant the lift's newest logged set was saved under (`logged_variant`; `logged_as` when the swap was to a different exercise), and the sets
+  // still to do open on that card again, by the same code a tap runs, with no swap event written. IN exerciseRow: a set the server holds under
+  // another name than the card's is saved, and unchecked, under THAT name on any later commit (`heldAs`), never with the planned card's target. Reversing line: delete this function, its call in the session render, and `heldAs` in exerciseRow.
+  function serveLoggedSwaps() {
+    Object.keys(ROW_REG).forEach(function (k) {
+      try {
+        var en = (ROW_REG[k] || [])[0]; if (!en || en.ex._alt_of) return;
+        var lv = String(en.ex.logged_variant || en.ex.logged_as || '').trim().toLowerCase(); if (!lv) return;   // a rung of the lift, or a different exercise (`logged_as`)
+        if (!(ROW_REG[k] || []).some(function (x) { return !x.row.classList.contains('done'); })) return;   // every set is logged: each saves under its own variant (heldAs)
+        var hit = null; (en.ex.alternates || []).forEach(function (a) { if (!hit && a && !a.main && String(a.name || '').trim().toLowerCase() === lv) hit = a; });
+        if (hit) applySwapAll(k, hit, { noEvent: true });
+      } catch (e) {}
+    });
+  }
   function serveDefaultAlts(s) {
     if (!DEFAULT_ALT_ON) return;
     var sid = (s && (s.session_id || s.date)) || '';
@@ -4354,6 +4372,16 @@
   // HELD OFF EVERY PHONE by R1716_SPEED_SERVES until Phil answers A53 (rule 27). The engine flag of
   // the same name holds the dose itself, so with either one false no kid can reach this line.
   // Reversing line: drop the second clause.
+  // F61 — THE NO-TARGET CARD (Canon C61: 'A strength lift never logged has no target load: the card shows the level's goal and the
+  // athlete logs what she lifts'; GRADER 12-06 05:27 row 460 item 1). The engine serves such a lift with a blank target load beside its
+  // level goal. With the flag on, that card (a) shows the level goal on its warm-up sets too, (b) starts each later set at the weight she
+  // logged on the set before, and (c) reads '— lb' instead of '0 lb' in the lines of the sets still to come. Held off every phone until
+  // his pass on qa/for-phil/no-target/ (REFUSALS row 27): SHIPPED on his pass (Phil 12-06 06:53, GRADER 06:55 row 465). Reversing line: false
+  var F61_NO_TARGET = true;
+  function ntCarry(row, exName, setNo, v) {
+    var card = row.closest ? row.closest('.slot') : null; if (!card) return;
+    [].slice.call(card.querySelectorAll('.ex-row')).forEach(function (r) { if (r !== row && r._ntKey === exName && r._ntSet > setNo && r._ntTake) r._ntTake(v); });
+  }
   function exerciseRow(slot, ex, t, timer, isASide) {
     if (ex.mode === 'conditioning' || (R1716_SPEED_SERVES && ex.mode === 'speed')) return conditioningRow(slot, ex, t, timer);
     var isDur = !!t.duration_s, isAcc = ex.mode === 'accessory';
@@ -4430,6 +4458,7 @@
     // Weighted = has a prescribed load, a loaded accessory with a prefill, or a flagged loaded carry.
     var weighted = (t.target_load !== '' && t.target_load != null) || (isAcc && prefill !== '') || !!ex.wants_load;
     if (weighted && (state.load === '' || state.load == null)) state.load = 0;   // carries/blank start at 0 to bump up
+    var noTarget = F61_NO_TARGET && !isAcc && !!ex.wants_load && (t.target_load === '' || t.target_load == null) && !!ex.level_goal && ex.level_goal.load != null;
     // EDIT: if this set was already logged (opening a completed day), show the LOGGED actuals and start
     // it checked. Uncheck → adjust → re-check appends a correction row (server keeps the latest).
     // Match a logged set by set number REGARDLESS of side. An each-side exercise logs TWO rows for one
@@ -4441,6 +4470,14 @@
       var _pfx = String(t.set_no) + '|';
       lgd = ex.logged[_pfx];                                                   // normal set (empty side)
       if (!lgd) for (var _k in ex.logged) { if (_k.indexOf(_pfx) === 0) { lgd = ex.logged[_k]; break; } }  // |L or |R
+    }
+    // SWAP-SAVE: a set the server holds under another variant than this card's IS that variant's set; a later commit of it never renames it
+    var heldAs = null, heldEach = false;
+    if (lgd && !ex._alt_of) {
+      if (ex.logged_as) heldAs = { exercise: String(ex.logged_as), variant: '' };   // a different exercise stood in: the set is that exercise's
+      else if (lgd.variant && String(lgd.variant).trim().toLowerCase() !== String(ex.variant_name || '').trim().toLowerCase()) heldAs = { exercise: ex.exercise, variant: String(lgd.variant) };
+      if (heldAs) { for (var _hk in ex.logged) { if (_hk.indexOf(String(t.set_no) + '|') === 0 && /\|[LR]$/.test(_hk)) heldEach = true; }
+        if (lgd.load === '' || lgd.load == null) state.load = ''; }   // it was logged with no weight: the planned card's load is not its load
     }
     // The server's map OR this device's own record — whichever knows. A queued-but-unconfirmed set is
     // still a set the athlete did.
@@ -4480,6 +4517,14 @@
         if ((!lgd || lgd.reps === '' || lgd.reps == null) && _p[1] !== '' && _p[1] !== 'undefined') state.reps = isNaN(Number(_p[1])) ? _p[1] : Number(_p[1]);
         if (D172_HOLD_TILE && !state.heldSet && Number(_p[2]) > 0) { state.held = Number(_p[2]); state.heldSet = true; }
       }
+    }
+
+    // F61 (b), at a re-render: a set not yet logged starts at the weight of the newest earlier set of this lift, off the server's map or this device's own record
+    if (noTarget && !wasLogged && !(Number(state.load) > 0)) {
+      var _nb = 0, _nl = null, _nk, _nn;
+      if (ex.logged) for (_nk in ex.logged) { var _ns = parseInt(_nk, 10), _nv = Number(ex.logged[_nk] && ex.logged[_nk].load); if (_ns < Number(t.set_no) && _ns >= _nb && _nv > 0) { _nb = _ns; _nl = _nv; } }
+      for (_nn = Number(t.set_no) - 1; _nn > _nb; _nn--) { var _nc = COMMIT_SIG[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, _nn)], _nw = _nc == null ? 0 : Number(String(_nc).split('|')[0]); if (_nw > 0) { _nl = _nw; break; } }
+      if (_nl != null) state.load = _nl;
     }
 
     // --- line 2: FIXED COLUMNS, identical for every row type ---
@@ -4537,7 +4582,7 @@
     // a. GOAL — first lane. Phil: "level goal not goal" (the label keeps the word LEVEL) and "why
     // number bolded?" — it is coach-facing context, so it is NOT bold and never competes with the
     // actual (rule 8).
-    var gv = goalValue(ex, t);
+    var gv = goalValue(ex, t) || (noTarget ? goalValue(ex, {}) : null);   // F61 (a): the goal is the only number on a no-target card, warm-up sets included
     // R1742: his col M seconds take the goal lane, which no curated alternate fills (no alternate
     // carries a level goal, Phil 07-28), so every row keeps its three lanes.
     var capS = (!isDur && !gv && !isMaxReps && Number(t.max_cont_s) > 0) ? Number(t.max_cont_s) : 0;
@@ -4614,7 +4659,10 @@
       var heldV = !D172_HOLD_TILE ? null : (heldS != null ? heldS : (state.heldSet ? Number(state.held) : null));
       var sig = String(state.load) + '|' + String(state.reps) + '|' + (isDur ? String(heldS == null ? '' : heldS) : (heldV != null ? String(heldV) : ''));
       if (lastSig !== null && sig === lastSig) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; return; }
-      var log = mkLog(slot, cur.exercise, t, state, (cur.exercise === ex.exercise ? ex.variant_name : ''));
+      var held = (heldAs && cur.exercise === ex.exercise) ? heldAs : null;
+      var log = held
+        ? mkLog(slot, held.exercise, { set_no: t.set_no, target_load: '', target_reps: '' }, state, held.variant)   // SWAP-SAVE: the planned card's target is not this set's
+        : mkLog(slot, cur.exercise, t, state, (cur.exercise === ex.exercise ? ex.variant_name : ''));
       // mkLog returns null once the athlete has left the workout (SESSION is gone). A timed hold can
       // finish AFTER that — the whole reason the guard exists — so every caller has to check, not just
       // logRows. Dereferencing it threw here and took the rest of the commit with it.
@@ -4629,8 +4677,9 @@
       LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, t.set_no)] = true;
       // R904: the FRESH payload's flag wins over the render-time `cur` (a swapped alternate has no fresh
       // entry under its own name and keeps the swap's flag)
-      logRows(splitSides(log, freshEachSide(slot, cur.exercise, cur.each_side)));
+      logRows(splitSides(log, held ? heldEach : freshEachSide(slot, cur.exercise, cur.each_side)));
       row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';
+      if (noTarget && Number(state.load) > 0) ntCarry(row, cur.exercise, Number(t.set_no), Number(state.load));   // F61 (b)
       refocus();   // rule 1: finishing a set advances what's in focus
       defaultAltAfterSet(slot, ex, cur);   // F24: the default ask, after a set of the alternate (off: returns at once)
     }
@@ -4653,7 +4702,7 @@
           // old-shape rows immune to undo. So the undo voids ALL THREE shapes of this set; a marker
           // for a shape the sheet never received voids nothing (harmless by construction).
           var mkUn = function (side) { return { log_id: uuid(), session_id: uSid, complex_name: slot.complex_name,
-            exercise: cur.exercise, set_no: t.set_no, side: side, target_load: '', target_reps: '',
+            exercise: (heldAs && cur.exercise === ex.exercise) ? heldAs.exercise : cur.exercise, set_no: t.set_no, side: side, target_load: '', target_reps: '',
             actual_load: '', actual_reps: '', flag: 'uncheck', variant_name: '' }; };
           logRows([mkUn(''), mkUn('L'), mkUn('R')]);
         }
@@ -4671,6 +4720,8 @@
     // What the collapsed one-line form of this row says (rule 1). Reads live state, so a correction
     // shows the corrected numbers without a re-render.
     row._commit = commit; row._isDur = isDur;   // the round-level Log button drives these (rule 2b)
+    if (noTarget) { row._ntKey = cur.exercise; row._ntSet = Number(t.set_no);
+      row._ntTake = function (v) { if (row.classList.contains('done') || row._touched() || Number(state.load) > 0) return; state.load = v; if (wStep && wStep._draw) wStep._draw(); }; }
     // R997: a pain skip voids this row when it was committed by a round tap WITHOUT a real touch — the stepper's
     // `.confirmed` class is set only by the athlete's own tap (touched()), never by the round button's accept-on-tap.
     row._uncheck = uncheck;
@@ -4679,7 +4730,7 @@
     row._confirmActual = confirmActual;         // round-level accept-on-tap (2026-08-06)
     row._sum = function () {
       var v = isDur ? (t.duration_s + 's')
-        : (weighted ? (state.load + ' lb × ' + state.reps)
+        : (weighted ? ((noTarget && !(Number(state.load) > 0) ? '—' : state.load) + ' lb × ' + state.reps)
           : (state.reps + (t.hold_s > 0 ? ' × ' + ((D172_HOLD_TILE && state.heldSet) ? state.held : t.hold_s) + 's hold' : ' reps')));
       return { name: name.textContent, val: v };   // reads the node, so a swap renames the summary too
     };
@@ -5698,6 +5749,7 @@
       card.appendChild(body);
       app.appendChild(card);
     });
+    serveLoggedSwaps();    // SWAP-SAVE: a lift whose logged sets are a swapped variant's opens on that card again
     serveDefaultAlts(s);   // F24: a lift with the athlete's default alternate opens already on it
     var finish = el('button', 'finish', 'Finish workout');
     finish.addEventListener('click', function () {

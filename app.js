@@ -315,7 +315,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261208-d316info';   // 12-08 — D316-SHIP: June's switch-days ⓘ after "pick a workout" (his A114 pass 11-21). Reversing line: '20261206-swapsave-notarget'.
+  var APP_BUILD = '20261208-d353text';   // 12-08 — D353-TEXT: the Fewer days card says what happens (his A131 pass 07:19). Reversing line: '20261208-d316info'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -489,7 +489,7 @@
     };
     return fetchJson(url).then(function (d) {
       drainingC = false;
-      if (d && d.ok) { forget(); return drainCompletes(feltSid); }   // clear any others waiting
+      if (d && d.ok) { forget(); if (sid !== feltSid) completeLandedWeek(); return drainCompletes(feltSid); }   // clear any others waiting
       if (d && d.error === 'stale_complete') {   // R1208: a set was logged after this Finish — the workout is still open; the Finish is dropped, never replayed
         forget(); reportError('complete_stale_dropped', 'a Finish from ' + at + ' was refused: a set landed after it (' + String(d.newer_set_at || '') + ') — dropped, the workout stays open (R1208)', sid, '');
         // R1248 (an athlete 2026-09-23 18:02 her clock): the drop was SILENT — she believed she finished and the workout
@@ -524,6 +524,31 @@
   }
   window.addEventListener('online', drainCompletes);
   setInterval(function () { if (navigator.onLine) drainCompletes(); }, 20000);
+  // FINISH-CLOSE (GRADER 12-08 04:48 item 9; qa/for-phil/FINISH-CLOSE.md holes 1 and 2): a Finish tapped and then the app closed
+  // inside seconds sat in the queue until the 20 s tick — open, look, close inside 20 s and it never left — and when the queue
+  // did deliver it, the calendar on screen still read the day "started" (only the tap's own send dropped the week cache).
+  // Now (1) a queued Finish is sent at launch and on every return to the app (the boot call at the foot of this file and the
+  // visibilitychange line below), and (2) a QUEUED Finish that lands drops the week cache exactly as the tap's own send does, re-reads
+  // the week into it, and — only if the calendar is the screen on show — repaints it from that fresh copy (no spinner: the
+  // copy is written before the repaint, so loadHome paints it and asks the server nothing). The tap's own send (sid ===
+  // feltSid) keeps its own path below the Finish button. Double sends: `drainingC` still allows ONE drain in flight per page;
+  // a re-sent Finish the server already took answers replay (Save.gs). Nothing new is drawn: the calendar paints the status
+  // the server sent, as every launch already does. Walk: qa/walks/finish-close.mjs --stub (control: BP_FLAGS
+  // FINISH_CLOSE_DRAIN=false reds arm A). Reversing line: set FINISH_CLOSE_DRAIN false (or delete it, completeLandedWeek, its
+  // call in drainCompletes, and the boot and visibilitychange calls).
+  var FINISH_CLOSE_DRAIN = false;   // HELD OFF this ship (12-08): proven on a stub only; it goes on after the walk on the deployed doors as Coach Test (FINISH-CLOSE). Was: true
+  var HOME_SCREEN = 0;   // loadHome's screen ticket: the calendar is on show while isCurrent(HOME_SCREEN)
+  function completeLandedWeek() {
+    if (!FINISH_CLOSE_DRAIN) return;
+    try { localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); weekTouch(); } catch (e) {}   // R1385, as the tap's own send
+    fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
+      .then(function (d) {
+        if (!(d && d.ok && d.sessions && d.sessions.length)) return;
+        try { localStorage.setItem('bp_week_' + CACHE_V + '_' + athlete, JSON.stringify({ at: Date.now(), plain: weekPlain(d), sessions: d.sessions })); } catch (e) {}
+        if (HOME_SCREEN && isCurrent(HOME_SCREEN)) loadHome();
+      }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () { if (FINISH_CLOSE_DRAIN && !document.hidden && navigator.onLine) drainCompletes(); });
   // Move an unlogged session to another day (reschedule). GET, not the no-cors POST the rest of the
   // writes use: a no-cors response is opaque, so the old version could not tell success from failure
   // and just reloaded on a timer. A move that silently does nothing is indistinguishable from a
@@ -5944,7 +5969,7 @@
     // SESSION = null, so the very next set they logged silently did nothing (mkLog has no session to
     // attach it to). That is Phil's "I couldn't log sets 1 through 6" and "couldn't even update and
     // log set 3": the set was not rejected, it was dropped by a screen the athlete had already left.
-    var mine = newScreen();
+    var mine = newScreen(); HOME_SCREEN = mine;   // FINISH-CLOSE: completeLandedWeek repaints only this screen
     // Same instant-paint as openSession: the calendar is the FIRST thing an athlete sees, so it must
     // never sit on a spinner waiting for a cold backend build.
     var cachedWk = null, cachedWkAt = 0, cachedWkPlain = false;
@@ -6578,7 +6603,7 @@
   // _smallLifeHappens_, small/Close.gs), so no workout moves and nothing ends the round at 0. On, the card says only what
   // happens: her answer is sent and her workouts stay as they are; no reload. The POST is unchanged. KID SCREEN: false
   // until his pass of the 390px shot (REFUSALS row 27). Reversing line: delete the flag and the four DAYS_ lines under it.
-  var D353_HONEST_TEXT = false;
+  var D353_HONEST_TEXT = true;   // his A131 pass, 2026-12-08 07:19 (GRADER 07:22 row 487 item 1); reversing line: false
   var DAYS_SUB = D353_HONEST_TEXT ? DAYS_Q : DAYS_Q + ' 0 ends this round early.';
   var DAYS_GO = D353_HONEST_TEXT ? 'Send' : 'Rebuild my week';
   var DAYS_BUSY = D353_HONEST_TEXT ? 'Sending…' : 'Rebuilding your week…';
@@ -8567,4 +8592,5 @@
   // outcome: a broken or slow IndexedDB delays the paint by one small read and can never block it.
   seedFromQueue().then(load, load);
   updateBadge().then(drain);
+  if (FINISH_CLOSE_DRAIN && navigator.onLine) { try { drainCompletes(); } catch (eFc) {} }   // FINISH-CLOSE (1): a Finish queued by a closed app leaves at launch, not at the 20 s tick
 })();

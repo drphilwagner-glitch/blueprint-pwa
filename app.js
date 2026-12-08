@@ -315,7 +315,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261206-swapsave-notarget';   // 12-06 run 1 — SWAP-SAVE (GRADER row 464: a reopened swapped card saves under the card the athlete was on) and the no-target card (F61, his pass row 465). Reversing line: '20261202-k5warmmove'.
+  var APP_BUILD = '20261208-d316info';   // 12-08 — D316-SHIP: June's switch-days ⓘ after "pick a workout" (his A114 pass 11-21). Reversing line: '20261206-swapsave-notarget'.
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -6310,7 +6310,7 @@
     // shows the any-day rule and how to move a workout."): the written line over today is gone; an ⓘ follows the
     // header's "pick a workout", and its tap opens the rule (any workout, any day, up to the window's last day: the move
     // picker's own ceiling, WEEK_WIN_END) and both ways to move one. It sits in the sticky header, so the anchor never
-    // scrolls it off. Only while an open workout exists. Held off every phone until his A-id answers (REFUSALS row 27);
+    // scrolls it off. Only while an open workout exists. On since his A114 pass (11-21; held off every phone until then);
     // BP_FLAGS=D316_INFO_ON=true arms it for qa/journeys/d316-anyday-shot.mjs. Reversing line: D316_INFO_ON = false.
     if (D316_INFO_ON && open.length) {
       var anyI = el('button', 'p-info cal-info', '\u24D8'); anyI.type = 'button'; anyI.title = 'Any workout, any day';
@@ -6400,7 +6400,7 @@
     var anchorEl = todayRow || (menu.childNodes.length ? menu : grid.lastElementChild);
     if (anchorEl) requestAnimationFrame(function () { try { anchorEl.scrollIntoView({ block: 'start' }); } catch (e) {} });
   }
-  var D316_INFO_ON = false;   // GUARD: held off every phone until his A-id answers (REFUSALS row 27)
+  var D316_INFO_ON = true;   // his A114 pass, 2026-11-21 (D316-SHIP, GRADER 12-08 04:48 row 479 item 7); reversing line: false
   // F54 (Phil 2026-11-14, verbatim: "Kill the Move-a-workout panel. Dates are placeholders (rule 10-09)."): an open
   // workout loses its ⇄ and the date panel it opens, and the hold-drag that moved it the same way. A kid taps any open
   // workout on any day to start it; nothing on the phone rewrites a date. The server's move door is untouched (no
@@ -6573,7 +6573,18 @@
   // pass on the shot (REFUSALS row 27). Reversing line: D353_MORE_DAYS = false.
   var D353_MORE_DAYS = true;   // D353: SHIPPED on his A109 pass (11-19); reversing line: false
   var DAYS_Q = D353_MORE_DAYS ? 'How many more days can you train this week?' : 'How many days can you train this week?';
-  function daysAsk(nd) { return D353_MORE_DAYS ? 'Train ' + nd + ' more day(s) this week? This rebuilds the workouts you have left over those days. Workouts you already finished don’t change.'
+  // D353-TEXT (GRADER 12-08 04:48 row 479 item 7): the rebuild these words promise is NOT BUILT. The lifehappens tap logs
+  // one ErrorLog row and marks the athlete owed, and the owed step runs only the round-close judge (small/Serve.gs
+  // _smallLifeHappens_, small/Close.gs), so no workout moves and nothing ends the round at 0. On, the card says only what
+  // happens: her answer is sent and her workouts stay as they are; no reload. The POST is unchanged. KID SCREEN: false
+  // until his pass of the 390px shot (REFUSALS row 27). Reversing line: delete the flag and the four DAYS_ lines under it.
+  var D353_HONEST_TEXT = false;
+  var DAYS_SUB = D353_HONEST_TEXT ? DAYS_Q : DAYS_Q + ' 0 ends this round early.';
+  var DAYS_GO = D353_HONEST_TEXT ? 'Send' : 'Rebuild my week';
+  var DAYS_BUSY = D353_HONEST_TEXT ? 'Sending…' : 'Rebuilding your week…';
+  var DAYS_DONE = D353_HONEST_TEXT ? 'Sent 👍 Your workouts didn’t change.' : 'Done — your week is updated 👍';
+  function daysAsk(nd) { if (D353_HONEST_TEXT) return 'Send that you can train ' + nd + ' more day(s) this week? Your workouts won’t change.';
+    return D353_MORE_DAYS ? 'Train ' + nd + ' more day(s) this week? This rebuilds the workouts you have left over those days. Workouts you already finished don’t change.'
     : 'Train ' + nd + ' day(s) this week? This rebuilds your remaining sessions. Workouts you already finished don’t change.'; }
   function daysBody(athlete, token, nd) { var b = { action: 'lifehappens', athlete: athlete, token: token }; b[D353_MORE_DAYS ? 'more_days' : 'new_days'] = nd; return JSON.stringify(b); }
   // F53 (Phil 2026-11-14, verbatim: "After that ships, remove the Tell coach block from Profile. One home: the nav
@@ -6645,7 +6656,7 @@
 
     // FEWER DAYS: a tap on a number asks once, on the screen, in the words the Profile confirm carried; the
     // rebuild is the same judged POST, and a refused rebuild changes nothing and says so.
-    var dc = card('📅 Fewer days this week', DAYS_Q + ' 0 ends this round early.');
+    var dc = card('📅 Fewer days this week', DAYS_SUB);
     var picks = el('div', 'move-any move-quick tc-days'); dc.appendChild(picks);
     var ask = el('div', 'tc-ask'); ask.hidden = true; dc.appendChild(ask);
     var dst = status(dc);
@@ -6659,19 +6670,19 @@
         ask.appendChild(el('p', 'tc-sub', daysAsk(nd)));
         var row = el('div', 'move-any');
         var no = el('button', 'move-opt', 'Cancel'); no.type = 'button';
-        var yes = el('button', 'move-go', 'Rebuild my week'); yes.type = 'button';
+        var yes = el('button', 'move-go', DAYS_GO); yes.type = 'button';
         no.addEventListener('click', function () { chosen = null; ask.hidden = true; Array.prototype.forEach.call(picks.children, function (x) { x.classList.remove('on'); }); });
         yes.addEventListener('click', function () {
           if (chosen == null) return;
           var n = chosen; yes.disabled = true; no.disabled = true;
-          dst.textContent = 'Rebuilding your week…';
+          dst.textContent = DAYS_BUSY;
           try { _writeEpochBump_('lifehappens'); } catch (eEb) {}   // R1636: this re-lays the week — no read opened before it may be joined after it
           fetch(cfg.WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: daysBody(athlete, token, n) })
             .then(function (r) { return r.json(); })
             .then(function (d) {
               ask.hidden = true;
-              if (d && d.ok) { dst.textContent = 'Done — your week is updated 👍'; setTimeout(function () { try { location.reload(); } catch (e) {} }, 900); }
+              if (d && d.ok) { dst.textContent = DAYS_DONE; if (!D353_HONEST_TEXT) setTimeout(function () { try { location.reload(); } catch (e) {} }, 900); }
               else if (d && d.result && /REFUSED/.test(d.result)) {
                 dst.textContent = 'Could not rebuild — nothing was changed. Your coach has been told why.';
                 fetch(bpTagRead(cfg.WEBAPP_URL + '?action=report&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) +
@@ -8078,18 +8089,18 @@
       // the server's judged path (done sessions untouched; a refused rebuild changes nothing and
       // says so). Same prompt idiom as the rest of Tell Coach; the confirm carries Phil's own
       // sheet wording.
-      var n = window.prompt(DAYS_Q + ' (0 ends this round early)');
+      var n = window.prompt(D353_HONEST_TEXT ? DAYS_Q : DAYS_Q + ' (0 ends this round early)');
       if (n == null || n.trim() === '') return;
       var nd = parseInt(n.trim(), 10);
       if (isNaN(nd) || nd < 0 || nd > 6) { show('Enter a number of days, 0-6.'); return; }
       if (!window.confirm(daysAsk(nd))) return;
-      show('Rebuilding your week…');
+      show(DAYS_BUSY);
       try { _writeEpochBump_('lifehappens'); } catch (eEb3) {}   // R1636: this re-lays the week — no read opened before it may be joined after it
       fetch(cfg.WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: daysBody(athlete, token, nd) })
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          if (d && d.ok) { show('Done — your week is updated 👍'); setTimeout(function () { try { location.reload(); } catch (e) {} }, 900); }
+          if (d && d.ok) { show(DAYS_DONE); if (!D353_HONEST_TEXT) setTimeout(function () { try { location.reload(); } catch (e) {} }, 900); }
           else if (d && d.result && /REFUSED/.test(d.result)) { show('Could not rebuild — nothing was changed. Your coach has been told why.'); tcSend('days', 'asked for ' + nd + ' day(s); the rebuild refused', true); }
           else { show('Could not send — try again'); }
         })

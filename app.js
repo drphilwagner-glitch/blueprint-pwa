@@ -315,7 +315,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261208-phone1208';   // 12-08 — PHONE-1208 (b1 prefetch, b2 check-in at once, c stale-board repaint; A140/A141 pass 19:02). Reversing line: '20261208-d353text'
+  var APP_BUILD = '20261208-finishclose';   // 12-08 — FINISH-CLOSE: a Finish still in the queue paints the day done. Reversing line: '20261208-phone1208'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -562,7 +562,7 @@
   // the server sent, as every launch already does. Walk: qa/walks/finish-close.mjs --stub (control: BP_FLAGS
   // FINISH_CLOSE_DRAIN=false reds arm A). Reversing line: set FINISH_CLOSE_DRAIN false (or delete it, completeLandedWeek, its
   // call in drainCompletes, and the boot and visibilitychange calls).
-  var FINISH_CLOSE_DRAIN = false;   // HELD OFF this ship (12-08): proven on a stub only; it goes on after the walk on the deployed doors as Coach Test (FINISH-CLOSE). Was: true
+  var FINISH_CLOSE_DRAIN = true;    // ON 12-08 20:0x (GRADER 19:17 row 523): live as Coach Test, closes 0.2 s, 1 s (19:47) and 3 s (19:56) green 4/4 each. Reversing line: false
   var HOME_SCREEN = 0;   // loadHome's screen ticket: the calendar is on show while isCurrent(HOME_SCREEN)
   function completeLandedWeek() {
     if (!FINISH_CLOSE_DRAIN) return;

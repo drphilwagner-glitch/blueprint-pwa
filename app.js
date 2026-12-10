@@ -15,6 +15,8 @@
   // reports `api_slow` with the action and the wall time. The clienterror post itself is never timed (it would report itself).
   // Detection only, one row per distinct action+seconds; nothing an athlete sees changes. Reversing line: delete this block.
   var API_SLOW_MS = 8000, _rawFetch = window.fetch;
+  var TAP_SLOW_ON = true;   // KPI4-TAPS: a wait she stood in front of over the 1 s line writes a `tap_slow` row (see below)
+  var TAP_SLOW_MS = 1000;
   // TIME THE APP SPENT IN THE BACKGROUND IS NOT TIME A KID WAITED (21:08 slot 2026-09-30, under Phil's
   // 2026-09-18 item 2 ruling — the same law `bg=` already serves: "a call the phone made behind the
   // athlete's back... the row keeps the wall time but says 'background — no wait felt'").
@@ -155,6 +157,11 @@
           // seconds are counted FROM THE TAP — the prefetch's earlier head start was never his wait.
           var _fj = _feltRead_(url), bg9 = bg, t09 = t0, h09 = h0, joinWord = '';
           if (_fj) { bg9 = ''; t09 = _fj.t0; h09 = _fj.h0; joinWord = ', a tap joined this background read — the wait is his'; }
+          // KPI4-TAPS: A READ UNDER A BOARD ALREADY UP IS BEHIND HER. The open paints from the prefetched copy and keeps its own
+          // `session` read refreshing behind it, and `regen_status` is fired from the paint (its card has its own clock,
+          // workout_card); Linnea's 12-09 15:12 `session round trip 193.1s` was such a read under a board painted in 13 ms. Her
+          // wait for the board is the open clock's, so the row carries bg=painted. Reversing line: delete this line.
+          if (!bg9 && !_fj && (action === 'regen_status' || (action === 'session' && PAINTED_SESSION[new URL(url, location.href).searchParams.get('session_id') || '']))) bg9 = 'painted';
           var ms = Date.now() - t09;
           // How much of this call ran while the app was in the background. Clamped to the call's own
           // length: a listener that missed an event must never make a call look longer-hidden than it was.
@@ -164,7 +171,14 @@
           var hidWord = hid > 0 ? (hid >= ms / 2 ? ', the app was in the background for ' + (hid / 1000).toFixed(1) + 's of it — no wait felt'
                                                  : ', ' + (hid / 1000).toFixed(1) + 's of it in the background') : '';
           if (ms > API_SLOW_MS) { try { (window.__bpApiSlow = window.__bpApiSlow || []).push({ action: action || 'api', ms: ms, how: how, bg: bg9, hidden_ms: hid, joined: !!_fj, ex: exW ? exW.slice(4) : '' }); } catch (eS) {}   // the journeys' seam (j34 precedent): a localhost build never posts
-          reportError('api_slow', (action || 'api') + ' round trip ' + (ms / 1000).toFixed(1) + 's (' + how + ', over the 8 s cell' + (bg9 ? ', background ' + bg9 + ' — no wait felt' : '') + hidWord + joinWord + ')', '', 'ms=' + ms + ' action=' + (action || '?') + ' how=' + how + (bg9 ? ' bg=' + bg9 : '') + (hid > 0 ? ' hidden=' + hid : '') + exW); } } catch (eR) {} };
+          reportError('api_slow', (action || 'api') + ' round trip ' + (ms / 1000).toFixed(1) + 's (' + how + ', over the 8 s cell' + (bg9 ? ', background ' + bg9 + ' — no wait felt' : '') + hidWord + joinWord + ')', '', 'ms=' + ms + ' action=' + (action || '?') + ' how=' + how + (bg9 ? ' bg=' + bg9 : '') + (hid > 0 ? ' hidden=' + hid : '') + exW); }
+          // KPI4-TAPS (GRADER 12-09 16:53 row 553 item 2): KPI 4 is a tap that made her wait over 1 s, and the row above starts at 8 s,
+          // so 1-8 s was never on record. A call she waited on (untagged, under half hidden, not one a queue sends behind her: log,
+          // logack, and complete, whose Finish screen paints at the tap, R635) that took 1-8 s writes one `tap_slow` row; over 8 s the
+          // api_slow row above is the record. No pixel moves.
+          // Reversing line: TAP_SLOW_ON = false.
+          else if (TAP_SLOW_ON && ms > TAP_SLOW_MS && !bg9 && 2 * hid < ms && !/^(log|logack|complete)$/.test(action)) {
+            reportError('tap_slow', (action || 'api') + ' waited ' + (ms / 1000).toFixed(1) + 's (' + ms + ' ms, ' + how + ', over the 1 s line)' + exW, '', 'ms=' + ms + ' action=' + (action || '?') + ' how=' + how + (hid > 0 ? ' hidden=' + hid : '') + exW); } } catch (eR) {} };
       var p = _rawFetch.apply(window, _args);
       return p.then(function (r) { done('settled'); return r; }, function (err) { done(err && err.name === 'AbortError' ? 'aborted' : 'failed'); throw err; });
     };
@@ -315,7 +329,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261209-logcheck';   // 12-09: LOG-CHECK (A145), the Finish check; the service-worker .catch. Reversing line: '20261208-finishclose'
+  var APP_BUILD = '20261210-tapslow';   // 12-10: KPI4-TAPS, a tap she waited on 1-8 s writes a tap_slow row (no pixel). Reversing line: '20261209-logcheck'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;

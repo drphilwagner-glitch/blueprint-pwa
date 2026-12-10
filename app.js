@@ -329,7 +329,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261210-tapslow';   // 12-10: KPI4-TAPS, a tap she waited on 1-8 s writes a tap_slow row (no pixel). Reversing line: '20261209-logcheck'
+  var APP_BUILD = '20261210-buzzer';   // 12-10: C48_BLOCK_END on (A147 PASS), the count card at every end of a timed work block. Reversing line: '20261210-tapslow'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -4367,16 +4367,39 @@
   function blockSets(host, exName) {
     return [].slice.call(host.querySelectorAll('.ex-row.cond')).filter(function (r) { return r._f36 && r._f36.ex === exName; }).length;
   }
-  function beatCount(exName, of, workS, cx, mark, nomark) {
+  // C48-WORK-TIME (GRADER 12-10 07:18 row 567; his Canon C48): EVERY TIMED WORK BLOCK ENDS IN ITS COUNT. The card was asked only
+  // where the ▶ series ran to its last set, so a block finished by Log Set, or stopped part-way (June's Agility 3 Cone, 3 of 6,
+  // 11-14), or whose card was never saved, left no marker in Sessions. On: (1) the block's last set logged with no series running
+  // asks the card; (2) Finish asks it, once, for each timed work block with a set logged and no count saved. Same marker.
+  // HIS WORDS FOR THE CARD (GRADER 12-10 11:02 row 574 item 2, replacing A146's): 'How many reps did you finish before the buzzer?',
+  // no seconds in the question or the pass line, and the card starts at all reps at each of the three ends. A block she saves no
+  // count for is not judged (his Canon C48; small/Work.gs levels). A147 PASS (Phil 12-10 12:11, GRADER row 575 item 1): on.
+  // Reversing line: C48_BLOCK_END = false.
+  var C48_BLOCK_END = true;
+  function beatSaved(exName) {
+    try { return !!JSON.parse(localStorage.getItem('bp_f37_beat') || '{}')[String(SESSION && SESSION.session_id) + '|' + exName]; } catch (e) { return false; }
+  }
+  function beatOwed() {   // timed work blocks on the screen with a set logged and no count saved
+    var g = {}, order = [];
+    [].slice.call(document.querySelectorAll('.ex-row.cond')).forEach(function (r) { if (!r._f36) return;
+      var k = r._f36.ex; if (!g[k]) { g[k] = { f: r._f36, of: 0, done: 0 }; order.push(k); } g[k].of++; if (r.classList.contains('done')) g[k].done++; });
+    return order.map(function (k) { return g[k]; }).filter(function (b) { return b.done > 0 && !beatSaved(b.f.ex); });
+  }
+  function beatAskOwed(owed, then) {   // one card after another, then on
+    var b = owed.shift(); if (!b) { then(); return; }
+    beatCount(b.f.ex, b.of, b.f.work, b.f.cx, b.f.mark, b.f.nomark, function () { beatAskOwed(owed, then); });
+  }
+  function beatCount(exName, of, workS, cx, mark, nomark, then) {
     var old = document.querySelector('.beat-card'); if (old) old.remove();
-    var n = of, card = el('div', 'beat-card');
-    card.appendChild(el('div', 'beat-line', nomark ? ('All ' + of + ' done') : mark ? ('How many reached ' + mark + '?') : ('How many beat ' + workS + ' s?')));   // F41: a mark row asks for the mark; F42: a blank K asks nothing
+    var n = of, card = el('div', 'beat-card'), bz = C48_BLOCK_END;   // row 574: the buzzer's words, no seconds
+    card.appendChild(el('div', 'beat-line', nomark ? ('All ' + of + ' done') : mark ? ('How many reached ' + mark + '?') : bz ? 'How many reps did you finish before the buzzer?' : ('How many beat ' + workS + ' s?')));   // F41: a mark row asks for the mark; F42: a blank K asks nothing
     var st = el('div', 'stepper beat-step'), minus = el('button', 'step', '−'), val = el('span', 'val', String(n) + ' of ' + of), plus = el('button', 'step', '+');
     minus.type = plus.type = 'button';
     var verdict = F38_LEVEL_PASS ? el('div', 'beat-verdict') : null;
     function show() { val.textContent = n + ' of ' + of; minus.disabled = n <= 0; plus.disabled = n >= of;
       if (verdict && !nomark) { var ok = n >= of && of > 0; verdict.className = 'beat-verdict ' + (ok ? 'pass' : 'nopass');
         verdict.textContent = mark ? (ok ? 'Level pass: every rep reached ' + mark : 'No pass: all ' + of + ' must reach ' + mark)
+          : bz ? (ok ? 'Level pass: every rep beat the buzzer' : 'No pass: all ' + of + ' must beat the buzzer')
           : (ok ? 'Level pass: every rep beat ' + workS + ' s' : 'No pass: all ' + of + ' must beat ' + workS + ' s'); } }
     minus.addEventListener('click', function () { if (n > 0) { n--; show(); } });
     plus.addEventListener('click', function () { if (n < of) { n++; show(); } });
@@ -4399,7 +4422,8 @@
         if (bSid) logRows([{ log_id: uuid(), session_id: bSid, complex_name: cx || '', exercise: exName, set_no: '', side: '',
           target_load: '', target_reps: '', actual_load: '', actual_reps: '', flag: beatFlag(n, of, workS, F38_LEVEL_PASS, mark, nomark), variant_name: '' }]);
       }
-      card.remove(); miniToast(nomark ? (of + ' of ' + of + ' done') : (n + ' of ' + of + (mark ? ' reached ' + mark : ' beat ' + workS + ' s')));
+      card.remove(); miniToast(nomark ? (of + ' of ' + of + ' done') : (n + ' of ' + of + (mark ? ' reached ' + mark : bz ? ' beat the buzzer' : ' beat ' + workS + ' s')));
+      if (then) then();
     });
     card.appendChild(save);
     show(); document.body.appendChild(card);
@@ -4636,6 +4660,10 @@
       // a warm-up containing a carry or a Depth Jump did not, which is exactly the split Phil saw:
       // "complex 3 and complex 2 collapsed, it just didn't do that for the warm-up sets."
       refocus();
+      if (C48_BLOCK_END && row._f36 && !HOLDS_RUNNING) {   // C48-WORK-TIME: the block's last set, logged with no series running, asks its count
+        var owedB = beatOwed().filter(function (b) { return b.f.ex === ex.exercise && b.done >= b.of; });
+        if (owedB.length) beatAskOwed(owedB, function () {});
+      }
     }
     check.addEventListener('click', function () {
       if (check.classList.contains('done') || check.disabled) return;
@@ -6138,6 +6166,8 @@
       if (!finish._lcAsked && n < total && !window.confirm((total - n) + ' of ' + total + ' sets aren’t checked off yet. Finish anyway?')) return;
       if (LOG_CHECK_ON && !finish._lcAsked) { finish._lcAsked = true; var lcOdd = logCheckOdd();   // LOG-CHECK: asked once, before the day is sent as done
         if (lcOdd.length) { logCheckScreen(lcOdd, function () { finish.click(); }); return; } }
+      if (C48_BLOCK_END && !finish._beatAsked) { finish._beatAsked = true; var owedF = beatOwed();   // C48-WORK-TIME: asked once, before the day is sent as done
+        if (owedF.length) { beatAskOwed(owedF, function () { finish.click(); }); return; } }
       drain();   // flush the queue so the summary sees this session's sets
       // Phil, after a full session: "i logged the workout, but complex 1 timer still going so that
       // should end if workout is ended". A rest timer counting down for a workout that is over is

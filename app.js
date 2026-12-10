@@ -339,7 +339,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261210-daymove';   // 12-10: DAY_MOVE_INSTANT, CAL_NOTE_BOTTOM, FINISH_SUMMARY_BEHIND on (A148, A149 PASS 14:38, row 582). Reversing line: '20261210-buzzer'
+  var APP_BUILD = '20261210-rounddays';   // 12-10: the calendar note's number of days read from his round_expiry_days cell (row 582 item 2). Reversing line: '20261210-daymove'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -616,6 +616,9 @@
   var MOVE_INFLIGHT = {};
   try { window.BP_sendMove = function (sid, d) { return sendMove(sid, d); }; } catch (eSm) {}   // j73 seam (R1490)
   var WEEK_WIN_END = '';   // R1428: the round's window end, as the week payload reported it (see the move picker)
+  // row 582 item 2 (Phil 14:38): the calendar note's number of days is his round_expiry_days cell as the week read serves it (round_days), kept for the
+  // next open; nothing typed here. Before a phone's first week read the two sentences print without the number.
+  var WEEK_ROUND_DAYS = (function () { try { var n = Number(localStorage.getItem('bp_round_days')); return n > 0 ? n : 0; } catch (e) { return 0; } })();
   function sendMove(sessionId, toDate) {
     var key = String(sessionId);
     if (MOVE_INFLIGHT[key]) return MOVE_INFLIGHT[key];
@@ -6475,6 +6478,7 @@
           if (data.bw_missing) renderBwIntake(data);
           return;
         }
+        if (Number(data.round_days) > 0) { WEEK_ROUND_DAYS = Number(data.round_days); try { localStorage.setItem('bp_round_days', String(WEEK_ROUND_DAYS)); } catch (eRd) {} }
         WEEK_WIN_END = String(data.round_window_end || '');   // R1428: the move picker's ceiling, from the server's own window read
         renderCalendar(data.sessions, data.next_round_preview, data.round_pending);
         prefetchNext(data.sessions, Date.now());
@@ -6910,8 +6914,9 @@
       rNote.setAttribute('role', 'note');
       rNote.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:39;background:var(--white);color:var(--ink);border-top:1px solid var(--line);' +
         'padding:8px 14px;font-size:var(--fs-12);line-height:1.35;';
-      if (!F54_NO_MOVE) rNote.appendChild(el('div', 'crn-move', 'You can move the days to any days you want, as long as you get these in 7 days, and then the new round starts.'));
-      var rLine = el('div', 'crn-round', 'A round is up to 7 days. It ends early when every day in it is logged. After 7 days a new one starts, whatever was logged.');
+      var rdN = WEEK_ROUND_DAYS > 0 ? WEEK_ROUND_DAYS + ' days' : '';
+      if (!F54_NO_MOVE) rNote.appendChild(el('div', 'crn-move', 'You can move the days to any days you want, as long as you get these in ' + (rdN || 'the round') + ', and then the new round starts.'));
+      var rLine = el('div', 'crn-round', rdN ? 'A round is up to ' + rdN + '. It ends early when every day in it is logged. After ' + rdN + ' a new one starts, whatever was logged.' : 'A round ends early when every day in it is logged.');
       rLine.style.cssText = 'margin-top:4px;color:var(--muted);';
       rNote.appendChild(rLine);
       app.appendChild(rPad); app.appendChild(rNote);

@@ -1439,3 +1439,18 @@ body #app { padding-bottom: 108px; }
 .ex-row .jc-rung { font: inherit; font-size: var(--fs-13); min-height: 32px; padding: 0 10px; border-radius: var(--r-12);
   border: 1px solid var(--bp-line); background: var(--white); color: var(--ink); }
 .ex-row .jc-rung.on { background: var(--bp); border-color: var(--bp); color: var(--white); font-weight: 700; }
+/* PAIN-WORDS (row 513 item 2, PAIN_TILES_LR): the side row under Where, and Send under it on Tell coach */
+.pain-side-q { margin-top: 12px; }
+.tc-card .tc-pain-go { margin-top: 10px; width: 100%; min-height: 44px; }
+
+/* LOG-CHECK (row 551 item 2): the Finish check, one sheet over the workout. Off until his pass (LOG_CHECK_ON). */
+.lc-ov { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; }
+.lc-card { width: 100%; max-height: 86vh; overflow: auto; background: var(--card, #fff); color: var(--ink, #111); border-radius: 18px 18px 0 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.lc-h { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.lc-p { font-size: 15px; opacity: .8; margin-bottom: 14px; }
+.lc-ex { font-size: 16px; font-weight: 600; margin: 10px 0 6px; }
+.lc-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.lc-set { width: 52px; font-size: 15px; opacity: .8; }
+.lc-in { width: 96px; font-size: 20px; font-weight: 600; text-align: center; padding: 8px 6px; border: 1px solid rgba(128,128,128,.5); border-radius: 10px; background: transparent; color: inherit; }
+.lc-u { font-size: 15px; opacity: .8; }
+.lc-ok { margin-top: 16px; width: 100%; }

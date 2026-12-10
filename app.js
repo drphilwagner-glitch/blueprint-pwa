@@ -315,7 +315,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261208-finishclose';   // 12-08 — FINISH-CLOSE: a Finish still in the queue paints the day done. Reversing line: '20261208-phone1208'
+  var APP_BUILD = '20261209-logcheck';   // 12-09: LOG-CHECK (A145), the Finish check; the service-worker .catch. Reversing line: '20261208-finishclose'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -1158,6 +1158,34 @@
   // GUARD: held off every phone until his A-id answers (REFUSALS row 27). BP_FLAGS=REGEN_ONETAP_ON=true,REGEN_DONE_PLAIN_ON=true arms it
   // for qa/journeys/f20-moduledone-shot.mjs. Reversing line: REGEN_DONE_PLAIN_ON = false (the old sentence returns).
   var REGEN_DONE_PLAIN_ON = true;   // A68 pass (Phil, Decisions tab 2026-11-06 14:24Z); reversing line: false
+  // PAIN-WORDS (GRADER 12-08 16:59 row 513 item 2, Phase 3 #8): a kid's "left thigh" maps to nothing. Both pain asks become
+  // tiles of his Regions key words (pain_words) then Left · Right · Both: the PAIN card before a workout (its Where tap no
+  // longer sends; the side tap does) and Tell coach's 'New pain or injury' (no free line while a word list is known). Both
+  // send the word the way the skip's note already writes it, "Knee L"; the doors are unchanged. The list is kept on the
+  // phone from the last session read, so Tell coach has it before a workout opens; no list known = today's free line.
+  // A144 pass with two changes (Phil 12-09 05:42): 'Middle' is 'Both' (sends "Knee both"), every word asks its side, Neck too; and a
+  // tile only for a Regions word his Library's T1 tags carry on at least one lift (C12: the word names lifts), the serve's
+  // pain_words, so Shin and Thoracic leave until he tags a lift. A serve without pain_words = no tiles known = today's free line.
+  // KID SCREEN (C49): false until the Phase 3 ship. Reversing line: false.
+  var PAIN_TILES_LR = false;
+  function painAreas() {
+    var a = (SESSION && SESSION.pain_words && SESSION.pain_words.length) ? SESSION.pain_words : null;
+    if (a) { try { localStorage.setItem('bp_pain_words', JSON.stringify(a)); } catch (e) {} return a; }
+    try { a = JSON.parse(localStorage.getItem('bp_pain_words') || 'null'); } catch (e) { a = null; }
+    return (a && a.length) ? a : [];
+  }
+  // Where, then which side: one tile row each; a side tap answers. cls is the chip class of the card it sits on.
+  function painSideTiles(box, cls, area, pick) {
+    var old = box.querySelector('.pain-side-q'); if (old) old.remove();
+    var q = el('div', 'pain-side-q'), r = el('div', 'regen-row pain-sides');
+    q.appendChild(el('div', 'regen-qt', area + ': which side?'));
+    [['Left', ' L'], ['Right', ' R'], ['Both', ' both']].forEach(function (sd) {
+      var c = el('button', cls, sd[0]); c.type = 'button';
+      c.addEventListener('click', function () { [].slice.call(r.children).forEach(function (x) { x.classList.toggle('on', x === c); }); pick(area + sd[1]); });
+      r.appendChild(c);
+    });
+    q.appendChild(r); box.appendChild(q);
+  }
   function regenDoneLine(min) {
     return 'Done \u2713 — ' + min + ' min.' + (REGEN_ONETAP_ON && REGEN_DONE_PLAIN_ON ? '' : ' It counts on tomorrow\u2019s REGEN card.');
   }
@@ -1254,7 +1282,7 @@
       regenRemember(d, { logged: true, skipped: true, score: {}, stage: stage, max: (st && st.max) || REGEN_MAX_DEFAULT[stage] || 10, trend: '', pair: null });
       wrap.remove();
     }
-    var whereBox = null, areas = (SESSION && SESSION.pain_areas && SESSION.pain_areas.length) ? SESSION.pain_areas : [];
+    var whereBox = null, areas = PAIN_TILES_LR ? painAreas() : (SESSION && SESSION.pain_areas && SESSION.pain_areas.length) ? SESSION.pain_areas : [];
     for (var n = 0; n <= 10; n++) (function (v) {
       var b = el('button', 'regen-chip one', String(v)); b.type = 'button';
       b.addEventListener('click', function () {
@@ -1264,7 +1292,11 @@
         whereBox = el('div', 'regen-where');
         whereBox.appendChild(el('div', 'regen-qt', 'Where?'));
         var w = el('div', 'regen-row');
-        areas.forEach(function (nm) { var c = el('button', 'regen-chip one', nm); c.type = 'button'; c.addEventListener('click', function () { done(v, nm); }); w.appendChild(c); });
+        areas.forEach(function (nm) { var c = el('button', 'regen-chip one', nm); c.type = 'button'; c.addEventListener('click', function () {
+          if (!PAIN_TILES_LR) { done(v, nm); return; }
+          [].slice.call(w.children).forEach(function (x) { x.classList.toggle('on', x === c); });
+          painSideTiles(whereBox, 'regen-chip one', nm, function (word) { done(v, word); });
+        }); w.appendChild(c); });
         whereBox.appendChild(w); s.appendChild(whereBox);
       });
       row.appendChild(b);
@@ -2754,6 +2786,61 @@
     next();
   }
 
+  // LOG-CHECK (GRADER 12-09 16:22 row 551 item 2; Phil 16:18: 'make sure logging errors don't happen in future before athlete saves workout').
+  // Two typed slips in three days each moved a level: Mason's Weighted Neutral Grip Pullup set 5 saved at 115 beside 35 and 40 (12-05), Taylor's Seated
+  // External Rotation at 15 beside 2.5 (12-07). The load box opens at the card's number, its +/- move one step, and it takes any typed number.
+  // At Finish, before the day is sent as done: a lift whose heaviest logged set is more than log_check_ratio times its lightest, among sets at the same
+  // card target (warm-ups have their own), is shown with its sets; she fixes a number or says they are right. A fixed number is a new line for that
+  // set (C43), sent the way an edited set already is. The ratio is his Thresholds cell, served as SESSION.log_check_ratio; no cell = no ask.
+  // Only sets checked off in this open of the workout are read. KID SCREEN (C49): passed as A145.
+  var LOG_CHECK_ON = true;   // A145 pass (Phil 12-09 17:29, at a ratio of 2; GRADER 17:31 row 556). Reversing line: false
+  var LC_SETS = {};
+  function logCheckNote(exName, t, state, row, fix) { LC_SETS[exName + '|' + t.set_no] = { ex: exName, set: t.set_no, tgt: String(t.target_load == null ? '' : t.target_load), state: state, row: row, fix: fix }; }
+  function logCheckOdd() {
+    var R = Number(SESSION && SESSION.log_check_ratio), g = {}, order = [];
+    if (!(R > 1)) return [];
+    Object.keys(LC_SETS).forEach(function (k) { var e = LC_SETS[k];
+      if (!e.row.classList.contains('done') || !document.body.contains(e.row) || !(Number(e.state.load) > 0)) return;
+      var gk = e.ex + '|' + e.tgt; if (!g[gk]) { g[gk] = []; order.push(gk); } g[gk].push(e); });
+    return order.map(function (k) { return g[k].sort(function (a, b) { return Number(a.set) - Number(b.set); }); }).filter(function (v) {
+      var ls = v.map(function (e) { return Number(e.state.load); });
+      return v.length > 1 && Math.max.apply(null, ls) > R * Math.min.apply(null, ls); });
+  }
+  function logCheckScreen(odd, done) {
+    var ov = el('div', 'lc-ov'), card = el('div', 'lc-card'), ins = [];
+    card.appendChild(el('div', 'lc-h', 'Check these weights'));
+    card.appendChild(el('div', 'lc-p', 'One of these is very different from the others. Fix it if it is a typo.'));
+    odd.forEach(function (v) {
+      card.appendChild(el('div', 'lc-ex', v[0].ex));
+      v.forEach(function (e, i) {
+        var r = el('div', 'lc-row'), inp = document.createElement('input');
+        r.appendChild(el('span', 'lc-set', 'Set ' + (i + 1)));
+        inp.className = 'lc-in'; inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off'; inp.value = String(e.state.load);
+        inp.setAttribute('aria-label', v[0].ex + ' set ' + (i + 1) + ' weight');
+        // a tap to type REPLACES the number (the load box's own takeover, stepper()): a digit inserted beside 115 would save 11405
+        var fresh = false, arm = function () { fresh = true; try { inp.select(); } catch (x) {} };
+        inp.addEventListener('focus', arm); inp.addEventListener('click', arm); inp.addEventListener('blur', function () { fresh = false; });
+        inp.addEventListener('beforeinput', function (ev) {
+          if (!fresh) return;
+          if (!ev || typeof ev.inputType !== 'string' || ev.inputType.indexOf('insert') !== 0) { fresh = false; return; }
+          if (ev.data == null) return;
+          fresh = false; ev.preventDefault(); inp.value = ev.data; inp.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        r.appendChild(inp); r.appendChild(el('span', 'lc-u', 'lb × ' + e.state.reps));
+        card.appendChild(r); ins.push({ e: e, inp: inp });
+      });
+    });
+    var ok = el('button', 'finish lc-ok', 'These are right'); ok.type = 'button';
+    var sync = function () { var ch = ins.some(function (q) { return Number(q.inp.value) !== Number(q.e.state.load); }); ok.textContent = ch ? 'Save and finish' : 'These are right'; };
+    ins.forEach(function (q) { q.inp.addEventListener('input', sync); });
+    ok.addEventListener('click', function () {
+      ins.forEach(function (q) { var n = Math.round(Number(String(q.inp.value).replace(/[^0-9.]/g, '')) * 10) / 10;
+        if (n > 0 && n !== Number(q.e.state.load)) { try { q.e.fix(n); } catch (x) {} } });
+      try { ov.remove(); } catch (x) {}
+      done();
+    });
+    card.appendChild(ok); ov.appendChild(card); document.body.appendChild(ov);
+  }
   function mkLog(slot, exName, t, state, variant) {   // exName may be a swapped-in alternate; variant = the SERVED variant (blank for swaps — D-P3 stamp)
     // A hold that finishes AFTER the athlete has left the workout used to crash here with
     // "null is not an object (evaluating 'SESSION.session_id')", and the throw took the whole log
@@ -4945,6 +5032,7 @@
       if (jr) log.variant_name = jr.picked;   // P3-LOGTRUTH 3A: the rung reached is the variant
       lastLogId = log.log_id;
       lastSig = sig;
+      if (LOG_CHECK_ON && !isDur) logCheckNote(cur.exercise, t, state, row, function (n) { state.load = n; try { if (wStep && wStep._draw) wStep._draw(); } catch (eLc) {} commit(); });   // LOG-CHECK
       COMMIT_SIG[sigK] = sig; saveCommitSig();   // R381: outlives this render
       LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, t.set_no)] = true;
       // R904: the FRESH payload's flag wins over the render-time `cur` (a swapped alternate has no fresh
@@ -5765,6 +5853,7 @@
     if (isDoneSession(s)) return renderDone(s);
     clearTimerBar(s && (s.session_id || s.date));   // same session re-rendering keeps its live timer
     SESSION = s;
+    if (PAIN_TILES_LR) painAreas();   // PAIN-WORDS: keep his Regions words for a Tell coach opened before any workout
     ROW_REG = {}; LEG_REG = {}; SHOWN_NOTE = {};   // fresh registries per session render
     renderNav('wo');
     // PREFETCH the swap search library (and warm the backend) the instant a workout opens, so tapping
@@ -6028,10 +6117,13 @@
     });
     serveLoggedSwaps();    // SWAP-SAVE: a lift whose logged sets are a swapped variant's opens on that card again
     serveDefaultAlts(s);   // F24: a lift with the athlete's default alternate opens already on it
+    LC_SETS = {};   // LOG-CHECK: a fresh render reads only its own checks
     var finish = el('button', 'finish', 'Finish workout');
     finish.addEventListener('click', function () {
       var total = document.querySelectorAll('.ex-row').length, n = document.querySelectorAll('.ex-row.done').length;
-      if (n < total && !window.confirm((total - n) + ' of ' + total + ' sets aren’t checked off yet. Finish anyway?')) return;
+      if (!finish._lcAsked && n < total && !window.confirm((total - n) + ' of ' + total + ' sets aren’t checked off yet. Finish anyway?')) return;
+      if (LOG_CHECK_ON && !finish._lcAsked) { finish._lcAsked = true; var lcOdd = logCheckOdd();   // LOG-CHECK: asked once, before the day is sent as done
+        if (lcOdd.length) { logCheckScreen(lcOdd, function () { finish.click(); }); return; } }
       drain();   // flush the queue so the summary sees this session's sets
       // Phil, after a full session: "i logged the workout, but complex 1 timer still going so that
       // should end if workout is ended". A rest timer counting down for a workout that is over is
@@ -6974,7 +7066,31 @@
       row.appendChild(inp); row.appendChild(go); c.insertBefore(row, st);
     };
 
-    lineCard(card('🚑 New pain or injury', 'Where does it hurt?'), 'tc-pain', 'e.g. left knee', 'injury');
+    var tcAreas = PAIN_TILES_LR ? painAreas() : [];
+    if (!tcAreas.length) lineCard(card('🚑 New pain or injury', 'Where does it hurt?'), 'tc-pain', 'e.g. left knee', 'injury');
+    else {   // PAIN-WORDS: his Regions words, then the side; Send lights once both are picked
+      var pc = card('🚑 New pain or injury', 'Where does it hurt?'), pword = null;
+      var prow = el('div', 'regen-row tc-pain-areas'); pc.appendChild(prow);
+      var pgo = el('button', 'move-go tc-pain-go', 'Send'); pgo.type = 'button'; pgo.disabled = true;
+      var pst = status(pc);
+      tcAreas.forEach(function (nm) {
+        var c = el('button', 'regen-chip', nm); c.type = 'button';
+        c.addEventListener('click', function () {
+          [].slice.call(prow.children).forEach(function (x) { x.classList.toggle('on', x === c); });
+          pword = null; pgo.disabled = true; pst.textContent = '';
+          painSideTiles(pc, 'regen-chip', nm, function (word) { pword = word; pgo.disabled = false; pc.appendChild(pgo); pc.appendChild(pst); });
+        });
+        prow.appendChild(c);
+      });
+      pgo.addEventListener('click', function () {
+        if (!pword) return;
+        send('injury', pword, pst, function () {
+          pword = null; pgo.disabled = true;
+          var sq = pc.querySelector('.pain-side-q'); if (sq) sq.remove();
+          [].slice.call(prow.children).forEach(function (x) { x.classList.remove('on'); });
+        });
+      });
+    }
 
     // FEWER DAYS: a tap on a number asks once, on the screen, in the words the Profile confirm carried; the
     // rebuild is the same judged POST, and a refused rebuild changes nothing and says so.

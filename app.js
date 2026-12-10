@@ -17,6 +17,15 @@
   var API_SLOW_MS = 8000, _rawFetch = window.fetch;
   var TAP_SLOW_ON = true;   // KPI4-TAPS: a wait she stood in front of over the 1 s line writes a `tap_slow` row (see below)
   var TAP_SLOW_MS = 1000;
+  // PHONE-TRACK2 (GRADER 12-10 13:36 row 577, FIX-LIST 12-10 04:5x): A CALL SENT BEHIND A SCREEN ALREADY PAINTED IS NOT A TAP SHE WAITED ON.
+  // The Finish screen paints at the tap from the phone's own sets (R635) and its `summary` read fills it in when it lands, yet that read
+  // carried no tag, so every summary over 1 s wrote a `tap_slow` (or `api_slow`) row KPI 4 counted as a wait (Linnea 12-09 15:56, 58.2 s).
+  // BEHIND_CALL names such a call by action and session id while it is in flight (the PAINTED_SESSION shape: nothing new goes to the
+  // server); the timing wrapper below gives its row bg=painted (the summary) or bg=moved (a day move the calendar already shows,
+  // DAY_MOVE_INSTANT). A summary that lands late still writes its own `completion_slow` row. No pixel moves.
+  // Off until his word. Reversing line: false
+  var FINISH_SUMMARY_BEHIND = true;
+  var BEHIND_CALL = {};
   // TIME THE APP SPENT IN THE BACKGROUND IS NOT TIME A KID WAITED (21:08 slot 2026-09-30, under Phil's
   // 2026-09-18 item 2 ruling — the same law `bg=` already serves: "a call the phone made behind the
   // athlete's back... the row keeps the wall time but says 'background — no wait felt'").
@@ -162,6 +171,7 @@
           // workout_card); Linnea's 12-09 15:12 `session round trip 193.1s` was such a read under a board painted in 13 ms. Her
           // wait for the board is the open clock's, so the row carries bg=painted. Reversing line: delete this line.
           if (!bg9 && !_fj && (action === 'regen_status' || (action === 'session' && PAINTED_SESSION[new URL(url, location.href).searchParams.get('session_id') || '']))) bg9 = 'painted';
+          if (!bg9 && !_fj && (action === 'summary' || action === 'move') && BEHIND_CALL[action + '|' + (new URL(url, location.href).searchParams.get('session_id') || '')]) bg9 = (action === 'move') ? 'moved' : 'painted';   // PHONE-TRACK2: see BEHIND_CALL
           var ms = Date.now() - t09;
           // How much of this call ran while the app was in the background. Clamped to the call's own
           // length: a listener that missed an event must never make a call look longer-hidden than it was.
@@ -329,7 +339,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261210-buzzer';   // 12-10: C48_BLOCK_END on (A147 PASS), the count card at every end of a timed work block. Reversing line: '20261210-tapslow'
+  var APP_BUILD = '20261210-daymove';   // 12-10: DAY_MOVE_INSTANT, CAL_NOTE_BOTTOM, FINISH_SUMMARY_BEHIND on (A148, A149 PASS 14:38, row 582). Reversing line: '20261210-buzzer'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -629,6 +639,53 @@
             function (e) { delete MOVE_INFLIGHT[key]; throw e; });
     MOVE_INFLIGHT[key] = p;
     return p;
+  }
+  // DAY-MOVE-WAIT (FIX-LIST 12-10 04:5x line 1; GRADER 12-10 13:36 row 577): THE CALENDAR SHOWS THE DAY MOVED AT THE TAP AND THE SEND GOES
+  // BEHIND HER, LIKE A SET. The move panel held "Moving to ..." until the server answered: 12.0 s for Mason (16:02 12-09), 11.2 s for
+  // Phil (18:06 12-09). With the switch on: the pick repaints the calendar at once with the workout on its new day (MOVE_PENDING is
+  // laid over whatever week the calendar draws, cached or fresh, until the server answers); sendMove goes out behind it, one send per
+  // workout at a time (a second pick while the first is in flight shows at once and is sent when the first answers); on the server's
+  // yes the cached week takes the date and the calendar re-reads the week (loadHome's own read: the proof); on its no, or no answer,
+  // the day goes back where the server has it and a line under the workout says so in plain words until she taps OK (a chip says it
+  // too if she has left the calendar). The move's timing row reads bg=moved (BEHIND_CALL), never a tap she waited on.
+  // The switch icon is the only way with this on: hold-and-drag is not attached (Phil 12-10 07:58, row 568: "DRAG IS OUT").
+  // A kid screen: off every phone until his pass on the 390px shots (C49; qa/for-phil/PHONE-TRACK2.md). Reversing line: false
+  var DAY_MOVE_INSTANT = true;
+  var MOVE_PENDING = {};   // session id -> { from: the day the server has it on, to: the day she picked, sent: the day in flight, name }
+  var MOVE_BACK = {};      // session id -> the line that says a move did not land
+  function moveOverlay(sessions) {
+    return (sessions || []).map(function (s) {
+      var pm = MOVE_PENDING[String(s.session_id)];
+      if (!pm || String(s.date) === pm.to) return s;
+      return Object.assign({}, s, { date: pm.to }, (s.status === 'missed' && pm.to >= todayISO()) ? { status: 'planned' } : {});
+    });
+  }
+  function moveRepaint() { if (HOME_SCREEN && isCurrent(HOME_SCREEN)) loadHome(); }
+  function moveInstant(s, iso) {
+    var sid = String(s.session_id), pm = MOVE_PENDING[sid];
+    delete MOVE_BACK[sid];
+    if (pm) pm.to = String(iso);
+    else if (String(iso) !== String(s.date)) MOVE_PENDING[sid] = { from: String(s.date), to: String(iso), sent: '', name: s.name || s.theme || 'workout' };
+    moveRepaint();
+    movePump(sid);
+  }
+  function movePump(sid) {
+    var pm = MOVE_PENDING[sid];
+    if (!pm || pm.sent) return;
+    if (pm.to === pm.from) { delete MOVE_PENDING[sid]; return; }   // picked back onto the day the server has: nothing to send
+    pm.sent = pm.to; BEHIND_CALL['move|' + sid] = 1;
+    sendMove(sid, pm.sent).then(function (res) { return res; }, function () { return { ok: false, error: 'offline' }; }).then(function (res) {
+      delete BEHIND_CALL['move|' + sid];
+      var sent = pm.sent; pm.sent = '';
+      if (res && res.ok) { pm.from = sent; patchWeekCacheDate(sid, sent); }
+      if (pm.to !== sent) { movePump(sid); if (MOVE_PENDING[sid]) return; }   // she picked again while this one was in flight: that day goes now
+      delete MOVE_PENDING[sid];
+      if (!(res && res.ok)) {
+        MOVE_BACK[sid] = 'Not moved. \u201c' + pm.name + '\u201d is back on ' + dowLabel(pm.from) + '. ' + moveErrText(res);
+        if (!(HOME_SCREEN && isCurrent(HOME_SCREEN))) toast(MOVE_BACK[sid]);
+      }
+      moveRepaint();
+    });
   }
   // The server's copy of a session the move just re-dated, into the cache the open paints from (R1490: never the pre-move copy).
   // A background call (bg=prefetch, 0 tries), the prefetch's own in-flight guard; a tap already opening it keeps its own fetch.
@@ -6202,6 +6259,7 @@
       // cold-build seconds and FOREVER on a failed fetch (the R631 stall class on the exit door).
       var sumScreen = newScreen();
       renderSummary(n, null);
+      if (FINISH_SUMMARY_BEHIND && finSid) BEHIND_CALL['summary|' + finSid] = 1;   // PHONE-TRACK2: the screen is up; the read below is behind her
       var url = cfg.WEBAPP_URL + '?action=summary&athlete=' + encodeURIComponent(athlete) +
         '&session_id=' + encodeURIComponent(finSid) + '&token=' + encodeURIComponent(token);
       // R798(b) — completion_slow (Phil 2026-08-31: "add completion_slow and route it to the
@@ -6235,6 +6293,7 @@
       }, COMPLETION_WATCHDOG_MS);
       setTimeout(function () {
         fetchJson(url).then(function (d) {
+          delete BEHIND_CALL['summary|' + finSid];
           sumSettled = true;
           var sumMs = Date.now() - sumT0;
           if (sumMs > COMPLETION_SLOW_MS && !sumReported) {
@@ -6632,6 +6691,7 @@
     // status wins once it answers, and a stale_complete drops the queue entry (so the tile reads open again). Reversing line: delete this.
     if (FINISH_CLOSE_DRAIN) { var pendSids = {}; pendingCompletes().forEach(function (x) { pendSids[x.sid] = 1; });
       sessions = (sessions || []).map(function (s) { return (pendSids[s.session_id] && s.status !== 'done' && !s.held) ? Object.assign({}, s, { status: 'done' }) : s; }); }
+    if (DAY_MOVE_INSTANT) sessions = moveOverlay(sessions);   // DAY-MOVE-WAIT: a move still behind her is already on its new day
     (sessions || []).forEach(function (s) {
       if (s.held || s.status === 'held') held.push(s);
       else if (s.next_round && s.open_round && s.status !== 'done') nextOpen.push(s);   // rolling-law unlock: tappable, next-round section
@@ -6720,7 +6780,7 @@
       // R376: no "resume" wording (Phil 2026-08-19: "you don't need resume — just put started");
       // the one-card-on-today placement itself (F2) is unchanged.
       if (s.open_round && s.status !== 'done' && !F54_NO_MOVE) {
-        attachDrag(t, s);   // move/swap: the athlete's right
+        if (!DAY_MOVE_INSTANT) attachDrag(t, s);   // move/swap: the athlete's right (DAY-MOVE-WAIT: the switch icon is the only way, row 568)
         // ⇄ TAP BUTTON RESTORED (Phil 2026-08-21, ruling (a)). It was deleted on 2026-08-12 inside a
         // CHECKPOINT auto-snapshot (8317a03) when the calendar rewrite made hold-drag the move
         // gesture — but the original code kept it deliberately ("the ⇄ button stays for tap users"),
@@ -6736,6 +6796,13 @@
         mv.addEventListener('click', function (ev) { ev.stopPropagation(); toggleMove(wrap, s); });
         line.appendChild(mv);
         wrap.appendChild(line);          // the panel appends to `wrap`, BELOW this line, full width
+        if (DAY_MOVE_INSTANT && MOVE_BACK[String(s.session_id)]) {   // DAY-MOVE-WAIT: the move did not land; the day is back and says so
+          var backP = el('div', 'move-panel move-back');
+          backP.appendChild(el('div', 'move-h err', MOVE_BACK[String(s.session_id)]));
+          var backOk = el('button', 'move-opt', 'OK'); backOk.type = 'button';
+          backOk.addEventListener('click', (function (sid9, p9) { return function () { delete MOVE_BACK[sid9]; p9.remove(); }; })(String(s.session_id), backP));
+          backP.appendChild(backOk); wrap.appendChild(backP);
+        }
         row._slot.appendChild(wrap);
       } else {
         row._slot.appendChild(t);
@@ -6751,7 +6818,7 @@
     // picker's own ceiling, WEEK_WIN_END) and both ways to move one. It sits in the sticky header, so the anchor never
     // scrolls it off. Only while an open workout exists. On since his A114 pass (11-21; held off every phone until then);
     // BP_FLAGS=D316_INFO_ON=true arms it for qa/journeys/d316-anyday-shot.mjs. Reversing line: D316_INFO_ON = false.
-    if (D316_INFO_ON && open.length) {
+    if (D316_INFO_ON && !CAL_NOTE_BOTTOM && open.length) {
       var anyI = el('button', 'p-info cal-info', '\u24D8'); anyI.type = 'button'; anyI.title = 'Any workout, any day';
       anyI.setAttribute('aria-label', 'How picking and moving a workout works');
       var anyL = el('div', 'cal-anyday', 'Any workout, any day' +
@@ -6831,6 +6898,26 @@
       menu.appendChild(go);
     }
     app.appendChild(menu);
+    // ANYDAY-NOTE (GRADER 12-10 07:58 row 568 item 2; Phil: the i at the top "is found only by scrolling past hundreds of workouts"):
+    // the explanation sits at the BOTTOM of the calendar, always on show: a strip fixed just above the bottom nav for as long as the
+    // calendar is the screen (it lives in #app, so any other screen clears it), with a spacer of its own height after the last workout
+    // so nothing is left under it. Line 1 is his sentence, verbatim. Line 2 is the one plain line on rounds he ordered. The i and its
+    // lesson at the top are not drawn while this is on. Styled here, not in styles.css, so the switch holds every pixel of it.
+    // Canon C41 and C51 read beside these words: qa/for-phil/PHONE-TRACK2.md. A kid screen: off every phone until his pass (C49).
+    // Reversing line: CAL_NOTE_BOTTOM = false.
+    if (CAL_NOTE_BOTTOM) {
+      var rNote = el('div', 'cal-round-note'), rPad = el('div', 'cal-round-pad');
+      rNote.setAttribute('role', 'note');
+      rNote.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:39;background:var(--white);color:var(--ink);border-top:1px solid var(--line);' +
+        'padding:8px 14px;font-size:var(--fs-12);line-height:1.35;';
+      if (!F54_NO_MOVE) rNote.appendChild(el('div', 'crn-move', 'You can move the days to any days you want, as long as you get these in 7 days, and then the new round starts.'));
+      var rLine = el('div', 'crn-round', 'A round is up to 7 days. It ends early when every day in it is logged. After 7 days a new one starts, whatever was logged.');
+      rLine.style.cssText = 'margin-top:4px;color:var(--muted);';
+      rNote.appendChild(rLine);
+      app.appendChild(rPad); app.appendChild(rNote);
+      var rSeat = function () { try { rNote.style.bottom = ((NAV && NAV.offsetHeight) || 0) + 'px'; rPad.style.height = rNote.offsetHeight + 'px'; } catch (eRn) {} };
+      rSeat(); requestAnimationFrame(rSeat);
+    }
     // ANCHOR (the ruling's clause): open at the current week, today visible at top, history
     // reachable by scrolling back above. requestAnimationFrame so layout exists before the scroll.
     // HARDENED (Phil 2026-08-14, an athlete opening at 7/27): when every dated row is history — no today
@@ -6839,6 +6926,7 @@
     var anchorEl = todayRow || (menu.childNodes.length ? menu : grid.lastElementChild);
     if (anchorEl) requestAnimationFrame(function () { try { anchorEl.scrollIntoView({ block: 'start' }); } catch (e) {} });
   }
+  var CAL_NOTE_BOTTOM = true;   // ANYDAY-NOTE (row 568 item 2): the any-day note and the round line at the calendar's bottom, the i at the top gone. Off until his pass (C49). Reversing line: false
   var D316_INFO_ON = true;   // his A114 pass, 2026-11-21 (D316-SHIP, GRADER 12-08 04:48 row 479 item 7); reversing line: false
   // F54 (Phil 2026-11-14, verbatim: "Kill the Move-a-workout panel. Dates are placeholders (rule 10-09)."): an open
   // workout loses its ⇄ and the date panel it opens, and the hold-drag that moved it the same way. A kid taps any open
@@ -6937,11 +7025,12 @@
   // you can move it forward") — "tomorrow" relative to its own past date is still in the past. One
   // still ahead of you is pushed back from where it sits.
   function toggleMove(wrap, s) {
-    var open = wrap.querySelector('.move-panel');
+    var open = wrap.querySelector('.move-panel:not(.move-back)');
     if (open) { open.remove(); return; }
     var p = el('div', 'move-panel');
     p.appendChild(el('div', 'move-h', 'Move \u201c' + (s.name || s.theme || 'workout') + '\u201d to'));
     function go(iso) {
+      if (DAY_MOVE_INSTANT) { p.remove(); moveInstant(s, iso); return; }   // DAY-MOVE-WAIT: shown at the tap, sent behind her
       p.innerHTML = ''; p.appendChild(el('div', 'move-h', 'Moving to ' + dowLabel(iso) + '\u2026'));
       // Reload only once the server has ANSWERED. The old code reloaded after a fixed 1300ms, which
       // is often shorter than an Apps Script cold start \u2014 so the calendar re-read the cache before

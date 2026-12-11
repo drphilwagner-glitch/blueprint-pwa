@@ -339,7 +339,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261210-rounddays';   // 12-10: the calendar note's number of days read from his round_expiry_days cell (row 582 item 2). Reversing line: '20261210-daymove'
+  var APP_BUILD = '20261210-cleanout';   // 12-10: the phone clean-out (row 584 item 3): old screens no phone reaches are deleted; no pixel moves. Reversing line: '20261210-rounddays'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -660,7 +660,7 @@
     return (sessions || []).map(function (s) {
       var pm = MOVE_PENDING[String(s.session_id)];
       if (!pm || String(s.date) === pm.to) return s;
-      return Object.assign({}, s, { date: pm.to }, (s.status === 'missed' && pm.to >= todayISO()) ? { status: 'planned' } : {});
+      return Object.assign({}, s, { date: pm.to });
     });
   }
   function moveRepaint() { if (HOME_SCREEN && isCurrent(HOME_SCREEN)) loadHome(); }
@@ -1173,46 +1173,6 @@
   // is released at the HEAD of the answer, before the card is asked for. Reversing line: this variable
   // and the one `if` in `regenCardMaybe`.
   var REGEN_RIDE_PENDING = 0;
-  // ══ REGEN v1.1 (Phil's BUILD ORDER 2026-09-13, amended 2026-09-15 04:5x — R1071; the copy below is his, verbatim). ══
-  // RECORD-AND-SHOW ONLY: nothing here touches the served workout. CHANGED 09-15 (amends R1000): Skip is REMOVED — the card is
-  // answered before Start; Start enables only when every question present has a tap; Tell Coach stays reachable (the nav sits
-  // above the overlay, z-index 40 over 30); the card is inside the workout-open number (R996: a card that pushes an open past
-  // 8 s reports itself on the slow-open line). §1 STAGES come from the server (regen_status.stage/questions/unlock): stage 1 =
-  // sleep + fuel + tissue (max 8); stage 2 adds the consistency toggle (9); stage 3 adds reset (10). The unlock line prints once,
-  // at the first card of a new stage. §5 THE STRIP: three text lines above the workout — "REGEN total/max trend", the pairing
-  // line, the Coach note (dismissible; back next session if still non-blank) — tap → profile history.
-  var REGEN_MAX_DEFAULT = { 1: 8, 2: 9, 3: 10 };
-  function regenStripLine1(st) {
-    if (!st || !st.logged) return '';
-    if (st.skipped) return 'REGEN —';
-    var s = st.score || {}, mx = st.max || (s.max) || REGEN_MAX_DEFAULT[st.stage || 3] || 10;
-    return 'REGEN ' + s.total + '/' + mx + (st.trend ? ' ' + st.trend : '');
-  }
-  // Phil 06:0x change 2: the pre-workout strip is ONE line — "REGEN {total}/{max} {trend}", nothing else above the workout; the
-  // pairing line waits for the completion screen (change 3); the Coach note is gone (change 4: nothing AI-written reaches a kid).
-  function regenStrip(d) {
-    if (REGEN_ONETAP_ON) return;   // F20: the strip reads a score the one tap no longer asks for
-    var st = regenKnown(d); if (!st || !st.logged) return;
-    var old = app.querySelector('.regen-strip'); if (old) old.remove();
-    var strip = el('div', 'regen-strip');
-    var l1 = el('button', 'regen-l1', regenStripLine1(st)); l1.type = 'button';
-    l1.addEventListener('click', function () { loadProfile(); });   // tap → profile history
-    strip.appendChild(l1);
-    var hdr = app.querySelector('.wo-head, .head, h2'); if (hdr && hdr.parentNode === app) app.insertBefore(strip, hdr.nextSibling); else app.insertBefore(strip, app.firstChild);
-  }
-  // after Start: the server scores the row and computes trend + pairing on the second pass — read them back into the strip
-  function regenRefresh(d, tries) {
-    fetchJson(readUrl() + '?action=regen_status&athlete=' + encodeURIComponent(athlete) + '&date=' + encodeURIComponent(d) + '&token=' + encodeURIComponent(token))
-      .then(function (st) {
-        if (!(st && st.ok && st.logged)) { if (tries > 0) setTimeout(function () { regenRefresh(d, tries - 1); }, 3500); return; }
-        var sc = st.score || {};
-        regenRemember(d, { logged: true, skipped: !!st.skipped, score: sc, stage: sc.stage || st.stage, max: sc.max || st.max, trend: sc.trend || '',
-                           server: true,   // R1361: THE WRITER SAYS SO — this row came back from the server, so the next open has nothing to read back
-                           pair: sc.pair_text ? { area: sc.pair_area, item: sc.pair_item, mode: sc.pair_mode, text: sc.pair_text } : null });
-        if (SESSION && regenToday() === d) regenStrip(d);   // item 16: the strip is today's row, whatever board is open
-        if (!sc.pair_text && tries > 0) setTimeout(function () { regenRefresh(d, tries - 1); }, 3500);   // the second pass may land a beat later
-      }).catch(function () { if (tries > 0) setTimeout(function () { regenRefresh(d, tries - 1); }, 3500); });
-  }
   function regenQueue(d, taps, skipped) {
     var sid = SESSION && SESSION.session_id;
     var row = { log_id: uuid(), session_id: sid || '', complex_name: '', exercise: '', set_no: '', side: '', target_load: '', target_reps: '',
@@ -1225,13 +1185,6 @@
   // opens it. Skip stays (R1304, his own line) and logs a skip. THE ROW IS A SKIP THAT CARRIES A NUMBER: sleep, fuel,
   // tissue and reset were not asked, so they are blank and never zeros, and an engine that cannot read `pain` still
   // writes a lawful skip. His 09-08 hurt rule stands: the number tells him and moves no level.
-  // GUARD: held off every phone until his A-id answers (REFUSALS row 27). BP_FLAGS=REGEN_ONETAP_ON=true arms it for
-  // qa/journeys/f20-onetap-shot.mjs. Reversing line: REGEN_ONETAP_ON = false (the full card and the strip return).
-  var REGEN_ONETAP_ON = true;   // A65 pass (Phil, Decisions tab 2026-11-05 14:06Z); reversing line: false
-  // F20 — the one-tap card has no TISSUE question, so 'It counts on tomorrow's REGEN card' would promise a credit nothing shows.
-  // GUARD: held off every phone until his A-id answers (REFUSALS row 27). BP_FLAGS=REGEN_ONETAP_ON=true,REGEN_DONE_PLAIN_ON=true arms it
-  // for qa/journeys/f20-moduledone-shot.mjs. Reversing line: REGEN_DONE_PLAIN_ON = false (the old sentence returns).
-  var REGEN_DONE_PLAIN_ON = true;   // A68 pass (Phil, Decisions tab 2026-11-06 14:24Z); reversing line: false
   // PAIN-WORDS (GRADER 12-08 16:59 row 513 item 2, Phase 3 #8): a kid's "left thigh" maps to nothing. Both pain asks become
   // tiles of his Regions key words (pain_words) then Left · Right · Both: the PAIN card before a workout (its Where tap no
   // longer sends; the side tap does) and Tell coach's 'New pain or injury' (no free line while a word list is known). Both
@@ -1259,9 +1212,6 @@
       r.appendChild(c);
     });
     q.appendChild(r); box.appendChild(q);
-  }
-  function regenDoneLine(min) {
-    return 'Done \u2713 — ' + min + ' min.' + (REGEN_ONETAP_ON && REGEN_DONE_PLAIN_ON ? '' : ' It counts on tomorrow\u2019s REGEN card.');
   }
   // ══ F22 (Phil 2026-11-07, his F1 of ORDER 11-07): "Nutrition replaces the Regen opener card. No skip." The daily log at
   // workout open, about yesterday: Water (bottles), Protein (fists), Fruit & veg (fists). "Steppers start blank; Next locked
@@ -1353,7 +1303,7 @@
     function done(pain, where) {
       if (pain == null) regenQueue(d, null, true);
       else { var t = { skipped: true, pain: pain, where: where || '' }; if (nutri) { t.water = nutri.water; t.protein = nutri.protein; t.plants = nutri.plants; } regenQueue(d, t, false); }
-      regenRemember(d, { logged: true, skipped: true, score: {}, stage: stage, max: (st && st.max) || REGEN_MAX_DEFAULT[stage] || 10, trend: '', pair: null });
+      regenRemember(d, { logged: true, skipped: true, score: {}, stage: stage, max: (st && st.max) || '', trend: '', pair: null });
       wrap.remove();
     }
     var whereBox = null, areas = PAIN_TILES_LR ? painAreas() : (SESSION && SESSION.pain_areas && SESSION.pain_areas.length) ? SESSION.pain_areas : [];
@@ -1384,153 +1334,10 @@
     wrap.appendChild(card);
     return wrap;
   }
-  // the card — his copy verbatim for the questions present; per-athlete numbers from the server's targets (the BW cell, live)
+  // the card: once a week the nutrition card (A110), which hands on to the pain tap; every other open the pain tap alone (A65)
   function regenCard(d, st) {
     if (NUTRITION_CARD_ON && nutriDue(d)) return nutritionCard(d, st);
-    if (REGEN_ONETAP_ON) return regenOneTapCard(d, st);
-    var targets = st && st.targets, q9 = (st && st.questions) || { sleep: true, fuel: true, tissue: true, same: true, reset: true }, stage = (st && st.stage) || 1;
-    var wrap = el('div', 'regen-wrap');
-    var card = el('div', 'regen-card');
-    if (st && st.unlock) card.appendChild(el('div', 'regen-unlock', st.unlock));   // §1: one line, once, at the first card of the new stage
-    card.appendChild(el('div', 'regen-title', 'REGEN — last night + yesterday'));
-    card.appendChild(el('div', 'regen-sub', 'Coach sees this.'));
-    // Phil 2026-09-12 09:47 — the card ACCEPTED WITH five changes (each verbatim below): 1 sleep chips in hours; 2 the toggle's
-    // copy + more space above it; 3 the plants chip names fruit + veg; 4 tissue is SESSIONS (chips 1 · 2, points = sessions,
-    // max 2, any region); 5 the reset copy names the practices, cold plunge included.
-    // 09-15 (v1.1 §0 "Start enables only when every question present on the card has a tap"): each question carries an explicit
-    // "no" answer — fuel "None", tissue "0", the toggle and reset "No" — so an answer is always a tap, never an absence.
-    var taps = { prot: false, hyd: false, plant: false, sleep_h: null, same: null, tissue_sessions: null, downreg: null, fuel_none: false }, tapCount = 0;
-    var start = el('button', 'regen-start', 'Start workout'); start.type = 'button'; start.disabled = true;
-    function answered() {
-      if (q9.sleep && taps.sleep_h == null) return false;
-      if (q9.fuel && !(taps.prot || taps.hyd || taps.plant || taps.fuel_none)) return false;
-      if (q9.tissue && taps.tissue_sessions == null) return false;
-      if (q9.same && taps.same == null) return false;
-      if (q9.reset && taps.downreg == null) return false;
-      return true;
-    }
-    function arm() { start.disabled = !answered(); start.classList.toggle('ready', answered()); }
-    function chip(label, on, cls) { var b = el('button', 'regen-chip' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.addEventListener('click', function () { var was = b.classList.contains('on'); on(!was, b); b.classList.toggle('on', !was); tapCount++; arm(); }); return b; }
-    function one(row, chips, b) { chips.forEach(function (x) { if (x !== b) x.classList.remove('on'); }); }
-    var ICON = { SLEEP: '🌙', FUEL: '🥗', TISSUE: '🧘', RESET: '🫧' };   // change 1: one icon each
-    function q(title, text) { var s = el('div', 'regen-q'); var h = el('div', 'regen-qh'); h.appendChild(el('span', 'regen-qi', ICON[title] || '')); h.appendChild(el('span', 'regen-qh-t', title)); s.appendChild(h); if (text) s.appendChild(el('div', 'regen-qt', text)); card.appendChild(s); return s; }
-    if (q9.sleep) {
-      var q1 = q('SLEEP', 'How long did you sleep last night?');
-      var sleepRow = el('div', 'regen-row'), sleepChips = [];
-      [['<8h', 7.5], ['8h', 8], ['9h', 9], ['9½h+', 9.5]].forEach(function (o) {   // #1 "<8h · 8h · 9h · 9½h+"
-        var b = chip(o[0], function (on, me) { one(sleepRow, sleepChips, me); taps.sleep_h = on ? o[1] : null; }, 'one');
-        sleepChips.push(b); sleepRow.appendChild(b);
-      });
-      q1.appendChild(sleepRow);
-      if (q9.same) {   // stage 2+: the consistency toggle — Yes / No (a tap either way)
-        var same = el('div', 'regen-row toggle-row'), sameChips = [];
-        same.appendChild(el('div', 'regen-qt', 'Bed/wake time within 30 min of the night before'));   // #2 (the row's own space above)
-        [['Yes', true], ['No', false]].forEach(function (o) { var b = chip(o[0], function (on, me) { one(same, sameChips, me); taps.same = on ? o[1] : null; }, 'one'); sameChips.push(b); same.appendChild(b); });
-        q1.appendChild(same);
-      }
-    }
-    if (q9.fuel) {
-      var q2 = q('FUEL', 'Yesterday — tap everything you hit:');
-      var fuel = el('div', 'regen-row'), fuelChips = [];
-      var fists = targets && targets.fists != null ? targets.fists : '?', oz = targets && targets.oz != null ? targets.oz : '?', plants = targets && targets.plants != null ? targets.plants : 8;
-      var noneB = null;
-      function fuelOn(k) { return function (on) { taps[k] = on; if (on && noneB) { noneB.classList.remove('on'); taps.fuel_none = false; } }; }
-      fuel.appendChild(chip('Protein ≈ ' + fists + ' fists', fuelOn('prot')));
-      fuel.appendChild(chip('Water ≈ ' + oz + ' oz', fuelOn('hyd')));
-      fuel.appendChild(chip('Plants (fruit + veg) — ' + plants + ' servings', fuelOn('plant')));   // #3
-      noneB = chip('None', function (on) { taps.fuel_none = on; if (on) { taps.prot = taps.hyd = taps.plant = false; fuelChips.forEach(function (x) { x.classList.remove('on'); }); } }, 'none');
-      fuelChips = [].slice.call(fuel.querySelectorAll('.regen-chip'));
-      fuel.appendChild(noneB); q2.appendChild(fuel);
-    }
-    if (q9.tissue) {
-      var q3 = q('TISSUE', 'Yesterday — 5 min stretch or rollout sessions:');   // #4 sessions, any region
-      var tis = el('div', 'regen-row'), tisChips = [];
-      [0, 1, 2].forEach(function (n) {
-        var b = chip(String(n), function (on, me) { one(tis, tisChips, me); taps.tissue_sessions = on ? n : null; }, 'one');
-        tisChips.push(b); tis.appendChild(b);
-      });
-      q3.appendChild(tis);
-      // R1709 (F1 item F, Phil 2026-09-20: "Module done credits the card's tissue minutes") — THE CHIP IS
-      // PRE-SELECTED, NEVER THE ANSWER. The server computes the credit from HIS module minutes on the day
-      // this question asks about (`tissue_credit`, engine-side); the athlete may tap a different number and
-      // his tap wins, which is what every other cell of this row already is. The line under it says where
-      // the number came from, because a chip that lights up on its own and explains nothing is a number a
-      // kid did not give. NOTHING HERE FIRES WITHOUT A MODULE TAP: no credit exists until the fifth icon is
-      // reachable (REGEN_MODULE_ON / A48), so on today's build this block cannot change one pixel.
-      var cr = st && st.tissue_credit;
-      if (cr && cr.sessions > 0) {
-        var want = tisChips[Number(cr.sessions)];   // the chips are 0 · 1 · 2; a cap he raises past them credits nothing rather than guessing a chip
-        if (want) {
-          one(tis, tisChips, want); want.classList.add('on'); taps.tissue_sessions = Number(cr.sessions);
-          q3.appendChild(el('div', 'regen-qt regen-credit', 'Counted from your REGEN module' + (cr.slots ? ' — ' + cr.slots : '') + '. Change it if that is not right.'));
-          arm();
-        }
-      }
-    }
-    if (q9.reset) {   // stage 3: reset — Yes / No
-      var q4 = q('RESET', 'Yesterday — 10+ min reset (breathwork, meditation, sauna/hot tub, cold plunge, visualization):');   // #5
-      var rs = el('div', 'regen-row'), rsChips = [];
-      [['Yes', true], ['No', false]].forEach(function (o) { var b = chip(o[0], function (on, me) { one(rs, rsChips, me); taps.downreg = on ? o[1] : null; }, 'one'); rsChips.push(b); rs.appendChild(b); });
-      q4.appendChild(rs);
-    }
-    var btns = el('div', 'regen-btns');
-    function close() {
-      if (!answered()) return;   // §0: no path from the card to the workout without a log
-      var out = { prot: !!taps.prot, hyd: !!taps.hyd, plant: !!taps.plant, sleep_h: taps.sleep_h, same: !!taps.same, tissue_sessions: taps.tissue_sessions || 0, downreg: !!taps.downreg, stage: stage };
-      regenQueue(d, out, false);
-      // the strip shows what the phone knows now; the server's scored row (trend + pairing) replaces it on the read-back
-      regenRemember(d, { logged: true, skipped: false, score: regenLocalScore(out, stage), stage: stage, max: (st && st.max) || REGEN_MAX_DEFAULT[stage] || 10, trend: '', pair: null });
-      wrap.remove(); regenStrip(d); regenRefresh(d, 3);
-    }
-    start.addEventListener('click', close);
-    btns.appendChild(start);
-    // R1304 REOPENED — Phil 2026-09-30, his own reply form, verbatim: "R1304 fail — the regen card must be
-    // skippable: a 'Skip' control beside Start workout, visible without scrolling at 390x664, that opens the
-    // workout and logs the regen as skipped (not as zeros)."
-    // THIS SUPERSEDES v1.1 §0 ("no path from the card to the workout without a log"), which is the sentence
-    // `close()` still enforces for START and which is why the card could block him at all: every question had to
-    // be tapped before the only way out lit up. The 09-29 fix made Start REACHABLE; it did not make the card
-    // ESCAPABLE, and reachable-but-disabled is still a locked door. Skip is always enabled, needs no answer, and
-    // is a sibling of Start inside the same sticky .regen-foot — so "visible without scrolling" is the footer's
-    // own property at every card height, not a new layout guess (DESIGN.md rule 7: nothing required is below the
-    // fold; rule 2 holds because Skip is the SECONDARY action — outline, intrinsic width — while Start keeps
-    // flex:1 and the filled treatment, so the screen still has exactly one primary).
-    // NOT AS ZEROS: `regenQueue(d, null, true)` sends `regen:{"skipped":true}` with actual_load and actual_reps
-    // EMPTY, and the server's `_regenScore_` returns every score column BLANK for a skip ('' not 0) — so a skipped
-    // morning never reads as a morning scored zero, in the Regen Log, the strip or the review. The class the
-    // prohibition exists for is rule 64(2), his own word: "a skipped lift is never 'done'".
-    // Reversing line: delete this block (the `.regen-skip` class in styles.css predates it — v1 had a Skip
-    // before §0 removed the path, and its style survived the removal).
-    var skip = el('button', 'regen-skip', 'Skip'); skip.type = 'button';
-    skip.addEventListener('click', function () {
-      regenQueue(d, null, true);
-      regenRemember(d, { logged: true, skipped: true, score: {}, stage: stage, max: (st && st.max) || REGEN_MAX_DEFAULT[stage] || 10, trend: '', pair: null });
-      wrap.remove(); regenStrip(d);   // no regenRefresh: a skipped row has no score, trend or pairing to read back, and the opens are slow enough (R1245) that a pointless round trip is its own defect
-    });
-    btns.appendChild(skip);
-    // R1304 (P0, Phil 2026-09-29 04:57 item 1, verbatim): "the regen card hid its Log Regen button below the screen on my
-    // phone and blocked my workout ~20 min. A card never blocks Start: if it cannot fit, it scrolls and Start stays
-    // reachable." Start and the line under it move into ONE footer that STICKS to the bottom of the card's scroller
-    // (.regen-foot in styles.css): the card's single primary action stays in the thumb zone at every scroll position and
-    // at every card height (DESIGN.md rules 2 and 7). Reversing line: append btns and tell to `card` again.
-    var foot = el('div', 'regen-foot');
-    foot.appendChild(btns);
-    var tell = el('div', 'regen-tell', 'Your workout opens when you tap Start. Skip if you would rather not answer today. Tell coach stays open below.'); foot.appendChild(tell);
-    card.appendChild(foot);
-    try { wrap.dataset.taps = '0'; card.addEventListener('click', function () { wrap.dataset.taps = String(tapCount); }); } catch (e) {}
-    wrap.appendChild(card);
-    arm();
-    return wrap;
-  }
-  // the phone's own score for the strip until the server's row is read back (the same rules as _regenScore_ with the defaults and the
-  // stage; the server's cells win on the next regen_status read)
-  function regenLocalScore(t, stage) {
-    var s = Number(stage) >= 1 ? Number(stage) : 3;
-    var N = (t.prot ? 1 : 0) + (t.hyd ? 1 : 0) + (t.plant ? 1 : 0);
-    var h = Number(t.sleep_h), Sb = !(h >= 0) ? 0 : (h < 8 ? 0 : (h < 9 ? 1 : (h < 9.5 ? 2 : 3))), S = Sb + (s >= 2 && t.same ? 1 : 0);
-    var T = Math.min(Number(t.tissue_sessions) || 0, 2), D = s >= 3 && t.downreg ? 1 : 0, total = N + S + T + D;   // #4: points = sessions, max 2
-    var max = REGEN_MAX_DEFAULT[s] || 10;
-    return { N: N, S: S, T: T, D: D, total: total, max: max, stage: s, low: (total < Math.ceil(max / 2) || S < 2) ? 1 : 0 };
+    return regenOneTapCard(d, st);
   }
   // at workout open: once per athlete per date — the server's row wins (another device may have answered); the card only when
   // no row exists; the workout is already painted behind it. The card is INSIDE the open number (R996): a card painted past 8 s
@@ -1579,18 +1386,7 @@
     if (sessionHasLoggedSets(s)) return;
     var d = regenToday(), sid0 = String(s.session_id || '');   // item 16 (Phil 2026-09-16): the row is dated the day it is logged, not the board's date
     var known = regenKnown(d);
-    // R1361 (QUEUE b, an athlete's regen_status 29.0 s — the last felt action with no request-side owner): the strip was painted from the
-    // phone's OWN remembered row and then this line bought a cold Apps Script invocation ANYWAY, on every session open for the rest of
-    // the day, over a strip already on screen. Measured four times on the deployed build (`REQ_BODY=1 req-timing.sh an athlete regen_status 2`:
-    // 612/6421 ms, 1238/5554, 600/7249, 647/5597) — ~90% of the tap is the platform hop, so on this path only REMOVING a request helps.
-    // WHY THIS TEST AND NOT ANOTHER: trend is blank on a flat day, pair is null on a skip, and score.total/max are written BY THE PHONE
-    // (regenLocalScore) — all three were read and all three are dead as discriminators. The WRITER says so instead: the two server
-    // read-back writers (regenRefresh, and the status read below) mark the row `server: true` and the two local writers do not.
-    // A SKIPPED row keeps the skip path's own law (the `no regenRefresh` comment at the Skip handler): there is no score, trend or
-    // pairing to read back, so a re-open must not buy the round trip either.
-    // NO MIGRATION AND THE UNSAFE DIRECTION IS THE DEFAULT: regenRemember persists the whole object, so every row already in a kid's
-    // localStorage lacks `server`, refreshes, and behaves exactly as it does today. Reversing line: drop the two conditions below.
-    if (known && known.logged) { regenStrip(d); if (known.server !== true && known.skipped !== true) regenRefresh(d, 0); return; }
+    if (known && known.logged) return;   // today's row is already on this phone: nothing to ask, nothing to read back
     if (app.querySelector('.regen-wrap')) return;
     // R1612: ONE settle body, two ways in — the answer that rode the open's own request (`stPre`) and the
     // answer its own fetch brings. Hoisted and not copied: a card built by a second copy of this would
@@ -1602,7 +1398,7 @@
           regenRemember(d, { logged: true, skipped: !!st.skipped, score: sc, stage: sc.stage || st.stage, max: sc.max || st.max, trend: sc.trend || '',
                              server: true,   // R1361: the second server read-back writer — same marker, same reason
                              pair: sc.pair_text ? { area: sc.pair_area, item: sc.pair_item, mode: sc.pair_mode, text: sc.pair_text } : null });
-          regenStrip(d); return;
+          return;
         }
         if (app.querySelector('.regen-wrap') || !document.querySelector('.ex-row')) return;
         if (sessionHasLoggedSets(SESSION)) return;   // R1292: a set landed, or the fresh payload arrived, while the status read was in flight
@@ -1645,7 +1441,7 @@
     // PHONE-1208 (b2): the card is asked AT ONCE when this phone holds no answer for today, and the server read only
     // WITHDRAWS it (see CHECKIN_AT_ONCE_ON).
     var askedNow = false;
-    if (CHECKIN_AT_ONCE_ON && REGEN_ONETAP_ON && !REGEN_LOGS_SINCE_OPEN && !(NUTRITION_CARD_ON && nutriDue(d))) {
+    if (CHECKIN_AT_ONCE_ON && !REGEN_LOGS_SINCE_OPEN && !(NUTRITION_CARD_ON && nutriDue(d))) {
       try { settle({ ok: true, logged: false, for_date: d, stage: 1 }); } catch (eNow) {}
       askedNow = !!app.querySelector('.regen-wrap');
     }
@@ -1663,7 +1459,6 @@
       regenRemember(d, { logged: true, skipped: !!st.skipped, score: sc, stage: sc.stage || st.stage, max: sc.max || st.max, trend: sc.trend || '',
                          server: true, pair: sc.pair_text ? { area: sc.pair_area, item: sc.pair_item, mode: sc.pair_mode, text: sc.pair_text } : null });
       if (wrap) wrap.remove();
-      regenStrip(d);
     }
   }
   // PHONE-1208 (b2) (GRADER 12-08 04:48 row 479 item 10, "the check-in card"): on an open painted from the phone's copy the
@@ -1676,26 +1471,6 @@
   // later; on a two-phone day it can arrive and leave): held off every phone until its 390px shots are approved
   // (qa/for-phil/phone-1208/). Walk: qa/walks/phone-1208.mjs --part b2. Reversing line: CHECKIN_AT_ONCE_ON = false.
   var CHECKIN_AT_ONCE_ON = true;    // ON 12-08 19:3x (GRADER 19:03 row 522; A140, A141 pass Phil 19:02)
-  // D325 (Phil 2026-11-14): "Coach Test Profile still prints the retired Regen log ('NEXT UNLOCK AT 6', 'Sleep→Cossack Squat').
-  // Retired 11-07." His A90 answer (11-15): "no: take the REGEN block off Profile altogether. Pain is not Regen, and Regen
-  // has its own tab." So the pain-list redraw is gone and, flag on, the Profile draws no REGEN block and asks no regen_status.
-  // GUARD: D325_PROFILE_REGEN_OFF=false, held off every phone until his A-id answers (REFUSALS row 27). BP_FLAGS=
-  // D325_PROFILE_REGEN_OFF=true arms it for qa/journeys/d325-profile-regen-shot.mjs. Reversing line: D325_PROFILE_REGEN_OFF = false.
-  var D325_PROFILE_REGEN_OFF = true;   // A122 B (his word 2026-11-28 12:03): the Profile's REGEN block goes. Reversing line: false
-  function regenProfileBlock(hist, mean, meta) {
-    var sec = el('section', 'p-block regen');
-    var m = meta || {};
-    sec.appendChild(el('div', 'p-block-h', 'REGEN — stage ' + (m.stage || 1) + ' · ' + (m.logs || 0) + ' logged · next unlock at ' + (m.next_unlock != null ? m.next_unlock : '—')));
-    if (!hist || !hist.length) { sec.appendChild(el('div', 'regen-hist-row', '—')); return sec; }
-    hist.slice(0, 10).forEach(function (h) {
-      var t = h.skipped ? (h.date + ' · —')
-        : (h.date + ' · ' + h.total + '/' + (h.max || REGEN_MAX_DEFAULT[h.stage || 3] || 10) + ' · S' + h.S + ' N' + h.N + ' T' + h.T + ' D' + h.D + (h.trend ? ' · ' + h.trend : '') + (Number(h.low) === 1 ? ' · LOW' : '') + (h.pair_area ? ' · ' + h.pair_area + '→' + h.pair_item : ''));
-      sec.appendChild(el('div', 'regen-hist-row' + (Number(h.low) === 1 ? ' low' : ''), t));
-    });
-    if (m.window_mean != null) sec.appendChild(el('div', 'regen-hist-mean', 'mean over last ' + (m.window_n || '') + ': ' + m.window_mean));
-    else if (mean != null) sec.appendChild(el('div', 'regen-hist-mean', '4-week mean ' + mean));
-    return sec;
-  }
   // R1359 (21:08 slot 2026-10-02, QUEUE b — an athlete's `history round trip 18.7s` of 2026-10-01T22:14:32Z,
   // whose own srvread tail reads `22:14:26 history=0.1s`: the server answered in 100 ms and the athlete
   // waited 18.7 s for it). The profile detail panel PAINTS from this cache and then fetches ANYWAY —
@@ -2594,7 +2369,7 @@
     if (gap > 0) chainTransition(gap, next); else next.start();
   }
   function makeTimer(node, pauseBtn, intervals, label, roundsOf, key) {
-    var seq = (intervals && intervals.length) ? intervals.slice() : [120];
+    var seq = intervals.slice();
     var idx = 0;
     // Which round's rest is currently running — idx walks the interval sequence, and the round titles
     // are in the same order, so the label follows the countdown without extra bookkeeping.
@@ -3670,7 +3445,7 @@
         // each_side on searched swaps and, since @625, on slot alternates with an exact Exercise
         // Library row). Inheriting the original's flag split a bilateral swap-in into phantom L/R
         // rows and logged a two-sided swap-in as ONE row — half its evidence.
-        rest_s: oEx.rest_s, each_side: (a.each_side != null ? !!a.each_side : oEx.each_side),
+        each_side: (a.each_side != null ? !!a.each_side : oEx.each_side),
         _alt_of: oEx, _alt_t: oT },
       t: { set_no: oT.set_no, kind: oT.kind,
         // A `same` alternate serves the CURRENT RUNG'S DOSE VERBATIM — reps, %BW load, ramp — per set
@@ -6606,7 +6381,7 @@
   // waits for the whole cold build): the calendar PREFETCHES the next workout the moment it renders, into the same cache the open
   // paints from (`cacheSession`), so the first tap of a round paints instantly like a second tap does. One request per calendar load,
   // only when no cached copy exists, never over a tap in flight, silently (no render, no card, no report). The next workout is the
-  // tile the calendar itself marks next (`wo-next`: the first open-round session not done or missed). Reversing line: the two
+  // tile the calendar itself marks next (`wo-next`: the first open-round session not done). Reversing line: the two
   // `prefetchNext(...)` calls at the calendar's render sites.
   // ORPHANSID-PURGEUP (2026-11-03): A LIST OLDER THAN AN HOUR IS NEVER PREFETCHED FROM. A session id dies when a mint or a
   // re-row re-lays its round, and the phone held the dead one in a list the server served before that: 11-03 13:37Z Phil's
@@ -6623,7 +6398,7 @@
       if (!(servedAt > 0 && Date.now() - servedAt <= PREFETCH_TRUST_MS)) return;
       if (sessions && sessions.length) { PREFETCH_LAST = sessions; PREFETCH_LAST_AT = servedAt; }   // K4-BGROT: so the wake can re-ask the same question
       var todo = [];
-      (sessions || []).forEach(function (s) { if (s && s.open_round && s.status !== 'done' && s.status !== 'missed' && s.session_id) todo.push(s.session_id); });
+      (sessions || []).forEach(function (s) { if (s && s.open_round && s.status !== 'done' && s.session_id) todo.push(s.session_id); });
       if (!todo.length) return;
       prefetchChain(PREFETCH_ROUND_ON ? todo : todo.slice(0, 1), 0);
     } catch (ePf) {}
@@ -6690,46 +6465,37 @@
     var pendR = null; try { pendR = sessionStorage.getItem('bp_pending_reload'); } catch (e) {}
     if (pendR) { try { sessionStorage.removeItem('bp_pending_reload'); } catch (e) {} versionHandshake(pendR); }
     meta.textContent = athlete + ' · pick a workout';
-    var open = [], nextOpen = [], held = [], logged = [];
+    var open = [], nextOpen = [], logged = [];
     // FINISH-CLOSE (12-08 18:2x): a Finish still in her queue paints done, as her own tap's Finish screen does (R635); the server's
     // status wins once it answers, and a stale_complete drops the queue entry (so the tile reads open again). Reversing line: delete this.
     if (FINISH_CLOSE_DRAIN) { var pendSids = {}; pendingCompletes().forEach(function (x) { pendSids[x.sid] = 1; });
-      sessions = (sessions || []).map(function (s) { return (pendSids[s.session_id] && s.status !== 'done' && !s.held) ? Object.assign({}, s, { status: 'done' }) : s; }); }
+      sessions = (sessions || []).map(function (s) { return (pendSids[s.session_id] && s.status !== 'done') ? Object.assign({}, s, { status: 'done' }) : s; }); }
     if (DAY_MOVE_INSTANT) sessions = moveOverlay(sessions);   // DAY-MOVE-WAIT: a move still behind her is already on its new day
     (sessions || []).forEach(function (s) {
-      if (s.held || s.status === 'held') held.push(s);
-      else if (s.next_round && s.open_round && s.status !== 'done') nextOpen.push(s);   // rolling-law unlock: tappable, next-round section
+      if (s.next_round && s.open_round && s.status !== 'done') nextOpen.push(s);   // rolling-law unlock: tappable, next-round section
       else if (s.open_round && s.status !== 'done') open.push(s);
       else if (s.status === 'done' || s.status === 'started') logged.push(s);
       // closed-round unlogged debris renders nowhere: not actionable, not logged (board items 9/11)
     });
-    function tile(s, tappable) {
-      var b = el(tappable ? 'button' : 'div', 'wo st-' + (tappable ? (s.status === 'missed' ? 'planned' : s.status) : 'held'));
-      if (tappable) { b.type = 'button'; b.dataset.session = s.session_id; }
+    function tile(s) {
+      var b = el('button', 'wo st-' + s.status);
+      b.type = 'button'; b.dataset.session = s.session_id;
       b.appendChild(el('div', 'wo-name', woTitle(s)));
-      var bits = [];
-      // R376 (Phil 2026-08-19): FOUR statuses, as WORDS — "a status rather than a color, or both".
-      // completed (faint) · started (no "resume" — his words: "you don't need resume") · missed
-      // (still tappable inside the round's 7-day window) · not started.
-      if (tappable) bits.push(s.status === 'done' ? 'completed' : s.status === 'started' ? 'started'
-        : s.status === 'missed' ? 'missed' : 'not started');
-      // R375: the anchors moved UP into the title; the theme word ("Full Body") lives here so the
-      // held-tile unlock phrasing below still shares its vocabulary with something on screen.
+      // R376 (Phil 2026-08-19): the status as a WORD, "a status rather than a color, or both": completed (faint) · started (no
+      // "resume" — his words: "you don't need resume") · not started.
+      var bits = [s.status === 'done' ? 'completed' : s.status === 'started' ? 'started' : 'not started'];
+      // R375: the anchors moved UP into the title; the theme word ("Full Body") lives here.
       if (s.top_ex && s.top_ex.length) bits.push(titlePhrase(s.name || s.theme || ''));
       if (s.est_min) bits.push('~' + s.est_min + ' min');
-      // R347 (Phil 2026-08-18): under the NEXT ROUND banner, a dangling "— this round" suffix read
-      // as a label ON the tile ("this round" on two of three sessions). The phrase belongs to the
-      // PREREQUISITE: it unlocks after the current round finishes that theme.
-      if (!tappable) bits = ['unlocks after this round’s ' + titlePhrase(s.name || s.theme || 'its theme')];   // friendly name, never the theme code (leak fix)
       b.appendChild(el('div', 'wo-sub', bits.join(' · ')));
-      if (tappable) b.addEventListener('click', function () { openSession(s.session_id); });
+      b.addEventListener('click', function () { openSession(s.session_id); });
       return b;
     }
     // DAY-GRID (Phil's calendar ruling 2026-08-12, restoring the original presentation): workouts
     // render ON their assigned dates — the engine dates them at mint (ECC -> UE -> TOTAL spacing)
     // and rolls any unlogged current-round session forward to today server-side, so nothing
-    // strands, nothing reads "missed", and today is never empty mid-round. Hold-drag moves a
-    // workout to another day (the athlete's right, as the old calendar allowed). History scrolls
+    // strands, nothing reads "missed", and today is never empty mid-round. The switch icon moves a
+    // workout to another day (the athlete's right). History scrolls
     // back above; the view anchors with today at the top; next round renders below.
     function dayRowFor(ds, grid, rowsByDate) {
       if (rowsByDate[ds]) return rowsByDate[ds];
@@ -6777,14 +6543,12 @@
       var ed = effDate(s), resumed = (ed !== s.date);
       var row = rowsByDate[ed] || dayRowFor(ed, grid, rowsByDate);
       if (resumed && !todayRow) { row.classList.add('today'); todayRow = row; }
-      var t = tile(s, true);
-      // R376: the ONE accent marks the next workout UP — a missed session keeps its word and stays
-      // quietly tappable (Phil: still doable inside the round's 7-day window), never the highlight.
-      if (!nextMarked && s.open_round && s.status !== 'done' && s.status !== 'missed') { t.classList.add('wo-next'); nextMarked = true; }
+      var t = tile(s);
+      // R376: the ONE accent marks the next workout UP.
+      if (!nextMarked && s.open_round && s.status !== 'done') { t.classList.add('wo-next'); nextMarked = true; }
       // R376: no "resume" wording (Phil 2026-08-19: "you don't need resume — just put started");
       // the one-card-on-today placement itself (F2) is unchanged.
       if (s.open_round && s.status !== 'done' && !F54_NO_MOVE) {
-        if (!DAY_MOVE_INSTANT) attachDrag(t, s);   // move/swap: the athlete's right (DAY-MOVE-WAIT: the switch icon is the only way, row 568)
         // ⇄ TAP BUTTON RESTORED (Phil 2026-08-21, ruling (a)). It was deleted on 2026-08-12 inside a
         // CHECKPOINT auto-snapshot (8317a03) when the calendar rewrite made hold-drag the move
         // gesture — but the original code kept it deliberately ("the ⇄ button stays for tap users"),
@@ -6827,7 +6591,7 @@
       anyI.setAttribute('aria-label', 'How picking and moving a workout works');
       var anyL = el('div', 'cal-anyday', 'Any workout, any day' +
         (WEEK_WIN_END ? ' through ' + dowLabel(WEEK_WIN_END) : ' this week') + ': tap one to start it.' +
-        (F54_NO_MOVE ? '' : ' To move one to another day, tap \u21C4 beside it, or hold it and drag it to the day.'));
+        (F54_NO_MOVE ? '' : ' To move one to another day, tap \u21C4 beside it.'));
       anyL.hidden = true;
       anyI.addEventListener('click', function () { anyL.hidden = !anyL.hidden; });
       meta.appendChild(anyI); meta.appendChild(anyL);
@@ -6839,68 +6603,8 @@
     }
     app.appendChild(grid);
     var menu = el('div', 'open-round');
-    if (nextOpen.length || held.length) menu.appendChild(el('div', 'day-dow', 'NEXT ROUND'));
-    nextOpen.forEach(function (s) { menu.appendChild(tile(s, true)); });   // unlocked per the rolling law: tappable
-    held.forEach(function (s) { menu.appendChild(tile(s, false)); });
-    if (held.length) {
-      // F6 (Phil 2026-08-14, with L154): the press exists ONLY for a genuinely mid-round early
-      // start — at round close the next round opens itself, no press. "early" read as a warning.
-      var go = el('button', 'wo st-pull', 'Start next round'); go.type = 'button';
-      // R1551 (ORDER 10-13 headless a1): THE PRESS CARRIES A DEADLINE. On 2026-10-12 Phil pressed this
-      // about three-quarters through his workout — the session had been netted done under him (R1543)
-      // and his round closed (R1545), so this button was his only way back in — and it ran 130.3 s:
-      // the press minted inline while the background drain held the script lock on that same round,
-      // and `fetch` has no timeout, so the phone showed "Unlocking your next round…" and nothing else.
-      // R1548 made the server answer in 8 s; 12 s is that answer plus room for a slow phone hop, and
-      // when it runs out the press says the one honest thing we know (the round may well be building)
-      // and LEAVES THE BUTTON TAPPABLE — the second press is the fast path R1548 added for exactly
-      // this. A press the server DOES answer keeps its old wording and its old disabled button.
-      // BP_PULL_DEADLINE_MS is j76's seam for the pre-fix client (0 = no deadline), nothing else.
-      var PULL_BUDGET_MS = 12000;
-      try { if (window.BP_PULL_DEADLINE_MS != null) PULL_BUDGET_MS = Number(window.BP_PULL_DEADLINE_MS); } catch (ePB) {}
-      // R1695 — A PRESS WE NEVER GOT TO THE ENGINE WITH IS NOT A ROUND BEING BUILT (K4-FELT item (6),
-      // found 2026-10-21). R1551 chose its 'timeout' class DELIBERATELY over 'offline' and 'server'
-      // because "the network may be perfect — we never heard one", and the three classes it separated
-      // at the instrument were collapsed again at this one call site: the `else` below is the line
-      // written for a server that ANSWERED and had nothing to unlock yet, and it also caught the two
-      // answers that mean we never reached a server at all — with `go.disabled` still true from the
-      // handler's first line. A kid in a dead spot therefore read that his round was being built when
-      // nothing was, and F6's press — his ONLY way back into a mid-round early start — was dead until
-      // he reloaded, which nothing on screen told him to do. The `.catch` one line down is the only
-      // branch that re-enabled the button on a non-timeout failure and it cannot fire for either
-      // class: fetchJson RETURNS an object on every failure path it has, retries included, so the
-      // only throw that reaches that catch is one from this very then-body (a refused
-      // location.reload), which is what it now says it is for.
-      // The two new lines reuse words already on the phone — MOVE_ERR.offline and SERVER_HICCUP's
-      // sentence — so nothing a kid has to learn is invented here, and the ANSWERED press keeps every
-      // pixel it had (j76 arm A12). HELD OFF EVERY PHONE until Phil answers A46: a kid screen ships on
-      // his yes and a 390px shot, never on ours (CLAUDE.md APPROVALS, REFUSALS row 27).
-      // A46 ANSWERED `pass` (Phil, 2026-10-22 13:18Z, read by the reader the same morning): the press tells the truth about
-      // a phone that never reached us. Ships on the 20261022-beginworkout bundle beside the Begin Workout restore.
-      var R1695_PRESS_REACHED_ON = true;
-      var A54_PRESS_BACKGROUND = true;   // A54 pass, 2026-10-31 — reversing line: false
-      go.addEventListener('click', function () {
-        go.disabled = true; go.textContent = 'Unlocking your next round…';
-        fetchJson(cfg.WEBAPP_URL + '?action=pullforward&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token), null, PULL_BUDGET_MS)
-          .then(function (r) {
-            if (r && (r.minted || r.unlocked)) { location.reload(); }
-            else if (r && r.timeout) { go.disabled = false; go.textContent = 'Next round is being built — tap to check again'; }
-            // A54 (Phil `pass`, 2026-10-31): the engine no longer builds the round inside this tap — it answers
-            // `queued` in ~3 s and the background builds it. The SAME line as the deadline above, and the button
-            // stays tappable: his next tap after the build lands unlocks the round. An engine without A54 never
-            // sends `queued`, so this line is dormant until the kid's door carries it.
-            else if (A54_PRESS_BACKGROUND && r && r.queued) { go.disabled = false; go.textContent = 'Next round is being built — tap to check again'; }
-            else if (R1695_PRESS_REACHED_ON && r && (r.error === 'offline' || r.error === 'server')) {
-              go.disabled = false;
-              go.textContent = (r.error === 'offline') ? 'No connection — reconnect and tap again'
-                                                       : 'The server hiccuped — tap again';
-            }
-            else { go.textContent = 'Next round is being built — check back soon 💪'; }
-          })
-          .catch(function () { go.disabled = false; go.textContent = 'Start next round'; });
-      });
-      menu.appendChild(go);
-    }
+    if (nextOpen.length) menu.appendChild(el('div', 'day-dow', 'NEXT ROUND'));
+    nextOpen.forEach(function (s) { menu.appendChild(tile(s)); });   // unlocked per the rolling law: tappable
     app.appendChild(menu);
     // ANYDAY-NOTE (GRADER 12-10 07:58 row 568 item 2; Phil: the i at the top "is found only by scrolling past hundreds of workouts"):
     // the explanation sits at the BOTTOM of the calendar, always on show: a strip fixed just above the bottom nav for as long as the
@@ -6939,84 +6643,6 @@
   // engine byte). D316's ⓘ lesson drops its move sentence when this is on. Held off every phone until his pass
   // on the shot (REFUSALS row 27); BP_FLAGS=F54_NO_MOVE=true arms it for qa/journeys/f54-no-move.mjs. Reversing line: false
   var F54_NO_MOVE = false;
-  function attachDrag(tile, s) {
-    tile.classList.add('can-move');   // invisible contract marker: the harness asserts move-ability without faking a 350ms hold
-    var HOLD = 350, MOVE_CANCEL = 10;   // ms to arm; px of finger travel that counts as a scroll, not a hold
-    var timer = null, armed = false, ghost = null, startX = 0, startY = 0, lastRow = null;
-
-    function cleanup() {
-      if (timer) { clearTimeout(timer); timer = null; }
-      if (ghost) { ghost.remove(); ghost = null; }
-      document.querySelectorAll('.day-row.drop-hi').forEach(function (r) { r.classList.remove('drop-hi'); });
-      document.body.classList.remove('dragging');
-      tile.classList.remove('lifted');
-      armed = false; lastRow = null;
-    }
-    function rowUnder(x, y) {
-      if (ghost) ghost.style.display = 'none';
-      var el0 = document.elementFromPoint(x, y);
-      if (ghost) ghost.style.display = '';
-      return el0 && el0.closest ? el0.closest('.day-row') : null;
-    }
-
-    tile.addEventListener('pointerdown', function (e) {
-      if (e.button != null && e.button !== 0) return;
-      startX = e.clientX; startY = e.clientY;
-      timer = setTimeout(function () {
-        armed = true;
-        document.body.classList.add('dragging');
-        tile.classList.add('lifted');
-        ghost = el('div', 'wo-ghost', s.name || s.theme || 'workout');
-        document.body.appendChild(ghost);
-        moveGhost(startX, startY);
-        if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e2) {} }
-        try { tile.setPointerCapture(e.pointerId); } catch (e2) {}
-      }, HOLD);
-    });
-    function moveGhost(x, y) { if (ghost) { ghost.style.left = x + 'px'; ghost.style.top = y + 'px'; } }
-    tile.addEventListener('pointermove', function (e) {
-      if (!armed) {
-        // moved too far before the hold armed -> it's a scroll, not a drag; abort the pickup
-        if (timer && (Math.abs(e.clientX - startX) > MOVE_CANCEL || Math.abs(e.clientY - startY) > MOVE_CANCEL)) { clearTimeout(timer); timer = null; }
-        return;
-      }
-      e.preventDefault();
-      moveGhost(e.clientX, e.clientY);
-      var r = rowUnder(e.clientX, e.clientY);
-      if (r !== lastRow) {
-        if (lastRow) lastRow.classList.remove('drop-hi');
-        if (r && r.dataset.date !== s.date) r.classList.add('drop-hi');   // don't highlight its own day
-        lastRow = r;
-      }
-    });
-    tile.addEventListener('pointerup', function (e) {
-      if (!armed) { if (timer) { clearTimeout(timer); timer = null; } return; }   // was a tap/hold that never armed -> let click fire
-      var r = rowUnder(e.clientX, e.clientY);
-      var to = r && r.dataset.date;
-      cleanup();
-      if (to && to !== s.date) {
-        e.preventDefault();
-        show('Moving “' + (s.name || s.theme || 'workout') + '” to ' + dowLabel(to) + '…');
-        // Reload only once the server has ANSWERED — the fixed 1300ms timer raced an Apps Script
-        // cold start, re-fetched the PRE-move week and cached it, so the move "didn't show until
-        // reopen" (Phil 2026-08-08). The move panel got this fix earlier; the drag path kept the
-        // race. Same rule now: ack, then reload.
-        sendMove(s.session_id, to).then(function (res) {
-          if (res && res.ok) { patchWeekCacheDate(s.session_id, to); loadHome(); return; }
-          show(moveErrText(res), 'err');
-          setTimeout(loadHome, 1600);
-        });
-      }
-    });
-    tile.addEventListener('pointercancel', cleanup);
-    // D350 (Phil 2026-11-15, verbatim: "Hold-and-drag on the calendar has not worked for me."): touch-action is read
-    // at the finger's first touch, so body.dragging's `touch-action: none` lands too late — the finger's travel after
-    // the hold started a pan, the pan fired pointercancel, and the lift died with no move sent. A non-passive
-    // touchmove that cancels only once the hold has armed stops that pan; before the arm the page scrolls as ever.
-    tile.addEventListener('touchmove', function (e) { if (armed && e.cancelable) e.preventDefault(); }, { passive: false });
-    // a drag must not also fire the tile's openSession click
-    tile.addEventListener('click', function (e) { if (armed) { e.preventDefault(); e.stopPropagation(); } }, true);
-  }
   function dowName(d) { return ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()]; }
   function dowLabel(iso) { var p = String(iso).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return dowName(d) + ' ' + (d.getMonth() + 1) + '/' + d.getDate(); }
   function addDays(iso, n) {
@@ -7133,24 +6759,12 @@
   function lifeGrey(picks, ask) {
     fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
       .then(function (d) { if (!d || !d.ok) return;
-        var cur = (d.sessions || []).filter(function (s) { return s && s.session_id && s.cur_round && s.status !== 'missed'; }).length;
+        var cur = (d.sessions || []).filter(function (s) { return s && s.session_id && s.cur_round; }).length;
         if (!cur) return;
         Array.prototype.forEach.call(picks.children, function (x) { if (Number(x.dataset.n) >= cur) { if (x.classList.contains('on')) ask.hidden = true; x.disabled = true; x.classList.remove('on'); } }); })
       .catch(function () {});
   }
   function daysBody(athlete, token, nd) { var b = { action: 'lifehappens', athlete: athlete, token: token }; if (LIFE_HAPPENS) { b.life = 1; b.days = nd; return JSON.stringify(b); } b[D353_MORE_DAYS ? 'more_days' : 'new_days'] = nd; return JSON.stringify(b); }
-  // F53 (Phil 2026-11-14, verbatim: "After that ships, remove the Tell coach block from Profile. One home: the nav
-  // icon."): Profile drops its Tell coach block (New pain or injury, Fewer days this week) once the nav's 💬 opens
-  // F52's screen, which carries both. Read only together with F52_TELL_SCREEN, so a pass on this alone never leaves
-  // a kid with no way to report pain or fewer days. Held off every phone until his pass on the shot (REFUSALS row 27).
-  // Reversing line: false
-  var F53_PROFILE_NO_TELL = true;   // F53: SHIPPED on his A96 pass (11-15), with F52; reversing line: false
-  // F57/F58 (Phil 2026-11-16, verbatim: "F13 direction: two sentences on Profile in place of the round and level tiles, written at
-  // the mint." · "F13 sentence 1: this round's top need in plain words. Sentence 2: the next pass, as lift, load and reps."): the
-  // Leveling clock rows give way to the two sentences the last mint wrote (`sentences` on the profile payload, _f57Write_). No
-  // sentences on the payload (no mint since the engine half, or no Token cell) = the clock rows, exactly as before. Held off every
-  // phone until his pass on the shot (REFUSALS row 27). Reversing line: false
-  var F57_PROFILE_SENTENCES = false;
   // F49-INJURY (ORDERS TAB 2026-11-27 11:08, Phil 11:05: "injury history: go with your recommendation"): the intake card asks 'Any past injury?'
   // (up to three regions, his Regions key words on the week payload as intake_regions), and a new athlete whose first board is being built reads
   // that it is, not 'No workouts scheduled yet.' A119 (KID SCREEN): false until his pass of the two 390px shots. Reversing line: delete the flag,
@@ -7284,252 +6898,6 @@
     document.body.appendChild(t);
     setTimeout(function () { try { t.remove(); } catch (e) {} }, 2500);
   }
-  // ══ R1707 (F1 item F, Phil's Library Phase 5 block 2026-09-20) — THE FIFTH ICON AND THE MODULE IT SERVES. ══
-  // His line, verbatim: "F. APP — fifth icon REGEN (Calendar · Workout · Profile · Tell Coach · Regen).
-  // Serves today's module per C11: one or two exercises, session A or B alternating on consecutive days,
-  // minutes from the tab." The engine half is R1706 (`action=regen_module`); this screen PAINTS what that
-  // read returns and decides nothing — the key, the pattern, the session, the exercises and the minutes
-  // are all his cells, so a wrong module on this screen is read back as a wrong CELL and not as a bug here.
-  //
-  // OFF UNTIL HIS A-ID. A fifth icon is a kid's screen (REFUSALS row 27: "a kid-screen change ships only
-  // after its 390px screenshot is in an approval"), so the bundle may ship with this flag false and change
-  // nothing a kid sees — the flip is then the whole ship, the way REGEN_IN_SESSION_ON / A35 was done.
-  // `BP_FLAGS=REGEN_MODULE_ON=true` arms it for a journey and for the 390px shot the approval carries
-  // (K4-FELT item 6, 2026-10-21 — the seam built so a held-off change can face real WebKit without
-  // being shipped). Reversing line: REGEN_MODULE_ON = false.
-  //
-  // THE TAP TARGET SHRINKS AND IS MEASURED, NOT ASSUMED: .nav is `repeat(4, 1fr)` and becomes
-  // `repeat(5, 1fr)`, so at 390px each button goes 97.5px -> 78.0px WIDE; the height is untouched (the
-  // same 8px/7px padding over the icon and label). 78 x ~44 px still clears the 44pt floor, and row 27's
-  // refusal is that a tap target never GROWS — this one shrinks and the approval says so in numbers.
-  //
-  // THE DONE TAP IS R1709 AND IT IS BUILT, ON HIS OWN ORDERING: "Module done credits the card's tissue
-  // minutes (lowest priority; build after serving works)." Serving is R1706/R1707 and it works as of
-  // 2026-10-27 20:55, so the clause that was waiting on it is below — the tap, and the credit it puts on
-  // tomorrow's REGEN card's third question. It rides THIS flag and asks for no second one: the tap lives
-  // on a screen no phone can reach until A48 flips the fifth icon on, so it cannot write before his yes.
-  // ONE DOOR AND IT IS A LITERAL. The first cut of this flag was an IIFE reading `&regenmod=1` and a
-  // localStorage key, and the journey seam REFUSED it by name — "no `var REGEN_MODULE_ON = …;` in
-  // app.js — the flag moved, so this arm proves nothing" (FLAGLIT-PROSE's own law, qa/harness/
-  // server.mjs flagWorld). The refusal is right twice over: a held-off kid-screen change wants ONE
-  // way on, not a link parameter any phone could carry, and the literal is what BP_FLAGS drives for
-  // the 390px shot the approval needs. Phil's yes flips this to true; nothing else can.
-  // FLIPPED 2026-10-29 ON D113 — HIS YES PLUS HIS ORDER. `A48 pass` and `A50 pass`, Decisions tab
-  // 2026-10-28 13:55, over the 390px shot design/approvals/f1-itemf-athlete-regen-module-390.png; then
-  // D113, 2026-10-29 verbatim: "A48, A49, A50 ship on today's deploy. The one-a-day cap is on versions,
-  // never on a kid-screen pass." The engine half is NOT a promise here — it is on the kid's door at
-  // @1301 (build 20261029T133319Z, R1709_MODULE_DONE reading true read back out of the DEPLOYED
-  // version itself), and that door answers `action=regen_module` for an athlete's own token with his row 41.
-  // So the fifth icon lands on a screen the server can already serve, which is the order the frontier
-  // of 10-28 23:14 named: engine first, client second. Reversing line: REGEN_MODULE_ON = false.
-  var REGEN_MODULE_ON = false;   // A122 B (his word 2026-11-28 12:03): the Regen key and its screen go; the pain question in front of the workout stays. Reversing line: true
-  // R1711 — F1 item G's client half, held OFF a phone until Phil answers its A-id (REFUSALS row 27:
-  // a kid-screen change ships only after its 390px screenshot is in an approval). With this false the
-  // engine never carries `parts` either (its own flag is false too), so the screen is byte-identical
-  // to the one A48/A50 shipped this morning.
-  var R1711_VIDEO_PARTS = true;   // A52 pass (Phil, 2026-10-30 12:01); reversing line: false
-  // D171 (Phil ORDER 11-07 D1, verbatim: "Swap on a module exercise = same swap as the workout (Alternates row + ladder)"; "FILM - show
-  // "video coming", no blank"): each module exercise wears the workout's own ⇄ Swap and panel (`toggleSwap`), and a name with no clip
-  // anywhere says so. The swap is this screen's until Mark done, which sends it for the Regen Log; the minutes stay his cells'.
-  // NO NEW CLASS: .swapbtn, .swap-panel and .rm-min are all in the shipped stylesheet.
-  // GUARD: held off every phone until his A-id answers (REFUSALS row 27). BP_FLAGS=REGEN_SWAP_ON=true arms it for
-  // qa/journeys/d171-regen-swap-shot.mjs. Reversing line: REGEN_SWAP_ON = false.
-  var REGEN_SWAP_ON = true;   // A69 pass (Phil, Decisions tab 2026-11-08 13:53Z); reversing line: false
-  // F23 (Phil ORDER 11-07, verbatim: "Regen icon serves three tiles instead of one module: pain / history / risk modules for the
-  // athlete's top key (Regen Modules tab). Engine's pick highlighted. Each tile shows its exercises and minutes."): the engine's
-  // `tiles` (F23_REGEN_TILES) paint as three cards, the pick outlined and labelled; a tap opens that tile's module on the screen
-  // above, Mark done and all, and the tap names its pattern so the engine credits the tile he did. One module a day (R1709's
-  // four cells are per day), so a day already done offers no second Mark done. GUARD: held off every phone until his A-id
-  // answers (REFUSALS row 27); BP_FLAGS=REGEN_TILES_ON=true arms it for qa/journeys/f23-regen-tiles-shot.mjs.
-  // Reversing line: REGEN_TILES_ON = false.
-  var REGEN_TILES_ON = true;   // A72 pass (Phil, Decisions tab 2026-11-08); reversing line: false
-  var REGEN_PAT_NAME = { pain: 'Pain', history: 'Injury history', risk: 'Position risk' };
-  function regenTilesScreen(d) {
-    var sec = el('section', 'rm-wrap');
-    sec.appendChild(el('div', 'rm-h', 'REGEN — today'));
-    if (d.why) sec.appendChild(el('p', 'rm-why', d.why));
-    d.tiles.forEach(function (t) {
-      var tile = el('button', 'rm-tile' + (t.picked ? ' pick' : '')); tile.type = 'button'; tile.dataset.pattern = t.pattern;
-      var hd = el('div', 'rm-tile-h');
-      hd.appendChild(el('span', 'rm-tile-t', REGEN_PAT_NAME[t.pattern] || t.pattern));
-      if (t.picked) hd.appendChild(el('span', 'rm-min', 'Today\'s pick'));
-      tile.appendChild(hd);
-      if (!t.module) {
-        tile.appendChild(el('p', 'rm-none', 'Not set up yet.'));
-        tile.disabled = true;
-      } else {
-        tile.appendChild(el('div', 'rm-sub', 'Session ' + t.session + ' · ' + t.module.minutes_total + ' min' + (t.done ? ' · done today' : '')));
-        (t.module.slots || []).forEach(function (s) {
-          var r = el('div', 'rm-tile-ex');
-          r.appendChild(el('span', 'rm-ex', s.exercise));
-          r.appendChild(el('span', 'rm-min', s.minutes + ' min'));
-          tile.appendChild(r);
-        });
-        tile.addEventListener('click', function () {
-          app.innerHTML = '';
-          app.appendChild(regenModuleScreen({ ok: true, date: d.date, session: t.session, module: t.module, why: t.picked ? d.why : '',
-            done: t.done || null, pattern: t.pattern, title: REGEN_PAT_NAME[t.pattern] || t.pattern, otherDone: !t.done && !!(d.done && d.done.minutes > 0), fromTiles: d }));
-        });
-      }
-      sec.appendChild(tile);
-    });
-    return sec;
-  }
-  function regenModuleScreen(d) {
-    var sec = el('section', 'rm-wrap');
-    if (d && d.fromTiles) {   // F23: back to the three tiles, from the payload already in hand (no second round trip)
-      var bk = el('button', 'back', '← All three'); bk.type = 'button';
-      bk.addEventListener('click', function () { app.innerHTML = ''; app.appendChild(regenTilesScreen(d.fromTiles)); });
-      sec.appendChild(bk);
-    }
-    sec.appendChild(el('div', 'rm-h', 'REGEN — ' + (d && d.fromTiles ? d.title : 'today')));
-    if (!d || d.ok !== true) {
-      sec.appendChild(el('p', 'rm-none', 'Coach has not set this up yet. Nothing for you to do.'));
-      return sec;
-    }
-    if (!d.module) {
-      // his own words back to the athlete, never a guessed module (R1706's `reason`)
-      sec.appendChild(el('p', 'rm-none', 'Nothing today. Coach sets the area this works on.'));
-      return sec;
-    }
-    sec.appendChild(el('div', 'rm-sub', 'Session ' + d.session + ' · ' + d.module.minutes_total + ' min'));
-    if (d.why) sec.appendChild(el('p', 'rm-why', d.why));
-    var list = el('div', 'rm-list');
-    var swapsRm = {}, canSwap = REGEN_SWAP_ON && !(d.done && d.done.minutes > 0);
-    (d.module.slots || []).forEach(function paintSlot(s0, iS, arr, cur, box) {
-      var s = cur || s0;
-      // the slot's own box, so a swap can repaint it and the panel has a block to open in; flag off, the list as it was
-      if (canSwap && !box) { box = document.createElement('div'); list.appendChild(box); }
-      var into = canSwap ? box : list;
-      var row = el('div', 'rm-row');
-      // D104 (Phil 2026-10-28, verbatim: "Couch Stretch, PAILs/RAILs and Hip CARs show no video icon on
-      // the regen card. Every exercise shows one.") — THE SAME AFFORDANCE THE REST OF THE APP USES AND
-      // NOT A NEW ONE: an exercise with a video is `.ex-name.has-video` (blue, underlined) and tapping it
-      // opens the in-app player, exactly as the workout row does at `cur.video` below. No new theme
-      // value and no new control (UI-gov rule 3), and `.ex-name.has-video` is in the SHIPPED stylesheet
-      // already, so app.js is the whole delivery — pwa/styles.css is a file F1 item F holds back from
-      // every ship, and a change there would be a payload with no door (D103's own correction, today).
-      // IT IS A SPAN AND NOT A BUTTON on purpose: a button brings the UA's own chrome into the row and
-      // would move the card, and this row changes nothing but the name's colour and its tap.
-      // AND NO AFFORDANCE WITHOUT A VIDEO: 35 of the slot names on his tab have no Exercise Videos row,
-      // and a blue underlined name that opens nothing is worse than the defect — those stay plain.
-      // R1711 (F1 item G) — WHEN HIS TAB SAYS THE MOVEMENT IS IN PARTS, THE PARTS ARE THE TAPS.
-      // A slot with two or more `part of` rows on his Exercise Videos tab (the 3-part rollouts, column
-      // M `scheme` = `part of 3`) renders the slot name as the MOVEMENT — plain text, no tap — and one
-      // row per part beneath it, each `.ex-name.has-video` and each opening its own clip. The kid loses
-      // nothing: the single clip he is served today is his tab's same-name row, which is part 3 of 3 of
-      // both rollouts and is still one tap away, now named as the part it is. NO NEW CLASS AND NO
-      // STYLESHEET BYTE: `.rm-row`, `.rm-ex`, `.rm-min` and `.ex-name.has-video` are all in the SHIPPED
-      // stylesheet (D103's law — pwa/styles.css is held back from every ship, so a change there is a
-      // payload with no door), and the part index rides the minutes cell as "1 of 3" in HIS own words.
-      // Reversing line: R1711_VIDEO_PARTS = false, or delete `hasParts` and the parts loop below.
-      var hasParts = R1711_VIDEO_PARTS && s.parts && s.parts.length > 1;
-      var nmR;
-      if (s.video_url && !hasParts) {
-        nmR = el('span', 'rm-ex ex-name has-video', s.exercise);
-        nmR.addEventListener('click', function () { openVideo(s.video_url); });
-      } else {
-        nmR = el('span', 'rm-ex', s.exercise);
-      }
-      row.appendChild(nmR);
-      if (canSwap && !s.video_url && !hasParts) row.appendChild(el('span', 'rm-min', 'video coming'));
-      row.appendChild(el('span', 'rm-min', s0.minutes + ' min'));
-      if (canSwap) {
-        var swB = el('button', 'swapbtn'); swB.type = 'button'; swB.innerHTML = '⇄ Swap';
-        swB.addEventListener('click', function () {
-          toggleSwap(box, s0, function (a) {
-            if (a) swapsRm[s0.exercise] = a.name; else delete swapsRm[s0.exercise];
-            box.innerHTML = '';
-            paintSlot(s0, iS, arr, a ? { exercise: a.name, video_url: a.video_url || '' } : null, box);
-          });
-        });
-        row.appendChild(swB);
-      }
-      into.appendChild(row);
-      if (hasParts) {
-        var nP = s.parts.length;
-        s.parts.forEach(function (p, iP) {
-          if (!p || !p.video_url) return;            // D104's law: never a tap that opens nothing
-          var pr = el('div', 'rm-row');
-          var pn = el('span', 'rm-ex ex-name has-video', p.name);
-          pn.addEventListener('click', function () { openVideo(p.video_url); });
-          pr.appendChild(pn);
-          pr.appendChild(el('span', 'rm-min', (iP + 1) + ' of ' + nP));
-          into.appendChild(pr);
-        });
-      }
-    });
-    sec.appendChild(list);
-    // D103 (Phil 2026-10-28, verbatim: "the regen card should have no expand/collapse control text shown
-    // to user, remove it.") — the line that stood here printed his Regen Modules `rule` cell to the ATHLETE.
-    // It is the coach's shorthand for the METHOD the module trains (`expand + control` on row 41, the Hip ·
-    // history · B row he read in A48's shot; `release + isometric`, `oscillatory + control`, 27 values over
-    // his 78 rows, every one of the form "<method> + <method>"), and this screen has never had an
-    // expand/collapse control of any kind — so what he read as leaked control text was a leak of his own
-    // column. The cell is NOT deleted and the coach has not lost it: the `regenmodule` diag still prints
-    // `row N of the tab · rule "…"` for him. What ends is printing it to a kid, who is given the exercises,
-    // their minutes and his own why line and never the method name behind them.
-    // `.rm-rule` IS STILL DECLARED IN pwa/styles.css AND THAT IS DELIBERATE: it is inert the moment no line
-    // draws the class, and styles.css is held back from every ship (SHIP_ONLY='app.js') while F1 item F's nav
-    // columns sit in it waiting on run 2's lane — so deleting it here would be a payload no deployed build
-    // carries, riding the next unrelated CONFIRM as a passenger, which shift-guard's HOLD-NO-SITE refuses
-    // (R1617 went live exactly that way on 2026-10-18). It goes in the commit that ships styles.css.
-    // Reversing line: put `if (d.module.rule) sec.appendChild(el('p', 'rm-rule', d.module.rule));` back on
-    // this line. The arm that holds this law reads the DRAWING CALL and not the bare class name, so this
-    // sentence is not itself the thing it forbids — prose that spells a string out is not the code that
-    // carries it, and an arm that cannot tell them apart would red on its own reversing line
-    // (FLAGLIT-PROSE, 2026-10-16, read the other way round).
-    sec.appendChild(el('p', 'rm-tell', 'Bodyweight or a band.'));
-    // ══ R1709 — THE DONE TAP. One control, no form, no numbers: the minutes are his tab's and the engine
-    // re-reads them at write (a phone never says how long his module is). A day already tapped paints the
-    // state instead of the button — `d.done` is the server's own answer, so a second device shows it too.
-    if (d.done && d.done.minutes > 0) {
-      sec.appendChild(el('p', 'rm-done', regenDoneLine(d.done.minutes)));
-      return sec;
-    }
-    if (d.otherDone) {   // F23: one module a day; today's is another tile's
-      sec.appendChild(el('p', 'rm-tell', 'Today\'s module is done. One a day.'));
-      return sec;
-    }
-    var doneB = el('button', 'rm-done-b', 'Mark done'); doneB.type = 'button';
-    doneB.addEventListener('click', function () {
-      if (doneB.disabled) return;
-      doneB.disabled = true; doneB.textContent = 'Saving…';
-      regenModuleQueue(d.date, Object.keys(swapsRm).length ? swapsRm : null, d.fromTiles ? d.pattern : '');   // F23: only a tile names its pattern
-      sec.querySelectorAll('.swapbtn, .swap-panel').forEach(function (n) { n.remove(); });   // done is done: nothing left to swap
-      // the queue drains on its own; the screen says what the phone knows now and the next open reads the
-      // server's word. It is deliberately NOT a refetch: this screen is its own round trip (R1706) and a
-      // kid who tapped Done does not stand in a second one to be told he did.
-      var p2 = el('p', 'rm-done', regenDoneLine(d.module.minutes_total));
-      doneB.replaceWith(p2);
-    });
-    sec.appendChild(doneB);
-    return sec;
-  }
-  /** R1709 — the module tap rides the EXISTING queue and session-save path, his §6 ("do not add a second
-   *  path"): one row, flag `regen_module`, drained with the sets. The payload carries the DATE and nothing
-   *  else that matters — the engine reads his minutes off the tab at write. */
-  function regenModuleQueue(dateStr, swaps, pattern) {
-    var rg = JSON.stringify(swaps ? { module_done: true, swaps: swaps } : { module_done: true });
-    if (pattern) rg = rg.replace(/\}$/, ',"pattern":' + JSON.stringify(pattern) + '}');   // F23: the tile he did; no tile, the row as it was
-    var row = { log_id: uuid(), session_id: '', complex_name: '', exercise: '', set_no: '', side: '', target_load: '', target_reps: '',
-                actual_load: '', actual_reps: '', flag: 'regen_module', regen_date: dateStr, regen: rg, app_ver: APP_VERSION };
-    qAdd(row).then(function () { drain(); }).catch(function () {});
-  }
-  function loadRegen() {
-    var mine = newScreen();
-    renderNav('regen');
-    show('Loading today\'s regen…');
-    var d = regenToday();   // item 16 (Phil 2026-09-16): the phone's own calendar day, the day it is served
-    fetchJson(cfg.WEBAPP_URL + '?action=regen_module&athlete=' + encodeURIComponent(athlete) + '&date=' + encodeURIComponent(d) + '&token=' + encodeURIComponent(token))
-      .then(function (data) {
-        if (!isCurrent(mine)) return;
-        app.innerHTML = '';
-        app.appendChild((REGEN_TILES_ON && data && data.ok === true && data.tiles && data.tiles.length) ? regenTilesScreen(data) : regenModuleScreen(data));
-      })
-      .catch(function () { if (isCurrent(mine)) show('Could not load today\'s regen. Try again.', 'err'); });
-  }
-
   function renderNav(active) {
     if (!NAV) {
       NAV = el('nav', 'nav');
@@ -7537,7 +6905,6 @@
        ['wo', '🏋️', 'Workout', function () { openToday(); }],
        ['prof', '📈', 'Profile', function () { loadProfile(); }],
        ['msg', '💬', 'Tell coach', function () { if (F52_TELL_SCREEN) loadTellCoach(); else tellCoachNote(); }]]
-        .concat(REGEN_MODULE_ON ? [['regen', '🧘', 'Regen', function () { loadRegen(); }]] : [])   // R1707: his fifth icon, off until the A-id
         .forEach(function (d) {
         var b = el('button', 'nav-b'); b.type = 'button'; b.dataset.k = d[0];
         b.appendChild(el('span', 'nav-i', d[1])); b.appendChild(el('span', 'nav-t', d[2]));
@@ -7782,74 +7149,6 @@
   // level ladder is a demoted, non-bold third line. No 1RM on a bodyweight lift; no reps stat on a
   // trendChip/statBlock removed: they rendered the 7- and 30-day arrows. Phil 2026-07-18:
   // "no trends need history" — the profile now shows the actual sets, session by session.
-
-  function profileCard(x) {
-    var card = el('section', 'pcard');
-    card.appendChild(el('div', 'p-name', x.name));
-    if (x.variant && x.variant !== x.name) card.appendChild(el('div', 'p-var', 'currently: ' + x.variant));
-
-    if (!x.has_data) {
-      // Two different empty states. A lift with imported history is NOT a blank slate — saying "no
-      // sets logged yet" above a "587 sets" legacy line read as a contradiction. When legacy exists,
-      // point the athlete at their history instead of implying they have none.
-      card.appendChild(el('div', 'p-empty', (x.legacy && x.legacy.sets)
-        ? 'No sets logged in Blueprint yet.'
-        : 'No sets logged yet — log one and your bests show up here.'));
-    }
-    // C20 (Phil 2026-08-27): the best-set/best-volume CHIPS are gone from card faces too — C1
-    // deleted them from the open page and they survived here because the sweep only covered the
-    // page that happened to be open. The records live as marks in the session list; every exercise
-    // renders ONE shape (title · graph · goal · collapsed sessions), no exceptions, no chips.
-
-    // Level: where you are on the climb and how far to go. L242 (Phil 2026-08-18): a LEVEL is hinge
-    // vocabulary — non-hinge strength lifts rotate with the region and their cards show the current
-    // GOAL (scheme + load) only, never a level of their own. The progress bar stays: proximity to
-    // the goal is real information either way.
-    if (x.level && !x.maxed && x.to_go != null) {
-      var lv = el('div', 'p-level');
-      if (x.hinge === false) {
-        lv.appendChild(el('span', 'p-level-l', 'Goal'));
-        lv.appendChild(el('span', 'p-level-g',
-          x.goal ? (x.goal.load != null ? x.goal.load + ' lb × ' + x.goal.reps : x.goal.reps + ' reps' + (x.goal.variant ? ' — ' + x.goal.variant : '')) : '—'));
-      } else {
-        // R023: a variant-jump rung counts from zero on ITS OWN movement — say whose reps they are.
-        var toGoTxt = x.goal.load != null ? (x.to_go + ' lb to next level')
-          : (x.goal.variant ? (x.to_go + (x.to_go === 1 ? ' rep' : ' reps') + ' of ' + x.goal.variant + ' to next level')
-                            : (x.to_go + (x.to_go === 1 ? ' rep to next level' : ' reps to next level')));
-        lv.appendChild(el('span', 'p-level-l', 'Level ' + x.level));
-        lv.appendChild(el('span', 'p-level-g', x.to_go === 0 ? 'ready to level up' : toGoTxt));
-      }
-      card.appendChild(lv);
-      var bar = el('div', 'p-bar'); var fill = el('div', 'p-fill');
-      fill.style.width = Math.round((x.progress || 0) * 100) + '%'; bar.appendChild(fill); card.appendChild(bar);
-    } else if (x.maxed && x.hinge !== false) {
-      card.appendChild(el('div', 'p-level', 'Top of the ladder 🏆'));
-    }
-
-    // R639 D4 (Phil 2026-08-27): ONE graph per exercise. The card sparkline is gone — the detail's
-    // round-volume graph (under Goal, spec-shaped) is the graph. sparkline() itself stays for now;
-    // nothing calls it until a surface earns it back.
-
-    // TAP TO OPEN THE FULL HISTORY — Phil 2026-07-28, from Everfit: "tap an exercise, it shows the 1RM
-    // improvement in a graph, the 1RM, and the volume." The point of this screen is to make progress
-    // OBVIOUS with no interpretation. So a tap opens a bigger 1RM chart and a card per session (est 1RM,
-    // volume, the sets). Lazy-loaded so the profile list stays instant; the full per-set data comes from
-    // action=history (Blueprint + imported Everfit days both).
-    if (x.has_data || (x.legacy && x.legacy.sets)) {
-      var toggle = el('button', 'p-more'); toggle.type = 'button';
-      toggle.textContent = 'See progress ▾';
-      var detail = el('div', 'p-detail'); detail.style.display = 'none'; detail._loaded = false;
-      toggle.addEventListener('click', function () {
-        var open = detail.style.display !== 'none';
-        detail.style.display = open ? 'none' : 'block';
-        toggle.textContent = open ? 'See progress ▾' : 'Hide progress ▴';
-        if (!open && !detail._loaded) { detail._loaded = true; loadProfileDetail(x, detail); }
-      });
-      card.appendChild(toggle);
-      card.appendChild(detail);
-    }
-    return card;
-  }
 
   var _est1rm = function (load, reps) { return (load > 0 && reps > 0) ? Math.round(load * (1 + reps / 30)) : null; };
   // The tap-to-open history: a VOLUME (tonnage) chart + one card per session. Phil 2026-07-28: "it's
@@ -8639,54 +7938,6 @@
     meta.textContent = athlete + ' · your progress';
     if (!list.length) { app.appendChild(el('p', 'empty', 'No exercises yet.')); return; }
 
-    // ── 0. TELL COACH — it writes to the coach, so it leads (R085; spec block 0). F53: gone once the nav's screen holds it.
-    if (!(F53_PROFILE_NO_TELL && F52_TELL_SCREEN)) {
-    var tc = el('div', 'tellcoach');
-    tc.appendChild(el('div', 'p-block-h', 'Tell coach'));
-    var tcRow = el('div', 'tc-row');
-    // `quiet` (R884, j46 2026-09-08): a note sent BEHIND another message keeps that message on the screen —
-    // the refused rebuild's "nothing was changed" was being replaced by "Sent to coach 👍" a few ms later,
-    // so the athlete never read that nothing changed.
-    function tcSend(kind, detail, quiet) {
-      fetch(bpTagRead(cfg.WEBAPP_URL + '?action=report&athlete=' + encodeURIComponent(athlete) +
-            '&token=' + encodeURIComponent(token) + '&kind=' + kind + '&detail=' + encodeURIComponent(detail)))   // R1724: the athlete's own tap — `quiet` suppresses the message, never the wait
-        .then(function (r) { return r.json(); })
-        .then(function (d) { if (d && d.ok) { if (!quiet) show('Sent to coach 👍'); } else show('Could not send — try again'); })
-        .catch(function () { show('Offline — try again when connected'); });
-    }
-    var tb1 = el('button', 'tc-btn', '🚑 New pain or injury'); tb1.type = 'button';
-    tb1.addEventListener('click', function () {
-      var w = window.prompt('Where does it hurt? (e.g. left knee)');
-      if (w && w.trim()) tcSend('injury', w.trim());
-    });
-    var tb2 = el('button', 'tc-btn', '📅 Fewer days this week'); tb2.type = 'button';
-    tb2.addEventListener('click', function () {
-      // R884 LIFE HAPPENS (Phil's ruled L319 exception — the athlete's own tap is the human word):
-      // this used to only send a note; it now REBUILDS the rest of the round at the new count on
-      // the server's judged path (done sessions untouched; a refused rebuild changes nothing and
-      // says so). Same prompt idiom as the rest of Tell Coach; the confirm carries Phil's own
-      // sheet wording.
-      var n = window.prompt(D353_HONEST_TEXT ? DAYS_Q : DAYS_Q + ' (0 ends this round early)');
-      if (n == null || n.trim() === '') return;
-      var nd = parseInt(n.trim(), 10);
-      if (isNaN(nd) || nd < 0 || nd > 6) { show('Enter a number of days, 0-6.'); return; }
-      if (!window.confirm(daysAsk(nd))) return;
-      show(DAYS_BUSY);
-      try { _writeEpochBump_('lifehappens'); } catch (eEb3) {}   // R1636: this re-lays the week — no read opened before it may be joined after it
-      fetch(cfg.WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: daysBody(athlete, token, nd) })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (d && d.ok) { show(DAYS_DONE); if (!D353_HONEST_TEXT) setTimeout(function () { try { location.reload(); } catch (e) {} }, 900); }
-          else if (d && d.result && /REFUSED/.test(d.result)) { show('Could not rebuild — nothing was changed. Your coach has been told why.'); tcSend('days', 'asked for ' + nd + ' day(s); the rebuild refused', true); }
-          else { show('Could not send — try again'); }
-        })
-        .catch(function () { show('Offline — try again when connected'); });
-    });
-    tcRow.appendChild(tb1); tcRow.appendChild(tb2);
-    tc.appendChild(tcRow);
-    app.appendChild(tc);
-    }
 
     // ONE dataset, three sorts (+ the quality grouping the ladder bars read).
     var laddered = [], other = [];
@@ -8742,23 +7993,9 @@
       }
       return row;
     }
-    var sum57 = payload && payload.sentences;
-    if (F57_PROFILE_SENTENCES && sum57 && sum57.s1 && sum57.s2) {   // F57/F58: two sentences in place of the clock rows
-      var smSec = el('section', 'p-block sum');
-      smSec.appendChild(el('p', 'p-sum', String(sum57.s1)));
-      smSec.appendChild(el('p', 'p-sum', String(sum57.s2)));
-      app.appendChild(smSec);
-    } else {
     var ckSec = el('section', 'p-block clocks');
     (clocks || []).forEach(function (c) { var r = clockRowFor(c); if (r) ckSec.appendChild(r); });
     if (ckSec.children.length) app.appendChild(ckSec);
-    }
-    // R1000 §6: the REGEN block under Levels — date · total · S N T D · LOW, last 10 rows + the 4-week mean (logged rows only)
-    if (REGEN_ON && !D325_PROFILE_REGEN_OFF) {
-      var regenSec = regenProfileBlock([], null); app.appendChild(regenSec);
-      fetchJson(readUrl() + '?action=regen_status&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
-        .then(function (st) { if (st && st.ok && regenSec.parentNode) regenSec.replaceWith(regenProfileBlock(st.history || [], st.mean4w, { stage: st.stage, logs: st.logs, next_unlock: st.next_unlock, window_mean: st.window_mean, window_n: st.window_n })); }).catch(function () {});
-    }
 
     // ── 2. WHERE YOU STAND — the quality-ladder BARS, restored exactly (C30: they were never on
     // the delete list; unnamed is unbuilt applies to deletions too). The bars are the whole block;

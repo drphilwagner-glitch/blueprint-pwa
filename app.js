@@ -339,7 +339,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261211-fold';   // 12-11: A150 pass (Phil 08:40, row 594): nothing on the phone reads 'missed'; 20261211-fold: the switch folded away. Reversing line: '20261211-c41' @no
+  var APP_BUILD = '20261211-c67';   // 12-11: C67 (row 596): the three copies of the skip-reason words are one skipWhy(); no pixel moves. Reversing line: '20261211-fold' @no
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -568,7 +568,7 @@
         try { (window.__bpReopened = window.__bpReopened || []).push(sid); } catch (e3) {}   // j51 seam @no
         openSession(sid); return true;
       }
-      toast(d && d.error === 'reopen_window' ? 'A finished workout can be reopened only on the day it was done.' : 'Could not reopen this workout — try again.'); // @none
+      toast(d && d.error === 'reopen_window' ? 'A finished workout can be reopened only on the day it was done.' : 'Could not reopen this workout — try again.'); // @C67
       return false;
     }).catch(function () { toast('No connection — reconnect and try again.'); return false; }); // @none
   }
@@ -4669,16 +4669,16 @@
       if (ex.logged_as) heldAs = { exercise: String(ex.logged_as), variant: '' };   // a different exercise stood in: the set is that exercise's @C43
       else if (lgd.variant && String(lgd.variant).trim().toLowerCase() !== String(ex.variant_name || '').trim().toLowerCase()) heldAs = { exercise: ex.exercise, variant: String(lgd.variant) }; // @C43
       if (heldAs) { for (var _hk in ex.logged) { if (_hk.indexOf(String(t.set_no) + '|') === 0 && /\|[LR]$/.test(_hk)) heldEach = true; } // @none
-        if (lgd.load === '' || lgd.load == null) state.load = ''; }   // it was logged with no weight: the planned card's load is not its load @none
+        if (lgd.load === '' || lgd.load == null) state.load = ''; }   // it was logged with no weight: the planned card's load is not its load @C67
     }
     // The server's map OR this device's own record — whichever knows. A queued-but-unconfirmed set is
     // still a set the athlete did.
     var wasLogged = !!lgd || !!LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)];// @none
-    if (lgd) {// @none
+    if (lgd) {// @C67
       if (jr && lgd.variant) jr.picked = String(lgd.variant);   // P3-LOGTRUTH 3A: a logged set shows the rung it was logged at @none
-      if (lgd.load !== '' && lgd.load != null) state.load = Number(lgd.load); // @none
-      if (lgd.reps !== '' && lgd.reps != null) state.reps = Number(lgd.reps); // @none
-      if (Number(lgd.dur) > 0) { state.held = Number(lgd.dur); state.heldSet = true; }   // D172 @none
+      if (lgd.load !== '' && lgd.load != null) state.load = Number(lgd.load); // @C67
+      if (lgd.reps !== '' && lgd.reps != null) state.reps = Number(lgd.reps); // @C67
+      if (Number(lgd.dur) > 0) { state.held = Number(lgd.dur); state.heldSet = true; }   // D172 @C67
     }
     // R533 — A SET THIS DEVICE ALREADY LOGGED MUST NOT RE-RENDER SHOWING THE PRESCRIPTION.
     //
@@ -5054,6 +5054,12 @@
     try { if (localStorage.getItem('bp_r1111') === '1') R1111_THREE_LINES = true; } catch (e11) {} // @no
     // R995 — the per-lift list (this session only). `lifts` come from the server (every device's rows) or, before it
     // answers, from this phone's own commits/skips/swaps. One line per lift served, in board order; nothing else.
+    // C67 ITEM 3 (GRADER 12-11 09:09 row 596): the words for a skip's reason were typed three times on this screen (the per-lift list, line 3,
+    // the Skipped block); one function now, the same words, so no pixel moves. The words themselves are no sentence of his yet, so the kept line names neither.
+    function skipWhy(l) {
+      var why = (l.reason === 'pain') ? 'pain' : (l.reason === 'mine') ? 'your choice' : (l.reason === 'coach') ? 'coach said to' : String(l.reason || 'skipped'); // @none
+      return why;
+    }
     function setsText(sets) {
       if (!sets || !sets.length) return ''; // @no
       var parts = sets.map(function (s) { return (s.load != null && s.load > 0) ? (s.load + '×' + s.reps) : ((s.reps != null ? s.reps : '') + ' reps'); }); // @none
@@ -5061,7 +5067,7 @@
       return uniq.length === 1 ? uniq[0] : parts.join(', '); // @none
     }
     function liftLine(l) {
-      var name = titleName(l.exercise), why = (l.reason === 'pain') ? 'pain' : (l.reason === 'mine') ? 'your choice' : (l.reason === 'coach') ? 'coach said to' : String(l.reason || 'skipped'); // @none
+      var name = titleName(l.exercise), why = skipWhy(l);
       var altN = l.alt_sets ? l.alt_sets.length : 0, own = l.sets ? l.sets.length : 0;// @none
       // an alternate shows when it carries sets, or when the lift itself has none (chosen, 0 sets); a variant swap
       // whose sets were logged under the lift's own name is not a separate alternate
@@ -5070,7 +5076,7 @@
       if (l.state === 'skipped') return { cls: 'skip', text: name + ' — skipped (' + why + ')' + (own ? ' · ' + own + ' set' + (own === 1 ? '' : 's') + onVar + ' logged before the skip (' + setsText(l.sets) + ')' : '') + (altPart ? ' · ' + altPart : '') }; // @none
       if (l.state === 'done') { // @none
         // a verdict only where BOTH halves of a target exist; a reps-only target is stated, never judged (his rule)
-        var tgt = l.target ? ' (target ' + (l.target.load != null ? l.target.load + '×' + l.target.reps + (l.met ? ' — met ✅' : ' — not met') : l.target.reps + ' reps') + ')' : ''; // @none
+        var tgt = l.target ? ' (target ' + (l.target.load != null ? l.target.load + '×' + l.target.reps + (l.met ? ' — met ✅' : ' — not met') : l.target.reps + ' reps') + ')' : ''; // @C67
         return { cls: l.met ? 'met' : 'done', text: name + ' — done · ' + own + ' set' + (own === 1 ? '' : 's') + ' · ' + setsText(l.sets) + tgt + (altPart ? ' · then ' + altPart : '') }; // @none
       }
       if (l.state === 'alternate') return { cls: 'done', text: name + ' — ' + altPart }; // @none
@@ -5092,12 +5098,12 @@
       if (R1111_THREE_LINES) {// @none
         // line 3 — the session in one line; every skipped lift named with its reason (R993), never celebrated
         var doneN = lifts.filter(function (l) { return l.state === 'done' || l.state === 'alternate'; }).length; // @none
-        var skipped = lifts.filter(function (l) { return l.state === 'skipped'; }).map(function (l) { // @none
-          var why = (l.reason === 'pain') ? 'pain' : (l.reason === 'mine') ? 'your choice' : (l.reason === 'coach') ? 'coach said to' : String(l.reason || 'skipped'); // @none
+        var skipped = lifts.filter(function (l) { return l.state === 'skipped'; }).map(function (l) { // @C67
+          var why = skipWhy(l);
           return titleName(l.exercise) + ' (' + why + ')';
         });
         var nS = (setsLogged != null) ? setsLogged : n;// @none
-        var line3 = nS + ' set' + (nS === 1 ? '' : 's') + ' logged · ' + doneN + ' lift' + (doneN === 1 ? '' : 's') + ' done' + (skipped.length ? ' · Skipped: ' + skipped.join(', ') : ''); // @none
+        var line3 = nS + ' set' + (nS === 1 ? '' : 's') + ' logged · ' + doneN + ' lift' + (doneN === 1 ? '' : 's') + ' done' + (skipped.length ? ' · Skipped: ' + skipped.join(', ') : ''); // @C67
         var l3 = app.querySelector('.sum-line3');
         if (l3) l3.textContent = line3; else app.appendChild(el('p', 'sum-line3', line3));   // the server's answer upgrades the phone's own line in place @none
         // the done-list behind one tap (R995's list, unchanged, hidden until asked for)
@@ -5129,7 +5135,7 @@
         var ex = e2.exercise, own = (setsBy[ex] || []).sort(function (a, b) { return a.set_no - b.set_no; }), alt = altOf[ex] || '', altSets = alt ? (setsBy[alt] || []) : []; // @none
         var state = SKIPPED_LOCAL[ex] ? 'skipped' : (own.length ? 'done' : (alt ? 'alternate' : 'open')); // @none
         total += own.length + altSets.length;
-        out.push({ exercise: ex, state: state, reason: SKIPPED_LOCAL[ex] || '', sets: own, target: null, met: false, alt_name: alt, alt_sets: altSets }); // @none
+        out.push({ exercise: ex, state: state, reason: SKIPPED_LOCAL[ex] || '', sets: own, target: null, met: false, alt_name: alt, alt_sets: altSets }); // @C67
       }); });
       return { lifts: out, sets: total };
     }
@@ -5212,7 +5218,7 @@
       if (!items.length) return;// @none
       app.appendChild(el('h3', 'sum-t skip', 'Skipped'));
       items.forEach(function (k9) {
-        var why = (k9.reason === 'pain') ? 'pain' : (k9.reason === 'mine') ? 'your choice' : (k9.reason === 'coach') ? 'coach said to' : String(k9.reason || 'skipped'); // @none
+        var why = skipWhy(k9);
         app.appendChild(el('div', 'sum-row skip', titleName(k9.exercise) + ' — skipped (' + why + ')'));
       });
     }
@@ -6193,7 +6199,7 @@
     // FINISH-CLOSE (12-08 18:2x): a Finish still in her queue paints done, as her own tap's Finish screen does (R635); the server's
     // status wins once it answers, and a stale_complete drops the queue entry (so the tile reads open again). Reversing line: delete this.
     if (FINISH_CLOSE_DRAIN) { var pendSids = {}; pendingCompletes().forEach(function (x) { pendSids[x.sid] = 1; });// @none
-      sessions = (sessions || []).map(function (s) { return (pendSids[s.session_id] && s.status !== 'done') ? Object.assign({}, s, { status: 'done' }) : s; }); } // @none
+      sessions = (sessions || []).map(function (s) { return (pendSids[s.session_id] && s.status !== 'done') ? Object.assign({}, s, { status: 'done' }) : s; }); } // @C67
     if (DAY_MOVE_INSTANT) sessions = moveOverlay(sessions);   // DAY-MOVE-WAIT: a move still behind her is already on its new day @A148
     (sessions || []).forEach(function (s) {// @no
       if (s.next_round && s.open_round && s.status !== 'done') nextOpen.push(s);   // rolling-law unlock: tappable, next-round section @none

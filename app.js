@@ -7,16 +7,16 @@
 (function () {
   'use strict';
 
-  var cfg = window.BP_CONFIG || {};
+  var cfg = window.BP_CONFIG || {};// @no
   // API ROUND-TRIP TIMING (21:08 slot 2026-09-16, the capability design/IOS-PITFALLS.md names NOT COVERED: an athlete's session that night
   // read "session fetch still pending after 20000ms", four drain wedges of 83–157 s and a 46 s boot stall, and no server row existed
   // for any of them — the phone is the only witness to platform latency, and workout_open_slow / completion_slow watch two of its
   // ~ten calls). Every fetch to the exec URL is timed here, whatever door made it; one that settles (or aborts) past the 8 s cell
   // reports `api_slow` with the action and the wall time. The clienterror post itself is never timed (it would report itself).
   // Detection only, one row per distinct action+seconds; nothing an athlete sees changes. Reversing line: delete this block.
-  var API_SLOW_MS = 8000, _rawFetch = window.fetch;
-  var TAP_SLOW_ON = true;   // KPI4-TAPS: a wait she stood in front of over the 1 s line writes a `tap_slow` row (see below)
-  var TAP_SLOW_MS = 1000;
+  var API_SLOW_MS = 8000, _rawFetch = window.fetch;// @none
+  var TAP_SLOW_ON = true;   // KPI4-TAPS: a wait she stood in front of over the 1 s line writes a `tap_slow` row (see below) @none
+  var TAP_SLOW_MS = 1000;// @none
   // PHONE-TRACK2 (GRADER 12-10 13:36 row 577, FIX-LIST 12-10 04:5x): A CALL SENT BEHIND A SCREEN ALREADY PAINTED IS NOT A TAP SHE WAITED ON.
   // The Finish screen paints at the tap from the phone's own sets (R635) and its `summary` read fills it in when it lands, yet that read
   // carried no tag, so every summary over 1 s wrote a `tap_slow` (or `api_slow`) row KPI 4 counted as a wait (Linnea 12-09 15:56, 58.2 s).
@@ -24,7 +24,7 @@
   // server); the timing wrapper below gives its row bg=painted (the summary) or bg=moved (a day move the calendar already shows,
   // DAY_MOVE_INSTANT). A summary that lands late still writes its own `completion_slow` row. No pixel moves.
   // Off until his word. Reversing line: false
-  var FINISH_SUMMARY_BEHIND = true;
+  var FINISH_SUMMARY_BEHIND = true;// @none
   var BEHIND_CALL = {};
   // TIME THE APP SPENT IN THE BACKGROUND IS NOT TIME A KID WAITED (21:08 slot 2026-09-30, under Phil's
   // 2026-09-18 item 2 ruling — the same law `bg=` already serves: "a call the phone made behind the
@@ -38,17 +38,17 @@
   // This records how much of each call overlapped a hidden page, so the row can say so. It is a READ
   // of visibilityState and a subtraction — it changes nothing about when a call starts, aborts or
   // retries, and it never throws. Reversing line: delete this block and the `hiddenDuring` use below.
-  var _hidAccum = 0, _hidSince = (typeof document !== 'undefined' && document.visibilityState === 'hidden') ? Date.now() : 0;
+  var _hidAccum = 0, _hidSince = (typeof document !== 'undefined' && document.visibilityState === 'hidden') ? Date.now() : 0; // @machine:error
   try {
     document.addEventListener('visibilitychange', function () {
       try {
-        if (document.visibilityState === 'hidden') { if (!_hidSince) _hidSince = Date.now(); }
-        else if (_hidSince) { _hidAccum += Date.now() - _hidSince; _hidSince = 0; }
+        if (document.visibilityState === 'hidden') { if (!_hidSince) _hidSince = Date.now(); } // @machine:error
+        else if (_hidSince) { _hidAccum += Date.now() - _hidSince; _hidSince = 0; }// @machine:error
       } catch (eHv) {}
     });
   } catch (eHl) {}
   // Total ms this page has spent hidden so far. Two readings subtracted give the hidden time inside a call.
-  function _hiddenMs() { try { return _hidAccum + (_hidSince ? (Date.now() - _hidSince) : 0); } catch (eHm) { return 0; } }
+  function _hiddenMs() { try { return _hidAccum + (_hidSince ? (Date.now() - _hidSince) : 0); } catch (eHm) { return 0; } }// @machine:error
   // K4-BGROT (D68, 2026-10-27) — NO BACKGROUND READ IS LEFT IN FLIGHT ACROSS A SUSPENSION.
   // AN ATHLETE'S OWN PHONE, 2026-10-27T13:40:22Z (iOS 18_7, 440x894 standalone, the Pages bundle): the
   // calendar's prefetch of his next session WAS ANSWERED BY THE SERVER IN 0.7 s — the row's own
@@ -78,7 +78,7 @@
   // Reversing line: delete this block, the `_bgAbortReg_` branch in the wrapper below, and the wake
   // re-warm beside `prefetchNext`.
   var BG_ABORT = {};
-  function _bgAbortReg_(url, ac) { try { if (url && ac) BG_ABORT[url] = ac; } catch (eB1) {} }
+  function _bgAbortReg_(url, ac) { try { if (url && ac) BG_ABORT[url] = ac; } catch (eB1) {} }// @no
   function _bgAbortDone_(url) { try { delete BG_ABORT[url]; } catch (eB2) {} }
   function _bgAbortHidden_() {
     var urls = []; try { urls = Object.keys(BG_ABORT); } catch (eB3) { return 0; }
@@ -86,38 +86,38 @@
     for (var i = 0; i < urls.length; i++) {
       var u = urls[i];
       try {
-        if (_feltRead_(u)) continue;   // R1637: a tap joined this background read — the wait is his, and so is the row
+        if (_feltRead_(u)) continue;   // R1637: a tap joined this background read — the wait is his, and so is the row @machine:error
         var ac = BG_ABORT[u]; delete BG_ABORT[u];
-        if (ac) { ac.abort(); n += 1; }
+        if (ac) { ac.abort(); n += 1; }// @no
       } catch (eB4) {}
     }
     return n;
   }
   try {
     document.addEventListener('visibilitychange', function () {
-      try { if (document.visibilityState === 'hidden') _bgAbortHidden_(); } catch (eB5) {}
+      try { if (document.visibilityState === 'hidden') _bgAbortHidden_(); } catch (eB5) {} // @no
     });
   } catch (eB6) {}
   try { window.BP_bgabort = function () { return { open: Object.keys(BG_ABORT).length }; }; } catch (eB7) {}   // the rig's and the journey's seam
   try {
-    if (typeof _rawFetch === 'function' && cfg.WEBAPP_URL) window.fetch = function (input, init) {
-      var url = ''; try { url = (typeof input === 'string') ? input : String(input && input.url || ''); } catch (eU) {}
-      if (url.indexOf(cfg.WEBAPP_URL) !== 0 && !(cfg.LOG_URL && url.indexOf(String(cfg.LOG_URL)) === 0) && !(cfg.READ_URL && url.indexOf(String(cfg.READ_URL)) === 0)) return _rawFetch.apply(window, arguments);   // R1720: the log door is the same door to the clock; D-READDOOR: and so is the read door
+    if (typeof _rawFetch === 'function' && cfg.WEBAPP_URL) window.fetch = function (input, init) { // @machine:error
+      var url = ''; try { url = (typeof input === 'string') ? input : String(input && input.url || ''); } catch (eU) {} // @no
+      if (url.indexOf(cfg.WEBAPP_URL) !== 0 && !(cfg.LOG_URL && url.indexOf(String(cfg.LOG_URL)) === 0) && !(cfg.READ_URL && url.indexOf(String(cfg.READ_URL)) === 0)) return _rawFetch.apply(window, arguments);   // R1720: the log door is the same door to the clock; D-READDOOR: and so is the read door @machine:error
       var action = '';
-      try { action = new URL(url, location.href).searchParams.get('action') || ''; } catch (eA) {}
-      if (!action) { try { var b = JSON.parse((init && typeof init.body === 'string') ? init.body : '{}'); action = String(b.action || ''); } catch (eB) {} }
-      if (action === 'clienterror') return _rawFetch.apply(window, arguments);
+      try { action = new URL(url, location.href).searchParams.get('action') || ''; } catch (eA) {} // @no
+      if (!action) { try { var b = JSON.parse((init && typeof init.body === 'string') ? init.body : '{}'); action = String(b.action || ''); } catch (eB) {} } // @no
+      if (action === 'clienterror') return _rawFetch.apply(window, arguments); // @machine:error
       // BACKGROUND CALLS SAY SO (Phil 2026-09-18 item 2, his own 09-17 14:56 row: `api_slow session 9.5 s` was the calendar's PREFETCH —
       // nobody waited, the morning report led with it as a P0). A call the phone made behind the athlete's back carries `bg=<why>`
       // on its URL (prefetchNext: bg=prefetch); the row keeps the wall time but says "background — no wait felt", and the report files
       // it as a machine row, never a device error. A tap's own read never carries bg.
-      var bg = ''; try { bg = new URL(url, location.href).searchParams.get('bg') || ''; } catch (eG) {}
+      var bg = ''; try { bg = new URL(url, location.href).searchParams.get('bg') || ''; } catch (eG) {} // @machine:error
       // K4-FELT (2026-11-01 run 1) — A SLOW READ NAMES THE LIFT IT ASKED FOR. Phil's 18:36Z `history round trip
       // 9.3s` could not be told apart between two causes because no row on record says WHICH exercise's history
       // the phone asked for (the server ring keeps epoch:ms:action; this extra had no lift). A read that carries
       // `exercise=` now writes ` ex=<that name, URL-encoded>` at the END of its api_slow extra, so the next felt
       // history wait names its key. No pixel, no request moves. Reversing line: delete this line and `+ exW` below.
-      var exW = ''; try { var _ex9 = new URL(url, location.href).searchParams.get('exercise') || ''; if (_ex9) exW = ' ex=' + encodeURIComponent(_ex9.slice(0, 60)); } catch (eX9) {}
+      var exW = ''; try { var _ex9 = new URL(url, location.href).searchParams.get('exercise') || ''; if (_ex9) exW = ' ex=' + encodeURIComponent(_ex9.slice(0, 60)); } catch (eX9) {} // @machine:error
       // K4-BGROT: a background read is handed an abortable signal HERE, at the one choke point that
       // already knows a call is a background one, so the hide handler above can end it before the page
       // freezes. Only when the caller brought no signal of its own (`fetchT`'s budget path owns its
@@ -144,18 +144,18 @@
       // Measured on real WebKit (qa/journeys/j78-pocketed-finish-runs-once.mjs): one pending Finish, a hide 1.5 s into a
       // 6 s `complete` -> server legs 0.1-6.1 s AND 4.6-10.6 s; no hide -> one leg. an athlete's phone 14:28Z today: six
       // `complete` legs for one queued Finish, two of them ending 0.17 s apart. Reversing line: delete `&& !_wGet` below.
-      var _wGet = /^(complete|move|reopen|pullforward|setbw|setintake|enroll)$/.test(action);
+      var _wGet = /^(complete|move|reopen|pullforward|setbw|setintake|enroll)$/.test(action); // @machine:save
       var _args = arguments, _ac = null, _meth = 'GET';
-      try { _meth = String((init && init.method) || 'GET').toUpperCase(); } catch (eM0) {}
-      if (_meth === 'GET' && typeof AbortController === 'function' && !_wGet && !(init && init.signal)) {
+      try { _meth = String((init && init.method) || 'GET').toUpperCase(); } catch (eM0) {} // @no
+      if (_meth === 'GET' && typeof AbortController === 'function' && !_wGet && !(init && init.signal)) { // @machine:save
         try {
           _ac = new AbortController();
-          var _i2 = {}; if (init) { for (var _k in init) { if (Object.prototype.hasOwnProperty.call(init, _k)) _i2[_k] = init[_k]; } }
+          var _i2 = {}; if (init) { for (var _k in init) { if (Object.prototype.hasOwnProperty.call(init, _k)) _i2[_k] = init[_k]; } }// @no
           _i2.signal = _ac.signal; _args = [input, _i2]; _bgAbortReg_(url, _ac);
         } catch (eBa) { _ac = null; _args = arguments; }
       }
       var t0 = Date.now(), h0 = _hiddenMs(), done = function (how) { try {
-          if (_ac) _bgAbortDone_(url);   // K4-BGROT: the registration lives exactly as long as the call
+          if (_ac) _bgAbortDone_(url);   // K4-BGROT: the registration lives exactly as long as the call @no
           // R1637: A TAP THAT JOINED THIS READ MAKES IT A WAIT A KID FELT, AND THE CLOCK IS HIS.
           // R1636 lets an identical read in flight be JOINED instead of re-opened, and R1637 makes the
           // `bg=` tag invisible to that key — so the calendar's PREFETCH and the tap that overtakes it
@@ -165,52 +165,52 @@
           // 10-13, one instrument over). So a joined trip is re-graded here: the tag is dropped, and the
           // seconds are counted FROM THE TAP — the prefetch's earlier head start was never his wait.
           var _fj = _feltRead_(url), bg9 = bg, t09 = t0, h09 = h0, joinWord = '';
-          if (_fj) { bg9 = ''; t09 = _fj.t0; h09 = _fj.h0; joinWord = ', a tap joined this background read — the wait is his'; }
+          if (_fj) { bg9 = ''; t09 = _fj.t0; h09 = _fj.h0; joinWord = ', a tap joined this background read — the wait is his'; } // @none
           // KPI4-TAPS: A READ UNDER A BOARD ALREADY UP IS BEHIND HER. The open paints from the prefetched copy and keeps its own
           // `session` read refreshing behind it, and `regen_status` is fired from the paint (its card has its own clock,
           // workout_card); Linnea's 12-09 15:12 `session round trip 193.1s` was such a read under a board painted in 13 ms. Her
           // wait for the board is the open clock's, so the row carries bg=painted. Reversing line: delete this line.
-          if (!bg9 && !_fj && (action === 'regen_status' || (action === 'session' && PAINTED_SESSION[new URL(url, location.href).searchParams.get('session_id') || '']))) bg9 = 'painted';
-          if (!bg9 && !_fj && (action === 'summary' || action === 'move') && BEHIND_CALL[action + '|' + (new URL(url, location.href).searchParams.get('session_id') || '')]) bg9 = (action === 'move') ? 'moved' : 'painted';   // PHONE-TRACK2: see BEHIND_CALL
+          if (!bg9 && !_fj && (action === 'regen_status' || (action === 'session' && PAINTED_SESSION[new URL(url, location.href).searchParams.get('session_id') || '']))) bg9 = 'painted'; // @none
+          if (!bg9 && !_fj && (action === 'summary' || action === 'move') && BEHIND_CALL[action + '|' + (new URL(url, location.href).searchParams.get('session_id') || '')]) bg9 = (action === 'move') ? 'moved' : 'painted';   // PHONE-TRACK2: see BEHIND_CALL @none
           var ms = Date.now() - t09;
           // How much of this call ran while the app was in the background. Clamped to the call's own
           // length: a listener that missed an event must never make a call look longer-hidden than it was.
           var hid = Math.max(0, Math.min(ms, _hiddenMs() - h09));
           // Half or more hidden = nobody was looking at it, so it is filed exactly as `bg=` is filed
           // (Phil 09-18 item 2). Under half, the row still carries the number so the wait can be read honestly.
-          var hidWord = hid > 0 ? (hid >= ms / 2 ? ', the app was in the background for ' + (hid / 1000).toFixed(1) + 's of it — no wait felt'
+          var hidWord = hid > 0 ? (hid >= ms / 2 ? ', the app was in the background for ' + (hid / 1000).toFixed(1) + 's of it — no wait felt' // @none
                                                  : ', ' + (hid / 1000).toFixed(1) + 's of it in the background') : '';
-          if (ms > API_SLOW_MS) { try { (window.__bpApiSlow = window.__bpApiSlow || []).push({ action: action || 'api', ms: ms, how: how, bg: bg9, hidden_ms: hid, joined: !!_fj, ex: exW ? exW.slice(4) : '' }); } catch (eS) {}   // the journeys' seam (j34 precedent): a localhost build never posts
-          reportError('api_slow', (action || 'api') + ' round trip ' + (ms / 1000).toFixed(1) + 's (' + how + ', over the 8 s cell' + (bg9 ? ', background ' + bg9 + ' — no wait felt' : '') + hidWord + joinWord + ')', '', 'ms=' + ms + ' action=' + (action || '?') + ' how=' + how + (bg9 ? ' bg=' + bg9 : '') + (hid > 0 ? ' hidden=' + hid : '') + exW); }
+          if (ms > API_SLOW_MS) { try { (window.__bpApiSlow = window.__bpApiSlow || []).push({ action: action || 'api', ms: ms, how: how, bg: bg9, hidden_ms: hid, joined: !!_fj, ex: exW ? exW.slice(4) : '' }); } catch (eS) {}   // the journeys' seam (j34 precedent): a localhost build never posts @none
+          reportError('api_slow', (action || 'api') + ' round trip ' + (ms / 1000).toFixed(1) + 's (' + how + ', over the 8 s cell' + (bg9 ? ', background ' + bg9 + ' — no wait felt' : '') + hidWord + joinWord + ')', '', 'ms=' + ms + ' action=' + (action || '?') + ' how=' + how + (bg9 ? ' bg=' + bg9 : '') + (hid > 0 ? ' hidden=' + hid : '') + exW); } // @machine:error
           // KPI4-TAPS (GRADER 12-09 16:53 row 553 item 2): KPI 4 is a tap that made her wait over 1 s, and the row above starts at 8 s,
           // so 1-8 s was never on record. A call she waited on (untagged, under half hidden, not one a queue sends behind her: log,
           // logack, and complete, whose Finish screen paints at the tap, R635) that took 1-8 s writes one `tap_slow` row; over 8 s the
           // api_slow row above is the record. No pixel moves.
           // Reversing line: TAP_SLOW_ON = false.
-          else if (TAP_SLOW_ON && ms > TAP_SLOW_MS && !bg9 && 2 * hid < ms && !/^(log|logack|complete)$/.test(action)) {
-            reportError('tap_slow', (action || 'api') + ' waited ' + (ms / 1000).toFixed(1) + 's (' + ms + ' ms, ' + how + ', over the 1 s line)' + exW, '', 'ms=' + ms + ' action=' + (action || '?') + ' how=' + how + (hid > 0 ? ' hidden=' + hid : '') + exW); } } catch (eR) {} };
+          else if (TAP_SLOW_ON && ms > TAP_SLOW_MS && !bg9 && 2 * hid < ms && !/^(log|logack|complete)$/.test(action)) { // @none
+            reportError('tap_slow', (action || 'api') + ' waited ' + (ms / 1000).toFixed(1) + 's (' + ms + ' ms, ' + how + ', over the 1 s line)' + exW, '', 'ms=' + ms + ' action=' + (action || '?') + ' how=' + how + (hid > 0 ? ' hidden=' + hid : '') + exW); } } catch (eR) {} }; // @machine:error
       var p = _rawFetch.apply(window, _args);
-      return p.then(function (r) { done('settled'); return r; }, function (err) { done(err && err.name === 'AbortError' ? 'aborted' : 'failed'); throw err; });
+      return p.then(function (r) { done('settled'); return r; }, function (err) { done(err && err.name === 'AbortError' ? 'aborted' : 'failed'); throw err; }); // @machine:error
     };
   } catch (eW) {}
   var params = new URLSearchParams(location.search);
-  var athlete = params.get('athlete') || localStorage.getItem('bp_athlete') || '';
+  var athlete = params.get('athlete') || localStorage.getItem('bp_athlete') || ''; // @machine:signin
   // R601 TOKEN INDIRECTION (Phil's R600 ruling: rotations must touch zero athletes). The bookmark's
   // URL token is now the ENROLLMENT credential; every call authenticates with a DEVICE token the
   // server minted for this install. Order matters: device token first (survives link rotation),
   // URL/stored link token as the fallback that can always re-enroll.
-  var urlToken = params.get('token') || localStorage.getItem('bp_token') || '';
+  var urlToken = params.get('token') || localStorage.getItem('bp_token') || ''; // @machine:signin
   var deviceToken = '';
-  try { deviceToken = localStorage.getItem('bp_devtok_' + athlete) || ''; } catch (eDt) {}
-  var token = deviceToken || urlToken;
-  if (params.get('athlete')) localStorage.setItem('bp_athlete', athlete);
-  if (params.get('token')) localStorage.setItem('bp_token', params.get('token'));
+  try { deviceToken = localStorage.getItem('bp_devtok_' + athlete) || ''; } catch (eDt) {} // @machine:signin
+  var token = deviceToken || urlToken;// @machine:signin
+  if (params.get('athlete')) localStorage.setItem('bp_athlete', athlete); // @machine:signin
+  if (params.get('token')) localStorage.setItem('bp_token', params.get('token')); // @machine:signin
   // R1581 (2026-10-14, D1/K5) — IS THIS BROWSER DRIVEN? R875/R1136's two words in R1136's own precedence,
   // hoisted out of `enrollDevice` so the enrol class and the per-request class are ONE definition and can
   // never drift. '' for every real phone, always.
   function bpSrcWord() {
-    try { return (typeof navigator !== 'undefined' && navigator.webdriver) ? 'webdriver'
-                 : (localStorage.getItem('bp_journey') === '1' ? 'journey' : ''); } catch (e) { return ''; }
+    try { return (typeof navigator !== 'undefined' && navigator.webdriver) ? 'webdriver' // @machine:signin
+                 : (localStorage.getItem('bp_journey') === '1' ? 'journey' : ''); } catch (e) { return ''; } // @machine:signin
   }
   // R1581 — THE READS SAY IT TOO, NOT JUST THE ENROL. R1485 put this word on the boot enrol so the device
   // ring could evict our journeys before a kid's phone. K5 needs it on the READ, because the request that
@@ -220,9 +220,9 @@
   // real phone sends exactly the bytes it sent before. Reversing line: return `u` unchanged.
   function bpTagSrc(u) {
     try {
-      var w = bpSrcWord(); if (!w) return u;
-      var str = String(u || ''); if (str.indexOf('src=') >= 0) return u;
-      return str + (str.indexOf('?') >= 0 ? '&' : '?') + 'src=' + w;
+      var w = bpSrcWord(); if (!w) return u;// @machine:error
+      var str = String(u || ''); if (str.indexOf('src=') >= 0) return u; // @machine:error
+      return str + (str.indexOf('?') >= 0 ? '&' : '?') + 'src=' + w; // @no
     } catch (e) { return u; }
   }
   // R1650 (2026-10-18, K5-MARKWALL) — THE DEVICE SAYS SO, BECAUSE NOTHING ELSE CAN SAY IT FOR IT.
@@ -239,12 +239,12 @@
   // the last day that holds an attributed open, which is a blind K5, never a false green.
   function bpTagDev(u) {
     try {
-      if (bpSrcWord()) return u;             // a driven browser has already said what it is (R1581)
-      var str = String(u || ''); if (str.indexOf('dv=') >= 0) return u;   // fetchJson retries re-enter
+      if (bpSrcWord()) return u;             // a driven browser has already said what it is (R1581) @machine:error
+      var str = String(u || ''); if (str.indexOf('dv=') >= 0) return u;   // fetchJson retries re-enter @machine:error
       // READER FIRST (Phil 2026-10-22, item 2: "print the build each phone runs"): every read of an undriven browser
       // names this bundle's stamp; the engine notes it per athlete off the week read (`_phoneBuildNote_`) and
       // `phonebuilds` prints it. One query parameter, no pixel, no extra request.
-      return str + (str.indexOf('?') >= 0 ? '&' : '?') + 'dv=1&bld=' + encodeURIComponent(APP_BUILD);
+      return str + (str.indexOf('?') >= 0 ? '&' : '?') + 'dv=1&bld=' + encodeURIComponent(APP_BUILD); // @no
     } catch (e) { return u; }
   }
   // R1724 (K5-MARKWALL, 2026-10-30) — THE READS THAT COULD NOT DECLARE THEMSELVES, AND BOTH WORDS ARE
@@ -271,10 +271,10 @@
   // Reversing line: delete this function and send the seven sites through a bare `fetch` again.
   function bpTagRead(u, bgWhy) {
     try {
-      var str = String(u || '');
-      if (bgWhy) {
-        if (str.indexOf('bg=') >= 0) return str;   // already declared; never stack a second word
-        return str + (str.indexOf('?') >= 0 ? '&' : '?') + 'bg=' + encodeURIComponent(bgWhy);
+      var str = String(u || ''); // @no
+      if (bgWhy) {// @machine:error
+        if (str.indexOf('bg=') >= 0) return str;   // already declared; never stack a second word @machine:error
+        return str + (str.indexOf('?') >= 0 ? '&' : '?') + 'bg=' + encodeURIComponent(bgWhy); // @no
       }
       // K4-FELT (2026-11-13): a DRIVEN browser says `src=` here as fetchJson does — bpTagDev alone adds
       // nothing for one, so a journey's profile read reached the door bare and stood in K5 as Phil's own
@@ -287,7 +287,7 @@
   // On success every SUBSEQUENT request rides the device token (the closure var flips); failure of
   // any kind changes nothing — the link token keeps working exactly as before this build.
   function enrollDevice() {
-    if (deviceToken || !urlToken || !athlete || !(cfg.WEBAPP_URL)) return;
+    if (deviceToken || !urlToken || !athlete || !(cfg.WEBAPP_URL)) return;// @machine:signin
     try {
       // R1485 (2026-10-08): the enrol request says whether this browser is DRIVEN. The server's device ring holds 20 and
       // our journeys walk real athletes' names wearing the same iPhone UA a kid's phone wears, so without this word the
@@ -298,15 +298,15 @@
       var bpSrc = bpSrcWord();   // R1581: one definition, shared with bpTagSrc
       fetch(cfg.WEBAPP_URL + '?action=enroll&athlete=' + encodeURIComponent(athlete) +
             '&token=' + encodeURIComponent(urlToken) +
-            '&ua=' + encodeURIComponent(String(navigator.userAgent || '').slice(0, 40)) +
-            (bpSrc ? '&src=' + bpSrc : '') +
+            '&ua=' + encodeURIComponent(String(navigator.userAgent || '').slice(0, 40)) + // @machine:signin
+            (bpSrc ? '&src=' + bpSrc : '') + // @machine:signin
             // READER FIRST (Phil 2026-10-22, item 2: "Print the build each phone runs"): the boot enrol names this
             // bundle's stamp, so the engine's device_enrolled row carries it and `phonebuilds` can print, per athlete,
             // the build his phone last booted on. One query parameter on a fire-and-forget request; no pixel.
             '&bld=' + encodeURIComponent(APP_BUILD))
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          if (d && d.ok && d.device_token) {
+          if (d && d.ok && d.device_token) {// @machine:signin
             deviceToken = String(d.device_token);
             try { localStorage.setItem('bp_devtok_' + athlete, deviceToken); } catch (eS) {}
             token = deviceToken;
@@ -318,10 +318,10 @@
   // fall back to the bookmark's link token (which re-enrolls on the next boot). Without this, a
   // revoked device would stay dead even though its bookmark is still valid.
   function tokenRejected() {
-    if (!deviceToken) return false;
+    if (!deviceToken) return false;// @machine:signin
     try { localStorage.removeItem('bp_devtok_' + athlete); } catch (eR) {}
     deviceToken = '';
-    if (urlToken) { token = urlToken; return true; }   // caller may retry with the link token
+    if (urlToken) { token = urlToken; return true; }   // caller may retry with the link token @machine:signin
     return false;
   }
 
@@ -333,30 +333,30 @@
   // reached nobody: the phone instant-paints the OLD session from localStorage and Phil sees the bug
   // he already reported, days after it was fixed. Bump this whenever the payload shape changes —
   // same discipline as sw.js's CACHE and the server's _PAYLOAD_SCHEMA_V.
-  var CACHE_V = 'c8';   // R685: session payloads gained switch_s @626 with NO bump — a cached c7 session read switchS 0 and Phil's whole 08-29 session ran trailing-rest-only. (c7 was R661: merit levels.)
+  var CACHE_V = 'c8';   // R685: session payloads gained switch_s @626 with NO bump — a cached c7 session read switchS 0 and Phil's whole 08-29 session ran trailing-rest-only. (c7 was R661: merit levels.) @no
   // CACHE-VERSION HANDSHAKE (Phil P0 2026-08-12, the FOURTH stale-phone bite — permanent fix).
   // APP_BUILD is this bundle's stamp; the week payload carries the server's expected build
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261210-cleanout';   // 12-10: the phone clean-out (row 584 item 3): old screens no phone reaches are deleted; no pixel moves; the word 'missed' and its readers stay until his word on C41 (row 587). Reversing line: '20261210-rounddays'
+  var APP_BUILD = '20261210-cleanout';   // 12-10: the phone clean-out (row 584 item 3): old screens no phone reaches are deleted; no pixel moves; the word 'missed' and its readers stay until his word on C41 (row 587). Reversing line: '20261210-rounddays' @no
   function versionHandshake(pwaVer) {
     try {
-      if (!pwaVer || String(pwaVer) === APP_BUILD) return;
+      if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
       // L132 NO RELOAD MID-WORKOUT (Phil 2026-08-13, born with the F1 fix). The one-shot reload
       // tearing down a LIVE workout is how an athlete's 8/12 ECC lost 28 sets: everything confirmed but
       // not yet queued died with the page, and the null-SESSION guard discarded the rest in silence.
       // A reload defers while any session is active and fires at the next calendar open instead.
       var inWorkout = false;
-      try { inWorkout = !!(SESSION || sessionStorage.getItem('bp_open_session')); } catch (eW) {}
-      if (inWorkout) { try { sessionStorage.setItem('bp_pending_reload', String(pwaVer)); } catch (eP) {} return; }
-      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
-        navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});
+      try { inWorkout = !!(SESSION || sessionStorage.getItem('bp_open_session')); } catch (eW) {} // @machine:save
+      if (inWorkout) { try { sessionStorage.setItem('bp_pending_reload', String(pwaVer)); } catch (eP) {} return; } // @none
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {// @no
+        navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});// @no
       }
       var mark = 'bp_reloaded_' + pwaVer;
-      if (sessionStorage.getItem(mark)) return;      // one reload per version: no loops, ever
+      if (sessionStorage.getItem(mark)) return;      // one reload per version: no loops, ever @no
       sessionStorage.setItem(mark, '1');
-      setTimeout(function () { location.reload(); }, 400);   // let the SW update kick off first
+      setTimeout(function () { location.reload(); }, 400);   // let the SW update kick off first @no
     } catch (e) {}
   }
   try { window.BP_handshake = versionHandshake; } catch (e) {}   // j25 drives the defer law (BP_qCount precedent)
@@ -366,7 +366,7 @@
   // screen is the server's. `boardSig` is the prescription an athlete is served — lift, variant, every set's kind/load/reps/
   // hold — and nothing else (status, history, last_loads and the like change without moving a board).
   var PAINTED_SESSION = {};
-  var R1490_FRESH_BOARD = true;
+  var R1490_FRESH_BOARD = true;// @none
   // PHONE-1208 (c) (GRADER 12-08 04:48 row 479 item 10, "the hole: a set logged before the refresh lands goes up under the old
   // board's lifts"): R1490 repaints a stale copy only while NO set is logged on the screen. One set logged in the 3-11 s before
   // the fresh board lands, and the stale board stays for the whole workout: every later set goes up under the copy's lifts,
@@ -377,51 +377,51 @@
   // today. The same "Your coach updated this workout" line as R1490. A KID-SCREEN CHANGE (a board repainted mid-workout):
   // held off every phone until its 390px shots are approved (qa/for-phil/phone-1208/). Walk: qa/walks/phone-1208.mjs --part c.
   // Reversing line: STALE_BOARD_REPAINT_ON = false.
-  var STALE_BOARD_REPAINT_ON = true;    // ON 12-08 19:3x (GRADER 19:03 row 522; A140, A141 pass Phil 19:02)
+  var STALE_BOARD_REPAINT_ON = true;    // ON 12-08 19:3x (GRADER 19:03 row 522; A140, A141 pass Phil 19:02) @none
   function doneFitsBoard(fresh) {
-    var sid = String(fresh && fresh.session_id || ''), serves = {}, any = false;
-    if (!sid) return false;
-    (fresh.slots || []).forEach(function (sl) {
-      (sl.exercises || []).forEach(function (e) {
-        (e.sets || []).forEach(function (t) { serves[[sid, sl.complex_name, e.exercise, t.set_no].join('|')] = 1; });
+    var sid = String(fresh && fresh.session_id || ''), serves = {}, any = false; // @no
+    if (!sid) return false;// @none
+    (fresh.slots || []).forEach(function (sl) {// @no
+      (sl.exercises || []).forEach(function (e) {// @no
+        (e.sets || []).forEach(function (t) { serves[[sid, sl.complex_name, e.exercise, t.set_no].join('|')] = 1; }); // @none
       });
     });
     for (var k in LOCAL_DONE) {
-      if (!Object.prototype.hasOwnProperty.call(LOCAL_DONE, k) || !LOCAL_DONE[k] || k.indexOf(sid + '|') !== 0) continue;
+      if (!Object.prototype.hasOwnProperty.call(LOCAL_DONE, k) || !LOCAL_DONE[k] || k.indexOf(sid + '|') !== 0) continue; // @none
       any = true;
-      if (!serves[k]) return false;
+      if (!serves[k]) return false;// @none
     }
-    return any;   // a done row this phone cannot account for (LOCAL_DONE empty) keeps the screen
+    return any;   // a done row this phone cannot account for (LOCAL_DONE empty) keeps the screen @none
   }
   function boardSig(s) {
     try {
-      return JSON.stringify((s && s.slots || []).map(function (sl) {
-        return [sl.complex_name || sl.slot || '', (sl.exercises || []).map(function (e) {
-          return [e.exercise || '', e.variant_name || '', (e.sets || []).map(function (t) {
-            return [t.kind || '', t.target_load == null ? '' : t.target_load, t.target_reps == null ? '' : t.target_reps, t.duration_s == null ? '' : t.duration_s];
+      return JSON.stringify((s && s.slots || []).map(function (sl) {// @no
+        return [sl.complex_name || sl.slot || '', (sl.exercises || []).map(function (e) { // @none
+          return [e.exercise || '', e.variant_name || '', (e.sets || []).map(function (t) { // @none
+            return [t.kind || '', t.target_load == null ? '' : t.target_load, t.target_reps == null ? '' : t.target_reps, t.duration_s == null ? '' : t.duration_s]; // @none
           })];
         })];
       }));
     } catch (e) { return ''; }
   }
 
-  function todayISO() { return new Date().toLocaleDateString('en-CA'); }
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function uuid() { return (self.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2); }
+  function todayISO() { return new Date().toLocaleDateString('en-CA'); } // @none
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }// @no
+  function uuid() { return (self.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2); } // @no
   function planUrl() { return readUrl() + '?action=plan&athlete=' + encodeURIComponent(athlete) + '&date=' + todayISO() + '&token=' + encodeURIComponent(token); }
-  function show(msg, cls) { app.innerHTML = ''; app.appendChild(el('p', cls || 'empty', msg)); }
+  function show(msg, cls) { app.innerHTML = ''; app.appendChild(el('p', cls || 'empty', msg)); } // @no
 
   // ---- offline queue (IndexedDB): fire-and-forget idempotent POST + retry; badge never sticks ----
   // R1077 (an athlete 2026-09-15 16:36–16:57): a fetch that never settles wedged the drain for the rest of her session — 26 sets
   // tapped after it never left the phone, and nothing reported it (the beacon counted them, the drain never ran again). Every
   // fetch the drain waits on now carries a deadline: an aborted fetch is a failed try, never a held lock.
-  var SEND_TIMEOUT_MS = 20000, ACK_TIMEOUT_MS = 8000;
+  var SEND_TIMEOUT_MS = 20000, ACK_TIMEOUT_MS = 8000;// @machine:save
   function fetchT(url, opts, ms) {
-    opts = opts || {};
-    if (typeof AbortController !== 'function') return fetch(url, opts);
+    opts = opts || {};// @no
+    if (typeof AbortController !== 'function') return fetch(url, opts); // @machine:save
     var ac = new AbortController(); opts.signal = ac.signal;
     var t = setTimeout(function () { try { ac.abort(); } catch (eA) {} }, ms);
-    return fetch(url, opts).then(function (r) { clearTimeout(t); return r; }, function (err) { clearTimeout(t); throw err; });
+    return fetch(url, opts).then(function (r) { clearTimeout(t); return r; }, function (err) { clearTimeout(t); throw err; });// @machine:save
   }
   // R1720 (D68, 2026-10-30): THE LOG POST HAS ITS OWN DOOR. `cfg.LOG_URL` is a second deployment of the same engine
   // carrying only what a save can reach (~190 KB against the kid's door's 1.62 MB), so the platform hop a kid pays on
@@ -429,14 +429,14 @@
   // same `_handleLog_` byte for byte. Every other call — reads, complete, move, the ack read-backs, the error
   // reporter — keeps the kid's door. With no LOG_URL in config the save goes exactly where it went: the fallback
   // is the whole of the reversing line (delete LOG_URL from pwa/config.js and ship).
-  function logUrl() { return (cfg.LOG_URL && String(cfg.LOG_URL)) || cfg.WEBAPP_URL; }
+  function logUrl() { return (cfg.LOG_URL && String(cfg.LOG_URL)) || cfg.WEBAPP_URL; }// @machine:save
   // D-READDOOR (K4-FELT 2026-11-03): THE EIGHT READ GETs HAVE THEIR OWN DOOR. `cfg.READ_URL` is a further deployment of
   // the same engine carrying only what session, week, regen_status, exercises, logack, plan, profile and history can
   // reach (~447 KB against the kid's door's 1.75 MB; qa/harness/k4-read-payload.mjs), because the platform hop on
   // every read scales with the deployment's bytes. Same project, same properties, same tabs, the same handlers byte
   // for byte. pullforward, move, complete, every other GET and every POST keep the kid's door. An empty or absent
   // READ_URL sends every read exactly where it went: the fallback is the whole of the reversing line.
-  function readUrl() { return (cfg.READ_URL && String(cfg.READ_URL)) || cfg.WEBAPP_URL; }
+  function readUrl() { return (cfg.READ_URL && String(cfg.READ_URL)) || cfg.WEBAPP_URL; }// @no
   function sendLog(rows) {
     var p9 = fetchT(logUrl(), { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'log', athlete: athlete, token: token, rows: rows }) }, SEND_TIMEOUT_MS);
@@ -473,7 +473,7 @@
   // ONE thing his answer decides is WHEN the refused-set card reaches the athlete, which is now.
   // Reversing line: LOG_ACK_READABLE_ON = false (and arm 1 of qa/harness/d1-logack-readable.mjs, which
   // reds the moment the line and A32's answer disagree in EITHER direction).
-  var LOG_ACK_READABLE_ON = true;   // GUARD: A32 — pwa/app.js changes how a refused set reaches the athlete's card (rule 27); ANSWERED pass 2026-10-16
+  var LOG_ACK_READABLE_ON = true;   // GUARD: A32 — pwa/app.js changes how a refused set reaches the athlete's card (rule 27); ANSWERED pass 2026-10-16 @machine:save
   function sendLogRead(rows) {
     var p9 = fetchT(logUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'log', athlete: athlete, token: token, rows: rows }) }, SEND_TIMEOUT_MS)
@@ -501,17 +501,17 @@
   // A NEW tap of the same sid (reopen, then Finish) clears its ack — no tap is ever dropped. Rig qa/harness/k4felt-forgetloop.mjs.
   // Reversing line: delete COMPLETE_ACKED and its three uses, and restore savePendingCompletes' bare try/catch.
   var COMPLETE_ACKED = {};
-  function pendingCompletes() { try { return JSON.parse(localStorage.getItem('bp_pending_completes') || '[]').map(function (x) { return (x && typeof x === 'object') ? x : { sid: x, at: '' }; }).filter(function (x) { return !COMPLETE_ACKED[x.sid]; }); } catch (e) { return []; } }
+  function pendingCompletes() { try { return JSON.parse(localStorage.getItem('bp_pending_completes') || '[]').map(function (x) { return (x && typeof x === 'object') ? x : { sid: x, at: '' }; }).filter(function (x) { return !COMPLETE_ACKED[x.sid]; }); } catch (e) { return []; } } // @machine:save
   function savePendingCompletes(list) {
     var put = function () { localStorage.setItem('bp_pending_completes', JSON.stringify(list)); };
     try { put(); return true; } catch (e) {}
-    try { for (var iS = localStorage.length - 1; iS >= 0; iS--) { var kS = localStorage.key(iS); if (kS && kS.indexOf('bp_hist_') === 0) localStorage.removeItem(kS); } put(); return true; } catch (e2) {}
+    try { for (var iS = localStorage.length - 1; iS >= 0; iS--) { var kS = localStorage.key(iS); if (kS && kS.indexOf('bp_hist_') === 0) localStorage.removeItem(kS); } put(); return true; } catch (e2) {} // @machine:save
     return false;
   }
   function sendComplete(sessionId) {
-    delete COMPLETE_ACKED[sessionId];
+    delete COMPLETE_ACKED[sessionId];// @machine:save
     var pend = pendingCompletes();
-    if (!pend.some(function (x) { return x.sid === sessionId; })) { pend.push({ sid: sessionId, at: new Date().toISOString() }); savePendingCompletes(pend); }
+    if (!pend.some(function (x) { return x.sid === sessionId; })) { pend.push({ sid: sessionId, at: new Date().toISOString() }); savePendingCompletes(pend); }// @none
     return drainCompletes(sessionId);
   }
   var drainingC = false;
@@ -525,34 +525,34 @@
   // Reversing line: drop `feltSid` here and in sendComplete, and the bg=queue term from the url.
   // Rig: qa/harness/k4felt-forgetloop.mjs arms 6-6d (mutants feltdrain, eventfelt).
   function drainCompletes(feltSid) {
-    if (drainingC || !navigator.onLine) return Promise.resolve();
-    if (bgHeld()) return Promise.resolve();   // R1245: yield the pool to an unpainted open (the 20 s tick and releaseBg retry)
+    if (drainingC || !navigator.onLine) return Promise.resolve();// @machine:save
+    if (bgHeld()) return Promise.resolve();   // R1245: yield the pool to an unpainted open (the 20 s tick and releaseBg retry) @machine:save
     var pend = pendingCompletes();
-    if (!pend.length) return Promise.resolve();
+    if (!pend.length) return Promise.resolve();// @machine:save
     drainingC = true;
-    var sid = pend[0].sid, at = pend[0].at || '';
+    var sid = pend[0].sid, at = pend[0].at || ''; // @machine:save
     var url = cfg.WEBAPP_URL + '?action=complete&athlete=' + encodeURIComponent(athlete) +
-      '&token=' + encodeURIComponent(token) + '&session_id=' + encodeURIComponent(sid) + (at ? '&finished_at=' + encodeURIComponent(at) : '') + (sid === feltSid ? '' : '&bg=queue');
+      '&token=' + encodeURIComponent(token) + '&session_id=' + encodeURIComponent(sid) + (at ? '&finished_at=' + encodeURIComponent(at) : '') + (sid === feltSid ? '' : '&bg=queue'); // @none
     var forget = function () {
       COMPLETE_ACKED[sid] = 1;
-      if (!savePendingCompletes(pendingCompletes().filter(function (x) { return x.sid !== sid; }))) reportError('complete_forget_failed', 'the phone could not rewrite its Finish queue after the server answered ' + sid + ' — held in memory, not re-sent (K4-FELT)', sid, '');
+      if (!savePendingCompletes(pendingCompletes().filter(function (x) { return x.sid !== sid; }))) reportError('complete_forget_failed', 'the phone could not rewrite its Finish queue after the server answered ' + sid + ' — held in memory, not re-sent (K4-FELT)', sid, ''); // @machine:save
     };
     return fetchJson(url).then(function (d) {
       drainingC = false;
-      if (d && d.ok) { forget(); if (sid !== feltSid) completeLandedWeek(); return drainCompletes(feltSid); }   // clear any others waiting
-      if (d && d.error === 'stale_complete') {   // R1208: a set was logged after this Finish — the workout is still open; the Finish is dropped, never replayed
-        forget(); reportError('complete_stale_dropped', 'a Finish from ' + at + ' was refused: a set landed after it (' + String(d.newer_set_at || '') + ') — dropped, the workout stays open (R1208)', sid, '');
+      if (d && d.ok) { forget(); if (sid !== feltSid) completeLandedWeek(); return drainCompletes(feltSid); }   // clear any others waiting @machine:save
+      if (d && d.error === 'stale_complete') {   // R1208: a set was logged after this Finish — the workout is still open; the Finish is dropped, never replayed @none
+        forget(); reportError('complete_stale_dropped', 'a Finish from ' + at + ' was refused: a set landed after it (' + String(d.newer_set_at || '') + ') — dropped, the workout stays open (R1208)', sid, ''); // @none
         // R1248 (an athlete 2026-09-23 18:02 her clock): the drop was SILENT — she believed she finished and the workout
         // silently stayed open. The athlete gets the one-line signal, and the cached week/session are dropped so the
         // calendar reads the workout as open instead of the stale copy. The Finish itself is never replayed (R1208's
         // law): a new Finish is the athlete's tap.
-        try { localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); localStorage.removeItem('bp_sess_' + CACHE_V + '_' + athlete + '_' + sid); } catch (eSt) {}
-        toast('That workout is still open — a set saved after you tapped Finish. Open it and finish again.');
+        try { localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); localStorage.removeItem('bp_sess_' + CACHE_V + '_' + athlete + '_' + sid); } catch (eSt) {} // @no
+        toast('That workout is still open — a set saved after you tapped Finish. Open it and finish again.'); // @none
         return drainCompletes();
       }
       // Not ok: stays pending; the drain ticks below retry it. The athlete is told ONCE per attempt
       // wave, not spammed — the badge machinery already shows pending state for logs.
-      return null;
+      return null;// @machine:save
     }).catch(function () { drainingC = false; });
   }
   // R1208: "A finished session can be reopened from the completion screen for the rest of that day. No confirm step; the reopen is the
@@ -560,20 +560,20 @@
   // every logged set restored and the rest to log. Refused on another day, with one line.
   function reopenSession(sid) {
     var url = cfg.WEBAPP_URL + '?action=reopen&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&session_id=' + encodeURIComponent(sid);
-    savePendingCompletes(pendingCompletes().filter(function (x) { return x.sid !== sid; }));   // a Finish still queued for it must not land on the reopened workout
+    savePendingCompletes(pendingCompletes().filter(function (x) { return x.sid !== sid; }));   // a Finish still queued for it must not land on the reopened workout @none
     return fetchJson(url).then(function (d) {
-      if (d && d.ok) {
-        try { localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); } catch (e) {}
+      if (d && d.ok) {// @none
+        try { localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); } catch (e) {} // @no
         try { localStorage.removeItem('bp_sess_' + CACHE_V + '_' + athlete + '_' + sid); } catch (e2) {}
-        try { (window.__bpReopened = window.__bpReopened || []).push(sid); } catch (e3) {}   // j51 seam
+        try { (window.__bpReopened = window.__bpReopened || []).push(sid); } catch (e3) {}   // j51 seam @no
         openSession(sid); return true;
       }
-      toast(d && d.error === 'reopen_window' ? 'A finished workout can be reopened only on the day it was done.' : 'Could not reopen this workout — try again.');
+      toast(d && d.error === 'reopen_window' ? 'A finished workout can be reopened only on the day it was done.' : 'Could not reopen this workout — try again.'); // @none
       return false;
-    }).catch(function () { toast('No connection — reconnect and try again.'); return false; });
+    }).catch(function () { toast('No connection — reconnect and try again.'); return false; }); // @machine:error
   }
   window.addEventListener('online', drainCompletes);
-  setInterval(function () { if (navigator.onLine) drainCompletes(); }, 20000);
+  setInterval(function () { if (navigator.onLine) drainCompletes(); }, 20000);// @machine:save
   // FINISH-CLOSE (GRADER 12-08 04:48 item 9; qa/for-phil/FINISH-CLOSE.md holes 1 and 2): a Finish tapped and then the app closed
   // inside seconds sat in the queue until the 20 s tick — open, look, close inside 20 s and it never left — and when the queue
   // did deliver it, the calendar on screen still read the day "started" (only the tap's own send dropped the week cache).
@@ -586,19 +586,19 @@
   // the server sent, as every launch already does. Walk: qa/walks/finish-close.mjs --stub (control: BP_FLAGS
   // FINISH_CLOSE_DRAIN=false reds arm A). Reversing line: set FINISH_CLOSE_DRAIN false (or delete it, completeLandedWeek, its
   // call in drainCompletes, and the boot and visibilitychange calls).
-  var FINISH_CLOSE_DRAIN = true;    // ON 12-08 20:0x (GRADER 19:17 row 523): live as Coach Test, closes 0.2 s, 1 s (19:47) and 3 s (19:56) green 4/4 each. Reversing line: false
+  var FINISH_CLOSE_DRAIN = true;    // ON 12-08 20:0x (GRADER 19:17 row 523): live as Coach Test, closes 0.2 s, 1 s (19:47) and 3 s (19:56) green 4/4 each. Reversing line: false @machine:save
   var HOME_SCREEN = 0;   // loadHome's screen ticket: the calendar is on show while isCurrent(HOME_SCREEN)
   function completeLandedWeek() {
-    if (!FINISH_CLOSE_DRAIN) return;
+    if (!FINISH_CLOSE_DRAIN) return;// @machine:save
     try { localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); weekTouch(); } catch (e) {}   // R1385, as the tap's own send
     fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
       .then(function (d) {
-        if (!(d && d.ok && d.sessions && d.sessions.length)) return;
+        if (!(d && d.ok && d.sessions && d.sessions.length)) return;// @no
         try { localStorage.setItem('bp_week_' + CACHE_V + '_' + athlete, JSON.stringify({ at: Date.now(), plain: weekPlain(d), sessions: d.sessions })); } catch (e) {}
-        if (HOME_SCREEN && isCurrent(HOME_SCREEN)) loadHome();
+        if (HOME_SCREEN && isCurrent(HOME_SCREEN)) loadHome();// @no
       }).catch(function () {});
   }
-  document.addEventListener('visibilitychange', function () { if (FINISH_CLOSE_DRAIN && !document.hidden && navigator.onLine) drainCompletes(); });
+  document.addEventListener('visibilitychange', function () { if (FINISH_CLOSE_DRAIN && !document.hidden && navigator.onLine) drainCompletes(); }); // @machine:save
   // Move an unlogged session to another day (reschedule). GET, not the no-cors POST the rest of the
   // writes use: a no-cors response is opaque, so the old version could not tell success from failure
   // and just reloaded on a timer. A move that silently does nothing is indistinguishable from a
@@ -618,28 +618,28 @@
   var WEEK_WIN_END = '';   // R1428: the round's window end, as the week payload reported it (see the move picker)
   // row 582 item 2 (Phil 14:38): the calendar note's number of days is his round_expiry_days cell as the week read serves it (round_days), kept for the
   // next open; nothing typed here. Before a phone's first week read the two sentences print without the number.
-  var WEEK_ROUND_DAYS = (function () { try { var n = Number(localStorage.getItem('bp_round_days')); return n > 0 ? n : 0; } catch (e) { return 0; } })();
+  var WEEK_ROUND_DAYS = (function () { try { var n = Number(localStorage.getItem('bp_round_days')); return n > 0 ? n : 0; } catch (e) { return 0; } })(); // @cell:round_expiry_days
   function sendMove(sessionId, toDate) {
     var key = String(sessionId);
-    if (MOVE_INFLIGHT[key]) return MOVE_INFLIGHT[key];
+    if (MOVE_INFLIGHT[key]) return MOVE_INFLIGHT[key];// @machine:save
     var url = cfg.WEBAPP_URL + '?action=move&athlete=' + encodeURIComponent(athlete) +
       '&token=' + encodeURIComponent(token) + '&session_id=' + encodeURIComponent(sessionId) +
       '&to_date=' + encodeURIComponent(toDate);
     var p = fetch(url).then(function (r) { return r.json(); })
       .catch(function (err) {
-        if (err && err.name === 'AbortError') return { ok: false, error: 'offline' };
-        return verifyMoved(sessionId, toDate);
+        if (err && err.name === 'AbortError') return { ok: false, error: 'offline' }; // @machine:error
+        return verifyMoved(sessionId, toDate);// @machine:save
       })
       .then(function (res) {
         delete MOVE_INFLIGHT[key];
         // R1490: a moved session may be re-laid under its new date — the copy this phone kept is no longer the board (j73 arm E)
-        if (res && res.ok) { try { localStorage.removeItem(sessCacheKey(sessionId)); } catch (eMc) {} }
+        if (res && res.ok) { try { localStorage.removeItem(sessCacheKey(sessionId)); } catch (eMc) {} }// @no
         // K4-FELT (KPI 5, 12-02): and the server's copy is fetched into its place at once. June 12-01 moved a session to today,
         // tapped it ~10 s later onto an empty cache and waited the whole cold read (10.8 s, KPI 5's one open); this fetch lands
         // in that gap and the open's 500 ms poll paints it. Reversing line: delete the warmMoved call.
-        if (res && res.ok) warmMoved(sessionId);
+        if (res && res.ok) warmMoved(sessionId);// @no
         return res; },
-            function (e) { delete MOVE_INFLIGHT[key]; throw e; });
+            function (e) { delete MOVE_INFLIGHT[key]; throw e; });// @no
     MOVE_INFLIGHT[key] = p;
     return p;
   }
@@ -653,39 +653,39 @@
   // too if she has left the calendar). The move's timing row reads bg=moved (BEHIND_CALL), never a tap she waited on.
   // The switch icon is the only way with this on: hold-and-drag is not attached (Phil 12-10 07:58, row 568: "DRAG IS OUT").
   // A kid screen: off every phone until his pass on the 390px shots (C49; qa/for-phil/PHONE-TRACK2.md). Reversing line: false
-  var DAY_MOVE_INSTANT = true;
+  var DAY_MOVE_INSTANT = true;// @none
   var MOVE_PENDING = {};   // session id -> { from: the day the server has it on, to: the day she picked, sent: the day in flight, name }
   var MOVE_BACK = {};      // session id -> the line that says a move did not land
   function moveOverlay(sessions) {
-    return (sessions || []).map(function (s) {
+    return (sessions || []).map(function (s) {// @no
       var pm = MOVE_PENDING[String(s.session_id)];
-      if (!pm || String(s.date) === pm.to) return s;
-      return Object.assign({}, s, { date: pm.to }, (s.status === 'missed' && pm.to >= todayISO()) ? { status: 'planned' } : {});
+      if (!pm || String(s.date) === pm.to) return s;// @none
+      return Object.assign({}, s, { date: pm.to }, (s.status === 'missed' && pm.to >= todayISO()) ? { status: 'planned' } : {}); // @none
     });
   }
-  function moveRepaint() { if (HOME_SCREEN && isCurrent(HOME_SCREEN)) loadHome(); }
+  function moveRepaint() { if (HOME_SCREEN && isCurrent(HOME_SCREEN)) loadHome(); }// @no
   function moveInstant(s, iso) {
     var sid = String(s.session_id), pm = MOVE_PENDING[sid];
     delete MOVE_BACK[sid];
-    if (pm) pm.to = String(iso);
-    else if (String(iso) !== String(s.date)) MOVE_PENDING[sid] = { from: String(s.date), to: String(iso), sent: '', name: s.name || s.theme || 'workout' };
+    if (pm) pm.to = String(iso);// @none
+    else if (String(iso) !== String(s.date)) MOVE_PENDING[sid] = { from: String(s.date), to: String(iso), sent: '', name: s.name || s.theme || 'workout' }; // @none
     moveRepaint();
     movePump(sid);
   }
   function movePump(sid) {
     var pm = MOVE_PENDING[sid];
-    if (!pm || pm.sent) return;
-    if (pm.to === pm.from) { delete MOVE_PENDING[sid]; return; }   // picked back onto the day the server has: nothing to send
+    if (!pm || pm.sent) return;// @no
+    if (pm.to === pm.from) { delete MOVE_PENDING[sid]; return; }   // picked back onto the day the server has: nothing to send @none
     pm.sent = pm.to; BEHIND_CALL['move|' + sid] = 1;
     sendMove(sid, pm.sent).then(function (res) { return res; }, function () { return { ok: false, error: 'offline' }; }).then(function (res) {
       delete BEHIND_CALL['move|' + sid];
       var sent = pm.sent; pm.sent = '';
-      if (res && res.ok) { pm.from = sent; patchWeekCacheDate(sid, sent); }
-      if (pm.to !== sent) { movePump(sid); if (MOVE_PENDING[sid]) return; }   // she picked again while this one was in flight: that day goes now
+      if (res && res.ok) { pm.from = sent; patchWeekCacheDate(sid, sent); }// @no
+      if (pm.to !== sent) { movePump(sid); if (MOVE_PENDING[sid]) return; }   // she picked again while this one was in flight: that day goes now @no
       delete MOVE_PENDING[sid];
-      if (!(res && res.ok)) {
-        MOVE_BACK[sid] = 'Not moved. \u201c' + pm.name + '\u201d is back on ' + dowLabel(pm.from) + '. ' + moveErrText(res);
-        if (!(HOME_SCREEN && isCurrent(HOME_SCREEN))) toast(MOVE_BACK[sid]);
+      if (!(res && res.ok)) {// @none
+        MOVE_BACK[sid] = 'Not moved. \u201c' + pm.name + '\u201d is back on ' + dowLabel(pm.from) + '. ' + moveErrText(res); // @none
+        if (!(HOME_SCREEN && isCurrent(HOME_SCREEN))) toast(MOVE_BACK[sid]);// @none
       }
       moveRepaint();
     });
@@ -694,10 +694,10 @@
   // A background call (bg=prefetch, 0 tries), the prefetch's own in-flight guard; a tap already opening it keeps its own fetch.
   function warmMoved(sid) {
     try {
-      if (PREFETCH_INFLIGHT[sid]) return;
+      if (PREFETCH_INFLIGHT[sid]) return;// @no
       PREFETCH_INFLIGHT[sid] = 1;
-      fetchJson(readUrl() + '?action=session&athlete=' + encodeURIComponent(athlete) + '&session_id=' + encodeURIComponent(sid) + '&token=' + encodeURIComponent(token) + '&bg=prefetch' + regenAskParam(), 0)
-        .then(function (data) { delete PREFETCH_INFLIGHT[sid]; if (data && data.ok && data.session && !cachedSession(sid)) cacheSession(sid, data.session); })
+      fetchJson(readUrl() + '?action=session&athlete=' + encodeURIComponent(athlete) + '&session_id=' + encodeURIComponent(sid) + '&token=' + encodeURIComponent(token) + '&bg=prefetch' + regenAskParam(), 0) // @no
+        .then(function (data) { delete PREFETCH_INFLIGHT[sid]; if (data && data.ok && data.session && !cachedSession(sid)) cacheSession(sid, data.session); })// @no
         .catch(function () { delete PREFETCH_INFLIGHT[sid]; });
     } catch (eWm) {}
   }
@@ -706,11 +706,11 @@
   function verifyMoved(sessionId, toDate) {
     return fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) +
       '&token=' + encodeURIComponent(token)).then(function (d) {
-        var ss = (d && d.sessions) || [];
+        var ss = (d && d.sessions) || [];// @no
         for (var i = 0; i < ss.length; i++) {
-          if (String(ss[i].session_id) === String(sessionId)) {
-            return String(ss[i].date) === String(toDate)
-              ? { ok: true, verified: true }
+          if (String(ss[i].session_id) === String(sessionId)) {// @no
+            return String(ss[i].date) === String(toDate)// @machine:save
+              ? { ok: true, verified: true }// @machine:save
               : { ok: false, error: 'offline' };
           }
         }
@@ -718,12 +718,12 @@
       }).catch(function () { return { ok: false, error: 'offline' }; });
   }
   var MOVE_ERR = {
-    logged_cannot_move: 'That workout already has logged sets, so it stays put.',
-    not_found: 'Could not find that workout to move.',
-    forbidden: 'Access denied — check your link.',
-    offline: 'No connection — reconnect and try again.',
-    bad_args: 'Something was missing. Try again.',
-    past_window: 'That day is past this round — pick an earlier one.'
+    logged_cannot_move: 'That workout already has logged sets, so it stays put.', // @C43
+    not_found: 'Could not find that workout to move.', // @machine:error
+    forbidden: 'Access denied — check your link.', // @machine:error
+    offline: 'No connection — reconnect and try again.', // @machine:error
+    bad_args: 'Something was missing. Try again.', // @machine:error
+    past_window: 'That day is past this round — pick an earlier one.' // @C41
   };
   // R1428 — A REFUSAL THE ATHLETE CAN ACT ON SAYS WHICH DAY IS THE LAST ONE. The server now refuses a
   // move past the round's window end (L359: "a session is never dated past its round's window"), and a
@@ -732,10 +732,10 @@
   // `window_end`, so the message names the last lawful day instead of a dead end.
   function moveErrText(res) {
     var e = res && res.error;
-    if (e === 'past_window' && res && res.window_end) {
+    if (e === 'past_window' && res && res.window_end) { // @C41
       return 'That day is past this round — ' + dowLabel(res.window_end) + ' is the last day.';
     }
-    return MOVE_ERR[e] || 'Move failed — try again.';
+    return MOVE_ERR[e] || 'Move failed — try again.'; // @machine:error
   }
   // JSON fetch with RETRY + an honest failure class. A throttled Apps Script answers with an HTML
   // error page; r.json() threw and every caller's catch said "Offline" — Phil and an athlete force-closed
@@ -752,9 +752,9 @@
   try { window.__bpInflight = { n: 0, last: '', since: 0 }; } catch (eIF) {}
   function _ifMark_(url, delta) {
     try {
-      var w = window.__bpInflight; if (!w) return;
+      var w = window.__bpInflight; if (!w) return;// @no
       w.n += delta;
-      if (delta > 0) { w.last = String(url).replace(/^.*[?&]action=/, '').split('&')[0].slice(0, 40) || 'no-action'; w.since = Date.now(); }
+      if (delta > 0) { w.last = String(url).replace(/^.*[?&]action=/, '').split('&')[0].slice(0, 40) || 'no-action'; w.since = Date.now(); } // @no
     } catch (eM) {}
   }
   // R1636 (D1 / K4-FELT, 2026-10-17 run 2) — ONE IN-FLIGHT READ PER QUESTION: A SECOND TAP NEVER BUYS
@@ -791,15 +791,15 @@
   // and are never read, so ONE line kills the whole law and the rig sees it die. (The literal is not
   // spelled out in this prose on purpose: FLAGLIT-PROSE, 2026-10-16 — the seam that drives a flag matches
   // a DECLARATION by string, and a declaration quoted in a comment is a silent green. Arm 1 refuses it.)
-  var READ_JOIN_ON = true;
-  var READ_JOINABLE = { session: 1, week: 1, plan: 1, profile: 1, exercises: 1, regen_status: 1, history: 1, summary: 1, exscheme: 1, regen_module: 1 };   // R1707: regen_module is a READ — left off this list `fetchJson` calls `_writeEpochBump_` on it and closes every open read to joiners for a read that writes nothing
+  var READ_JOIN_ON = true;// @no
+  var READ_JOINABLE = { session: 1, week: 1, plan: 1, profile: 1, exercises: 1, regen_status: 1, history: 1, summary: 1, exscheme: 1, regen_module: 1 };   // R1707: regen_module is a READ — left off this list `fetchJson` calls `_writeEpochBump_` on it and closes every open read to joiners for a read that writes nothing @no
   // AND A HUNG READ MAY NEVER WEDGE THE READS AFTER IT (R1077's defect class, the one this law could
   // have re-created wholesale). `fetchJson` without a budget rides a bare `fetch`, which has no timeout
   // of its own — an athlete's 2026-09-15 16:36 fetch never settled and wedged her drain for the rest of the
   // session. An entry is therefore joinable only inside its own first 20 s (the open watchdog's own
   // number, by which a round trip of 5-7 s has either landed or is not going to): past that a caller
   // opens its OWN request, exactly as today. The entry still dies on its settle, whenever that is.
-  var READ_JOIN_MAX_MS = 20000;
+  var READ_JOIN_MAX_MS = 20000;// @no
   var READ_INFLIGHT = {}, READ_EPOCH = 1, READ_JOIN_N = 0;
   // R1637 (D1, 2026-10-17 run 2) — THE `bg=` TAG IS TELEMETRY, NOT THE QUESTION.
   //
@@ -826,23 +826,23 @@
   // Reversing line: the `READ_BG_BLIND_ON` declaration below, flipped false — the prefetch goes on
   // asking the ride-along question and simply stops being joinable, which is today's behaviour. (The
   // literal is deliberately not spelled out in this prose: FLAGLIT-PROSE, 2026-10-16. Arm 1 refuses it.)
-  var READ_BG_BLIND_ON = true;
-  function _bgOf_(url) { var m = String(url).match(/[?&]bg=([^&]*)/); return m ? String(m[1]) : ''; }
-  function _qKey_(url) { return READ_BG_BLIND_ON ? String(url).replace(/[?&]bg=[^&]*/g, '') : String(url); }
+  var READ_BG_BLIND_ON = true;// @no
+  function _bgOf_(url) { var m = String(url).match(/[?&]bg=([^&]*)/); return m ? String(m[1]) : ''; } // @no
+  function _qKey_(url) { return READ_BG_BLIND_ON ? String(url).replace(/[?&]bg=[^&]*/g, '') : String(url); } // @no
   // The felt re-grade's one-line memory: the raw URL of a background read a tap has joined, the
   // instant of that tap, and the hidden-time reading at it. Read by the api_slow instrument, dropped
   // when the call it belongs to settles — so it can never grade a later read of the same URL.
   var READ_FELT = {};
-  function _feltJoin_(url, t0, h0) { try { if (!READ_FELT[url]) READ_FELT[url] = { t0: t0, h0: h0 }; } catch (eFj) {} }
-  function _feltRead_(url) { try { return (READ_FELT && READ_FELT[url]) || null; } catch (eFr) { return null; } }
-  function _readAction_(url) { var m = String(url).match(/[?&]action=([a-z_]+)/i); return m ? String(m[1]).toLowerCase() : ''; }
-  function _writeEpochBump_(why) { READ_EPOCH += 1; try { window.__bpReadEpoch = { n: READ_EPOCH, why: String(why || ''), at: Date.now() }; } catch (eEp) {} }
+  function _feltJoin_(url, t0, h0) { try { if (!READ_FELT[url]) READ_FELT[url] = { t0: t0, h0: h0 }; } catch (eFj) {} }// @no
+  function _feltRead_(url) { try { return (READ_FELT && READ_FELT[url]) || null; } catch (eFr) { return null; } }// @no
+  function _readAction_(url) { var m = String(url).match(/[?&]action=([a-z_]+)/i); return m ? String(m[1]).toLowerCase() : ''; } // @no
+  function _writeEpochBump_(why) { READ_EPOCH += 1; try { window.__bpReadEpoch = { n: READ_EPOCH, why: String(why || ''), at: Date.now() }; } catch (eEp) {} } // @no
   // The seam the rig and j-journeys read: how many trips the law has saved this session, and whether a
   // read is open right now. Nothing in the app reads it (R1331's own rule for `__bpInflight`).
   try { window.BP_readjoin = function () { return { on: !!READ_JOIN_ON, joined: READ_JOIN_N, open: Object.keys(READ_INFLIGHT).length, epoch: READ_EPOCH }; }; } catch (eRJ) {}
   function _writeSettleBump_(p, why) {
     var f = function () { _writeEpochBump_(String(why) + ':settled'); };
-    try { if (p && p.then) p.then(f, f); } catch (eWs) {}
+    try { if (p && p.then) p.then(f, f); } catch (eWs) {}// @no
     return p;
   }
 
@@ -898,15 +898,15 @@
   // Reversing line: delete the `_rejoinAt_(_joinKey, _p);` call at the retry below (this helper then
   // runs for nobody and arm 14 of the rig reds, which is the rig seeing the law die).
   function _rejoinAt_(key, p) {
-    try { var e = key && READ_INFLIGHT[key]; if (e && e.p === p) e.at = Date.now(); } catch (eRj) {}
+    try { var e = key && READ_INFLIGHT[key]; if (e && e.p === p) e.at = Date.now(); } catch (eRj) {}// @no
   }
   function _backoff_(ms) {
     return new Promise(function (res) { setTimeout(res, ms); }).then(function () {
-      try { if (typeof document === 'undefined' || document.visibilityState !== 'hidden') return null; } catch (eK1) { return null; }
+      try { if (typeof document === 'undefined' || document.visibilityState !== 'hidden') return null; } catch (eK1) { return null; } // @no
       return new Promise(function (res2) {
         var seen = 0, fn = function () {
-          try { if (document.visibilityState === 'hidden') return; } catch (eK2) {}
-          if (seen) return; seen = 1;
+          try { if (document.visibilityState === 'hidden') return; } catch (eK2) {} // @no
+          if (seen) return; seen = 1;// @no
           try { document.removeEventListener('visibilitychange', fn); } catch (eK3) {}
           res2(null);
         };
@@ -921,44 +921,44 @@
     // `_nojoin` is the retry below re-entering: the registration belongs to the OUTER call, which is the
     // promise a joiner waits on, so a retry must never register (or join) itself.
     var _act = _readAction_(url), _joinKey = '';
-    if (!_nojoin && _act) {
-      if (!READ_JOINABLE[_act]) _writeEpochBump_(_act);
-      else if (READ_JOIN_ON) {
+    if (!_nojoin && _act) {// @no
+      if (!READ_JOINABLE[_act]) _writeEpochBump_(_act);// @no
+      else if (READ_JOIN_ON) {// @no
         _joinKey = _qKey_(url);   // R1637: the same question, whatever bookkeeping tag is on it
         var _live = READ_INFLIGHT[_joinKey];
-        if (_live && _live.epoch === READ_EPOCH && (Date.now() - _live.at) < READ_JOIN_MAX_MS) {
+        if (_live && _live.epoch === READ_EPOCH && (Date.now() - _live.at) < READ_JOIN_MAX_MS) {// @no
           READ_JOIN_N += 1;
           // R1637: an untagged caller is a TAP. The trip it just joined is a wait a kid felt, and the
           // instrument must say so — timed from here, which is when he tapped.
-          if (_live.bg && !_bgOf_(url)) _feltJoin_(_live.url, Date.now(), _hiddenMs());
+          if (_live.bg && !_bgOf_(url)) _feltJoin_(_live.url, Date.now(), _hiddenMs());// @none
           return _live.p;
         }
       }
     }
-    tries = (tries == null) ? 2 : tries;
-    var endBy = _endBy || (budgetMs > 0 ? Date.now() + budgetMs : 0);
+    tries = (tries == null) ? 2 : tries;// @no
+    var endBy = _endBy || (budgetMs > 0 ? Date.now() + budgetMs : 0);// @no
     var spent = function () { return !!endBy && Date.now() >= endBy; };
-    if (spent()) return Promise.resolve({ ok: false, error: 'timeout', timeout: true });
+    if (spent()) return Promise.resolve({ ok: false, error: 'timeout', timeout: true }); // @machine:error
     _ifMark_(url, 1);
-    var _ifDone = false, _ifEnd = function () { if (!_ifDone) { _ifDone = true; _ifMark_(url, -1); } };
-    var go = endBy ? fetchT(url, {}, Math.max(1, endBy - Date.now())) : fetch(url);
+    var _ifDone = false, _ifEnd = function () { if (!_ifDone) { _ifDone = true; _ifMark_(url, -1); } };// @no
+    var go = endBy ? fetchT(url, {}, Math.max(1, endBy - Date.now())) : fetch(url);// @no
     var _p = go.then(function (r) { _ifEnd(); return r; }).then(function (r) {
       return r.text().then(function (txt) {
-        try { return JSON.parse(txt); } catch (e) { var er = new Error('server'); er._server = true; throw er; }
+        try { return JSON.parse(txt); } catch (e) { var er = new Error('server'); er._server = true; throw er; } // @machine:error
       });
     }).catch(function (err) {
       _ifEnd();   // R1331: release whether the fetch rejected or the JSON did — a counter that only counts up is worse than none
-      if (tries > 0 && !(endBy && endBy - Date.now() <= 1200)) return _backoff_(1200).then(function () { _rejoinAt_(_joinKey, _p); return fetchJson(url, tries - 1, 0, endBy, 1); });   // K4-BGROT-UNTAGGED: 1200 ms AND a page someone is looking at — a retry onto a frozen page is the rot itself
-      if (spent()) return { ok: false, error: 'timeout', timeout: true };
-      return { ok: false, error: (err && err._server) ? 'server' : 'offline' };
+      if (tries > 0 && !(endBy && endBy - Date.now() <= 1200)) return _backoff_(1200).then(function () { _rejoinAt_(_joinKey, _p); return fetchJson(url, tries - 1, 0, endBy, 1); });   // K4-BGROT-UNTAGGED: 1200 ms AND a page someone is looking at — a retry onto a frozen page is the rot itself @machine:save
+      if (spent()) return { ok: false, error: 'timeout', timeout: true }; // @machine:error
+      return { ok: false, error: (err && err._server) ? 'server' : 'offline' }; // @machine:error
     });
     // R1636: the entry lives only while the call is in flight — retries included, because `_p` is the whole
     // chain — and dies on its own settle whatever the outcome. A later read of the same URL opens its own.
-    if (_joinKey) {
+    if (_joinKey) {// @no
       READ_INFLIGHT[_joinKey] = { p: _p, epoch: READ_EPOCH, at: Date.now(), url: url, bg: _bgOf_(url) };   // R1637: the RAW url, because that is the leg the instrument times
-      var _fin = function () { var e9 = READ_INFLIGHT[_joinKey]; if (e9 && e9.p === _p) delete READ_INFLIGHT[_joinKey]; try { delete READ_FELT[url]; } catch (eFd) {} };
+      var _fin = function () { var e9 = READ_INFLIGHT[_joinKey]; if (e9 && e9.p === _p) delete READ_INFLIGHT[_joinKey]; try { delete READ_FELT[url]; } catch (eFd) {} };// @no
       try { _p.then(_fin, _fin); } catch (eFj) {}
-    } else if (!_nojoin && _act && !READ_JOINABLE[_act]) {
+    } else if (!_nojoin && _act && !READ_JOINABLE[_act]) {// @no
       _writeSettleBump_(_p, _act);   // the write's OTHER edge: a read opened before this answer landed is not joinable after it
     }
     return _p;
@@ -969,7 +969,7 @@
   // D68 has twice been bitten by a proof that was a proxy, so it is driven on WebKit and not only over
   // lifted source. Inert: no pixel, no request, no render.
   try { window.BP_fetchJson = function (u, t) { return fetchJson(u, t); }; } catch (eFJ) {}
-  var SERVER_HICCUP = 'The server hiccuped — it usually clears in a moment. Tap again.';
+  var SERVER_HICCUP = 'The server hiccuped — it usually clears in a moment. Tap again.'; // @machine:error
   // ---- S18 NERVES: the device reports its own failures ----
   // Phil: "Phil should never be the sensor for something a tool could sense." Three cycles were spent
   // on "Back squat still crashed" that I could not reproduce on any engine — because the only
@@ -982,34 +982,34 @@
   // which is the first thing you need after an upload. Cache it on disk: the value is read
   // synchronously on the next launch, and refreshed in the background for the launch after that.
   var APP_VERSION = 'sw-unknown';
-  try { APP_VERSION = localStorage.getItem('bp_ver') || 'sw-unknown'; } catch (e) {}
+  try { APP_VERSION = localStorage.getItem('bp_ver') || 'sw-unknown'; } catch (e) {} // @machine:error
   try { fetch('./sw.js', { cache: 'no-store' }).then(function (r) { return r.text(); })
     .then(function (t) {
       var m = t.match(/bp-shell-v\d+/);
-      if (m) { APP_VERSION = m[0]; try { localStorage.setItem('bp_ver', m[0]); } catch (e) {} }
+      if (m) { APP_VERSION = m[0]; try { localStorage.setItem('bp_ver', m[0]); } catch (e) {} } // @machine:error
     }).catch(function () {}); } catch (e) {}
   var _errSent = {};
   function reportError(kind, message, source, extra, keepalive) {
     try {
       var key = kind + '|' + String(message).slice(0, 120);
-      if (_errSent[key]) return; _errSent[key] = 1;       // one report per distinct fault per session
+      if (_errSent[key]) return; _errSent[key] = 1;       // one report per distinct fault per session @machine:error
       // R631 test seam: the localhost guard below rightly keeps harness noise out of ErrorLog, but
       // j34 must still SEE that a failure reported itself — record the attempt where a journey can read it.
-      try { (window.__bpErrLog = window.__bpErrLog || []).push(kind); } catch (eSeam) {}
-      try { (window.__bpErrRows = window.__bpErrRows || []).push({ kind: kind, message: String(message || ''), extra: String(extra || '') }); } catch (eSeam2) {}   // D435: j38 reads the clock a row carries
-      if (!cfg.WEBAPP_URL || cfg.WEBAPP_URL.indexOf('REPLACE_') === 0) return;
+      try { (window.__bpErrLog = window.__bpErrLog || []).push(kind); } catch (eSeam) {}// @machine:error
+      try { (window.__bpErrRows = window.__bpErrRows || []).push({ kind: kind, message: String(message || ''), extra: String(extra || '') }); } catch (eSeam2) {}   // D435: j38 reads the clock a row carries @machine:error
+      if (!cfg.WEBAPP_URL || cfg.WEBAPP_URL.indexOf('REPLACE_') === 0) return; // @machine:error
       // A localhost app is NEVER a kid's phone (errorhygiene, 2026-08-18): the QA harness renders
       // real athletes' boards at 127.0.0.1 for screenshots, and every harness reload was landing in
       // ErrorLog under the real athlete's name — 15 rows polluting an athlete's and an athlete's error history
       // in one day. The harness sees its own errors in its own console; the ErrorLog is for devices.
-      if (/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) return;
+      if (/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) return; // @machine:error
       var body = {
-        action: 'clienterror', athlete: athlete || '(none)', kind: kind,
-        message: String(message || '').slice(0, 900), source: String(source || '').slice(0, 300),
+        action: 'clienterror', athlete: athlete || '(none)', kind: kind, // @machine:error
+        message: String(message || '').slice(0, 900), source: String(source || '').slice(0, 300), // @machine:error
         device: navigator.userAgent, app_version: APP_VERSION,
         screen: (window.innerWidth + 'x' + window.innerHeight +
-                 (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches ? ' standalone' : ' browser')),
-        url: location.href.replace(/token=[^&]*/, 'token=***'),   // never log a token
+                 (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches ? ' standalone' : ' browser')), // @machine:error
+        url: location.href.replace(/token=[^&]*/, 'token=***'),   // never log a token @machine:error
         // ALWAYS attach what was on screen. Phil's real crash reported `"Script error."` with no
         // message, no file and no line — the browser withholds detail for cross-origin scripts. That
         // is useless on its own, but "Script error. WHILE: opening a video, host=player.vimeo.com" is
@@ -1018,34 +1018,34 @@
           var ctx = '';
           try {
             var c = localStorage.getItem('bp_crumb');
-            if (c) { var o = JSON.parse(c); ctx = ' WHILE: ' + (o.state || '') + ' ' + (o.extra || ''); }
+            if (c) { var o = JSON.parse(c); ctx = ' WHILE: ' + (o.state || '') + ' ' + (o.extra || ''); } // @machine:error
           } catch (e) {}
           var tag = '';
-          try { if (localStorage.getItem('bp_journey') === '1') tag = '[source=journey] '; } catch (eJ) {}   // R875: a journey's row is never a kid's
+          try { if (localStorage.getItem('bp_journey') === '1') tag = '[source=journey] '; } catch (eJ) {}   // R875: a journey's row is never a kid's @machine:error
           // R1136 (Phil 2026-09-18 13:1x): a report sent from a browser driven by Playwright / WebDriver (the journeys, the UI harness,
           // the slow suite) is tagged even when the journey never set bp_journey — the server files every tagged row under QA_Harness,
           // never under the real athlete's name, so the rule-25 sensor (the KIDS line) reads phones only.
-          try { if (typeof navigator !== 'undefined' && navigator.webdriver) tag = '[source=webdriver] ' + tag; } catch (eW) {}
-          return (tag + String(extra || '') + ctx).slice(0, 900);
+          try { if (typeof navigator !== 'undefined' && navigator.webdriver) tag = '[source=webdriver] ' + tag; } catch (eW) {} // @machine:error
+          return (tag + String(extra || '') + ctx).slice(0, 900); // @machine:error
         })()
       };
       // keepalive (R1003's queue beacon): a report sent as the page goes away rides sendBeacon, else fetch keepalive — a plain
       // fetch is cancelled with the page and the one report that matters most (sets still queued at unload) never lands
       var payload = JSON.stringify(body);
-      if (keepalive) {
-        try { if (navigator.sendBeacon && navigator.sendBeacon(cfg.WEBAPP_URL, new Blob([payload], { type: 'text/plain;charset=utf-8' }))) return; } catch (eBk) {}
+      if (keepalive) {// @machine:error
+        try { if (navigator.sendBeacon && navigator.sendBeacon(cfg.WEBAPP_URL, new Blob([payload], { type: 'text/plain;charset=utf-8' }))) return; } catch (eBk) {} // @machine:error
       }
       fetch(cfg.WEBAPP_URL, { method: 'POST', mode: 'no-cors', keepalive: !!keepalive,
         headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload }).catch(function () {});
     } catch (e) {}
   }
   window.addEventListener('error', function (e) {
-    reportError('onerror', e && e.message, (e && e.filename ? e.filename + ':' + e.lineno + ':' + e.colno : ''),
+    reportError('onerror', e && e.message, (e && e.filename ? e.filename + ':' + e.lineno + ':' + e.colno : ''), // @machine:error
       e && e.error && e.error.stack);
   });
   window.addEventListener('unhandledrejection', function (e) {
     var r = e && e.reason;
-    reportError('unhandledrejection', (r && (r.message || r)) || 'unknown', '', r && r.stack);
+    reportError('unhandledrejection', (r && (r.message || r)) || 'unknown', '', r && r.stack); // @machine:error
   });
   // ---- CRASH BREADCRUMB ----
   // An iOS memory kill takes the tab INSTANTLY: no error fires, no report can be sent, and the
@@ -1056,7 +1056,7 @@
   // learn WHICH clip was open at the moment it died, which no test on this Mac can tell us.
   var CRUMB = 'bp_crumb';
   function crumb(state, extra) {
-    try { localStorage.setItem(CRUMB, JSON.stringify({ t: Date.now(), state: state, extra: extra || '' })); } catch (e) {}
+    try { localStorage.setItem(CRUMB, JSON.stringify({ t: Date.now(), state: state, extra: extra || '' })); } catch (e) {} // @machine:error
   }
   function crumbClear() { try { localStorage.removeItem(CRUMB); } catch (e) {} }
   // A crumb is only evidence of a CRASH if the athlete came back to a dead tab quickly. iOS reclaims a
@@ -1065,25 +1065,25 @@
   // secondsAgo=7906". That is a phone doing normal phone things, reported as a crash two hours after a
   // video that played fine. Rule 14: Phil should never be the sensor, but a sensor that cries wolf is
   // worse than none, because the one real crash arrives in a column he has learned to skip.
-  var CRUMB_FRESH_S = 180;
+  var CRUMB_FRESH_S = 180;// @machine:error
   function crumbActionable(agoS) { return agoS != null && agoS >= 0 && agoS <= CRUMB_FRESH_S; }
   var lastCrumb = null;   // what the app was doing before this load — the reload report needs it too
   try {
     var prev = localStorage.getItem(CRUMB);
-    if (prev) {
+    if (prev) {// @machine:error
       var p0 = {}; try { p0 = JSON.parse(prev); } catch (e) {}
       lastCrumb = p0;
-      var agoS = p0.t ? Math.round((Date.now() - p0.t) / 1000) : null;
-      if (crumbActionable(agoS)) {
-        reportError('unclean_exit', 'previous run ended without a clean exit while: ' + (p0.state || 'unknown'),
-          '', 'context=' + (p0.extra || '') + ' secondsAgo=' + agoS);
+      var agoS = p0.t ? Math.round((Date.now() - p0.t) / 1000) : null;// @machine:error
+      if (crumbActionable(agoS)) {// @machine:error
+        reportError('unclean_exit', 'previous run ended without a clean exit while: ' + (p0.state || 'unknown'), // @machine:error
+          '', 'context=' + (p0.extra || '') + ' secondsAgo=' + agoS); // @machine:error
       }
       crumbClear();
     }
   } catch (e) {}
   try { window.BP_crumbActionable = crumbActionable; } catch (e) {}   // j5 asserts the age rule directly
   // A clean close, a backgrounded tab, or a normal navigation are all fine — clear the note.
-  window.addEventListener('pagehide', crumbClear);
+  window.addEventListener('pagehide', crumbClear); // @machine:error
   window.addEventListener('beforeunload', crumbClear);
   var nav0 = null;
   try {
@@ -1091,8 +1091,8 @@
     // Include WHAT THE APP WAS DOING (the crash breadcrumb) — Phil's 07-29 pair of reloads arrived
     // with no context ('type=reload' and nothing else), so a memory kill was a shrug instead of a
     // diagnosis. With the crumb, the report reads 'while: opening a video', which is a lead.
-    if (nav0 && nav0.type === 'reload') {
-      var rCtx = lastCrumb ? (' while=' + (lastCrumb.state || 'unknown') + (lastCrumb.extra ? ' ' + lastCrumb.extra : '')) : '';
+    if (nav0 && nav0.type === 'reload') { // @machine:error
+      var rCtx = lastCrumb ? (' while=' + (lastCrumb.state || 'unknown') + (lastCrumb.extra ? ' ' + lastCrumb.extra : '')) : ''; // @machine:error
       reportError('reload', 'app reloaded (possible iOS memory kill)', '', 'type=' + nav0.type + rCtx);
     }
   } catch (e) {}
@@ -1103,18 +1103,18 @@
   // storage is the documented mitigation; iOS grants it for home-screen installs. Best-effort — if
   // it is refused we are no worse off, and the queue still drains on every launch.
   try {
-    if (navigator.storage && navigator.storage.persist) {
+    if (navigator.storage && navigator.storage.persist) {// @machine:save
       navigator.storage.persisted().then(function (already) {
-        if (!already) return navigator.storage.persist();
+        if (!already) return navigator.storage.persist();// @machine:save
       }).catch(function () {});
     }
   } catch (e) {}
   var DB;
   function idb() {
-    if (DB) return Promise.resolve(DB);
+    if (DB) return Promise.resolve(DB);// @machine:save
     return new Promise(function (res, rej) {
       var r = indexedDB.open('bp-logger', 1);
-      r.onupgradeneeded = function () { r.result.createObjectStore('queue', { keyPath: 'log_id' }); };
+      r.onupgradeneeded = function () { r.result.createObjectStore('queue', { keyPath: 'log_id' }); }; // @machine:save
       r.onsuccess = function () { DB = r.result; res(DB); };
       r.onerror = function () { rej(r.error); };
     });
@@ -1129,15 +1129,15 @@
   // localStorage bp_regen_on = '1' — the served workout is untouched either way (acceptance (a))
   // ON for every athlete since Phil's 09:47 acceptance ("Card: accepted WITH these changes, then re-shoot once and ship"); `&regen=0` on a
   // link or localStorage bp_regen_on = '0' turns it off for one phone (a journey, a coach check). The served workout is untouched either way.
-  var REGEN_ON = (function () { try { if (/[?&]regen=0(&|$)/.test(location.search) || localStorage.getItem('bp_regen_on') === '0') return false; return true; } catch (e) { return true; } })();
+  var REGEN_ON = (function () { try { if (/[?&]regen=0(&|$)/.test(location.search) || localStorage.getItem('bp_regen_on') === '0') return false; return true; } catch (e) { return true; } })(); // @none
   var REGEN_TODAY = {};   // date → {logged, skipped, score} known to this phone (localStorage-backed: 'bp_regen_<athlete>_<date>')
   function regenKey(d) { return 'bp_regen_' + athlete + '_' + d; }
   function regenRemember(d, st) { REGEN_TODAY[d] = st; try { localStorage.setItem(regenKey(d), JSON.stringify(st)); } catch (e) {} }
-  function regenKnown(d) { if (REGEN_TODAY[d]) return REGEN_TODAY[d]; try { var v = localStorage.getItem(regenKey(d)); if (v) return (REGEN_TODAY[d] = JSON.parse(v)); } catch (e) {} return null; }
+  function regenKnown(d) { if (REGEN_TODAY[d]) return REGEN_TODAY[d]; try { var v = localStorage.getItem(regenKey(d)); if (v) return (REGEN_TODAY[d] = JSON.parse(v)); } catch (e) {} return null; }// @no
   // Phil 2026-09-16 item 16: "A log row is dated the day it was logged, my clock." The regen date is the phone's own calendar date at
   // the tap — never the session's date (a Thursday board opened on Tuesday logged a Thursday row). The server accepts a date within a
   // day of its own today and otherwise stamps today; the card/strip/pair line all key on this date. j42 arm L1.
-  function regenToday() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+  function regenToday() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); } // @none
   // R1612 (K5, 2026-10-15) — THE CARD'S ROUND TRIP RIDES THE OPEN'S OWN REQUEST. an athlete's phone timed her
   // REGEN card at 17.6 s today (`card_ms=17585`) against a board that painted at 8.6 s (`open_ms=8604`):
   // `regenCardMaybe` is called FROM the paint, so its `action=regen_status` is a SECOND cold platform hop,
@@ -1156,10 +1156,10 @@
   // (`_regenRideAlong_`) has been live since @1151 on 10-15 and is inert until this param goes up, so the
   // flip is the whole ship. Reversing line: REGEN_IN_SESSION_ON = false (and arm 1 of
   // qa/harness/r1612-card-rides-the-open.mjs, which reds the moment the line and A35's answer disagree).
-  var REGEN_IN_SESSION_ON = true;
+  var REGEN_IN_SESSION_ON = true;// @no
   function regenAskParam() {
-    if (!REGEN_IN_SESSION_ON || !REGEN_ON) return '';
-    try { var d = regenToday(), k = regenKnown(d); if (k && k.logged) return ''; return '&regen_date=' + encodeURIComponent(d); } catch (e) { return ''; }
+    if (!REGEN_IN_SESSION_ON || !REGEN_ON) return ''; // @no
+    try { var d = regenToday(), k = regenKnown(d); if (k && k.logged) return ''; return '&regen_date=' + encodeURIComponent(d); } catch (e) { return ''; } // @no
   }
   // R1637: THE CARD BUYS NO TRIP FOR A FACT ALREADY ON THE WIRE. R1612 put the card's status on the
   // open's own request and the census has read `regen_status` as GONE since the 10-16 build — but it is
@@ -1175,8 +1175,8 @@
   var REGEN_RIDE_PENDING = 0;
   function regenQueue(d, taps, skipped) {
     var sid = SESSION && SESSION.session_id;
-    var row = { log_id: uuid(), session_id: sid || '', complex_name: '', exercise: '', set_no: '', side: '', target_load: '', target_reps: '',
-                actual_load: '', actual_reps: '', flag: 'regen', regen_date: d, regen: JSON.stringify(skipped ? { skipped: true } : taps), app_ver: APP_VERSION };
+    var row = { log_id: uuid(), session_id: sid || '', complex_name: '', exercise: '', set_no: '', side: '', target_load: '', target_reps: '', // @machine:save
+                actual_load: '', actual_reps: '', flag: 'regen', regen_date: d, regen: JSON.stringify(skipped ? { skipped: true } : taps), app_ver: APP_VERSION }; // @none
     qAdd(row).then(function () { drain(); }).catch(function () {});
   }
   // ══ F20 (Phil 2026-11-04, verbatim: "the regen card shrinks to one tap in the intro, since nobody logs it; the pain ask
@@ -1194,19 +1194,19 @@
   // tile only for a Regions word his Library's T1 tags carry on at least one lift (C12: the word names lifts), the serve's
   // pain_words, so Shin and Thoracic leave until he tags a lift. A serve without pain_words = no tiles known = today's free line.
   // KID SCREEN (C49): false until the Phase 3 ship. Reversing line: false.
-  var PAIN_TILES_LR = false;
+  var PAIN_TILES_LR = false;// @C49
   function painAreas() {
-    var a = (SESSION && SESSION.pain_words && SESSION.pain_words.length) ? SESSION.pain_words : null;
-    if (a) { try { localStorage.setItem('bp_pain_words', JSON.stringify(a)); } catch (e) {} return a; }
-    try { a = JSON.parse(localStorage.getItem('bp_pain_words') || 'null'); } catch (e) { a = null; }
-    return (a && a.length) ? a : [];
+    var a = (SESSION && SESSION.pain_words && SESSION.pain_words.length) ? SESSION.pain_words : null;// @none
+    if (a) { try { localStorage.setItem('bp_pain_words', JSON.stringify(a)); } catch (e) {} return a; } // @no
+    try { a = JSON.parse(localStorage.getItem('bp_pain_words') || 'null'); } catch (e) { a = null; } // @no
+    return (a && a.length) ? a : [];// @none
   }
   // Where, then which side: one tile row each; a side tap answers. cls is the chip class of the card it sits on.
   function painSideTiles(box, cls, area, pick) {
-    var old = box.querySelector('.pain-side-q'); if (old) old.remove();
+    var old = box.querySelector('.pain-side-q'); if (old) old.remove(); // @no
     var q = el('div', 'pain-side-q'), r = el('div', 'regen-row pain-sides');
     q.appendChild(el('div', 'regen-qt', area + ': which side?'));
-    [['Left', ' L'], ['Right', ' R'], ['Both', ' both']].forEach(function (sd) {
+    [['Left', ' L'], ['Right', ' R'], ['Both', ' both']].forEach(function (sd) { // @none
       var c = el('button', cls, sd[0]); c.type = 'button';
       c.addEventListener('click', function () { [].slice.call(r.children).forEach(function (x) { x.classList.toggle('on', x === c); }); pick(area + sd[1]); });
       r.appendChild(c);
@@ -1225,56 +1225,56 @@
   // question with his FUEL icon, the sticky foot with its one button - and its only content is three rows of count chips,
   // none lit. Six chips is what one row holds at 390 above the 44 px floor, so the last one is 5+ (his sleep row's 9½h+ is
   // the precedent) and it logs 5.
-  var NUTRITION_CARD_ON = true;   // A110 pass (Phil, Decisions tab 2026-11-19 13:20); engine half on the kid door @1747. Reversing line: false
-  var NUTRI_COUNTS = [['0', 0], ['1', 1], ['2', 2], ['3', 3], ['4', 4], ['5+', 5]];
+  var NUTRITION_CARD_ON = true;   // A110 pass (Phil, Decisions tab 2026-11-19 13:20); engine half on the kid door @1747. Reversing line: false @C49
+  var NUTRI_COUNTS = [['0', 0], ['1', 1], ['2', 2], ['3', 3], ['4', 4], ['5+', 5]]; // @none
   // A106 no (Phil, Decisions tab 2026-11-18 13:31, verbatim): "I said once a week, not once a day. Fruit and veg still lack
   // "1 fist = 1 serving". Take the ambulance off." ONCE A WEEK: the card leads the pain tap on the first open with no Regen row
   // today whose phone holds no nutrition answer from the last 7 days ('bp_nutri_<athlete>' = the date of the last answer, written
   // when Next hands the three numbers on). Every other day the pain tap he passed opens alone, exactly as shipped, Skip and all.
   // A phone that never answered (or was wiped) asks once. Reversing line: nutriDue returns true.
-  var NUTRI_EVERY_DAYS = 7;
+  var NUTRI_EVERY_DAYS = 7;// @none
   function nutriKey() { return 'bp_nutri_' + athlete; }
   function nutriDue(d) {
     var last = null; try { last = localStorage.getItem(nutriKey()); } catch (e) {}
-    if (!last || !/^\d{4}-\d{2}-\d{2}$/.test(last)) return true;
-    return (Date.parse(d + 'T00:00:00Z') - Date.parse(last + 'T00:00:00Z')) / 86400000 >= NUTRI_EVERY_DAYS;
+    if (!last || !/^\d{4}-\d{2}-\d{2}$/.test(last)) return true; // @none
+    return (Date.parse(d + 'T00:00:00Z') - Date.parse(last + 'T00:00:00Z')) / 86400000 >= NUTRI_EVERY_DAYS; // @none
   }
   // "Take the ambulance off": the pain tap's head is the word PAIN alone. GUARD: held off every phone until his A-id answers
   // (REFUSALS row 27). BP_FLAGS=PAIN_NO_ICON_ON=true arms it for qa/journeys/f22-nutrition-shot.mjs. Reversing line: false.
-  var PAIN_NO_ICON_ON = true;   // A110 pass (2026-11-19 13:20). Reversing line: false
+  var PAIN_NO_ICON_ON = true;   // A110 pass (2026-11-19 13:20). Reversing line: false @C49
   // D388 (Phil 2026-11-17, verbatim): "A103 counts carry no units. Bottle = 24 or 32 oz, 1 fist protein = 25 g, 1 fist fruit or
   // veg = 1 serving." D424 (2026-11-19, verbatim): "A110 add "1 fist = 25 g" on protein, and the bottle's size in small text. Use
   // 32 oz unless I say otherwise." So Water and Protein carry the same grey line Fruit & veg already does. 25 is the engine's
   // REGEN_PROT_G_PER_FIST; the bottle is his cell Thresholds REGEN_BOTTLE_OZ, served as targets.bottle (B18, 11-24); no cell, no line. GUARD: held off every phone until his A-id answers
   // (REFUSALS row 27). BP_FLAGS=NUTRI_UNITS_ON=true arms it for qa/journeys/f22-nutrition-shot.mjs. Reversing line: false.
-  var NUTRI_UNITS_ON = true;   // A112 pass (2026-11-20 14:24). Reversing line: false
+  var NUTRI_UNITS_ON = true;   // A112 pass (2026-11-20 14:24). Reversing line: false @C49
   // D425 (Phil 2026-11-19, verbatim): "A110 show each goal as the athlete's own number: protein g (1 g per lb), 8 servings, water
   // oz (half BW)." The engine already serves them off her live BW cell and his Thresholds cells (_regenTargets_: g = BW x
   // REGEN_PROT_G_PER_LB, oz = BW x REGEN_HYD_OZ_PER_LB, plants = REGEN_PLANT_SERVINGS) as st.targets, so the grey line leads with
   // "Goal 130 g" etc. No BW cell, no goal printed for water or protein (never an invented number). GUARD: held off every phone
   // until his A-id answers (REFUSALS row 27). BP_FLAGS=NUTRI_GOALS_ON=true arms it for qa/journeys/f22-nutrition-shot.mjs.
   // Reversing line: false.
-  var NUTRI_GOALS_ON = true;   // A113 pass (2026-11-20 14:24). Reversing line: false
+  var NUTRI_GOALS_ON = true;   // A113 pass (2026-11-20 14:24). Reversing line: false @C49
   function nutriGoal(t, k) {
-    var v = t && t[k] != null && t[k] !== '' && isFinite(Number(t[k])) && Number(t[k]) > 0 ? Number(t[k]) : null;
-    if (!NUTRI_GOALS_ON || v == null) return '';
-    return 'Goal ' + v + (k === 'oz' ? ' oz' : k === 'g' ? ' g' : ' servings');
+    var v = t && t[k] != null && t[k] !== '' && isFinite(Number(t[k])) && Number(t[k]) > 0 ? Number(t[k]) : null; // @none
+    if (!NUTRI_GOALS_ON || v == null) return ''; // @C49
+    return 'Goal ' + v + (k === 'oz' ? ' oz' : k === 'g' ? ' g' : ' servings'); // @none
   }
   function nutriLine(goal, unit) { return [goal, unit].filter(Boolean).join(' · '); }
   function nutritionCard(d, st) {
     var tg = st && st.targets;
     var wrap = el('div', 'regen-wrap nutri'), card = el('div', 'regen-card');
-    card.appendChild(el('div', 'regen-title', 'YESTERDAY'));
+    card.appendChild(el('div', 'regen-title', 'YESTERDAY')); // @none
     card.appendChild(el('div', 'regen-sub', 'Coach sees this.'));
     var s = el('div', 'regen-q'), h = el('div', 'regen-qh');
     h.appendChild(el('span', 'regen-qi', '🥗')); h.appendChild(el('span', 'regen-qh-t', 'FUEL')); s.appendChild(h);
-    var items = [['water', 'Water (bottles)', nutriLine(nutriGoal(tg, 'oz'), NUTRI_UNITS_ON && tg && Number(tg.bottle) > 0 ? '1 bottle = ' + Number(tg.bottle) + ' oz' : '')], ['protein', 'Protein (fists)', nutriLine(nutriGoal(tg, 'g'), NUTRI_UNITS_ON ? '1 fist = 25 g' : '')], ['plants', 'Fruit & veg (fists)', nutriLine(nutriGoal(tg, 'plants'), '1 fist = 1 serving')]], vals = {};
+    var items = [['water', 'Water (bottles)', nutriLine(nutriGoal(tg, 'oz'), NUTRI_UNITS_ON && tg && Number(tg.bottle) > 0 ? '1 bottle = ' + Number(tg.bottle) + ' oz' : '')], ['protein', 'Protein (fists)', nutriLine(nutriGoal(tg, 'g'), NUTRI_UNITS_ON ? '1 fist = 25 g' : '')], ['plants', 'Fruit & veg (fists)', nutriLine(nutriGoal(tg, 'plants'), '1 fist = 1 serving')]], vals = {}; // @cell:REGEN_HYD_OZ_PER_LB @cell:REGEN_BOTTLE_OZ @cell:REGEN_PROT_G_PER_LB @none @cell:REGEN_PLANT_SERVINGS
     var next = el('button', 'regen-start nutri-next', 'Next'); next.type = 'button'; next.disabled = true;
-    function sync() { var all = items.every(function (it) { return vals[it[0]] != null; }); next.disabled = !all; next.classList.toggle('ready', all); }
+    function sync() { var all = items.every(function (it) { return vals[it[0]] != null; }); next.disabled = !all; next.classList.toggle('ready', all); } // @none
     items.forEach(function (it) {
       var r = el('div', 'regen-row nutri-row'), chips = [];
       s.appendChild(el('div', 'regen-qt nutri-name', it[1]));
-      if (it[2]) s.appendChild(el('div', 'nutri-unit', it[2]));   // A106 no: "Fruit and veg still lack "1 fist = 1 serving""
+      if (it[2]) s.appendChild(el('div', 'nutri-unit', it[2]));   // A106 no: "Fruit and veg still lack "1 fist = 1 serving"" @no
       NUTRI_COUNTS.forEach(function (o) {
         var b = el('button', 'regen-chip one', o[0]); b.type = 'button';
         b.addEventListener('click', function () { chips.forEach(function (x) { x.classList.toggle('on', x === b); }); vals[it[0]] = o[1]; sync(); });
@@ -1284,9 +1284,9 @@
     });
     card.appendChild(s);
     next.addEventListener('click', function () {
-      if (next.disabled) return;
-      try { localStorage.setItem(nutriKey(), d); } catch (e) {}   // A106 no: the week runs from this answer
-      var pain =regenOneTapCard(d, st, { water: vals.water, protein: vals.protein, plants: vals.plants });
+      if (next.disabled) return;// @no
+      try { localStorage.setItem(nutriKey(), d); } catch (e) {}   // A106 no: the week runs from this answer @none
+      var pain =regenOneTapCard(d, st, { water: vals.water, protein: vals.protein, plants: vals.plants });// @none
       wrap.parentNode && wrap.parentNode.replaceChild(pain, wrap);
     });
     var foot = el('div', 'regen-foot'), btns = el('div', 'regen-btns');
@@ -1294,40 +1294,40 @@
     return wrap;
   }
   function regenOneTapCard(d, st, nutri) {
-    var stage = (st && st.stage) || 1;
+    var stage = (st && st.stage) || 1;// @none
     var wrap = el('div', 'regen-wrap onetap'), card = el('div', 'regen-card');
     var row = el('div', 'regen-row'), s = el('div', 'regen-q'), h = el('div', 'regen-qh');
-    if (!PAIN_NO_ICON_ON) h.appendChild(el('span', 'regen-qi', '🚑'));
+    if (!PAIN_NO_ICON_ON) h.appendChild(el('span', 'regen-qi', '🚑')); // @C49
     h.appendChild(el('span', 'regen-qh-t', 'PAIN')); s.appendChild(h);
-    s.appendChild(el('div', 'regen-qt', 'Anything hurt right now? 0 = nothing. Coach sees this.'));
+    s.appendChild(el('div', 'regen-qt', 'Anything hurt right now? 0 = nothing. Coach sees this.')); // @none
     function done(pain, where) {
-      if (pain == null) regenQueue(d, null, true);
-      else { var t = { skipped: true, pain: pain, where: where || '' }; if (nutri) { t.water = nutri.water; t.protein = nutri.protein; t.plants = nutri.plants; } regenQueue(d, t, false); }
-      regenRemember(d, { logged: true, skipped: true, score: {}, stage: stage, max: (st && st.max) || '', trend: '', pair: null });
+      if (pain == null) regenQueue(d, null, true);// @none
+      else { var t = { skipped: true, pain: pain, where: where || '' }; if (nutri) { t.water = nutri.water; t.protein = nutri.protein; t.plants = nutri.plants; } regenQueue(d, t, false); } // @none
+      regenRemember(d, { logged: true, skipped: true, score: {}, stage: stage, max: (st && st.max) || '', trend: '', pair: null }); // @none
       wrap.remove();
     }
-    var whereBox = null, areas = PAIN_TILES_LR ? painAreas() : (SESSION && SESSION.pain_areas && SESSION.pain_areas.length) ? SESSION.pain_areas : [];
-    for (var n = 0; n <= 10; n++) (function (v) {
+    var whereBox = null, areas = PAIN_TILES_LR ? painAreas() : (SESSION && SESSION.pain_areas && SESSION.pain_areas.length) ? SESSION.pain_areas : [];// @none
+    for (var n = 0; n <= 10; n++) (function (v) {// @none
       var b = el('button', 'regen-chip one', String(v)); b.type = 'button';
       b.addEventListener('click', function () {
-        if (v === 0 || !areas.length) { done(v, ''); return; }
+        if (v === 0 || !areas.length) { done(v, ''); return; } // @none
         [].slice.call(row.children).forEach(function (x) { x.classList.toggle('on', x === b); });
-        if (whereBox) whereBox.remove();
+        if (whereBox) whereBox.remove();// @no
         whereBox = el('div', 'regen-where');
-        whereBox.appendChild(el('div', 'regen-qt', 'Where?'));
+        whereBox.appendChild(el('div', 'regen-qt', 'Where?')); // @none
         var w = el('div', 'regen-row');
         areas.forEach(function (nm) { var c = el('button', 'regen-chip one', nm); c.type = 'button'; c.addEventListener('click', function () {
-          if (!PAIN_TILES_LR) { done(v, nm); return; }
+          if (!PAIN_TILES_LR) { done(v, nm); return; }// @none
           [].slice.call(w.children).forEach(function (x) { x.classList.toggle('on', x === c); });
-          painSideTiles(whereBox, 'regen-chip one', nm, function (word) { done(v, word); });
+          painSideTiles(whereBox, 'regen-chip one', nm, function (word) { done(v, word); }); // @none
         }); w.appendChild(c); });
         whereBox.appendChild(w); s.appendChild(whereBox);
       });
       row.appendChild(b);
     })(n);
     s.appendChild(row); card.appendChild(s);
-    if (!nutri) {   // F22: "No skip." The nutrition step that leads here has none, so neither does its pain tap
-      var skip = el('button', 'regen-skip', 'Skip'); skip.type = 'button';
+    if (!nutri) {   // F22: "No skip." The nutrition step that leads here has none, so neither does its pain tap @none
+      var skip = el('button', 'regen-skip', 'Skip'); skip.type = 'button'; // @none
       skip.addEventListener('click', function () { done(null); });
       h.appendChild(skip);   // R1304: on the glass at 390x664 whatever Where adds below, so it rides the card's own head and never its foot
     }
@@ -1336,7 +1336,7 @@
   }
   // the card: once a week the nutrition card (A110), which hands on to the pain tap; every other open the pain tap alone (A65)
   function regenCard(d, st) {
-    if (NUTRITION_CARD_ON && nutriDue(d)) return nutritionCard(d, st);
+    if (NUTRITION_CARD_ON && nutriDue(d)) return nutritionCard(d, st);// @none
     return regenOneTapCard(d, st);
   }
   // at workout open: once per athlete per date — the server's row wins (another device may have answered); the card only when
@@ -1353,18 +1353,18 @@
   // device, at any time? The server sends each exercise's logged map in the payload, so this is the
   // sheet's own answer, not this pageload's memory.
   function sessionHasLoggedSets(s) {
-    var slots = (s && s.slots) || [];
+    var slots = (s && s.slots) || [];// @no
     for (var i = 0; i < slots.length; i++) {
-      var exs = slots[i].exercises || [];
+      var exs = slots[i].exercises || [];// @no
       for (var j = 0; j < exs.length; j++) {
         var lg = exs[j].logged;
-        if (lg && typeof lg === 'object') { for (var k in lg) { if (Object.prototype.hasOwnProperty.call(lg, k)) return true; } }
+        if (lg && typeof lg === 'object') { for (var k in lg) { if (Object.prototype.hasOwnProperty.call(lg, k)) return true; } } // @none
       }
     }
     return false;
   }
   function regenCardMaybe(s, stPre) {
-    if (!REGEN_ON || !s || !s.date) return;
+    if (!REGEN_ON || !s || !s.date) return;// @none
     // R1292 (P0, kid-facing — Phil 2026-09-28 item 3, verbatim in R1288: "an athlete's 9/21 finished workout will
     // not open from his phone calendar — it demands his regen answers and the workout never shows. A kid's
     // finished history must open.").
@@ -1383,43 +1383,43 @@
     // device, at any hour, is the same answer — and checked again after the status read settles, because a set
     // can land while that read is in flight, which is the 187 s shape R1078 was born from.
     // Reversing line: the two `sessionHasLoggedSets` guards in this function.
-    if (sessionHasLoggedSets(s)) return;
-    var d = regenToday(), sid0 = String(s.session_id || '');   // item 16 (Phil 2026-09-16): the row is dated the day it is logged, not the board's date
+    if (sessionHasLoggedSets(s)) return;// @none
+    var d = regenToday(), sid0 = String(s.session_id || '');   // item 16 (Phil 2026-09-16): the row is dated the day it is logged, not the board's date @none
     var known = regenKnown(d);
-    if (known && known.logged) return;   // today's row is already on this phone: nothing to ask, nothing to read back
-    if (app.querySelector('.regen-wrap')) return;
+    if (known && known.logged) return;   // today's row is already on this phone: nothing to ask, nothing to read back @none
+    if (app.querySelector('.regen-wrap')) return; // @none
     // R1612: ONE settle body, two ways in — the answer that rode the open's own request (`stPre`) and the
     // answer its own fetch brings. Hoisted and not copied: a card built by a second copy of this would
     // drift from the fetched one the first time either changed, and it is the card a kid answers.
     function settle(st) {
-        if (!(SESSION && String(SESSION.session_id || '') === sid0)) return;   // the athlete moved on (to another board)
-        if (st && st.ok && st.logged) {
-          var sc = st.score || {};
-          regenRemember(d, { logged: true, skipped: !!st.skipped, score: sc, stage: sc.stage || st.stage, max: sc.max || st.max, trend: sc.trend || '',
+        if (!(SESSION && String(SESSION.session_id || '') === sid0)) return;   // the athlete moved on (to another board) @no
+        if (st && st.ok && st.logged) {// @none
+          var sc = st.score || {};// @no
+          regenRemember(d, { logged: true, skipped: !!st.skipped, score: sc, stage: sc.stage || st.stage, max: sc.max || st.max, trend: sc.trend || '', // @no
                              server: true,   // R1361: the second server read-back writer — same marker, same reason
-                             pair: sc.pair_text ? { area: sc.pair_area, item: sc.pair_item, mode: sc.pair_mode, text: sc.pair_text } : null });
+                             pair: sc.pair_text ? { area: sc.pair_area, item: sc.pair_item, mode: sc.pair_mode, text: sc.pair_text } : null });// @no
           return;
         }
-        if (app.querySelector('.regen-wrap') || !document.querySelector('.ex-row')) return;
-        if (sessionHasLoggedSets(SESSION)) return;   // R1292: a set landed, or the fresh payload arrived, while the status read was in flight
-        if (REGEN_LOGS_SINCE_OPEN > 0) {   // R1078: the athlete has started — a late card never covers a workout in progress
+        if (app.querySelector('.regen-wrap') || !document.querySelector('.ex-row')) return; // @none
+        if (sessionHasLoggedSets(SESSION)) return;   // R1292: a set landed, or the fresh payload arrived, while the status read was in flight @none
+        if (REGEN_LOGS_SINCE_OPEN > 0) {   // R1078: the athlete has started — a late card never covers a workout in progress @none
           try {
-            var msLate = REGEN_OPEN_T0 ? (Date.now() - REGEN_OPEN_T0) : 0;
-            try { (window.__bpErrLog = window.__bpErrLog || []).push('regen_card_skipped'); } catch (eSk) {}   // j49 seam
-            if (msLate > OPEN_SLOW_REPORT_MS && !REGEN_OPEN_REPORTED) { reportError('workout_open_slow', 'REGEN card skipped — the status read settled after ' + (msLate / 1000).toFixed(1) + 's, after the first logged set (R1078)', s.session_id || '', 'card_ms=' + msLate); }
+            var msLate = REGEN_OPEN_T0 ? (Date.now() - REGEN_OPEN_T0) : 0;// @machine:error
+            try { (window.__bpErrLog = window.__bpErrLog || []).push('regen_card_skipped'); } catch (eSk) {}   // j49 seam @machine:error
+            if (msLate > OPEN_SLOW_REPORT_MS && !REGEN_OPEN_REPORTED) { reportError('workout_open_slow', 'REGEN card skipped — the status read settled after ' + (msLate / 1000).toFixed(1) + 's, after the first logged set (R1078)', s.session_id || '', 'card_ms=' + msLate); } // @machine:error
             REGEN_OPEN_REPORTED = true;   // R1228: one measurement per open, reported or not (see below)
           } catch (eL) {}
           return;
         }
         app.appendChild(regenCard(d, st));
         try {
-          var msCard = REGEN_OPEN_T0 ? (Date.now() - REGEN_OPEN_T0) : 0;
+          var msCard = REGEN_OPEN_T0 ? (Date.now() - REGEN_OPEN_T0) : 0;// @machine:error
           // R1228: ONE measurement per open, whether it reported or not. The refresh render behind a
           // cached paint re-runs this fetch, and timing THAT against the tap reported a 35 s "card
           // paint" the athlete never waited for — a false row on the SLOW OPENS line that graded
           // an athlete. The first card (or first skip) settles the open's card latency; later repaints of
           // the same open are refreshes, not opens.
-          if (msCard > OPEN_SLOW_REPORT_MS && !REGEN_OPEN_REPORTED) { reportError('workout_open_slow', 'REGEN card painted after ' + (msCard / 1000).toFixed(1) + 's (over the 8 s cell workout_open_max_s)', s.session_id || '', 'card_ms=' + msCard); }
+          if (msCard > OPEN_SLOW_REPORT_MS && !REGEN_OPEN_REPORTED) { reportError('workout_open_slow', 'REGEN card painted after ' + (msCard / 1000).toFixed(1) + 's (over the 8 s cell workout_open_max_s)', s.session_id || '', 'card_ms=' + msCard); } // @machine:error
           // K5-CLOCKUNWRITTEN item (1): the card's clock for EVERY first card of an open, beside the
           // over-cell error row and never instead of it — the line above still fires with the same
           // number, so nothing watching for the 8 s case loses its row. R1228's one-measurement-per-open
@@ -1428,7 +1428,7 @@
           // 14 lines up reports a card the athlete NEVER SAW because he had already logged a set, so he
           // stood still for none of those seconds. Writing a clock there would invent a wait, which is
           // the one thing this row's own law forbids in either direction.
-          if (!REGEN_OPEN_REPORTED) reportOpenClock(s.session_id || '', msCard, 'card');
+          if (!REGEN_OPEN_REPORTED) reportOpenClock(s.session_id || '', msCard, 'card'); // @machine:error
           REGEN_OPEN_REPORTED = true;
         } catch (eT) {}
     }
@@ -1437,28 +1437,28 @@
     // side of midnight can never paint today's card. PROGRESSIVE, NEVER A SWAP: no field, a wrong date, a
     // cached copy from before this build or a flag that is off all fall through to the fetch below, which
     // is exactly today's behaviour — the slow path is the FALLBACK, so this can make an open no worse.
-    if (REGEN_IN_SESSION_ON && stPre && stPre.ok && String(stPre.for_date || '') === d) { try { settle(stPre); } catch (eRs) {} return; }
+    if (REGEN_IN_SESSION_ON && stPre && stPre.ok && String(stPre.for_date || '') === d) { try { settle(stPre); } catch (eRs) {} return; } // @no
     // PHONE-1208 (b2): the card is asked AT ONCE when this phone holds no answer for today, and the server read only
     // WITHDRAWS it (see CHECKIN_AT_ONCE_ON).
     var askedNow = false;
-    if (CHECKIN_AT_ONCE_ON && !REGEN_LOGS_SINCE_OPEN && !(NUTRITION_CARD_ON && nutriDue(d))) {
+    if (CHECKIN_AT_ONCE_ON && !REGEN_LOGS_SINCE_OPEN && !(NUTRITION_CARD_ON && nutriDue(d))) {// @none
       try { settle({ ok: true, logged: false, for_date: d, stage: 1 }); } catch (eNow) {}
       askedNow = !!app.querySelector('.regen-wrap');
     }
-    if (REGEN_RIDE_PENDING) return;   // R1637: the open's own read is carrying this very question — its answer calls back here
+    if (REGEN_RIDE_PENDING) return;   // R1637: the open's own read is carrying this very question — its answer calls back here @no
     fetchJson(readUrl() + '?action=regen_status&athlete=' + encodeURIComponent(athlete) + '&date=' + encodeURIComponent(d) + '&token=' + encodeURIComponent(token))
-      .then(askedNow ? checkinWithdraw : settle).catch(function () {});   // offline: no card, no state change — the workout stands
+      .then(askedNow ? checkinWithdraw : settle).catch(function () {});   // offline: no card, no state change — the workout stands @machine:error
     // the server's answer to a card painted at once: another phone (or the coach) already has today's row -> take the card
     // down if she has not touched it, and remember the row exactly as settle does; otherwise the card stands as painted
     function checkinWithdraw(st) {
-      if (!(st && st.ok && st.logged)) return;
-      if (!(SESSION && String(SESSION.session_id || '') === sid0)) return;
+      if (!(st && st.ok && st.logged)) return;// @none
+      if (!(SESSION && String(SESSION.session_id || '') === sid0)) return; // @no
       var wrap = app.querySelector('.regen-wrap');
-      if (wrap && wrap.querySelector('.regen-chip.on')) return;   // she is mid-answer: her answer stands and goes up as well
-      var sc = st.score || {};
-      regenRemember(d, { logged: true, skipped: !!st.skipped, score: sc, stage: sc.stage || st.stage, max: sc.max || st.max, trend: sc.trend || '',
-                         server: true, pair: sc.pair_text ? { area: sc.pair_area, item: sc.pair_item, mode: sc.pair_mode, text: sc.pair_text } : null });
-      if (wrap) wrap.remove();
+      if (wrap && wrap.querySelector('.regen-chip.on')) return;   // she is mid-answer: her answer stands and goes up as well @none
+      var sc = st.score || {};// @no
+      regenRemember(d, { logged: true, skipped: !!st.skipped, score: sc, stage: sc.stage || st.stage, max: sc.max || st.max, trend: sc.trend || '', // @no
+                         server: true, pair: sc.pair_text ? { area: sc.pair_area, item: sc.pair_item, mode: sc.pair_mode, text: sc.pair_text } : null });// @no
+      if (wrap) wrap.remove();// @none
     }
   }
   // PHONE-1208 (b2) (GRADER 12-08 04:48 row 479 item 10, "the check-in card"): on an open painted from the phone's copy the
@@ -1470,7 +1470,7 @@
   // (st.targets), so that day keeps the old wait, unchanged. A KID-SCREEN CHANGE (the card arrives at the tap, not seconds
   // later; on a two-phone day it can arrive and leave): held off every phone until its 390px shots are approved
   // (qa/for-phil/phone-1208/). Walk: qa/walks/phone-1208.mjs --part b2. Reversing line: CHECKIN_AT_ONCE_ON = false.
-  var CHECKIN_AT_ONCE_ON = true;    // ON 12-08 19:3x (GRADER 19:03 row 522; A140, A141 pass Phil 19:02)
+  var CHECKIN_AT_ONCE_ON = true;    // ON 12-08 19:3x (GRADER 19:03 row 522; A140, A141 pass Phil 19:02) @C49
   // R1359 (21:08 slot 2026-10-02, QUEUE b — an athlete's `history round trip 18.7s` of 2026-10-01T22:14:32Z,
   // whose own srvread tail reads `22:14:26 history=0.1s`: the server answered in 100 ms and the athlete
   // waited 18.7 s for it). The profile detail panel PAINTS from this cache and then fetches ANYWAY —
@@ -1484,26 +1484,26 @@
   // `bp_hist_epoch`, and a cache written before that stamp is stale no matter how young it is. So the
   // kid who logs a set and opens their profile reads history that includes it, and the kid tapping six
   // lifts they already looked at pays nothing.
-  var HIST_FRESH_MS = 10 * 60 * 1000;
+  var HIST_FRESH_MS = 10 * 60 * 1000;// @no
   // Reversing line: HIST_FRESH_MS = 0 restores the unconditional refetch (every cache reads stale).
-  function histEpoch() { try { return Number(localStorage.getItem('bp_hist_epoch')) || 0; } catch (eHE) { return 0; } }
+  function histEpoch() { try { return Number(localStorage.getItem('bp_hist_epoch')) || 0; } catch (eHE) { return 0; } } // @no
   function histTouch() { try { localStorage.setItem('bp_hist_epoch', String(Date.now())); } catch (eHT) {} }
-  function histCacheFresh(at) { var n = Number(at) || 0; return n > 0 && (Date.now() - n) <= HIST_FRESH_MS && n >= histEpoch(); }
+  function histCacheFresh(at) { var n = Number(at) || 0; return n > 0 && (Date.now() - n) <= HIST_FRESH_MS && n >= histEpoch(); }// @no
   try { window.BP_histFresh = histCacheFresh; } catch (eHS) {}   // j69 seam
   function qAdd(row) { try { histTouch();   /* R1359: this athlete's own new set makes every cached history stale, whatever its age */
-    if (row && row._q_at == null) row._q_at = Date.now(); if (row && !row.tapped_at && row._q_at) row.tapped_at = new Date(Number(row._q_at)).toISOString(); if (row && row.log_id) qMirrorAdd(row.log_id); } catch (eQa) {}   // when it was queued — the beacon reports only what has sat unsent (an athlete 09-12 15:0x: four reports of sets that drained seconds later); the mirror (L381 as amended 09-15) records every id that entered. R1215 (Phil 2026-09-21 item 3): the tap time RIDES THE POST as tapped_at — persisted here so every send path (drain, unload delivery) carries it and the server can refuse a replay from a prior day (stale_action; the refused read-back then drops it through the queue_dropped door)
+    if (row && row._q_at == null) row._q_at = Date.now(); if (row && !row.tapped_at && row._q_at) row.tapped_at = new Date(Number(row._q_at)).toISOString(); if (row && row.log_id) qMirrorAdd(row.log_id); } catch (eQa) {}   // when it was queued — the beacon reports only what has sat unsent (an athlete 09-12 15:0x: four reports of sets that drained seconds later); the mirror (L381 as amended 09-15) records every id that entered. R1215 (Phil 2026-09-21 item 3): the tap time RIDES THE POST as tapped_at — persisted here so every send path (drain, unload delivery) carries it and the server can refuse a replay from a prior day (stale_action; the refused read-back then drops it through the queue_dropped door) @none
     return qStore('readwrite').then(function (s) { return new Promise(function (res) { s.put(row); s.transaction.oncomplete = res; }); }); }
-  function qAll() { return qStore('readonly').then(function (s) { return new Promise(function (res) { var rq = s.getAll(); rq.onsuccess = function () { res(rq.result || []); }; }); }); }
+  function qAll() { return qStore('readonly').then(function (s) { return new Promise(function (res) { var rq = s.getAll(); rq.onsuccess = function () { res(rq.result || []); }; }); }); } // @no
   try { window.BP_qCount = function () { return qAll().then(function (r) { return r.length; }); }; } catch (e) {}   // j20 asserts a tap really queued
   // R1003 (an athlete 2026-09-10): her third Pullups set never reached the Workbook — the server refused nothing, the phone wrote no
   // unconfirmed-send row, and the morning report said zero device errors. A set that never leaves the phone must report itself
   // (rule 14: Phil is never the sensor). When the page goes away with sets still queued, the phone reports `queue_pending` with
   // their coordinates, on a transport that survives the unload (sendBeacon / keepalive). Once per distinct set of ids per session.
-  var QUEUE_BEACON_MIN_AGE_MS = 45000;   // a row unsent this long at unload is a set the phone is failing to deliver, not a set between taps
+  var QUEUE_BEACON_MIN_AGE_MS = 45000;   // a row unsent this long at unload is a set the phone is failing to deliver, not a set between taps @machine:error
   // R1077: the page going away is the last chance to DELIVER, not only to report. Every queued row rides out with the unload
   // (fetch keepalive — the transport the report itself uses) so a wedged drain still hands the sets to the Workbook; the
   // server's log_id idempotence (hard rule 4) makes a second copy harmless. Chunked under the keepalive body cap.
-  var QUEUE_DELIVER_CHUNK = 24;
+  var QUEUE_DELIVER_CHUNK = 24;// @machine:save
   // R1609 — A HIDE IS NOT AN UNLOAD, AND THIS DOOR WAS TREATING IT AS ONE (K4-FELT item 4, measured off
   // an athlete's own 56-minute session of 2026-10-15, qa/reports/k4-the-second-delivery-20261015.md).
   //
@@ -1541,14 +1541,14 @@
   // Reversing line: delete the `if (why !== 'pagehide')` block below.
   function deliverQueued(rows, why) {
     try {
-      var live = (rows || []).filter(function (r) { return r && r.log_id; });
-      if (why !== 'pagehide') {
+      var live = (rows || []).filter(function (r) { return r && r.log_id; });// @no
+      if (why !== 'pagehide') { // @machine:save
         var nowH = Date.now();
         live = live.filter(function (r) { var t = INFLIGHT && INFLIGHT[r.log_id]; return !(t && (nowH - t) < INFLIGHT_MS); });
       }
-      if (!live.length || !cfg.WEBAPP_URL || cfg.WEBAPP_URL.indexOf('REPLACE_') === 0) return;
-      var ids = live.map(function (r) { return String(r.log_id || '').slice(0, 8); });
-      try { (window.__bpQueueSent = window.__bpQueueSent || []).push({ why: why, ids: ids }); } catch (eS) {}   // j48 seam
+      if (!live.length || !cfg.WEBAPP_URL || cfg.WEBAPP_URL.indexOf('REPLACE_') === 0) return; // @no
+      var ids = live.map(function (r) { return String(r.log_id || '').slice(0, 8); }); // @no
+      try { (window.__bpQueueSent = window.__bpQueueSent || []).push({ why: why, ids: ids }); } catch (eS) {}   // j48 seam @no
       // R1636: the unload beacon is a write too — the law is every write, not every write we wait for.
       // GUARDED because r1609-hide-is-not-an-unload lifts THIS function verbatim into a world that holds
       // none of the app's other declarations, so a bare call here is a ReferenceError in the rig and a
@@ -1568,17 +1568,17 @@
         // an athlete 2026-09-12 15:05–15:29: four reports of sets that drained seconds later — a set queued between two taps and a
         // backgrounding is not a lost set. Only rows that have sat unsent past QUEUE_BEACON_MIN_AGE_MS are reported.
         var nowQ = Date.now();
-        var sets = (rows || []).filter(function (r) { return r && r.exercise && String(r.flag || '') !== 'regen' && (r._q_at == null || (nowQ - Number(r._q_at)) >= QUEUE_BEACON_MIN_AGE_MS); });
-        if (!sets.length) return;
-        var ids = sets.map(function (r) { return String(r.log_id || '').slice(0, 8); }).sort().join(',');
-        var what = sets.slice(0, 6).map(function (r) { return r.exercise + (r.set_no !== '' && r.set_no != null ? ' set ' + r.set_no : '') + (r.side ? ' ' + r.side : ''); }).join(', ');
+        var sets = (rows || []).filter(function (r) { return r && r.exercise && String(r.flag || '') !== 'regen' && (r._q_at == null || (nowQ - Number(r._q_at)) >= QUEUE_BEACON_MIN_AGE_MS); }); // @machine:error
+        if (!sets.length) return;// @machine:error
+        var ids = sets.map(function (r) { return String(r.log_id || '').slice(0, 8); }).sort().join(','); // @no
+        var what = sets.slice(0, 6).map(function (r) { return r.exercise + (r.set_no !== '' && r.set_no != null ? ' set ' + r.set_no : '') + (r.side ? ' ' + r.side : ''); }).join(', '); // @no
         reportError('queue_pending', sets.length + ' row(s) still queued at ' + why + ' — ' + what, 'queueBeacon', 'ids=' + ids, true);
       }).catch(function () {});
     } catch (e) {}
   }
   try {
     window.addEventListener('pagehide', function () { queueBeacon('pagehide'); });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') queueBeacon('hidden'); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') queueBeacon('hidden'); }); // @machine:save
   } catch (eQB) {}
   // j33 needs the queue's COORDINATES, not just its depth. The round Update deliberately commits
   // every row, including sets that were never logged, so a depth delta cannot tell a lawful new set
@@ -1587,7 +1587,7 @@
   try {
     window.BP_qRows = function () {
       return qAll().then(function (r) {
-        return (r || []).map(function (x) {
+        return (r || []).map(function (x) {// @no
           return { sid: x.session_id, ex: x.exercise, set: x.set_no, side: x.side,
                    load: x.actual_load, reps: x.actual_reps, flag: x.flag };
         });
@@ -1601,23 +1601,23 @@
   // MIRRORED in localStorage; a row that leaves the store by any door but landing reports ONE ErrorLog line `queue_dropped`
   // (id · door · why) and the athlete sees a line. Doors: refused (the server said no — the refused card already shows it),
   // uncheck (the athlete's own undo — nothing to show), vanished (the store lost it between drains — the R1019 shape; a card).
-  function qMirror() { try { return JSON.parse(localStorage.getItem('bp_qmirror') || '[]'); } catch (e) { return []; } }
-  function qMirrorSet(a) { try { localStorage.setItem('bp_qmirror', JSON.stringify(a.slice(-400))); } catch (e) {} }
-  function qMirrorAdd(id) { if (!id) return; var m = qMirror(); if (m.indexOf(id) < 0) { m.push(id); qMirrorSet(m); } }
-  function qMirrorDrop(ids) { try { var m = qMirror().filter(function (x) { return (ids || []).indexOf(x) < 0; }); qMirrorSet(m); } catch (e) {} }
+  function qMirror() { try { return JSON.parse(localStorage.getItem('bp_qmirror') || '[]'); } catch (e) { return []; } } // @no
+  function qMirrorSet(a) { try { localStorage.setItem('bp_qmirror', JSON.stringify(a.slice(-400))); } catch (e) {} } // @machine:save
+  function qMirrorAdd(id) { if (!id) return; var m = qMirror(); if (m.indexOf(id) < 0) { m.push(id); qMirrorSet(m); } }// @machine:save
+  function qMirrorDrop(ids) { try { var m = qMirror().filter(function (x) { return (ids || []).indexOf(x) < 0; }); qMirrorSet(m); } catch (e) {} }// @machine:save
   function queueDropped(id, door, why, ex) {
     // reportError dedupes on kind|message — the id makes every drop a distinct message, so each one lands.
     // K4-UNCHECK (2026-11-01): the athlete's OWN undo still sends its one line naming the door (L381), under
     // its own kind `queue_unchecked`, which K4 lists as info — 9 of 11 "phone errors" on 11-01 were Phil
     // unchecking his own sets. refused / vanished stay `queue_dropped`. Reversing line: 'queue_dropped' for all.
-    reportError(door === 'uncheck' ? 'queue_unchecked' : 'queue_dropped','id=' + String(id || '').slice(0, 8) + ' door=' + door + ' why=' + why + (ex ? ' ex=' + ex : ''), 'queue', 'id=' + id);
-    if (door === 'vanished') showDroppedCard(ex);
+    reportError(door === 'uncheck' ? 'queue_unchecked' : 'queue_dropped','id=' + String(id || '').slice(0, 8) + ' door=' + door + ' why=' + why + (ex ? ' ex=' + ex : ''), 'queue', 'id=' + id); // @machine:error
+    if (door === 'vanished') showDroppedCard(ex); // @none
   }
   function showDroppedCard(ex) {
     try {
-      var old = document.querySelector('.dropped-card'); if (old) old.remove();
+      var old = document.querySelector('.dropped-card'); if (old) old.remove(); // @no
       var card = el('div', 'refused-card dropped-card');
-      card.appendChild(el('div', 'refused-line', (ex ? 'A set of ' + ex : 'A set') + ' left your phone’s queue before it was saved. Log it again if you did it — your coach has been told.'));
+      card.appendChild(el('div', 'refused-line', (ex ? 'A set of ' + ex : 'A set') + ' left your phone’s queue before it was saved. Log it again if you did it — your coach has been told.')); // @none
       var ok = el('button', 'refused-ok', 'OK'); ok.type = 'button';
       ok.addEventListener('click', function () { card.remove(); });
       card.appendChild(ok);
@@ -1627,9 +1627,9 @@
   // vanished-row detection at every drain: a mirrored id the store no longer holds left without a door of ours
   function qVanishedCheck(rows) {
     try {
-      var have = {}; (rows || []).forEach(function (r) { if (r && r.log_id) have[r.log_id] = 1; });
-      var lost = qMirror().filter(function (id) { return !have[id]; });
-      if (!lost.length) return;
+      var have = {}; (rows || []).forEach(function (r) { if (r && r.log_id) have[r.log_id] = 1; });// @no
+      var lost = qMirror().filter(function (id) { return !have[id]; });// @machine:error
+      if (!lost.length) return;// @no
       lost.forEach(function (id) { queueDropped(id, 'vanished', 'the queue store no longer holds it'); });
       qMirrorDrop(lost);
     } catch (e) {}
@@ -1644,10 +1644,10 @@
   function updateBadge() {
     return qAll().then(function (rows) {
       // R1204 (3): only a row that has sat unsent past BADGE_AFTER_MS is a set waiting; a set between taps shows nothing (the kid never watches a set wait)
-      var nowB = Date.now(), waiting = rows.filter(function (r) { return r && (r._q_at == null || (nowB - Number(r._q_at)) >= BADGE_AFTER_MS); });
-      if (waiting.length) { syncEl.hidden = false; syncEl.className = 'sync pending'; syncEl.textContent = waiting.length + ' pending'; }
-      else if (rows.length) { syncEl.hidden = true; }
-      else if (!syncEl.hidden) { syncEl.className = 'sync synced'; syncEl.textContent = 'synced'; setTimeout(function () { if (syncEl.textContent === 'synced') syncEl.hidden = true; }, 1500); }
+      var nowB = Date.now(), waiting = rows.filter(function (r) { return r && (r._q_at == null || (nowB - Number(r._q_at)) >= BADGE_AFTER_MS); });// @none
+      if (waiting.length) { syncEl.hidden = false; syncEl.className = 'sync pending'; syncEl.textContent = waiting.length + ' pending'; } // @none
+      else if (rows.length) { syncEl.hidden = true; }// @none
+      else if (!syncEl.hidden) { syncEl.className = 'sync synced'; syncEl.textContent = 'synced'; setTimeout(function () { if (syncEl.textContent === 'synced') syncEl.hidden = true; }, 1500); } // @none
     }).catch(function () {});
   }
   // Confirm which log_ids the Workbook actually has. The POST goes out `mode:'no-cors'`, so its
@@ -1659,8 +1659,8 @@
     var url = readUrl() + '?action=logack&athlete=' + encodeURIComponent(athlete) +
       '&token=' + encodeURIComponent(token) + '&ids=' + encodeURIComponent(ids.join(','));
     ackTimedOut = false;
-    return fetchT(url, {}, ACK_TIMEOUT_MS).then(function (r) { return r.json(); }, function (err) { if (err && err.name === 'AbortError') ackTimedOut = true; throw err; })
-      .then(function (d) { return (d && d.ok && d.present) ? d.present : []; })
+    return fetchT(url, {}, ACK_TIMEOUT_MS).then(function (r) { return r.json(); }, function (err) { if (err && err.name === 'AbortError') ackTimedOut = true; throw err; }) // @machine:save
+      .then(function (d) { return (d && d.ok && d.present) ? d.present : []; })// @machine:save
       .catch(function () { return []; });
   }
   // LOGID-DOUBLED-1027: A FAILED SEND IS NOT A SET THAT DID NOT LAND. an athlete 10-27: a readable POST failed on his phone while
@@ -1670,8 +1670,8 @@
   // P0). Only a failed send pays this one trip. Reversing line: the drain's fallback calls sendLog(rows) again.
   function sendLogBehindAck(rows) {
     return ackLogs(rows.map(function (x) { return x.log_id; })).then(function (present) {
-      var rest = rows.filter(function (x) { return present.indexOf(x.log_id) < 0; });
-      return rest.length ? sendLog(rest) : null;
+      var rest = rows.filter(function (x) { return present.indexOf(x.log_id) < 0; });// @machine:save
+      return rest.length ? sendLog(rest) : null;// @machine:save
     });
   }
   // R669 — which queued log_ids did the server explicitly REFUSE (L161 impossible load, D8
@@ -1682,7 +1682,7 @@
     var url = cfg.WEBAPP_URL + '?action=logrefused&athlete=' + encodeURIComponent(athlete) +
       '&token=' + encodeURIComponent(token) + '&ids=' + encodeURIComponent(ids.join(','));
     return fetchT(url, {}, ACK_TIMEOUT_MS).then(function (r) { return r.json(); })
-      .then(function (d) { return (d && d.ok && d.refused) ? d.refused : []; })
+      .then(function (d) { return (d && d.ok && d.refused) ? d.refused : []; })// @machine:save
       .catch(function () { return []; });
   }
   // R1607 — THE SEND'S OWN ANSWER, READ WITH THE SAME VOCABULARY THE TWO READ-BACKS SPEAK, so the cut
@@ -1703,17 +1703,17 @@
   // wrote NOTHING for (it could not take the lock in 20 s and left the batch for the client to retry), so
   // a verdict is read ONLY from `ok === true`. Every other answer — busy, forbidden, an error payload —
   // reads as no verdict at all and the batch settles the way it does today.
-  var LOG_PRESENT = { appended: 1, duplicate: 1, folded_side: 1, regen_logged: 1 };
+  var LOG_PRESENT = { appended: 1, duplicate: 1, folded_side: 1, regen_logged: 1 };// @machine:save
   function ownVerdict(ans, ids) {
-    if (!LOG_ACK_READABLE_ON) return null;
-    if (!ans || ans.ok !== true || !ans.acks || typeof ans.acks.length !== 'number') return null;
+    if (!LOG_ACK_READABLE_ON) return null;// @machine:save
+    if (!ans || ans.ok !== true || !ans.acks || typeof ans.acks.length !== 'number') return null; // @machine:save
     var want = {}, seen = {}, present = [], refused = [], i;
     ids.forEach(function (id) { want[id] = 1; });
     for (i = 0; i < ans.acks.length; i++) {
-      var a = ans.acks[i] || {}, id = String(a.log_id == null ? '' : a.log_id), st = String(a.status || '');
-      if (!id || !want[id] || seen[id]) continue;
-      if (LOG_PRESENT[st]) { seen[id] = 1; present.push(id); }
-      else if (st.indexOf('refused_') === 0) { seen[id] = 1; refused.push({ id: id, reason: st.slice(8) }); }
+      var a = ans.acks[i] || {}, id = String(a.log_id == null ? '' : a.log_id), st = String(a.status || ''); // @no
+      if (!id || !want[id] || seen[id]) continue;// @no
+      if (LOG_PRESENT[st]) { seen[id] = 1; present.push(id); }// @machine:save
+      else if (st.indexOf('refused_') === 0) { seen[id] = 1; refused.push({ id: id, reason: st.slice(8) }); } // @machine:save
     }
     return { present: present, refused: refused,
              left: ids.filter(function (id) { return !seen[id]; }) };
@@ -1723,15 +1723,15 @@
   // is re-logged, anything else is "tell your coach" — the coach already has the ErrorLog row.
   function showRefusedCard(refused) {
     try {
-      var old = document.querySelector('.refused-card'); if (old) old.remove();
+      var old = document.querySelector('.refused-card'); if (old) old.remove(); // @no
       var card = el('div', 'refused-card');
-      refused.slice(0, 3).forEach(function (x) {
-        var who = x.ex ? ('A set of ' + x.ex) : 'A set';
-        card.appendChild(el('div', 'refused-line', x.reason === 'impossible_load'
-          ? who + ' couldn’t be saved — the weight looks like a typo. Log it again with the right number.'
+      refused.slice(0, 3).forEach(function (x) {// @none
+        var who = x.ex ? ('A set of ' + x.ex) : 'A set'; // @none
+        card.appendChild(el('div', 'refused-line', x.reason === 'impossible_load' // @none
+          ? who + ' couldn’t be saved — the weight looks like a typo. Log it again with the right number.' // @none
           : x.reason === 'stale_action'
-          ? who + ' from an earlier day couldn’t be saved to this workout. Log it again if you did it today.'   // R1215: a replayed queued action was refused, not lost silently
-          : who + ' couldn’t be saved. Tell your coach.'));
+          ? who + ' from an earlier day couldn’t be saved to this workout. Log it again if you did it today.'   // R1215: a replayed queued action was refused, not lost silently @none
+          : who + ' couldn’t be saved. Tell your coach.')); // @none
       });
       var ok = el('button', 'refused-ok', 'OK'); ok.type = 'button';
       ok.addEventListener('click', function () { card.remove(); });
@@ -1747,20 +1747,20 @@
   // watchdog: the hold lifts the moment the board paints, the fetch settles, or the card shows —
   // a hopeless open never starves background sends. Reversing line: make holdBg a no-op.
   var BG_HOLD_UNTIL = 0;
-  function holdBg(ms) { BG_HOLD_UNTIL = Date.now() + ms; }
+  function holdBg(ms) { BG_HOLD_UNTIL = Date.now() + ms; }// @machine:save
   function releaseBg() {
-    if (!BG_HOLD_UNTIL) return;
+    if (!BG_HOLD_UNTIL) return;// @machine:save
     BG_HOLD_UNTIL = 0;
     try { scheduleDrain(); } catch (e) {}        // resume promptly — held rows send now, not at the next 15 s tick
     try { drainCompletes(); } catch (e2) {}
   }
   function bgHeld() {
-    if (BG_HOLD_UNTIL && Date.now() >= BG_HOLD_UNTIL) BG_HOLD_UNTIL = 0;   // the watchdog bound expired on its own
+    if (BG_HOLD_UNTIL && Date.now() >= BG_HOLD_UNTIL) BG_HOLD_UNTIL = 0;   // the watchdog bound expired on its own @machine:save
     return !!BG_HOLD_UNTIL;
   }
   try { window.BP_bgHold = function () { return BG_HOLD_UNTIL; }; } catch (eBh) {}   // j60 seam
   var draining = false, drainingSince = 0, drainAgain = false, hidAtDrainStart = 0;
-  var DRAIN_WEDGE_MS = 60000;   // R1077: a drain older than this is a wedge (a fetch that never settled), not a drain in progress
+  var DRAIN_WEDGE_MS = 60000;   // R1077: a drain older than this is a wedge (a fetch that never settled), not a drain in progress @machine:save
   // R1204 (Phil 2026-09-21 D6, verbatim: "The check lands on the phone at once. The queue sends in the background, one call for all pending
   // rows, safe to re-send by row id. The kid never watches a set wait."). R1202 measured the wait: 6.2 s inside the server and 6.8 s on the
   // platform hop, paid ONCE PER SET because every tap's drain waited for the previous tap's send AND its read-back before it could send.
@@ -1771,16 +1771,16 @@
   //       hard rule 4); the read-back still evicts what landed and announces what was refused;
   //   (3) THE BADGE reads only rows that have sat unsent past BADGE_AFTER_MS — a set between taps is not a set waiting.
   // Reversing line: INFLIGHT_MS = 0 and scheduleDrain = drain.
-  var INFLIGHT = {}, INFLIGHT_MS = 45000, COALESCE_MS = 900, BADGE_AFTER_MS = 20000, drainTimer = null;
-  try { window.BP_inflight = function () { return Object.keys(INFLIGHT).length; }; window.BP_setInflightMs = function (ms) { INFLIGHT_MS = Number(ms) || 0; }; } catch (eIf) {}   // j58 seams
-  function scheduleDrain() { if (drainTimer) clearTimeout(drainTimer); drainTimer = setTimeout(function () { drainTimer = null; drain(); }, COALESCE_MS); }
+  var INFLIGHT = {}, INFLIGHT_MS = 45000, COALESCE_MS = 900, BADGE_AFTER_MS = 20000, drainTimer = null;// @none
+  try { window.BP_inflight = function () { return Object.keys(INFLIGHT).length; }; window.BP_setInflightMs = function (ms) { INFLIGHT_MS = Number(ms) || 0; }; } catch (eIf) {}   // j58 seams @no
+  function scheduleDrain() { if (drainTimer) clearTimeout(drainTimer); drainTimer = setTimeout(function () { drainTimer = null; drain(); }, COALESCE_MS); }// @machine:save
   function drain() {
-    if (bgHeld()) {   // R1245: a tapped open is unpainted — new sends yield the pool (bounded by the watchdog; releaseBg resumes)
-      if (!drainTimer) drainTimer = setTimeout(function () { drainTimer = null; drain(); }, 1500);
+    if (bgHeld()) {   // R1245: a tapped open is unpainted — new sends yield the pool (bounded by the watchdog; releaseBg resumes) @machine:save
+      if (!drainTimer) drainTimer = setTimeout(function () { drainTimer = null; drain(); }, 1500);// @machine:save
       return Promise.resolve();
     }
-    if (draining) {
-      drainAgain = true;   // rows queued while a drain runs are sent the moment it ends, not on the next 15 s tick
+    if (draining) {// @machine:save
+      drainAgain = true;   // rows queued while a drain runs are sent the moment it ends, not on the next 15 s tick @machine:save
       // K4-WEDGELOOP (2026-10-20): the wedge is declared on VISIBLE elapsed time, not wall clock. iOS suspends the
       // `setTimeout` that bounds a send, so a backgrounded tab cannot observe its own POST and the 20 s abort fires
       // only on resume: an athlete's phone in her pocket manufactured four wedges of 254.5/60.2/83.2/148.6 s on 10-20, and
@@ -1789,7 +1789,7 @@
       // RAISED: R1077 exists for an athlete 2026-09-15, a FOREGROUND fetch that never settled and 26 sets that never left
       // the phone. A foreground wedge accumulates no hidden time and still fires at 60 s to the millisecond; what
       // stops firing is the pocket. Reversing line: drop the `- (_hiddenMs() - hidAtDrainStart)` term in both places.
-      if (!(drainingSince && ((Date.now() - drainingSince) - (_hiddenMs() - hidAtDrainStart)) > DRAIN_WEDGE_MS)) return Promise.resolve();
+      if (!(drainingSince && ((Date.now() - drainingSince) - (_hiddenMs() - hidAtDrainStart)) > DRAIN_WEDGE_MS)) return Promise.resolve();// @machine:save
       // K4-WEDGECLOCK: this wait is MEASURED right here and was being handed over as PROSE ONLY. The engine
       // admits a row to `errorfelt` on a bare `ms=` alone, so Phil's 114 s wedge of 2026-10-19 (and an athlete's
       // 62 s) reached kpi.py with no clock on it and K4 named the day's two longest waits "untimed" while K5
@@ -1810,18 +1810,18 @@
       reportError('drain_wedged', 'the send/confirm loop did not settle in ' + Math.round(wedgedMs / 1000) + 's — reset and re-sent (R1077)', 'drain', 'ms=' + wedgedMs + ' hid=' + wedgeHidMs);
       draining = false;   // the wedged cycle's own callbacks are dead or will find nothing to do; the queue is the truth
     }
-    if (!navigator.onLine) return Promise.resolve();
+    if (!navigator.onLine) return Promise.resolve();// @machine:save
     draining = true; drainingSince = Date.now(); hidAtDrainStart = _hiddenMs(); drainAgain = false;
     var done = function () {
       draining = false; drainingSince = 0;
-      if (drainAgain) { drainAgain = false; setTimeout(function () { drain(); }, 50); }
+      if (drainAgain) { drainAgain = false; setTimeout(function () { drain(); }, 50); }// @machine:save
       updateBadge();
     };
     return qAll().then(function (rows) {
       qVanishedCheck(rows);   // L381 as amended 09-15: a mirrored id the store no longer holds reports itself before this drain
       var nowD = Date.now();
-      rows = rows.filter(function (x) { var t = INFLIGHT[x.log_id]; return !(t && (nowD - t) < INFLIGHT_MS); });   // R1204 (2): sent and awaiting its read-back — not re-sent yet
-      if (!rows.length) { done(); return; }
+      rows = rows.filter(function (x) { var t = INFLIGHT[x.log_id]; return !(t && (nowD - t) < INFLIGHT_MS); });   // R1204 (2): sent and awaiting its read-back — not re-sent yet @machine:save
+      if (!rows.length) { done(); return; }// @no
       var ids = rows.map(function (x) { return x.log_id; }), myMarks = {};
       // K4-WEDGELOOP (2026-10-20): this cycle's OWN marks are remembered, so the abort below can tell them from a
       // later cycle's. Reversing line: drop `myMarks` and delete unconditionally in the .catch.
@@ -1829,8 +1829,8 @@
       // R1607: the readable send is an ATTEMPT and the opaque one is behind it — on ANY rejection the
       // batch goes out exactly as it does today and the read-backs settle it. `ans` is the parsed answer
       // or null, and null means "no verdict", which is the world every phone is in right now.
-      var sent = LOG_ACK_READABLE_ON
-        ? sendLogRead(rows).then(null, function () { return sendLogBehindAck(rows).then(function () { return null; }); })
+      var sent = LOG_ACK_READABLE_ON// @machine:save
+        ? sendLogRead(rows).then(null, function () { return sendLogBehindAck(rows).then(function () { return null; }); })// @machine:save
         : sendLog(rows).then(function () { return null; });
       return sent.then(function (ans) {
         done();   // R1204 (2): the send is the drain — the read-back below runs detached; the next tap's send never waits on it
@@ -1845,36 +1845,36 @@
         // permanent pending chip or spam the ErrorLog every 4th retry.
         function giveUp(present) {
           var left = ids.filter(function (id) { return present.indexOf(id) < 0; });
-          if (!left.length) { return updateBadge(); }
+          if (!left.length) { return updateBadge(); }// @machine:save
           return refusedLogs(left).then(function (refused) {
             var rIds = refused.map(function (x) { return x.id; });
-            var park = left.filter(function (id) { return rIds.indexOf(id) < 0; });
+            var park = left.filter(function (id) { return rIds.indexOf(id) < 0; });// @machine:save
             var fin = function () {
               // R489 (2026-09-17, the 03:11 gate: an athlete's row declared ids=32 and carried 24 — 32 full UUIDs overran reportError's
               // 900-char detail cap and the tail was cut): the list carries each id's first 8 hex chars (the ledger's own citation
               // form); syncack matches a Sessions log_id by that prefix. 32 ids = 288 chars, never cut.
-              if (park.length) reportError('sync_unconfirmed', 'logs sent but not confirmed by the server', '',
+              if (park.length) reportError('sync_unconfirmed', 'logs sent but not confirmed by the server', '', // @machine:error
                 'ids=' + park.length + ' queued=' + park.map(function (id) { return String(id).slice(0, 8); }).join(','));
               park.forEach(function (id) { delete INFLIGHT[id]; });          // R1204: a row the read-back could not confirm is re-sent by the next tick (idempotent by log_id) — never held 45 s on a slow ack
               return updateBadge();                                           // parked rows retry next drain
             };
-            if (!rIds.length) return fin();
-            refused.forEach(function (x) { queueDropped(x.id, 'refused', String(x.reason || 'the server refused it'), x.ex); delete INFLIGHT[x.id]; });   // L381 as amended 09-15: the door is named
+            if (!rIds.length) return fin();// @machine:save
+            refused.forEach(function (x) { queueDropped(x.id, 'refused', String(x.reason || 'the server refused it'), x.ex); delete INFLIGHT[x.id]; });   // L381 as amended 09-15: the door is named @none
             return qDel(rIds).then(function () { showRefusedCard(refused); return fin(); });
           });
         }
         function confirm() {
           tries += 1;
           return ackLogs(ids).then(function (present) {
-            if (present.length) {
+            if (present.length) {// @machine:save
               present.forEach(function (id) { delete INFLIGHT[id]; });
               return qDel(present).then(function () {
-                if (present.length === ids.length) { return updateBadge(); }
-                if (tries >= 4 || ackTimedOut) return giveUp(present);
+                if (present.length === ids.length) { return updateBadge(); }// @machine:save
+                if (tries >= 4 || ackTimedOut) return giveUp(present);// @machine:save
                 return new Promise(function (r) { setTimeout(r, 2000); }).then(confirm);
               });
             }
-            if (tries >= 4 || ackTimedOut) return giveUp([]);   // R1077: a read-back past its deadline ends the cycle; the rows retry next drain
+            if (tries >= 4 || ackTimedOut) return giveUp([]);   // R1077: a read-back past its deadline ends the cycle; the rows retry next drain @machine:save
             return new Promise(function (r) { setTimeout(r, 2000); }).then(confirm);
           });
         }
@@ -1882,16 +1882,16 @@
         // only the ids it could NOT resolve reach logack/logrefused. When it resolves them all, this
         // drain cycle makes ONE round trip instead of 2-6, and the Finish tap is 4 trips instead of 5-9.
         var own = ownVerdict(ans, ids);
-        if (own) {
+        if (own) {// @machine:save
           var exOf = {};
-          rows.forEach(function (r) { if (r && r.log_id) exOf[r.log_id] = r.exercise || ''; });
-          own.refused.forEach(function (x) { x.ex = exOf[x.id] || ''; });   // the phone knows the lift; logrefused reads it back off the ErrorLog extra
+          rows.forEach(function (r) { if (r && r.log_id) exOf[r.log_id] = r.exercise || ''; }); // @no
+          own.refused.forEach(function (x) { x.ex = exOf[x.id] || ''; });   // the phone knows the lift; logrefused reads it back off the ErrorLog extra @no
           own.present.forEach(function (id) { delete INFLIGHT[id]; });
-          own.refused.forEach(function (x) { queueDropped(x.id, 'refused', String(x.reason || 'the server refused it'), x.ex); delete INFLIGHT[x.id]; });   // L381 as amended 09-15: the door is named
+          own.refused.forEach(function (x) { queueDropped(x.id, 'refused', String(x.reason || 'the server refused it'), x.ex); delete INFLIGHT[x.id]; });   // L381 as amended 09-15: the door is named @machine:error
           var gone = own.present.concat(own.refused.map(function (x) { return x.id; }));
-          (gone.length ? qDel(gone) : Promise.resolve()).then(function () {
-            if (own.refused.length) showRefusedCard(own.refused);
-            if (!own.left.length) return updateBadge();   // nothing left to ask: no logack, no logrefused
+          (gone.length ? qDel(gone) : Promise.resolve()).then(function () {// @machine:save
+            if (own.refused.length) showRefusedCard(own.refused);// @none
+            if (!own.left.length) return updateBadge();   // nothing left to ask: no logack, no logrefused @machine:save
             ids = own.left;   // the read-backs below ask ONLY about what the answer did not settle
             return confirm();
           }).catch(function () {});   // detached (R1204), same as the read-back path below
@@ -1906,21 +1906,21 @@
       // `ids` is also reassigned to `own.left` on the read-back path above, so it is not this cycle's capture either.
       // A mark is removed ONLY when it is still the one this cycle wrote - a genuinely failed send still clears its
       // own and is re-sent on the next drain (R1204 (2) intact). Reversing line: delete unconditionally over `ids`.
-      }).catch(function () { Object.keys(myMarks).forEach(function (id) { if (INFLIGHT[id] === myMarks[id]) delete INFLIGHT[id]; }); done(); });
+      }).catch(function () { Object.keys(myMarks).forEach(function (id) { if (INFLIGHT[id] === myMarks[id]) delete INFLIGHT[id]; }); done(); });// @machine:save
     }).catch(function () { done(); });
   }
   // mkLog returns null once the athlete has left the workout; a null must never reach the queue.
-  function logRows(rows) { rows = (rows || []).filter(Boolean); if (!rows.length) return; REGEN_LOGS_SINCE_OPEN += rows.length; Promise.all(rows.map(qAdd)).then(updateBadge).then(scheduleDrain); }   // R1204 (1): a burst of checks rides one POST   // R1078: the count the late-card guard reads
-  window.addEventListener('online', drain);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) drain(); });
-  setInterval(function () { if (navigator.onLine) drain(); }, 15000);
-  setInterval(updateBadge, 5000);   // R1204 (3): the chip names a set that has waited 20 s — offline too, where no drain runs to refresh it
+  function logRows(rows) { rows = (rows || []).filter(Boolean); if (!rows.length) return; REGEN_LOGS_SINCE_OPEN += rows.length; Promise.all(rows.map(qAdd)).then(updateBadge).then(scheduleDrain); }   // R1204 (1): a burst of checks rides one POST   // R1078: the count the late-card guard reads @machine:save
+  window.addEventListener('online', drain); // @machine:save
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) drain(); }); // @machine:save
+  setInterval(function () { if (navigator.onLine) drain(); }, 15000);// @machine:save
+  setInterval(updateBadge, 5000);   // R1204 (3): the chip names a set that has waited 20 s — offline too, where no drain runs to refresh it @machine:save
 
   // ---- one ROLLING timer per complex: starts on the first A-side set, auto-restarts each round
   //      (rolls through all sets in succession), until the athlete pauses. ----
   // D301 (Phil 2026-11-14): a timed Work set's interval is fractional (his 5.7 s + rest = 109.7 s), and s % 60 = 49.7 sliced
   // to ".7" printed "1:.7". Whole seconds first: m:ss (1:49). Reversing line: drop the `s = Math.floor(...)` statement.
-  function fmt(s) { s = Math.floor(Number(s) || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function fmt(s) { s = Math.floor(Number(s) || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); } // @no
     // --- rest-timer alert: a chime + vibrate + a half-screen banner when the interval rolls over ---
     //
     // THE CUE IS A MEDIA ELEMENT FIRST, WEBAUDIO ONLY AS A FALLBACK — REINSTATED BY DEVICE
@@ -1941,7 +1941,7 @@
     var _ac = null, _cueEl = null, _cueUrl = null, _cuePrimed = false;
     function _cueWavUrl() {
       // three rising notes, ~0.48s total — under the 700ms repeat below, so pulses never overlap
-      var sr = 22050, notes = [[880, 0.13], [1174.7, 0.13], [1568, 0.22]], total = 0, i;
+      var sr = 22050, notes = [[880, 0.13], [1174.7, 0.13], [1568, 0.22]], total = 0, i;// @none
       for (i = 0; i < notes.length; i++) total += Math.round(notes[i][1] * sr);
       var buf = new ArrayBuffer(44 + total * 2), v = new DataView(buf), o = 0;
       function s(str) { for (var k = 0; k < str.length; k++) v.setUint8(o++, str.charCodeAt(k)); }
@@ -1964,62 +1964,62 @@
     // iOS only unlocks audio inside a gesture, and the interval that needs the cue expires minutes
     // later with no gesture anywhere near it.
     function primeAudio() {
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // @none
       // an athlete 2026-09-12 10:48, mid-session: iOS refused the audio device ("Failed to start the audio device") and the
       // unhandled promise landed in her ErrorLog as a rule-25 P0. It is a phone capability limit, not an app fault: the
       // chime cannot play on that open; nothing else is affected. Caught here, reported once as `audio_unavailable` (a
       // benign kind on the KIDS line), never an unhandled rejection.
-      try { _ac = _ac || new (window.AudioContext || window.webkitAudioContext)(); if (_ac.state === 'suspended') { var _pr = _ac.resume(); if (_pr && _pr.catch) _pr.catch(function (eA) { try { reportError('audio_unavailable', String((eA && eA.message) || eA || 'resume refused'), 'primeAudio', ''); } catch (eQ) {} }); } } catch (e) {}
+      try { _ac = _ac || new (window.AudioContext || window.webkitAudioContext)(); if (_ac.state === 'suspended') { var _pr = _ac.resume(); if (_pr && _pr.catch) _pr.catch(function (eA) { try { reportError('audio_unavailable', String((eA && eA.message) || eA || 'resume refused'), 'primeAudio', ''); } catch (eQ) {} }); } } catch (e) {} // @machine:error
       try {
-        if (!_cueEl) {
+        if (!_cueEl) {// @no
           _cueEl = document.createElement('audio');
           _cueEl.preload = 'auto';
           _cueEl.setAttribute('playsinline', '');
-          _cueEl.src = _cueUrl || (_cueUrl = _cueWavUrl());
+          _cueEl.src = _cueUrl || (_cueUrl = _cueWavUrl());// @no
           _cueEl.load();
         }
-        if (!_cuePrimed) {                     // unlock it under the gesture: play muted, then rewind
+        if (!_cuePrimed) {                     // unlock it under the gesture: play muted, then rewind @no
           // L194 — PRIMING MUST NEVER BE AUDIBLE (Phil 2026-08-16: "It did a beep when I choose the
           // workout. Thought we got rid of that. The audio was only for the timer.") — the revert
           // KEEPS this fix, by Phil's explicit instruction ("that class must not resurrect").
           // The element STAYS MUTED here forever; `beep()` sets `muted = false` itself at the moment
           // a real cue fires — the unlock gesture is what priming is for, not sound.
-          _cueEl.muted = true;
+          _cueEl.muted = true;// @none
           var pr = _cueEl.play();
           var settle = function () { try { _cueEl.pause(); _cueEl.currentTime = 0; } catch (e2) {} _cuePrimed = true; };
-          if (pr && pr.then) pr.then(settle, function () { _cuePrimed = true; });
+          if (pr && pr.then) pr.then(settle, function () { _cuePrimed = true; });// @no
           else settle();
         }
       } catch (e) {}
     }
     function beep() {
-      if (typeof tclipHushed === 'function' && tclipHushed()) { if (navigator.vibrate) { try { navigator.vibrate([200, 80, 200]); } catch (eV) {} } return; }   // P3-TIMERS 4B: a clip is saying this cue
+      if (typeof tclipHushed === 'function' && tclipHushed()) { if (navigator.vibrate) { try { navigator.vibrate([200, 80, 200]); } catch (eV) {} } return; }   // P3-TIMERS 4B: a clip is saying this cue @none
       var fired = false;
       try {
-        if (!_cueEl) primeAudio();
-        if (_cueEl) {
+        if (!_cueEl) primeAudio();// @no
+        if (_cueEl) {// @no
           try { _cueEl.currentTime = 0; } catch (eT) {}
           _cueEl.muted = false;
           var pr = _cueEl.play();
           fired = true;
-          if (pr && pr.catch) pr.catch(function () { _waBeep(); });   // blocked -> synth, never silence
+          if (pr && pr.catch) pr.catch(function () { _waBeep(); });   // blocked -> synth, never silence @none
         }
       } catch (e) {}
-      if (!fired) _waBeep();
-      if (navigator.vibrate) { try { navigator.vibrate([200, 80, 200]); } catch (e) {} }
+      if (!fired) _waBeep();// @none
+      if (navigator.vibrate) { try { navigator.vibrate([200, 80, 200]); } catch (e) {} }// @none
     }
     function _waBeep() {
       try {
-        if (!_ac) primeAudio();
-        if (!_ac) return;
-        if (_ac.state === 'suspended') { try { _ac.resume().then(function () { _tone(); }).catch(function () { try { _tone(); } catch (eT) {} }); } catch (eR) { _tone(); } }
+        if (!_ac) primeAudio();// @no
+        if (!_ac) return;// @no
+        if (_ac.state === 'suspended') { try { _ac.resume().then(function () { _tone(); }).catch(function () { try { _tone(); } catch (eT) {} }); } catch (eR) { _tone(); } } // @no
         else _tone();
       } catch (e) {}
     }
     function _tone() {
       try {
         var o = _ac.createOscillator(), g = _ac.createGain();
-        o.type = 'sine'; o.frequency.value = 880; o.connect(g); g.connect(_ac.destination);
+        o.type = 'sine'; o.frequency.value = 880; o.connect(g); g.connect(_ac.destination); // @none
         g.gain.setValueAtTime(0.0001, _ac.currentTime);
         g.gain.exponentialRampToValueAtTime(0.35, _ac.currentTime + 0.02);
         g.gain.exponentialRampToValueAtTime(0.0001, _ac.currentTime + 0.45);
@@ -2028,18 +2028,18 @@
     }
     function tickCue() {                       // F37: a short tick, not the buzzer (higher, 60 ms, one short buzz)
       try {
-        if (!_ac) primeAudio();
-        if (_ac) {
-          if (_ac.state === 'suspended') { try { _ac.resume(); } catch (eR) {} }
+        if (!_ac) primeAudio();// @no
+        if (_ac) {// @no
+          if (_ac.state === 'suspended') { try { _ac.resume(); } catch (eR) {} } // @no
           var o = _ac.createOscillator(), g = _ac.createGain();
-          o.type = 'square'; o.frequency.value = 1760; o.connect(g); g.connect(_ac.destination);
+          o.type = 'square'; o.frequency.value = 1760; o.connect(g); g.connect(_ac.destination); // @none
           g.gain.setValueAtTime(0.0001, _ac.currentTime);
           g.gain.exponentialRampToValueAtTime(0.2, _ac.currentTime + 0.005);
           g.gain.exponentialRampToValueAtTime(0.0001, _ac.currentTime + 0.06);
           o.start(); o.stop(_ac.currentTime + 0.06);
         }
       } catch (e) {}
-      if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
+      if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }// @none
     }
     // Phase banner. `sticky` = stays until the athlete taps it (the cue of last resort: the chime
     // above now survives the iOS ringer switch, but nothing survives a phone in a pocket). A
@@ -2052,10 +2052,10 @@
     var _mini = null;
     function miniToast(text) {
       try {
-        if (_mini) _mini.remove();
+        if (_mini) _mini.remove();// @no
         _mini = el('div', 'mini-toast', text);
         document.body.appendChild(_mini);
-        setTimeout(function () { if (_mini) { _mini.remove(); _mini = null; } }, 2000);
+        setTimeout(function () { if (_mini) { _mini.remove(); _mini = null; } }, 2000);// @none
       } catch (e) {}
     }
     // Phil 2026-07-18, on a real phone: "I can't get rid of it. When I click on Go, tap to dismiss, or
@@ -2067,30 +2067,30 @@
     // hard auto-dismiss so this can never wedge the app again whatever else breaks.
     // Phil: "Next set and go: all you need is a button. I don't know why we have tap to dismiss."
     function timerAlert(big, sub, cls, sticky) {
-      if (_talert) { _talert.remove(); _talert = null; }
-      var ov = el('div', 'talert' + (cls ? ' ' + cls : '') + (sticky ? ' sticky' : ''));
-      var btn = sticky ? el('button', 'talert-big') : el('div', 'talert-big');
-      if (sticky) btn.type = 'button';
-      btn.textContent = big || 'Rest done';
+      if (_talert) { _talert.remove(); _talert = null; }// @no
+      var ov = el('div', 'talert' + (cls ? ' ' + cls : '') + (sticky ? ' sticky' : '')); // @no
+      var btn = sticky ? el('button', 'talert-big') : el('div', 'talert-big'); // @no
+      if (sticky) btn.type = 'button'; // @no
+      btn.textContent = big || 'Rest done'; // @none
       ov.appendChild(btn);
-      if (!sticky) ov.appendChild(el('div', 'talert-sub', sub || 'next set — go'));
+      if (!sticky) ov.appendChild(el('div', 'talert-sub', sub || 'next set — go')); // @none
       document.body.appendChild(ov);
       requestAnimationFrame(function () { ov.classList.add('show'); });
       var gone = false;
       function clear() {
-        if (gone) return; gone = true;
+        if (gone) return; gone = true;// @no
         ov.classList.remove('show');
-        setTimeout(function () { if (ov.parentNode) ov.remove(); }, 300);
-        if (_talert === ov) _talert = null;
+        setTimeout(function () { if (ov.parentNode) ov.remove(); }, 300);// @no
+        if (_talert === ov) _talert = null;// @no
       }
-      if (sticky) {
+      if (sticky) {// @none
         _talert = ov;
         btn.addEventListener('click', clear);
         ov.addEventListener('click', clear);          // tapping anywhere on the cue also clears it
-        setTimeout(clear, 12000);                     // BACKSTOP: a cue must never outlive the set
-        var pulses = 0, pv = setInterval(function () { if (++pulses >= 3 || !ov.parentNode) { clearInterval(pv); return; } beep(); }, 700);
+        setTimeout(clear, 12000);                     // BACKSTOP: a cue must never outlive the set @none
+        var pulses = 0, pv = setInterval(function () { if (++pulses >= 3 || !ov.parentNode) { clearInterval(pv); return; } beep(); }, 700);// @none
       } else {
-        setTimeout(clear, 1700);
+        setTimeout(clear, 1700);// @none
       }
     }
   // ==== P3-TIMERS — THE TIMER PACK, Phil's 12-05 picks 4B, 5A, 6A (GRADER 12-08 07:53 row 492). HELD OFF EVERY PHONE until his
@@ -2107,14 +2107,14 @@
   //       "three, two, one" (3 s up). It starts when the round's clock starts and stops at the next set, a skip, a back tap,
   //       a pause or the end.
   // Reversing line: delete this block and every `typeof tclip`/`typeof tbarSetText` call site (grep tclip).
-  var TIMER_CLIPS_ON = false;
-  var TIMER_BAR_C_SET_ON = false;
-  var LIMITS_TEMPO_VOICE_ON = false;
+  var TIMER_CLIPS_ON = false;// @C49
+  var TIMER_BAR_C_SET_ON = false;// @C49
+  var LIMITS_TEMPO_VOICE_ON = false;// @C49
   var TCLIP = { el: {}, hushUntil: 0, plan: {}, tempoT: null };
-  var TCLIP_FILE = { 'count-321-go': 'clip-count-321-go.m4a', 'count-321': 'clip-count-321.m4a', 'hold-x3': 'clip-hold-x3.m4a' };
-  var TCLIP_COUNT_HUSH_MS = 5600, TCLIP_END_HUSH_MS = 2400, TEMPO_STEP_MS = 3000, TEMPO_AFTER_CHIME_MS = 1000, TEMPO_AFTER_GO_MS = 600;
+  var TCLIP_FILE = { 'count-321-go': 'clip-count-321-go.m4a', 'count-321': 'clip-count-321.m4a', 'hold-x3': 'clip-hold-x3.m4a' }; // @none
+  var TCLIP_COUNT_HUSH_MS = 5600, TCLIP_END_HUSH_MS = 2400, TEMPO_STEP_MS = 3000, TEMPO_AFTER_CHIME_MS = 1000, TEMPO_AFTER_GO_MS = 600;// @none
   function _tclipSynth(kind) {                 // the chime (two bright notes) or the buzzer (two low squares beating), as a WAV
-    var sr = 22050, buzz = kind === 'buzzer', notes = buzz ? [[196, 0.8]] : [[1046.5, 0.16], [1568, 0.6]], total = 0, i, j;
+    var sr = 22050, buzz = kind === 'buzzer', notes = buzz ? [[196, 0.8]] : [[1046.5, 0.16], [1568, 0.6]], total = 0, i, j; // @none
     for (i = 0; i < notes.length; i++) total += Math.round(notes[i][1] * sr);
     var buf = new ArrayBuffer(44 + total * 2), v = new DataView(buf), o = 0, t = 0;
     function s(str) { for (var k = 0; k < str.length; k++) v.setUint8(o++, str.charCodeAt(k)); }
@@ -2126,7 +2126,7 @@
       var f = notes[i][0], n = Math.round(notes[i][1] * sr);
       for (j = 0; j < n; j++) {
         var x = j / sr, smp;
-        if (buzz) smp = (Math.sin(2 * Math.PI * f * x) > 0 ? 0.3 : -0.3) + (Math.sin(2 * Math.PI * f * 1.06 * x) > 0 ? 0.3 : -0.3), smp *= Math.min(1, j / 100) * Math.min(1, (n - j) / 600);
+        if (buzz) smp = (Math.sin(2 * Math.PI * f * x) > 0 ? 0.3 : -0.3) + (Math.sin(2 * Math.PI * f * 1.06 * x) > 0 ? 0.3 : -0.3), smp *= Math.min(1, j / 100) * Math.min(1, (n - j) / 600);// @none
         else smp = Math.sin(2 * Math.PI * f * x) * 0.85 * Math.min(1, j / 120) * Math.pow(1 - j / n, 2.2);
         v.setInt16(44 + (t++) * 2, Math.max(-1, Math.min(1, smp)) * 32767, true);
       }
@@ -2134,84 +2134,84 @@
     return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
   }
   function _tclipEl(name) {
-    var a = TCLIP.el[name]; if (a) return a;
+    var a = TCLIP.el[name]; if (a) return a;// @no
     a = document.createElement('audio'); a.preload = 'auto'; a.setAttribute('playsinline', ''); a.setAttribute('data-clip', name);
-    a.src = TCLIP_FILE[name] || _tclipSynth(name);
+    a.src = TCLIP_FILE[name] || _tclipSynth(name);// @none
     try { a.load(); } catch (e) {}
     return (TCLIP.el[name] = a);
   }
   function tclipPrime() {                      // under the tap that starts the clock (iOS unlocks media only in a gesture); muted, never heard (L194)
     var want = [];
-    if (TIMER_CLIPS_ON) want.push('chime', 'count-321-go', 'buzzer');
-    if (LIMITS_TEMPO_VOICE_ON) want.push('count-321', 'hold-x3');
+    if (TIMER_CLIPS_ON) want.push('chime', 'count-321-go', 'buzzer'); // @C49
+    if (LIMITS_TEMPO_VOICE_ON) want.push('count-321', 'hold-x3'); // @C49
     want.forEach(function (n) {
-      var a = _tclipEl(n); if (a._primed) return; a._primed = true;
+      var a = _tclipEl(n); if (a._primed) return; a._primed = true;// @no
       try {
         a.muted = true;
-        var p = a.play(), settle = function () { try { if (a.muted) { a.pause(); a.currentTime = 0; } } catch (e) {} };
-        if (p && p.then) p.then(settle, function () {}); else settle();
+        var p = a.play(), settle = function () { try { if (a.muted) { a.pause(); a.currentTime = 0; } } catch (e) {} };// @no
+        if (p && p.then) p.then(settle, function () {}); else settle();// @no
       } catch (e) {}
     });
   }
   function tclipHushed() { return Date.now() < TCLIP.hushUntil; }
   function tclipPlay(name, hushMs) {
-    var a = _tclipEl(name), fail = function () { TCLIP.hushUntil = 0; beep(); };   // never silence: a clip that cannot play is a beep
-    if (hushMs) TCLIP.hushUntil = Date.now() + hushMs;
+    var a = _tclipEl(name), fail = function () { TCLIP.hushUntil = 0; beep(); };   // never silence: a clip that cannot play is a beep @none
+    if (hushMs) TCLIP.hushUntil = Date.now() + hushMs;// @none
     try { a.currentTime = 0; } catch (e) {}
     a.muted = false;
-    try { var p = a.play(); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }
+    try { var p = a.play(); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }// @machine:error
   }
   function tclipCut() {                        // the athlete moved the clock: a countdown in mid-word stops, the beep is hers again
     TCLIP.hushUntil = 0;
-    var a = TCLIP.el['count-321-go']; if (a) { try { a.pause(); } catch (e) {} }
+    var a = TCLIP.el['count-321-go']; if (a) { try { a.pause(); } catch (e) {} } // @none
   }
   function tclipCountdown(owner, mark, left) { // 4B: once per countdown, at its 3 s mark ("go" lands on 0)
-    if (!TIMER_CLIPS_ON || left !== 3 || owner._tclipSaid === mark) return;
+    if (!TIMER_CLIPS_ON || left !== 3 || owner._tclipSaid === mark) return;// @none
     owner._tclipSaid = mark; tclipPlay('count-321-go', TCLIP_COUNT_HUSH_MS);
   }
   function tclipEnd() {                        // 4B: the complex's clock ran out
     tempoStop();
-    if (TIMER_CLIPS_ON) tclipPlay('buzzer', TCLIP_END_HUSH_MS);
+    if (TIMER_CLIPS_ON) tclipPlay('buzzer', TCLIP_END_HUSH_MS); // @none
   }
   function tempoStop() {
-    if (TCLIP.tempoT) { clearTimeout(TCLIP.tempoT); TCLIP.tempoT = null; }
-    ['count-321', 'hold-x3'].forEach(function (n) { var a = TCLIP.el[n]; if (a) { try { a.pause(); } catch (e) {} } });
+    if (TCLIP.tempoT) { clearTimeout(TCLIP.tempoT); TCLIP.tempoT = null; }// @no
+    ['count-321', 'hold-x3'].forEach(function (n) { var a = TCLIP.el[n]; if (a) { try { a.pause(); } catch (e) {} } }); // @no
   }
   function tempoStart(key, idx, delayMs) {     // 6A: per rep, down 3-2-1 / hold x3 / up 3-2-1, every step on the wall clock
-    var reps = (TCLIP.plan[key] || [])[idx] || 0; if (!(reps > 0)) return;
-    var t0 = Date.now() + (delayMs || 0), steps = ['count-321', 'hold-x3', 'count-321'], k = 0, n = reps * steps.length;
+    var reps = (TCLIP.plan[key] || [])[idx] || 0; if (!(reps > 0)) return;// @none
+    var t0 = Date.now() + (delayMs || 0), steps = ['count-321', 'hold-x3', 'count-321'], k = 0, n = reps * steps.length; // @none
     (function next() {
-      if (k >= n) { TCLIP.tempoT = null; return; }
+      if (k >= n) { TCLIP.tempoT = null; return; }// @no
       TCLIP.tempoT = setTimeout(function () { tclipPlay(steps[k % steps.length]); k++; next(); }, Math.max(0, t0 + k * TEMPO_STEP_MS - Date.now()));
     })();
   }
   // how: 'start' (the clock starts) · 'roll' (the next set's clock took over) · 'tap' (skip or back) · 'stop' (pause, stop, skipped out)
   function tclipRound(key, idx, how) {
-    if (!TIMER_CLIPS_ON && !LIMITS_TEMPO_VOICE_ON) return;
+    if (!TIMER_CLIPS_ON && !LIMITS_TEMPO_VOICE_ON) return;// @none
     tempoStop();
-    if (how === 'stop' || how === 'tap') tclipCut();
-    if (how === 'stop') return;
-    if (how === 'start') { tclipPrime(); if (TIMER_CLIPS_ON) tclipPlay('chime'); }
-    if (LIMITS_TEMPO_VOICE_ON) tempoStart(key, idx, !TIMER_CLIPS_ON ? 0 : how === 'start' ? TEMPO_AFTER_CHIME_MS : how === 'roll' ? TEMPO_AFTER_GO_MS : 0);
+    if (how === 'stop' || how === 'tap') tclipCut(); // @none
+    if (how === 'stop') return; // @none
+    if (how === 'start') { tclipPrime(); if (TIMER_CLIPS_ON) tclipPlay('chime'); } // @none
+    if (LIMITS_TEMPO_VOICE_ON) tempoStart(key, idx, !TIMER_CLIPS_ON ? 0 : how === 'start' ? TEMPO_AFTER_CHIME_MS : how === 'roll' ? TEMPO_AFTER_GO_MS : 0); // @none
   }
   // 6A's rule, read off the payload: round q's opening lift is the first exercise (payload order: A, B1, B2) holding a set in
   // round q; it speaks when its tier_class starts "Lim", the set asks for reps (not a hold or a duration) and it is not skipped.
   function tclipPlanSlot(key, slot) {
-    if (!LIMITS_TEMPO_VOICE_ON) return;
-    var ex = (slot && slot.exercises) || [], rounds = [], maxX = 0, q, i;
-    ex.forEach(function (e) { var m = (e.round_offset || 0) + ((e.sets || []).length); if (m > maxX) maxX = m; });
+    if (!LIMITS_TEMPO_VOICE_ON) return;// @none
+    var ex = (slot && slot.exercises) || [], rounds = [], maxX = 0, q, i;// @no
+    ex.forEach(function (e) { var m = (e.round_offset || 0) + ((e.sets || []).length); if (m > maxX) maxX = m; });// @no
     for (q = 0; q < maxX; q++) {
       var first = null, set = null;
-      for (i = 0; i < ex.length && !first; i++) { var off = ex[i].round_offset || 0, st0 = q >= off ? (ex[i].sets || [])[q - off] : null; if (st0) { first = ex[i]; set = st0; } }
-      var lim = first && /^Lim/.test(String(first.tier_class || '')) && !first.skipped && !(first.skipped_sets && first.skipped_sets[String(set.set_no)]);
-      rounds.push(lim && !(set.hold_s > 0) && !(set.duration_s > 0) && Number(set.target_reps) > 0 ? Number(set.target_reps) : 0);
+      for (i = 0; i < ex.length && !first; i++) { var off = ex[i].round_offset || 0, st0 = q >= off ? (ex[i].sets || [])[q - off] : null; if (st0) { first = ex[i]; set = st0; } }// @none
+      var lim = first && /^Lim/.test(String(first.tier_class || '')) && !first.skipped && !(first.skipped_sets && first.skipped_sets[String(set.set_no)]); // @none
+      rounds.push(lim && !(set.hold_s > 0) && !(set.duration_s > 0) && Number(set.target_reps) > 0 ? Number(set.target_reps) : 0);// @none
     }
     TCLIP.plan[key] = rounds;
   }
   function tbarSetText(label, roundLabel) {    // 5A: "C1 · Set 2"; flag off: "Complex 1 · Set 2", as before
-    var l = label || 'Complex', r = roundLabel || '';
-    if (TIMER_BAR_C_SET_ON) { var m = /^Complex\s+(\d+)$/.exec(l); if (m) l = 'C' + m[1]; r = String(r).replace(/\s*\/\s*\d+/g, ''); }
-    return l + (r ? ' · ' + r : '');
+    var l = label || 'Complex', r = roundLabel || ''; // @none
+    if (TIMER_BAR_C_SET_ON) { var m = /^Complex\s+(\d+)$/.exec(l); if (m) l = 'C' + m[1]; r = String(r).replace(/\s*\/\s*\d+/g, ''); } // @none
+    return l + (r ? ' · ' + r : ''); // @no
   }
   // ==== end P3-TIMERS ====
   // `intervals` is one rest per ROUND — a paired round costs more than a round with a single lift
@@ -2223,10 +2223,10 @@
   // same complex. one timer can only run at a time i guess though" — that last clause is what makes a
   // single pinned bar correct rather than ambiguous: starting a timer stops any other, so the bar
   // never has to answer "which complex is this?".
-  var TBAR = null, ACTIVE_TIMER = null;
+  var TBAR = null, ACTIVE_TIMER = null;// @none
   try { window.BP_timerRunning = function () { return !!(ACTIVE_TIMER && ACTIVE_TIMER.running && ACTIVE_TIMER.running()); }; } catch (eTS) {}   // j57 seam (R1208): is a complex timer counting?
   function tbar() {
-    if (!TBAR) {
+    if (!TBAR) {// @no
       TBAR = el('div', 'tbar'); TBAR.hidden = true;
       TBAR._l = el('span', 'tb-l'); TBAR._v = el('span', 'tb-v');
       TBAR._b = el('button', 'tb-b', '⏮'); TBAR._b.type = 'button'; TBAR._b.title = 'Back to the previous set';
@@ -2241,8 +2241,8 @@
       // an UNAPPROVED control off a kid's phone while `ship-pwa.sh` kept copying pwa/app.js WHOLE —
       // and that reason is spent, so the gate is gone rather than left behind as a dead `true`
       // branch. The ⏮ is now a plain child of the bar and it LEADS it: A21 B, verbatim.
-      TBAR.appendChild(TBAR._b); TBAR.appendChild(TBAR._l); TBAR.appendChild(TBAR._v); TBAR.appendChild(TBAR._p); TBAR.appendChild(TBAR._s);
-      TBAR._p.addEventListener('click', function () { if (ACTIVE_TIMER) ACTIVE_TIMER.toggle(); });
+      TBAR.appendChild(TBAR._b); TBAR.appendChild(TBAR._l); TBAR.appendChild(TBAR._v); TBAR.appendChild(TBAR._p); TBAR.appendChild(TBAR._s);// @C49
+      TBAR._p.addEventListener('click', function () { if (ACTIVE_TIMER) ACTIVE_TIMER.toggle(); }); // @none
       // D2 (Phil RESET 10-13): "Timer back button: one tap goes to the previous set, never two."
       // R1589: the ⏮ is the ⏭'s mirror and it is refused in exactly one state. A running
       // between-complex transition owns the bar, and ACTIVE_TIMER underneath it is the FINISHED
@@ -2250,14 +2250,14 @@
       // complex she already left, two sets from where the bar says she is. The transition itself has
       // no previous set to return to, so the tap moves nothing rather than guessing.
       TBAR._b.addEventListener('click', function () {
-        if (TRANS_SKIP) return;
-        if (ACTIVE_TIMER && ACTIVE_TIMER.back) ACTIVE_TIMER.back();
+        if (TRANS_SKIP) return;// @none
+        if (ACTIVE_TIMER && ACTIVE_TIMER.back) ACTIVE_TIMER.back();// @none
       });
       TBAR._s.addEventListener('click', function () {
         // R850: a running between-complex transition owns the ⏭ — ACTIVE_TIMER during a transition
         // is the FINISHED previous complex (held for its "complex done" cue), whose skip() no-ops.
-        if (TRANS_SKIP) { TRANS_SKIP(); return; }
-        if (ACTIVE_TIMER) ACTIVE_TIMER.skip();
+        if (TRANS_SKIP) { TRANS_SKIP(); return; }// @none
+        if (ACTIVE_TIMER) ACTIVE_TIMER.skip();// @none
       });
       document.body.appendChild(TBAR);
     }
@@ -2270,10 +2270,10 @@
   // died 2 seconds in. Rule 5 says the timer stays in view; it also has to stay ALIVE. Switching to a
   // different session still clears it, because that rest belongs to the workout you left.
   function clearTimerBar(sid) {
-    if (ACTIVE_TIMER && ACTIVE_TIMER.running() && sid && sid === TIMER_SID) return;
-    if (ACTIVE_TIMER) ACTIVE_TIMER.stop();
+    if (ACTIVE_TIMER && ACTIVE_TIMER.running() && sid && sid === TIMER_SID) return;// @none
+    if (ACTIVE_TIMER) ACTIVE_TIMER.stop();// @no
     ACTIVE_TIMER = null; TIMER_SID = null;
-    if (TBAR) TBAR.hidden = true;
+    if (TBAR) TBAR.hidden = true;// @no
     document.body.classList.remove('has-tbar');
   }
 
@@ -2292,7 +2292,7 @@
   // stamp. The one addition is markBegin: the freeze's first mark fires from the first timer start as well as from
   // the Begin tap, so REFUSALS row 11 holds for a kid who never taps Begin. Reversing line: git revert this commit.
   function markBegin(sid) {
-    if (!sid) return;
+    if (!sid) return;// @no
     try { reportError('event_begin', 'Begin ' + sid, 'tstart', '', false); } catch (eBegin) {}
   }
   // R850 (Phil 2026-09-03, an athlete 09-02): EVERY TRANSITION IS SKIPPABLE — the 2:30 between-complex
@@ -2300,7 +2300,7 @@
   // to ACTIVE_TIMER, which during a transition is the FINISHED previous timer whose skip() no-ops).
   // TRANS_SKIP is the transition's own skip hook: armed while a transition counts, cleared with it.
   var TRANS_SKIP = null;
-  function chainCancelTransition() { if (CHAIN.transT) { clearTimeout(CHAIN.transT); CHAIN.transT = null; } TRANS_SKIP = null; }
+  function chainCancelTransition() { if (CHAIN.transT) { clearTimeout(CHAIN.transT); CHAIN.transT = null; } TRANS_SKIP = null; }// @no
   function chainStop() { CHAIN.on = false; chainCancelTransition(); releaseWake(); chainForget(); }
   // R685 (Phil's 2026-08-29 session): CHAIN.on was in-memory only, so an iOS memory-kill reload
   // silently ended the chain and every gap became trailing-rest-only with no tell. The running
@@ -2308,15 +2308,15 @@
   // event this survives) and render() re-adopts it for the same session within 3 hours. Only the
   // ON/OFF state persists: the running slot timer is honestly gone after a reload; the athlete
   // restarts the current complex and every advance chains again from there.
-  var CHAIN_PERSIST_MS = 3 * 60 * 60 * 1000;
+  var CHAIN_PERSIST_MS = 3 * 60 * 60 * 1000;// @none
   function chainRemember() { try { localStorage.setItem('bp_chain_on', CHAIN.sid + '|' + Date.now()); } catch (e) {} }
   function chainForget() { try { localStorage.removeItem('bp_chain_on'); } catch (e) {} }
   function chainRecall(sid) {
     try {
-      var v = localStorage.getItem('bp_chain_on'); if (!v) return false;
+      var v = localStorage.getItem('bp_chain_on'); if (!v) return false; // @no
       var p = v.split('|');
-      if (p[0] !== String(sid)) return false;
-      if (Date.now() - Number(p[1] || 0) > CHAIN_PERSIST_MS) { chainForget(); return false; }
+      if (p[0] !== String(sid)) return false;// @none
+      if (Date.now() - Number(p[1] || 0) > CHAIN_PERSIST_MS) { chainForget(); return false; }// @none
       return true;
     } catch (e) { return false; }
   }
@@ -2324,70 +2324,70 @@
   // timers (they self-correct on wake — st.end is wall-clock — but the cue would fire late, which
   // is the one thing a rest timer must not do). Progressive: absent API = silently none.
   var WAKE = null;
-  function requestWake() { try { if (navigator.wakeLock && !WAKE) navigator.wakeLock.request('screen').then(function (w) { WAKE = w; w.addEventListener('release', function () { WAKE = null; }); }).catch(function () {}); } catch (e) {} }
-  function releaseWake() { try { if (WAKE) { WAKE.release().catch(function () {}); WAKE = null; } } catch (e) {} }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && CHAIN.on) requestWake(); });
+  function requestWake() { try { if (navigator.wakeLock && !WAKE) navigator.wakeLock.request('screen').then(function (w) { WAKE = w; w.addEventListener('release', function () { WAKE = null; }); }).catch(function () {}); } catch (e) {} } // @none
+  function releaseWake() { try { if (WAKE) { WAKE.release().catch(function () {}); WAKE = null; } } catch (e) {} }// @no
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && CHAIN.on) requestWake(); }); // @none
   function chainTransition(gapS, next) {
     chainCancelTransition();
     var end = Date.now() + gapS * 1000;
     // R850: arm the skip AFTER the cancel above (which clears any prior hook). Skipping cancels the
     // pending tick first, so the transition can never re-fire behind the started block.
     TRANS_SKIP = function () {
-      if (!CHAIN.transT) return;                     // stale hook (superseded/stopped): never double-start
+      if (!CHAIN.transT) return;                     // stale hook (superseded/stopped): never double-start @no
       chainCancelTransition();
-      if (typeof tclipCut === 'function') tclipCut();   // P3-TIMERS: a skipped countdown stops mid-word
-      beep(); timerAlert('Next complex', 'go', '', true);
+      if (typeof tclipCut === 'function') tclipCut();   // P3-TIMERS: a skipped countdown stops mid-word @none
+      beep(); timerAlert('Next complex', 'go', '', true); // @none
       next.start();
     };
     (function tickT() {
-      if (!CHAIN.on) { TRANS_SKIP = null; return; }
+      if (!CHAIN.on) { TRANS_SKIP = null; return; }// @no
       var left = Math.max(0, Math.round((end - Date.now()) / 1000));
       var b = tbar(); b.hidden = false; document.body.classList.add('has-tbar');
       b._l.textContent = 'Next complex'; b._v.textContent = 'in ' + fmt(left); b._p.hidden = true;
       b._s.hidden = false;                           // R850: the same ⏭ affordance the rest timer has
-      if (typeof tclipCountdown === 'function') tclipCountdown(CHAIN, end, left);   // P3-TIMERS 4B
-      if (left <= 0) { CHAIN.transT = null; TRANS_SKIP = null; beep(); timerAlert('Next complex', 'go', '', true); next.start(); return; }
-      CHAIN.transT = setTimeout(tickT, 250);
+      if (typeof tclipCountdown === 'function') tclipCountdown(CHAIN, end, left);   // P3-TIMERS 4B @none
+      if (left <= 0) { CHAIN.transT = null; TRANS_SKIP = null; beep(); timerAlert('Next complex', 'go', '', true); next.start(); return; } // @none
+      CHAIN.transT = setTimeout(tickT, 250);// @no
     })();
   }
   function chainAdvance(key) {
-    if (!CHAIN.on) return;
-    if (!SESSION || CHAIN.sid !== (SESSION.session_id || SESSION.date)) return;
+    if (!CHAIN.on) return;// @none
+    if (!SESSION || CHAIN.sid !== (SESSION.session_id || SESSION.date)) return;// @none
     var i = -1;
-    for (var x = 0; x < CHAIN.list.length; x++) if (CHAIN.list[x].key === key) { i = x; break; }
-    if (i < 0) return;                                            // a timer outside the chain's list
+    for (var x = 0; x < CHAIN.list.length; x++) if (CHAIN.list[x].key === key) { i = x; break; }// @no
+    if (i < 0) return;                                            // a timer outside the chain's list @none
     var next = CHAIN.list[i + 1];
-    if (!next) { chainStop(); timerAlert('Workout done', 'all complexes run', '', true); return; }
+    if (!next) { chainStop(); timerAlert('Workout done', 'all complexes run', '', true); return; } // @none
     // L301 (Phil 2026-08-29): the transition is the FULL complex_switch_min cell, ADDED per
     // boundary — the excess-over-trailing reading is DEAD (the server's own reversing-line note
     // names the old expression here as the thing that must never return). L311 (Phil 2026-08-30,
     // "5 blocks = 4 transitions"): every rendered block takes one, warm-up blocks included — the
     // isComp gate was the same dead 08-28 reading. Phil's 08-31 session convicted all three faces
     // live: WUp1→Comp1 nothing, Comp1→Comp2 15s (150−135 excess), Comp2→Comp3 nothing (150−150).
-    var gap = (CHAIN.switchS || 0);
+    var gap = (CHAIN.switchS || 0);// @cell:complex_switch_min
 
-    if (gap > 0) chainTransition(gap, next); else next.start();
+    if (gap > 0) chainTransition(gap, next); else next.start();// @none
   }
   function makeTimer(node, pauseBtn, intervals, label, roundsOf, key) {
     var seq = intervals.slice();
     var idx = 0;
     // Which round's rest is currently running — idx walks the interval sequence, and the round titles
     // are in the same order, so the label follows the countdown without extra bookkeeping.
-    var roundLabel = (roundsOf && roundsOf[0]) || '';
+    var roundLabel = (roundsOf && roundsOf[0]) || ''; // @no
     var interval = seq[0];
     var st = { running: false, paused: false, end: 0, rem: interval, t: null };
     var api;
     function pub(txt) {            // mirror this timer into the pinned bar (rule 5)
-      if (ACTIVE_TIMER !== api) return;
+      if (ACTIVE_TIMER !== api) return;// @no
       var b = tbar(); b.hidden = false;
       // Phil: "The timer shows complex one. It should show complex one in the set it's on, also in
       // that bottom footer." The countdown is between-set rest, so the set is the half that tells you
       // where you are; the complex alone does not.
-      b._l.textContent = (typeof tbarSetText === 'function') ? tbarSetText(label, roundLabel) : (label || 'Complex') + (roundLabel ? ' · ' + roundLabel : '');
+      b._l.textContent = (typeof tbarSetText === 'function') ? tbarSetText(label, roundLabel) : (label || 'Complex') + (roundLabel ? ' · ' + roundLabel : ''); // @none
       b._v.textContent = txt;
       b._p.hidden = !st.running;
-      if (b._b) b._b.hidden = !st.running;     // R1589: ⏮ is live only while a set's rest is counting
-      b._p.textContent = st.paused ? '▶' : '⏸';
+      if (b._b) b._b.hidden = !st.running;     // R1589: ⏮ is live only while a set's rest is counting @none
+      b._p.textContent = st.paused ? '▶' : '⏸'; // @no
       document.body.classList.add('has-tbar');
     }
     // A finished complex holds its last cue then gives the space back — but that "give it back" is a
@@ -2396,35 +2396,35 @@
     // view). Found by j1, not by Phil. The pending unpub is now cancellable, and unpub refuses to
     // hide a bar whose timer is live.
     var unpubT = null;
-    function cancelUnpub() { if (unpubT) { clearTimeout(unpubT); unpubT = null; } }
+    function cancelUnpub() { if (unpubT) { clearTimeout(unpubT); unpubT = null; } }// @no
     function laterUnpub(ms) { cancelUnpub(); unpubT = setTimeout(function () { unpubT = null; unpub(); }, ms); }
     function unpub() {
-      if (ACTIVE_TIMER !== api) return;
-      if (st.running) return;              // never blank the bar out from under a live countdown
+      if (ACTIVE_TIMER !== api) return;// @no
+      if (st.running) return;              // never blank the bar out from under a live countdown @none
       ACTIVE_TIMER = null;
-      if (TBAR) TBAR.hidden = true;
+      if (TBAR) TBAR.hidden = true;// @no
       document.body.classList.remove('has-tbar');
     }
     function tick() {
       var left = Math.max(0, Math.round((st.end - Date.now()) / 1000));
-      if (idx < seq.length - 1 && typeof tclipCountdown === 'function') tclipCountdown(st, st.end, left);   // P3-TIMERS 4B
-      if (left <= 0) {
+      if (idx < seq.length - 1 && typeof tclipCountdown === 'function') tclipCountdown(st, st.end, left);   // P3-TIMERS 4B @none
+      if (left <= 0) {// @none
         // The complex is OVER once the last round's rest has elapsed. A 1-round slot (a single carry)
         // announcing "next round" is announcing a round that does not exist.
-        if (idx >= seq.length - 1) {
+        if (idx >= seq.length - 1) {// @none
           clearTimeout(st.t); st.running = false; st.t = null;
           node.textContent = 'complex done'; pauseBtn.hidden = true;
-          pub('complex done'); laterUnpub(8000);          // hold the last cue, then give the space back
-          if (typeof tclipEnd === 'function') tclipEnd();   // P3-TIMERS 4B: the buzzer (the beep below then only vibrates)
-          beep(); timerAlert('Complex done', 'move on', '', true);   // sticky — the last cue must not be missed
-          if (typeof chainAdvance === 'function') chainAdvance(key);   // R606: the chain rolls on
+          pub('complex done'); laterUnpub(8000);          // hold the last cue, then give the space back @none
+          if (typeof tclipEnd === 'function') tclipEnd();   // P3-TIMERS 4B: the buzzer (the beep below then only vibrates) @none
+          beep(); timerAlert('Complex done', 'move on', '', true);   // sticky — the last cue must not be missed @none
+          if (typeof chainAdvance === 'function') chainAdvance(key);   // R606: the chain rolls on @none
           return;
         }
         idx += 1;
         interval = seq[idx];
-        roundLabel = (roundsOf && roundsOf[idx]) || roundLabel;
-        if (typeof tclipRound === 'function') tclipRound(key, idx, 'roll');   // P3-TIMERS 6A
-        st.end = Date.now() + interval * 1000; left = interval; node.classList.add('flash'); setTimeout(function () { node.classList.remove('flash'); }, 900); beep(); timerAlert('Next set', 'go', '', true); }
+        roundLabel = (roundsOf && roundsOf[idx]) || roundLabel;// @no
+        if (typeof tclipRound === 'function') tclipRound(key, idx, 'roll');   // P3-TIMERS 6A @none
+        st.end = Date.now() + interval * 1000; left = interval; node.classList.add('flash'); setTimeout(function () { node.classList.remove('flash'); }, 900); beep(); timerAlert('Next set', 'go', '', true); } // @none
       node.textContent = 'next ' + fmt(left);
       pub('next ' + fmt(left));
       st.t = setTimeout(tick, 250);
@@ -2434,19 +2434,19 @@
     // timer that can only be waited out is wrong for an athlete who finished early — and it is also
     // how he was trying to check that the interval drops when a paired lift runs out of sets.
     function skip() {
-      if (!st.running) return;
-      if (idx >= seq.length - 1) {                 // last round: end the complex rather than roll on
+      if (!st.running) return;// @none
+      if (idx >= seq.length - 1) {                 // last round: end the complex rather than roll on @none
         clearTimeout(st.t); st.running = false; st.t = null;
         node.textContent = 'complex done'; pauseBtn.hidden = true;
         pub('complex done'); laterUnpub(4000);
-        if (typeof tclipRound === 'function') tclipRound(key, idx, 'stop');   // P3-TIMERS: skipped out, no buzzer
-        if (typeof chainAdvance === 'function') chainAdvance(key);   // R606: a skipped-out complex still chains
+        if (typeof tclipRound === 'function') tclipRound(key, idx, 'stop');   // P3-TIMERS: skipped out, no buzzer @none
+        if (typeof chainAdvance === 'function') chainAdvance(key);   // R606: a skipped-out complex still chains @none
         return;
       }
-      idx += 1;
+      idx += 1;// @none
       interval = seq[idx];
-      roundLabel = (roundsOf && roundsOf[idx]) || roundLabel;
-      if (typeof tclipRound === 'function') tclipRound(key, idx, 'tap');   // P3-TIMERS 6A
+      roundLabel = (roundsOf && roundsOf[idx]) || roundLabel;// @no
+      if (typeof tclipRound === 'function') tclipRound(key, idx, 'tap');   // P3-TIMERS 6A @none
       st.paused = false;
       st.end = Date.now() + interval * 1000;
       clearTimeout(st.t);
@@ -2462,24 +2462,24 @@
       // The one clause that makes "never two" true: a stopped/finished timer never steps. During a
       // between-complex transition ACTIVE_TIMER is the finished previous complex (R850), and this is
       // what stops a tap there from landing two sets back inside it.
-      if (!st.running) return;
-      if (idx > 0) {                               // set 1 has nothing before it — the tap restarts its rest
+      if (!st.running) return;// @none
+      if (idx > 0) {                               // set 1 has nothing before it — the tap restarts its rest @none
         idx -= 1;
         interval = seq[idx];
-        roundLabel = (roundsOf && roundsOf[idx]) || roundLabel;
+        roundLabel = (roundsOf && roundsOf[idx]) || roundLabel;// @no
       }
-      if (typeof tclipRound === 'function') tclipRound(key, idx, 'tap');   // P3-TIMERS 6A
+      if (typeof tclipRound === 'function') tclipRound(key, idx, 'tap');   // P3-TIMERS 6A @none
       st.paused = false;
       st.end = Date.now() + interval * 1000;
       clearTimeout(st.t);
       tick();
     }
     function toggle() {
-      if (!st.running) return;
-      if (st.paused) { st.paused = false; st.end = Date.now() + st.rem * 1000; pauseBtn.textContent = '⏸'; tick(); }
+      if (!st.running) return;// @none
+      if (st.paused) { st.paused = false; st.end = Date.now() + st.rem * 1000; pauseBtn.textContent = '⏸'; tick(); } // @none
       else {
         st.paused = true; clearTimeout(st.t);
-        if (typeof tclipRound === 'function') tclipRound(key, idx, 'stop');   // P3-TIMERS: a pause silences the clips
+        if (typeof tclipRound === 'function') tclipRound(key, idx, 'stop');   // P3-TIMERS: a pause silences the clips @none
         st.rem = Math.max(0, Math.round((st.end - Date.now()) / 1000));
         pauseBtn.textContent = '▶'; node.textContent = 'paused ' + fmt(st.rem); pub('paused ' + fmt(st.rem));
       }
@@ -2505,33 +2505,33 @@
         node = newNode; pauseBtn = newPause;
         newPause.addEventListener('click', toggle);
         newPause.hidden = !st.running;
-        newPause.textContent = st.paused ? '▶' : '⏸';
+        newPause.textContent = st.paused ? '▶' : '⏸'; // @no
         // Paint the state NOW rather than waiting up to 250ms for the next tick: a header that reads
         // blank after every logged set is the same "did my timer die?" the orphan itself caused.
-        if (st.paused) node.textContent = 'paused ' + fmt(st.rem);
-        else if (st.running) node.textContent = 'next ' + fmt(Math.max(0, Math.round((st.end - Date.now()) / 1000)));
+        if (st.paused) node.textContent = 'paused ' + fmt(st.rem); // @no
+        else if (st.running) node.textContent = 'next ' + fmt(Math.max(0, Math.round((st.end - Date.now()) / 1000))); // @no
         pub(node.textContent);
         return api;
       },
       stop: function () { clearTimeout(st.t); st.t = null; st.running = false; st.paused = false; node.textContent = ''; pauseBtn.hidden = true;
-        if (typeof tclipRound === 'function') tclipRound(key, idx, 'stop'); },   // P3-TIMERS
+        if (typeof tclipRound === 'function') tclipRound(key, idx, 'stop'); },   // P3-TIMERS @none
       start: function () {
-        if (st.running) return;
+        if (st.running) return;// @none
         // one timer at a time — this is what lets the pinned bar be unambiguous
-        if (ACTIVE_TIMER && ACTIVE_TIMER !== api) ACTIVE_TIMER.stop();
+        if (ACTIVE_TIMER && ACTIVE_TIMER !== api) ACTIVE_TIMER.stop();// @none
         cancelUnpub();                     // a restart cancels any pending "give the space back"
         // R606: a manual start supersedes any pending between-complex transition — the chain then
         // continues from THIS slot (advance keys off whichever timer finishes), never broken.
-        if (typeof chainCancelTransition === 'function') chainCancelTransition();
-        if (typeof CHAIN === 'object' && CHAIN.on) requestWake();
-        ACTIVE_TIMER = api; TIMER_SID = SESSION && (SESSION.session_id || SESSION.date);
+        if (typeof chainCancelTransition === 'function') chainCancelTransition(); // @none
+        if (typeof CHAIN === 'object' && CHAIN.on) requestWake(); // @none
+        ACTIVE_TIMER = api; TIMER_SID = SESSION && (SESSION.session_id || SESSION.date);// @no
         // READER FIRST (Phil 2026-10-22, item 2 / A39 no / D28): the Begin Workout button is back exactly as it stood
         // before A22, and the freeze's first mark KEEPS its second source — a kid who skips Begin and taps Start Complex
         // still marks the dynamic freeze (REFUSALS row 11). reportError dedupes per message, so Begin and the first start
         // are at most two rows and never a storm. Reversing line: delete this call and markBegin.
-        if (typeof markBegin === 'function') markBegin(TIMER_SID);
+        if (typeof markBegin === 'function') markBegin(TIMER_SID); // @none
         primeAudio(); st.running = true; st.end = Date.now() + interval * 1000; pauseBtn.hidden = false; tick();
-        if (typeof tclipRound === 'function') tclipRound(key, idx, 'start');   // P3-TIMERS 4B chime, 6A tempo
+        if (typeof tclipRound === 'function') tclipRound(key, idx, 'start');   // P3-TIMERS 4B chime, 6A tempo @none
       }
     };
     return api;
@@ -2544,9 +2544,9 @@
   // session (clearTimerBar only spares the timer when the session matches, :533), and the session
   // alone would hand complex 3's header the countdown running in complex 2.
   function liveTimerFor(key, sid) {
-    if (!ACTIVE_TIMER || !ACTIVE_TIMER.running()) return null;
-    if (!ACTIVE_TIMER.key || ACTIVE_TIMER.key() !== key) return null;
-    if (!TIMER_SID || TIMER_SID !== sid) return null;
+    if (!ACTIVE_TIMER || !ACTIVE_TIMER.running()) return null;// @none
+    if (!ACTIVE_TIMER.key || ACTIVE_TIMER.key() !== key) return null;// @no
+    if (!TIMER_SID || TIMER_SID !== sid) return null;// @no
     return ACTIVE_TIMER;
   }
   // How many timed holds are counting right now. A re-render mid-hold detaches the row the athlete is
@@ -2560,19 +2560,19 @@
   // his Thresholds cell `hold lead-in s`, carried as SESSION.hold_lead_s; no cell, no lead-in.
   // GUARD: held off every phone until his A-id answers (REFUSALS row 27). A70 pass (Phil 2026-11-08 13:53Z) ships it.
   // Reversing line: D172_HOLD_TILE = false.
-  var D172_HOLD_TILE = true;
+  var D172_HOLD_TILE = true;// @C49
   function holdLeadIn(btn, go) {
-    var lead = D172_HOLD_TILE ? (Number(SESSION && SESSION.hold_lead_s) || 0) : 0;
-    if (!(lead > 0)) { go(); return; }
+    var lead = D172_HOLD_TILE ? (Number(SESSION && SESSION.hold_lead_s) || 0) : 0;// @cell:hold_lead_in_s
+    if (!(lead > 0)) { go(); return; }// @none
     primeAudio();                                          // unlock audio on the tap that starts it (iOS)
     var rem = lead;
     HOLDS_RUNNING++;                                       // a re-render must not detach the tile mid lead-in
     btn.classList.add('holding'); btn.textContent = String(rem);
     miniToast('Get set');
     var iv = setInterval(function () {
-      if (!btn.isConnected || btn._leadStop) { btn._leadStop = false; clearInterval(iv); HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1); return; }   // left the workout, or F36's series stopped: no beep, no set
+      if (!btn.isConnected || btn._leadStop) { btn._leadStop = false; clearInterval(iv); HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1); return; }   // left the workout, or F36's series stopped: no beep, no set @none
       rem--;
-      if (rem > 0) { btn.textContent = String(rem); if (rem <= 3) beep(); return; }
+      if (rem > 0) { btn.textContent = String(rem); if (rem <= 3) beep(); return; }// @none
       clearInterval(iv);
       HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1);
       beep(); miniToast('Go');
@@ -2590,10 +2590,10 @@
     btn.classList.add('holding'); btn.textContent = rem + 's';
     var iv = setInterval(function () {
       rem--; held++; btn.textContent = rem + 's';
-      if (rem <= 0) { finish(); }
+      if (rem <= 0) { finish(); }// @none
     }, 1000);
     function finish() {
-      if (!iv) return;
+      if (!iv) return;// @no
       clearInterval(iv); iv = null;
       HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1);
       btn.classList.remove('holding');
@@ -2603,11 +2603,11 @@
       // U6/L171 (an athlete 2026-08-15, "spurious beep"): the beep used to sit OUTSIDE this guard, so the
       // banner obeyed the rule above and the SOUND did not — an early stop chimed on the athlete's own
       // tap. Sound and banner now answer to the same condition.
-      if (held >= secs) { beep(); timerAlert('Done', 'hold complete'); }
-      done(held);
+      if (held >= secs) { beep(); timerAlert('Done', 'hold complete'); } // @none
+      done(held);// @none
     }
     function stopEarly(ev) { ev.stopPropagation(); finish(); }
-    btn.addEventListener('click', stopEarly);
+    btn.addEventListener('click', stopEarly); // @none
   }
   // A REP THAT IS A HOLD (Phil 2026-10-01 addendum item 4b: "a rung with a hold serves reps x a per-rep
   // countdown of that many seconds; blank = reps only"). an athlete's rung is 3 reps of a 20-second hold and
@@ -2618,15 +2618,15 @@
   function startRepHolds(btn, reps, secs, done) {
     var n = 0, held = [];
     function next() {
-      holdLeadIn(btn, function () { startHold(btn, secs, function (h) {
+      holdLeadIn(btn, function () { startHold(btn, secs, function (h) {// @none
         held.push(h); n++;
-        if (n >= reps) { btn._holdNextArm = false; done(held); return; }
+        if (n >= reps) { btn._holdNextArm = false; done(held); return; }// @none
         miniToast('Rep ' + n + ' of ' + reps + ' — tap for the next hold');
         btn.textContent = '▶' + (n + 1);
         btn._holdNextArm = true;
         var go = function (ev) {
           ev.stopPropagation();
-          if (btn.classList.contains('holding') || btn.classList.contains('done')) return;
+          if (btn.classList.contains('holding') || btn.classList.contains('done')) return; // @none
           btn._holdNextArm = false; btn.removeEventListener('click', go); next();
         };
         btn.addEventListener('click', go);
@@ -2642,18 +2642,18 @@
   // card target (warm-ups have their own), is shown with its sets; she fixes a number or says they are right. A fixed number is a new line for that
   // set (C43), sent the way an edited set already is. The ratio is his Thresholds cell, served as SESSION.log_check_ratio; no cell = no ask.
   // Only sets checked off in this open of the workout are read. KID SCREEN (C49): passed as A145.
-  var LOG_CHECK_ON = true;   // A145 pass (Phil 12-09 17:29, at a ratio of 2; GRADER 17:31 row 556). Reversing line: false
+  var LOG_CHECK_ON = true;   // A145 pass (Phil 12-09 17:29, at a ratio of 2; GRADER 17:31 row 556). Reversing line: false @C49
   var LC_SETS = {};
-  function logCheckNote(exName, t, state, row, fix) { LC_SETS[exName + '|' + t.set_no] = { ex: exName, set: t.set_no, tgt: String(t.target_load == null ? '' : t.target_load), state: state, row: row, fix: fix }; }
+  function logCheckNote(exName, t, state, row, fix) { LC_SETS[exName + '|' + t.set_no] = { ex: exName, set: t.set_no, tgt: String(t.target_load == null ? '' : t.target_load), state: state, row: row, fix: fix }; } // @no
   function logCheckOdd() {
-    var R = Number(SESSION && SESSION.log_check_ratio), g = {}, order = [];
-    if (!(R > 1)) return [];
+    var R = Number(SESSION && SESSION.log_check_ratio), g = {}, order = [];// @cell:log_check_ratio
+    if (!(R > 1)) return [];// @none
     Object.keys(LC_SETS).forEach(function (k) { var e = LC_SETS[k];
-      if (!e.row.classList.contains('done') || !document.body.contains(e.row) || !(Number(e.state.load) > 0)) return;
-      var gk = e.ex + '|' + e.tgt; if (!g[gk]) { g[gk] = []; order.push(gk); } g[gk].push(e); });
+      if (!e.row.classList.contains('done') || !document.body.contains(e.row) || !(Number(e.state.load) > 0)) return; // @none
+      var gk = e.ex + '|' + e.tgt; if (!g[gk]) { g[gk] = []; order.push(gk); } g[gk].push(e); }); // @none
     return order.map(function (k) { return g[k].sort(function (a, b) { return Number(a.set) - Number(b.set); }); }).filter(function (v) {
       var ls = v.map(function (e) { return Number(e.state.load); });
-      return v.length > 1 && Math.max.apply(null, ls) > R * Math.min.apply(null, ls); });
+      return v.length > 1 && Math.max.apply(null, ls) > R * Math.min.apply(null, ls); });// @cell:log_check_ratio
   }
   function logCheckScreen(odd, done) {
     var ov = el('div', 'lc-ov'), card = el('div', 'lc-card'), ins = [];
@@ -2670,21 +2670,21 @@
         var fresh = false, arm = function () { fresh = true; try { inp.select(); } catch (x) {} };
         inp.addEventListener('focus', arm); inp.addEventListener('click', arm); inp.addEventListener('blur', function () { fresh = false; });
         inp.addEventListener('beforeinput', function (ev) {
-          if (!fresh) return;
-          if (!ev || typeof ev.inputType !== 'string' || ev.inputType.indexOf('insert') !== 0) { fresh = false; return; }
-          if (ev.data == null) return;
-          fresh = false; ev.preventDefault(); inp.value = ev.data; inp.dispatchEvent(new Event('input', { bubbles: true }));
+          if (!fresh) return;// @no
+          if (!ev || typeof ev.inputType !== 'string' || ev.inputType.indexOf('insert') !== 0) { fresh = false; return; } // @none
+          if (ev.data == null) return;// @no
+          fresh = false; ev.preventDefault(); inp.value = ev.data; inp.dispatchEvent(new Event('input', { bubbles: true })); // @none
         });
         r.appendChild(inp); r.appendChild(el('span', 'lc-u', 'lb × ' + e.state.reps));
         card.appendChild(r); ins.push({ e: e, inp: inp });
       });
     });
     var ok = el('button', 'finish lc-ok', 'These are right'); ok.type = 'button';
-    var sync = function () { var ch = ins.some(function (q) { return Number(q.inp.value) !== Number(q.e.state.load); }); ok.textContent = ch ? 'Save and finish' : 'These are right'; };
+    var sync = function () { var ch = ins.some(function (q) { return Number(q.inp.value) !== Number(q.e.state.load); }); ok.textContent = ch ? 'Save and finish' : 'These are right'; }; // @none
     ins.forEach(function (q) { q.inp.addEventListener('input', sync); });
     ok.addEventListener('click', function () {
-      ins.forEach(function (q) { var n = Math.round(Number(String(q.inp.value).replace(/[^0-9.]/g, '')) * 10) / 10;
-        if (n > 0 && n !== Number(q.e.state.load)) { try { q.e.fix(n); } catch (x) {} } });
+      ins.forEach(function (q) { var n = Math.round(Number(String(q.inp.value).replace(/[^0-9.]/g, '')) * 10) / 10; // @none
+        if (n > 0 && n !== Number(q.e.state.load)) { try { q.e.fix(n); } catch (x) {} } });// @C43
       try { ov.remove(); } catch (x) {}
       done();
     });
@@ -2701,20 +2701,20 @@
     // athlete performed is EVIDENCE (rule 40): recover the session id from the open-session crumb
     // and queue it anyway; only when even the crumb is gone does it park in a local orphan store —
     // and either way the athlete SEES it and the coach gets an ErrorLog row.
-    if (!SESSION) {
-      var sid = ''; try { sid = sessionStorage.getItem('bp_open_session') || ''; } catch (e) {}
+    if (!SESSION) {// @machine:save
+      var sid = ''; try { sid = sessionStorage.getItem('bp_open_session') || ''; } catch (e) {} // @none
       var row = { log_id: uuid(), session_id: sid, complex_name: slot.complex_name, exercise: exName,
         set_no: t.set_no, side: '', target_load: t.target_load, target_reps: t.target_reps,
-        actual_load: state.load, actual_reps: state.reps, flag: 'recovered', variant_name: variant || '' };
-      if (sid) {
+        actual_load: state.load, actual_reps: state.reps, flag: 'recovered', variant_name: variant || '' }; // @none
+      if (sid) {// @machine:save
         miniToast('Connection to this workout hiccuped — your set was saved.');
         reportError('discard_averted', 'set logged with no live SESSION — queued via crumb', '',
           'ex=' + exName + ' set=' + t.set_no + ' sid=' + sid);
-        return row;   // queueable: rides the normal IndexedDB queue like any set
+        return row;   // queueable: rides the normal IndexedDB queue like any set @none
       }
       try {
-        var orph = JSON.parse(localStorage.getItem('bp_orphan_sets') || '[]');
-        orph.push(row); localStorage.setItem('bp_orphan_sets', JSON.stringify(orph));
+        var orph = JSON.parse(localStorage.getItem('bp_orphan_sets') || '[]'); // @machine:save
+        orph.push(row); localStorage.setItem('bp_orphan_sets', JSON.stringify(orph)); // @none
       } catch (e2) {}
       miniToast('This set could not be attached to a workout — it is saved on this phone. Tell your coach.');
       reportError('orphan_set', 'set performed with no session and no crumb — parked locally', '',
@@ -2723,7 +2723,7 @@
     }
     return { log_id: uuid(), session_id: SESSION.session_id, complex_name: slot.complex_name, exercise: exName,
       set_no: t.set_no, side: '', target_load: t.target_load, target_reps: t.target_reps,
-      actual_load: state.load, actual_reps: state.reps, flag: '', variant_name: variant || '' };
+      actual_load: state.load, actual_reps: state.reps, flag: '', variant_name: variant || '' }; // @machine:save
   }
   // EACH-SIDE: one tile, two rows. Phil 2026-07-22: "single input logging two rows (L and R) meaning
   // log reps and or weight in 1 tile rather than separating them for L versus R logging of the same
@@ -2734,24 +2734,24 @@
   // the lifts where left and right are separate work. evidence/S9.md had "proved" L/R by POSTing
   // crafted rows at the server; nothing drove the client, so the regression was invisible. j10 drives it.
   function splitSides(row, eachSide) {
-    if (!row) return [];
-    if (!eachSide) return [row];
-    var R = {}; for (var k in row) if (Object.prototype.hasOwnProperty.call(row, k)) R[k] = row[k];
+    if (!row) return [];// @no
+    if (!eachSide) return [row];// @none
+    var R = {}; for (var k in row) if (Object.prototype.hasOwnProperty.call(row, k)) R[k] = row[k];// @machine:save
     row.side = 'L'; R.side = 'R';
-    if (row.duration_s2 != null) { R.duration_s = row.duration_s2; delete row.duration_s2; delete R.duration_s2; }
+    if (row.duration_s2 != null) { R.duration_s = row.duration_s2; delete row.duration_s2; delete R.duration_s2; }// @none
     // A SEPARATE log_id. Idempotency is keyed on log_id (HARD rule 4), so sharing one would make the
     // server ack the R row as a duplicate and drop it — a silent half-log with no error anywhere.
-    R.log_id = uuid();
+    R.log_id = uuid();// @machine:save
     return [row, R];
   }
   // LEVEL GOAL (rung pass standard), muted, on line 1 next to the name. ONE value only — the weight, or
   // the reps for bodyweight. Returns null (nothing shown) for warm-up sets and for non-leveled exercises
   // (accessories/stability not in Level Standards) so they never show a bogus goal.
   function goalValue(ex, t) {
-    if (t.kind === 'warmup') return null;
+    if (t.kind === 'warmup') return null; // @none
     var lg = ex.level_goal;
-    if (!lg || (lg.load == null && lg.reps == null)) return null;
-    return lg.load != null ? (lg.load + ' lb') : (lg.reps + ' reps');
+    if (!lg || (lg.load == null && lg.reps == null)) return null;// @none
+    return lg.load != null ? (lg.load + ' lb') : (lg.reps + ' reps'); // @none
   }
   // A lane = a small uppercase header + the control under it. Phil 2026-07-18: "reps and lb so
   // small, better place as header or someehre else" — the units used to be an 8px scrap wedged
@@ -2759,32 +2759,32 @@
   // IS, and they cost no width. The stepper below shows the bare number.
   function lane(cls, label, node) {
     var d = el('div', cls);
-    d.appendChild(el('span', 'lane-l', label || ''));
-    if (node) d.appendChild(node);
+    d.appendChild(el('span', 'lane-l', label || '')); // @no
+    if (node) d.appendChild(node);// @no
     return d;
   }
-  var F14_TIMER_INFO = true;   // A63 pass 2026-11-04; reversing line: false
+  var F14_TIMER_INFO = true;   // A63 pass 2026-11-04; reversing line: false @C49
   // F45 (A102 pass, Phil 2026-11-17) opened the lesson by itself on Complex 1 until a first Start Complex tap. RETIRED by
   // D426 (Phil 2026-11-19, verbatim: "the timer text shows only when the athlete taps the info icon. It never opens by
   // itself."): the lesson starts closed on every phone, every session; the flag now picks only his A91 copy.
-  var F45_LESSON_OPEN = true;   // A102 pass (Phil 2026-11-17). Reversing line: false
+  var F45_LESSON_OPEN = true;   // A102 pass (Phil 2026-11-17). Reversing line: false @C49
   // F51 (Phil 2026-11-14, verbatim: "F14 is a build, not a design: an i icon on every tile and on the complex timer. Send
   // one screenshot."): F14's ⓘ on EVERY complex, not Complex 1 alone. HIS A108 NO (Phil 2026-11-18, verbatim: "remove the
   // tile info icon. It sits too far from the timer start to help."): the per-tile ⓘ and its lesson are gone; what is left
   // is the complex ⓘ, which sits beside its own Start Complex. Held off every phone until his pass on the shot (REFUSALS
   // row 27). HIS A111 PASS (Phil 2026-11-19) on design/approvals/f51-complex-info-390.png flips it on.
   // Reversing line: false (the tile ⓘ of A108 is in git at 2b4403c19).
-  var F51_EVERY_COMPLEX_INFO = true;
-  var COMPLEX_TIMER_LESSON = 'Start Complex runs the clock. Each set on it covers your lifts and your rest, and the beep starts the next set. ' +
+  var F51_EVERY_COMPLEX_INFO = true;// @C49
+  var COMPLEX_TIMER_LESSON = 'Start Complex runs the clock. Each set on it covers your lifts and your rest, and the beep starts the next set. ' + // @C49 @C55
     'If you finish early, ⏭ moves you on, and ⏮ goes back one set. A skipped lift makes that set shorter.';
   // F45 on his A91 no (Phil 2026-11-15, verbatim: "end the lesson after 'starts the next set'. Cut 'If you finish early'
   // and what follows."): the lesson F45 opens is his first two sentences; it rides F45_LESSON_OPEN, so the ⓘ's lesson on
   // a phone today is unchanged until his pass on the re-ask. Reversing line: delete this var and its one reader.
-  var COMPLEX_TIMER_LESSON_A91 = 'Start Complex runs the clock. Each set on it covers your lifts and your rest, and the beep starts the next set.';
+  var COMPLEX_TIMER_LESSON_A91 = 'Start Complex runs the clock. Each set on it covers your lifts and your rest, and the beep starts the next set.'; // @C49
   function slotLabel(s) {                              // "WUp1" -> "Warm Up 1"; "Comp1" -> "Complex 1"
-    s = String(s || '');
-    var m = s.match(/^W\s*U\s*p?\s*(\d+)/i); if (m) return 'Warm Up ' + m[1];
-    var c = s.match(/^Comp\s*(\d+)/i); if (c) return 'Complex ' + c[1];
+    s = String(s || ''); // @no
+    var m = s.match(/^W\s*U\s*p?\s*(\d+)/i); if (m) return 'Warm Up ' + m[1]; // @none
+    var c = s.match(/^Comp\s*(\d+)/i); if (c) return 'Complex ' + c[1]; // @none
     return s;
   }
 
@@ -2798,7 +2798,7 @@
   // did — starting from their own best rather than from 1, because the first tap after a max set is a
   // correction, not a fresh count. The value only reaches the Workbook once it is a number; logging
   // the string "max" would record a set nobody can compare to anything.
-  function isMaxVal(v) { return typeof v === 'string' && v.trim().toLowerCase() === 'max'; }
+  function isMaxVal(v) { return typeof v === 'string' && v.trim().toLowerCase() === 'max'; } // @none
   // R1297 — A TYPED REP COUNT SAVES WHOLE (Phil 2026-09-28 07:1x, verbatim: "A typed rep count saves
   // whole: 14 is 14, never 1."). an athlete's 9/21 Dips stood at its prescribed 10 and reached the sheet as
   // 1, 1, 1 for three sets he had done at 14 — and the ONLY way to move a rep count was the ± pair, so
@@ -2808,7 +2808,7 @@
   // numbers only, numeric keypad, and the SAME own-the-insertion guard, so a two-digit entry lands whole
   // instead of concatenating into the prescription (j24's 118582 shape, on reps).
   function stepper(state, key, delta, unit, extraCls, onTouch, maxBase, editable, intOnly) {
-    var f = el('div', 'stepper' + (extraCls ? ' ' + extraCls : '') + (editable ? ' editable' : ''));
+    var f = el('div', 'stepper' + (extraCls ? ' ' + extraCls : '') + (editable ? ' editable' : '')); // @no
     // EDITABLE: the value itself is a tap-to-type field, so a weight is ENTERED, not bumped up from 0
     // one press at a time. Phil, B2 2026-07-25: "74 taps to reach 185 from 0." The ± buttons stay for
     // fine ±2.5 tweaks once they are near their weight — this is "both", not one or the other. A cold
@@ -2816,10 +2816,10 @@
     // known value shows the number to nudge. Editable is for the LOAD only (numeric); reps/"max" keep
     // the plain readout.
     var val;
-    if (editable) {
+    if (editable) {// @none
       val = document.createElement('input');
-      val.className = 'val'; val.type = 'text'; val.inputMode = intOnly ? 'numeric' : 'decimal';
-      val.autocomplete = 'off'; val.setAttribute('aria-label', intOnly ? 'reps' : 'weight');
+      val.className = 'val'; val.type = 'text'; val.inputMode = intOnly ? 'numeric' : 'decimal'; // @none
+      val.autocomplete = 'off'; val.setAttribute('aria-label', intOnly ? 'reps' : 'weight'); // @no
       // ONE ZERO FORM FOR BOTH LANES — placeholder '0', empty field (B2, 2026-07-25). The first cut of
       // this used an em dash for reps, to keep the look of the readout it replaced; j13 caught it on the
       // MAX-reps screen, where the prefill is 0 and the field is therefore blank, and its check reads
@@ -2832,11 +2832,11 @@
     function draw() {
       var v = state[key];
       f.classList.toggle('is-max', isMaxVal(v));
-      if (editable) {
+      if (editable) {// @no
         // Leave the field alone while it is focused (typing), or the redraw fights the keystroke.
-        if (document.activeElement !== val) val.value = (v == null || v === '' || Number(v) === 0) ? '' : v;
+        if (document.activeElement !== val) val.value = (v == null || v === '' || Number(v) === 0) ? '' : v; // @none
       } else {
-        val.textContent = (v === '' || v == null) ? '—' : v;
+        val.textContent = (v === '' || v == null) ? '—' : v; // @none
       }
     }
     // Touching the number in any way is the athlete asserting it's what they actually did — adjusting
@@ -2844,35 +2844,35 @@
     // `.confirmed` marks a stepper the athlete ACTUALLY touched — distinct from a warm-up stepper,
     // which is born without `.unconfirmed` and so looked "confirmed" to screenTouched() even though
     // nobody touched it (#38).
-    function touched() { f.classList.remove('unconfirmed'); f.classList.add('confirmed'); if (onTouch) onTouch(); }
+    function touched() { f.classList.remove('unconfirmed'); f.classList.add('confirmed'); if (onTouch) onTouch(); } // @none
     f._draw = draw;
     function btn(sign) {
-      var b = el('button', 'step', sign > 0 ? '+' : '−'); b.type = 'button';
+      var b = el('button', 'step', sign > 0 ? '+' : '−'); b.type = 'button'; // @no
       b.addEventListener('click', function () {
         // Leaving "max": start from the athlete's own best for this lift, so + means "one more than
         // last time" rather than "1".
-        var c = isMaxVal(state[key]) ? (Number(maxBase) > 0 ? Number(maxBase) : 0) : Number(state[key] || 0);
-        var nv = Math.round((c + sign * delta) * 10) / 10; if (nv < 0) nv = 0;
+        var c = isMaxVal(state[key]) ? (Number(maxBase) > 0 ? Number(maxBase) : 0) : Number(state[key] || 0);// @none
+        var nv = Math.round((c + sign * delta) * 10) / 10; if (nv < 0) nv = 0;// @none
         state[key] = nv; draw(); touched();
       });
       return b;
     }
-    f.appendChild(btn(-1)); f.appendChild(val); if (unit) f.appendChild(el('span', 'unit', unit)); f.appendChild(btn(1));
-    if (editable) {
+    f.appendChild(btn(-1)); f.appendChild(val); if (unit) f.appendChild(el('span', 'unit', unit)); f.appendChild(btn(1)); // @no
+    if (editable) {// @no
       val.addEventListener('input', function () {
         var raw;
-        if (intOnly) {
+        if (intOnly) {// @none
           // A REP COUNT IS WHOLE. Truncate at the first dot rather than stripping it: a stripped dot
           // turns "14.5" into 145, which is the same class of silent mangling this field exists to
           // end. The field is rewritten only when the athlete typed something it cannot hold, so what
           // they read is always what will be logged.
-          raw = String(val.value).split('.')[0].replace(/[^0-9]/g, '');
-          if (val.value !== raw) val.value = raw;
+          raw = String(val.value).split('.')[0].replace(/[^0-9]/g, ''); // @none
+          if (val.value !== raw) val.value = raw;// @no
         } else {
           raw = val.value.replace(/[^0-9.]/g, '');
-          raw = raw.replace(/(\..*)\./g, '$1');   // keep only the first dot
+          raw = raw.replace(/(\..*)\./g, '$1');   // keep only the first dot @none
         }
-        state[key] = raw === '' ? '' : (intOnly ? Number(raw) : Math.round(Number(raw) * 10) / 10);
+        state[key] = raw === '' ? '' : (intOnly ? Number(raw) : Math.round(Number(raw) * 10) / 10); // @none
         touched();
       });
       // TAP-TO-TYPE MUST REPLACE, NOT INSERT (Phil: he corrected a set to 185, the field showed 811,
@@ -2907,11 +2907,11 @@
       // A FOCUS alone is deliberately NOT a touch: the app moves focus itself when a set finishes
       // (refocus(), rule 1), and the app confirming on the athlete's behalf is the echo R997 exists to
       // stop. Reversing line: drop the touched() call and put `armEdit` back as the click handler.
-      val.addEventListener('click', function () { armEdit(); touched(); });
+      val.addEventListener('click', function () { armEdit(); touched(); }); // @none
       val.addEventListener('beforeinput', function (ev) {
-        if (!freshEdit) return;
-        if (!ev || typeof ev.inputType !== 'string' || ev.inputType.indexOf('insert') !== 0) { freshEdit = false; return; }  // a delete edits what's there
-        if (ev.data == null) return;                       // composition/dictation — leave it to the browser
+        if (!freshEdit) return;// @no
+        if (!ev || typeof ev.inputType !== 'string' || ev.inputType.indexOf('insert') !== 0) { freshEdit = false; return; }  // a delete edits what's there @none
+        if (ev.data == null) return;                       // composition/dictation — leave it to the browser @no
         freshEdit = false;
         ev.preventDefault();
         val.value = ev.data;
@@ -2931,15 +2931,15 @@
   // verbatim. Phil 2026-07-27: "It should be capitalized too. Front press, just like it is in the
   // workbook." Only the fully-lowercase case is a data-entry slip worth fixing on the way out.
   function titleName(s) {
-    s = String(s || '');
-    if (/[A-Z]/.test(s)) return s;                                   // sheet chose the casing — respect it
-    return s.replace(/\b([a-z])/g, function (_, c) { return c.toUpperCase(); });
+    s = String(s || ''); // @no
+    if (/[A-Z]/.test(s)) return s;                                   // sheet chose the casing — respect it @none
+    return s.replace(/\b([a-z])/g, function (_, c) { return c.toUpperCase(); }); // @none
   }
   // A COMPOSED header/tile string ("Upper Body · front press + Deadlift · 2026-07-06") title-cased
   // per segment, so only a fully-lowercase piece ("front press") is lifted; "Upper Body", "Deadlift"
   // and the date are each already capitalised (or have no letters) and pass through untouched.
   function titlePhrase(s) {
-    return String(s || '').split(' · ').map(function (seg) {
+    return String(s || '').split(' · ').map(function (seg) { // @no
       return seg.split(' + ').map(titleName).join(' + ');
     }).join(' · ');
   }
@@ -2948,16 +2948,16 @@
   function exLabel(ex) {
     // If the athlete logged a SWAP into this slot, show what they actually DID, not the prescribed
     // name — reopening a done session should read back the real workout (Phil, 2026-07-27).
-    if (ex.logged_as) return titleName(ex.logged_as);
-    return titleName(ex.athlete_name || ex.variant_name || ex.display_name || ex.exercise || '');
+    if (ex.logged_as) return titleName(ex.logged_as);// @C47
+    return titleName(ex.athlete_name || ex.variant_name || ex.display_name || ex.exercise || ''); // @none
   }
   // R375 (Phil's pick (a), 2026-08-19): a workout's NAME is its first two anchor lifts — "Deadlift +
   // Bench" — never two tiles both reading "Full Body" (an athlete started the wrong one on 8/18 because
   // the names couldn't tell him apart). top_ex is the server's A-sides of the first complexes; the
   // friendly theme name is the fallback when anchors are unknown (held previews).
   function woTitle(s) {
-    if (s && s.top_ex && s.top_ex.length) return s.top_ex.slice(0, 2).map(titleName).join(' + ');
-    return titlePhrase((s && (s.name || s.theme)) || 'session');
+    if (s && s.top_ex && s.top_ex.length) return s.top_ex.slice(0, 2).map(titleName).join(' + '); // @none
+    return titlePhrase((s && (s.name || s.theme)) || 'session'); // @none
   }
 
   // ---- In-app video: play in an overlay dismissed with one ✕ (no leaving the app) ----
@@ -2976,32 +2976,32 @@
   function seenBefore(url) {
     try {
       var k = 'bp_seen_vid';
-      var seen = JSON.parse(localStorage.getItem(k) || '[]');
+      var seen = JSON.parse(localStorage.getItem(k) || '[]'); // @no
       var id = String(url).slice(0, 120);
-      if (seen.indexOf(id) >= 0) return true;
+      if (seen.indexOf(id) >= 0) return true;// @none
       seen.push(id);
-      if (seen.length > 200) seen = seen.slice(-200);
+      if (seen.length > 200) seen = seen.slice(-200);// @no
       localStorage.setItem(k, JSON.stringify(seen));
       return false;
-    } catch (e) { return true; }        // storage blocked: behave as before rather than never autoplay
+    } catch (e) { return true; }        // storage blocked: behave as before rather than never autoplay @none
   }
   function videoEmbed(url) {
     var warm = seenBefore(url);
-    var auto = warm ? '1' : '0';
+    var auto = warm ? '1' : '0'; // @no
     // `shorts/` included deliberately: Phil's Workbook uses youtube.com/shorts/<id> URLs (Chest
     // Supported Row, Seated External Rotation). A Shorts id is a normal 11-char YouTube id and plays
     // through the standard /embed/ path, but without this the URL fell through to a plain link and the
     // clip would not play inline. Found 2026-07-23 when Phil swapped three dead links and one landed as
     // a Short.
     var yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
-    if (yt) return { type: 'iframe', warm: warm, src: 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=' + auto + '&mute=1&playsinline=1&rel=0' };
+    if (yt) return { type: 'iframe', warm: warm, src: 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=' + auto + '&mute=1&playsinline=1&rel=0' }; // @none
     var vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-    if (vm) return { type: 'iframe', warm: warm, src: 'https://player.vimeo.com/video/' + vm[1] + '?autoplay=' + auto + '&muted=1&playsinline=1' };
-    if (/\.mp4(\?|$)/i.test(url)) return { type: 'video', src: url };
+    if (vm) return { type: 'iframe', warm: warm, src: 'https://player.vimeo.com/video/' + vm[1] + '?autoplay=' + auto + '&muted=1&playsinline=1' }; // @none
+    if (/\.mp4(\?|$)/i.test(url)) return { type: 'video', src: url }; // @no
     // A vimeo.com/share/<uuid> link carries NO video id, so there is nothing to embed. That is
     // Phil's "walking lunge" — the name is tappable, the overlay opens, and the player is empty.
     // It's a data shape, not a code bug: those rows need a plain vimeo.com/<number> URL.
-    return { type: 'link', share: /vimeo\.com\/share\//i.test(url) };
+    return { type: 'link', share: /vimeo\.com\/share\//i.test(url) }; // @none
   }
   // Phil: "I click on the front squat video, and it crashes and reloads. That's happened a few times
   // with other videos too."
@@ -3021,24 +3021,24 @@
     });
     document.removeEventListener('keydown', _vEsc);
   }
-  function _vEsc(ev) { if (ev.key === 'Escape') closeVideo(); }
+  function _vEsc(ev) { if (ev.key === 'Escape') closeVideo(); } // @no
   function openVideo(url) {
-    if (!url) return;
+    if (!url) return;// @no
     // Breadcrumb BEFORE the player exists. If the tab dies here, the next launch reports which clip
     // and which host was being opened — the only way to tell a crashing video from a working one.
-    closeVideo();                    // never stack players — this is the crash
+    closeVideo();                    // never stack players — this is the crash @none
     var e = videoEmbed(url);
     // CRUMB NAMES THE EMBED HOST, not the cell's (2026-08-08): "host=vimeo.com" in a crash row led a
     // whole morning down a "the full site was embedded" theory, when the player was player.vimeo.com
     // all along — the crumb was reporting the Workbook cell, not what the app actually loaded.
-    var host = (String((e && e.src) || url).match(/https?:\/\/([^\/]+)/) || [])[1] || 'unknown';
+    var host = (String((e && e.src) || url).match(/https?:\/\/([^\/]+)/) || [])[1] || 'unknown'; // @machine:error
     // AFTER closeVideo, not before: closeVideo clears the crumb, so writing it first wiped the note
     // on every single open. Caught by j5 on its first run — the breadcrumb was silently never set.
     crumb('opening a video', 'host=' + host + ' cell=' + String(url).slice(0, 120));
     var ov = el('div', 'vov'), box = el('div', 'vbox');
     var close = el('button', 'vclose', '✕'); close.type = 'button';
     close.addEventListener('click', closeVideo);
-    ov.addEventListener('click', function (ev) { if (ev.target === ov) closeVideo(); });
+    ov.addEventListener('click', function (ev) { if (ev.target === ov) closeVideo(); }); // @none
     document.addEventListener('keydown', _vEsc);
     box.appendChild(close);
     // NO PLAYER UNTIL ASKED (Phil chose option A). His app died two seconds after a player was built
@@ -3056,7 +3056,7 @@
       // difference between "the overlay is fatal" and "the embed is fatal".
       crumb('BUILDING the player', 'host=' + host + ' url=' + String(url).slice(0, 120));
       stage.innerHTML = '';
-      if (e && e.type === 'iframe') {
+      if (e && e.type === 'iframe') { // @no
         // A player that never appears looks identical to a broken app. Phil: Bulgarian Split Squat
         // "crashed to show the video", then showed on the second tap — and no crash was reported, so
         // the app did NOT die: the embed simply failed to render first time and worked once cached.
@@ -3067,44 +3067,44 @@
         var settled = false;
         f.addEventListener('load', function () {
           settled = true;
-          f.style.opacity = ''; if (wait.parentNode) wait.remove();
+          f.style.opacity = ''; if (wait.parentNode) wait.remove(); // @no
         });
         setTimeout(function () {
-          if (settled || !stage.contains(f)) return;
+          if (settled || !stage.contains(f)) return;// @no
           wait.innerHTML = '';
           var again = el('button', 'vretry', 'Still loading — tap to try again'); again.type = 'button';
           again.addEventListener('click', buildPlayer);
           wait.appendChild(again);
           reportError('video_slow', 'embed did not load within 6s', '', 'host=' + host + ' url=' + String(url).slice(0, 120));
-        }, 6000);
+        }, 6000);// @none
         f.src = e.src;                                 // autoplay/mute params are set in videoEmbed
         f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
         f.setAttribute('allowfullscreen', ''); stage.appendChild(f);
-      } else if (e && e.type === 'video') {
+      } else if (e && e.type === 'video') { // @no
         // muted is REQUIRED for autoplay — an unmuted <video> is blocked exactly like the YouTube
         // embed was, which is why some clips sat on a black frame.
         var v = el('video'); v.className = 'vframe'; v.src = e.src;
-        v.controls = true; v.autoplay = true; v.muted = true; v.playsInline = true; v.loop = true;
+        v.controls = true; v.autoplay = true; v.muted = true; v.playsInline = true; v.loop = true;// @none
         stage.appendChild(v);
       }
       // Survived building the player: the risky moment has passed.
       setTimeout(function () { crumb('video playing', 'host=' + host); }, 3000);
     }
-    if (e && (e.type === 'iframe' || e.type === 'video')) {
+    if (e && (e.type === 'iframe' || e.type === 'video')) { // @none
       var play = el('button', 'vplay'); play.type = 'button';
       play.appendChild(el('span', 'vplay-icon', '▶'));
       play.appendChild(el('span', 'vplay-t', 'Play video'));
-      if (e && e.warm === false) play.appendChild(el('span', 'vplay-n', 'first time — tap play in the player too'));
+      if (e && e.warm === false) play.appendChild(el('span', 'vplay-n', 'first time — tap play in the player too')); // @none
       play.addEventListener('click', buildPlayer);
       stage.appendChild(play);
     } else {
-      if (e && e.share) stage.appendChild(el('div', 'vnote', 'This clip is a Vimeo “share” link, which can’t play inside the app.'));
+      if (e && e.share) stage.appendChild(el('div', 'vnote', 'This clip is a Vimeo “share” link, which can’t play inside the app.')); // @none
       var a = el('a', 'vfallback', 'Open video ↗'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; stage.appendChild(a);
     }
     box.appendChild(stage);
     // QA-04: some sources block embedding ("Video unavailable"), and we can't detect that across
     // origins — so ALWAYS offer a way out rather than leaving a dead player.
-    if (e) { var esc = el('a', 'vopen', "Video won't play? Open it ↗"); esc.href = url; esc.target = '_blank'; esc.rel = 'noopener'; box.appendChild(esc); }
+    if (e) { var esc = el('a', 'vopen', "Video won't play? Open it ↗"); esc.href = url; esc.target = '_blank'; esc.rel = 'noopener'; box.appendChild(esc); } // @none
     ov.appendChild(box); document.body.appendChild(ov);
   }
   // ---- SKIP (L162, Phil's L149b ruling): a skipped exercise/complex writes a MARKER row — flag
@@ -3115,8 +3115,8 @@
   // exercise in set 1, that exercise is not automatically skipped in set 2". Passing setNo === null
   // keeps the old whole-exercise sweep, which is what a LEGACY blank-set marker still means.
   function skipRows(exName, setNo) {
-    return (ROW_REG[exName] || []).filter(function (en) {
-      return setNo == null || String(en.t && en.t.set_no) === String(setNo);
+    return (ROW_REG[exName] || []).filter(function (en) {// @no
+      return setNo == null || String(en.t && en.t.set_no) === String(setNo);// @none
     });
   }
   // THE ONE TAPPABLE SKIP LABEL. Both paths that can render a skipped row use this — the live tap
@@ -3125,34 +3125,34 @@
   // half of Phil's complaint, reported twice ("could not unskip which is needed" 08-17; "it was very
   // hard to find a way to un-skip it" 08-19) and never actually fixed on the reload path.
   function attachSkipLabel(row, exName, reason, slot, setNo) {
-    if (row.querySelector('.skiplab')) return;
-    var words = (reason === 'coach' || reason === 'coach said to') ? 'coach said to'
-              : (reason === 'pain') ? ('pain' + (PAIN_SCORE[exName] ? ' ' + PAIN_SCORE[exName] : ''))
-              : (reason === 'mine') ? 'your choice' : (reason === 'missed') ? 'missed weight' : reason;
+    if (row.querySelector('.skiplab')) return; // @no
+    var words = (reason === 'coach' || reason === 'coach said to') ? 'coach said to' // @none
+              : (reason === 'pain') ? ('pain' + (PAIN_SCORE[exName] ? ' ' + PAIN_SCORE[exName] : '')) // @none
+              : (reason === 'mine') ? 'your choice' : (reason === 'missed') ? 'missed weight' : reason; // @none
     var lab = el('div', 'skiplab', 'skipped — ' + words + ' · tap to undo');
     // UNSKIP (Phil 2026-08-17 URGENT: a stray skip killed his whole complex's logging with no way
     // back). Tapping the label appends an uncheck marker at the skip's OWN coordinates (the R016
     // void, same law) and re-arms exactly the rows that skip covered.
     lab.addEventListener('click', function (ev) {
       ev.stopPropagation();
-      var uSid2 = SESSION ? SESSION.session_id : '';
-      if (!uSid2) { try { uSid2 = sessionStorage.getItem('bp_open_session') || ''; } catch (eU2) {} }
-      if (uSid2) {
+      var uSid2 = SESSION ? SESSION.session_id : ''; // @no
+      if (!uSid2) { try { uSid2 = sessionStorage.getItem('bp_open_session') || ''; } catch (eU2) {} } // @none
+      if (uSid2) {// @machine:save
         // The void must land on the SKIP'S OWN coordinates or it voids nothing: the server matches
         // uncheck to skip on (exercise, session, set_no, side), so a per-set skip needs a per-set
         // uncheck. Legacy blank-set skips keep voiding with a blank set_no, same as before.
-        logRows([{ log_id: uuid(), session_id: uSid2, complex_name: (slot && slot.complex_name) || '',
-          exercise: exName, set_no: (setNo == null ? '' : setNo), side: '', target_load: '', target_reps: '',
+        logRows([{ log_id: uuid(), session_id: uSid2, complex_name: (slot && slot.complex_name) || '', // @C43
+          exercise: exName, set_no: (setNo == null ? '' : setNo), side: '', target_load: '', target_reps: '', // @machine:save
           actual_load: '', actual_reps: '', flag: 'uncheck', variant_name: '' }]);
       }
-      try { delete SKIPPED_LOCAL[exName]; } catch (eSL2) {}   // R993: un-skipped — eligible again
+      try { delete SKIPPED_LOCAL[exName]; } catch (eSL2) {}   // R993: un-skipped — eligible again @none
       skipRows(exName, setNo).forEach(function (en2) {
         en2.row.classList.remove('skipped');
-        var l2 = en2.row.querySelector('.skiplab'); if (l2) l2.remove();
+        var l2 = en2.row.querySelector('.skiplab'); if (l2) l2.remove(); // @no
       });
-      if (!skipRows(exName, setNo).length) {   // reload render: the row may not be in ROW_REG yet
+      if (!skipRows(exName, setNo).length) {   // reload render: the row may not be in ROW_REG yet @no
         row.classList.remove('skipped');
-        var lSelf = row.querySelector('.skiplab'); if (lSelf) lSelf.remove();
+        var lSelf = row.querySelector('.skiplab'); if (lSelf) lSelf.remove(); // @no
       }
       refocus();
     });
@@ -3168,24 +3168,24 @@
     // R1001 (Coach View v2 §3 PAIN "score \"note\""): a pain skip carries the athlete's 1–10 score and note in the marker's
     // flag as `skip:pain:<score>:<note>` — the reason token stays the second field, so every existing reader is untouched
     var flag = 'skip:' + reason;
-    if (reason === 'pain' && pain && pain.score >= 1) flag += ':' + pain.score + ':' + String(pain.note || '').replace(/[:|\r\n]+/g, ' ').trim().slice(0, 120);
-    var marker = { log_id: uuid(), session_id: SESSION ? SESSION.session_id : '', complex_name: slot.complex_name,
-      exercise: exName, set_no: (setNo == null ? '' : setNo), side: '', target_load: (reason === 'missed' && tLoad > 0) ? tLoad : '', target_reps: '',
+    if (reason === 'pain' && pain && pain.score >= 1) flag += ':' + pain.score + ':' + String(pain.note || '').replace(/[:|\r\n]+/g, ' ').trim().slice(0, 120); // @none
+    var marker = { log_id: uuid(), session_id: SESSION ? SESSION.session_id : '', complex_name: slot.complex_name, // @machine:save
+      exercise: exName, set_no: (setNo == null ? '' : setNo), side: '', target_load: (reason === 'missed' && tLoad > 0) ? tLoad : '', target_reps: '', // @none
       actual_load: '', actual_reps: '', flag: flag };
     qAdd(marker).then(function () { drain(); }).catch(function () {});
-    try { SKIPPED_LOCAL[exName] = reason; } catch (eSL) {}   // R993: a skipped lift is never celebrated
-    try { PAIN_SCORE[exName] = (reason === 'pain' && pain && pain.score >= 1) ? pain.score : null; } catch (ePS) {}   // R1001: the label shows "pain 7"
+    try { SKIPPED_LOCAL[exName] = reason; } catch (eSL) {}   // R993: a skipped lift is never celebrated @none
+    try { PAIN_SCORE[exName] = (reason === 'pain' && pain && pain.score >= 1) ? pain.score : null; } catch (ePS) {}   // R1001: the label shows "pain 7" @none
     markRowsSkipped(exName, reason, slot, setNo);
     // R997 (Phil 2026-09-12, red 3: "a … skip must never write the prescribed sets as logged"): a PAIN skip on this
     // lift also voids every row of it in this session that a round tap committed at its prescription WITHOUT the
     // athlete touching the row (his Friday: six 1 Leg Leg Press rows at the prescribed 10 reps, then the pain skip on
     // set 3 alone). Each voided row's own undo runs — uncheck markers at its coordinates (R016), the row re-armed.
     // A row the athlete touched keeps its numbers: that is evidence, not an echo.
-    if (reason === 'pain') {
+    if (reason === 'pain') { // @none
       try {
-        (ROW_REG[exName] || []).forEach(function (en) {
-          var r = en && en.row; if (!r || !r.classList.contains('done') || !r._uncheck) return;
-          if (r._touched && r._touched()) return;
+        (ROW_REG[exName] || []).forEach(function (en) {// @no
+          var r = en && en.row; if (!r || !r.classList.contains('done') || !r._uncheck) return; // @none
+          if (r._touched && r._touched()) return;// @none
           r._uncheck();
         });
       } catch (eVoid) {}
@@ -3199,49 +3199,49 @@
   // where today the kid's only words were "my choice". No new button on the row and no tap target grows — the option
   // lives in the panel Skip already opens. HELD OFF EVERY PHONE until Phil answers its A-id (rule 27).
   // Phil answered A56 `pass` 2026-10-31 12:00: ON for every phone. Reversing line: this declaration, back to false.
-  var F15_MISSED_WEIGHT = true;   // A56 pass 2026-10-31; reversing line: false
-  var D322_PAIN_ALT = true;   // A89 pass 2026-11-15 13:25: ON for every phone. Reversing line: false
+  var F15_MISSED_WEIGHT = true;   // A56 pass 2026-10-31; reversing line: false @C49
+  var D322_PAIN_ALT = true;   // A89 pass 2026-11-15 13:25: ON for every phone. Reversing line: false @C49
   function toggleSkip(row, ex, slot, setNo, tLoad) {
     var old = row.querySelector('.skip-panel');
-    if (old) { old.remove(); return; }
+    if (old) { old.remove(); return; }// @no
     var p = el('div', 'skip-panel');
     p.appendChild(el('div', 'skip-h', 'Skip — why?'));
-    var opts = [['coach', 'Coach said to'], ['mine', 'My choice'], ['pain', 'Pain 🚩']];
-    if (F15_MISSED_WEIGHT && Number(tLoad) > 0) opts.splice(2, 0, ['missed', 'Missed weight']);
+    var opts = [['coach', 'Coach said to'], ['mine', 'My choice'], ['pain', 'Pain 🚩']]; // @none
+    if (F15_MISSED_WEIGHT && Number(tLoad) > 0) opts.splice(2, 0, ['missed', 'Missed weight']); // @none
     opts.forEach(function (o) {
-      var b = el('button', 'skip-opt' + (o[0] === 'pain' ? ' pain' : '')); b.type = 'button'; b.textContent = o[1];
+      var b = el('button', 'skip-opt' + (o[0] === 'pain' ? ' pain' : '')); b.type = 'button'; b.textContent = o[1]; // @none
       // R632 (an athlete 2026-08-26, the FOURTH skip report): the skip's identity is the PRESCRIBED
       // exercise, always. A swapped row's `ex` is the alternate; skipping under ITS name missed
       // ROW_REG (keyed by original — nothing grayed, the tap looked dead) and wrote a marker the
       // payload's skipped_sets (keyed by prescribed name) could never match, so the skip vanished
       // on every reload. Her 02:18Z uncheck/skip thrash is this exact seam.
       b.addEventListener('click', function () {
-        if (o[0] !== 'pain') { p.remove(); postSkip(slot, (ex._alt_of || ex).exercise, o[0], setNo, null, Number(tLoad) || 0); return; }
+        if (o[0] !== 'pain') { p.remove(); postSkip(slot, (ex._alt_of || ex).exercise, o[0], setNo, null, Number(tLoad) || 0); return; } // @none
         // R1001 — the pain skip asks for a 1–10 score and a note (the Coach View's PAIN flag reads them); "Skip it" posts;
         // a tap on Pain again without a score still posts a plain pain skip (the pre-score shape, never blocked)
-        var old2 = p.querySelector('.pain-row'); if (old2) { p.remove(); postSkip(slot, (ex._alt_of || ex).exercise, 'pain', setNo); return; }
+        var old2 = p.querySelector('.pain-row'); if (old2) { p.remove(); postSkip(slot, (ex._alt_of || ex).exercise, 'pain', setNo); return; } // @none
         var pr = el('div', 'pain-row'), score = null;
         pr.appendChild(el('div', 'pain-h', 'How bad? 1 = a twinge · 10 = can\'t move'));
         var chips = el('div', 'pain-chips');
-        for (var i = 1; i <= 10; i++) (function (n) { var c = el('button', 'pain-chip', String(n)); c.type = 'button'; c.addEventListener('click', function () { score = n; [].slice.call(chips.children).forEach(function (x) { x.classList.toggle('on', x === c); }); }); chips.appendChild(c); })(i);
+        for (var i = 1; i <= 10; i++) (function (n) { var c = el('button', 'pain-chip', String(n)); c.type = 'button'; c.addEventListener('click', function () { score = n; [].slice.call(chips.children).forEach(function (x) { x.classList.toggle('on', x === c); }); }); chips.appendChild(c); })(i); // @none
         pr.appendChild(chips);
         // Phil 2026-09-12 09:47 ("Where?" is not free text): chips from the Athletes tab's injury-region vocabulary — the payload's
         // pain_areas, read live from his tab at every session build — then L · R, then an "other" field. One vocabulary in, one
         // vocabulary on the Coach View: the note reads "Knee L", the way the coach already writes it.
         pr.appendChild(el('div', 'pain-h', 'Where?'));
-        var area = null, sideP = null, areas = (SESSION && SESSION.pain_areas && SESSION.pain_areas.length) ? SESSION.pain_areas : [];
+        var area = null, sideP = null, areas = (SESSION && SESSION.pain_areas && SESSION.pain_areas.length) ? SESSION.pain_areas : [];// @cell:pain_areas
         var achips = el('div', 'pain-chips areas');
-        areas.forEach(function (nm) { var c = el('button', 'pain-chip area', nm); c.type = 'button'; c.addEventListener('click', function () { area = (area === nm) ? null : nm; [].slice.call(achips.children).forEach(function (x) { x.classList.toggle('on', x.textContent === area); }); }); achips.appendChild(c); });
-        if (areas.length) pr.appendChild(achips);
+        areas.forEach(function (nm) { var c = el('button', 'pain-chip area', nm); c.type = 'button'; c.addEventListener('click', function () { area = (area === nm) ? null : nm; [].slice.call(achips.children).forEach(function (x) { x.classList.toggle('on', x.textContent === area); }); }); achips.appendChild(c); }); // @no
+        if (areas.length) pr.appendChild(achips);// @none
         var schips = el('div', 'pain-chips sides');
-        ['L', 'R'].forEach(function (sd) { var c = el('button', 'pain-chip side', sd); c.type = 'button'; c.addEventListener('click', function () { sideP = (sideP === sd) ? null : sd; [].slice.call(schips.children).forEach(function (x) { x.classList.toggle('on', x.textContent === sideP); }); }); schips.appendChild(c); });
+        ['L', 'R'].forEach(function (sd) { var c = el('button', 'pain-chip side', sd); c.type = 'button'; c.addEventListener('click', function () { sideP = (sideP === sd) ? null : sd; [].slice.call(schips.children).forEach(function (x) { x.classList.toggle('on', x.textContent === sideP); }); }); schips.appendChild(c); }); // @none
         pr.appendChild(schips);
-        var note = el('input', 'pain-note'); note.type = 'text'; note.placeholder = 'other'; note.maxLength = 120; note.setAttribute('enterkeyhint', 'done');
+        var note = el('input', 'pain-note'); note.type = 'text'; note.placeholder = 'other'; note.maxLength = 120; note.setAttribute('enterkeyhint', 'done'); // @none
         pr.appendChild(note);
         var go = el('button', 'pain-go', 'Skip it'); go.type = 'button';
         go.addEventListener('click', function () {
-          var where = [area, sideP].filter(Boolean).join(' '), other = String(note.value || '').trim();
-          p.remove(); postSkip(slot, (ex._alt_of || ex).exercise, 'pain', setNo, { score: score, note: where + (other ? (where ? ' · ' : '') + other : '') });
+          var where = [area, sideP].filter(Boolean).join(' '), other = String(note.value || '').trim(); // @none
+          p.remove(); postSkip(slot, (ex._alt_of || ex).exercise, 'pain', setNo, { score: score, note: where + (other ? (where ? ' · ' : '') + other : '') }); // @none
         });
         pr.appendChild(go);
         // D322 (Phil 2026-11-14, verbatim): "F21 folds into F3: a pain tap writes to the Athletes tab, then offers that lift's
@@ -3249,16 +3249,16 @@
         // beside "Skip it" each of the lift's own le_pain / ue_pain alternates is one more button: the same pain skip on
         // this set, then the sets still to do become that alternate (the skipped set stays skipped). No pain alternate on
         // his tab, or no set left to do, and the panel is today's. HELD OFF EVERY PHONE until his A-id (REFUSALS row 27).
-        if (D322_PAIN_ALT) {
-          var origP = ex._alt_of || ex;
-          var left = (ROW_REG[origP.exercise] || []).some(function (en) { return en.row !== row && !en.row.classList.contains('done') && !en.row.classList.contains('skipped'); });
-          (left ? (origP.alternates || []) : []).forEach(function (a) {
-            if (!a || !/^(le|ue)_pain$/i.test(String(a.reason || '').trim()) || String(a.name) === String(ex.exercise)) return;
+        if (D322_PAIN_ALT) {// @C49
+          var origP = ex._alt_of || ex;// @no
+          var left = (ROW_REG[origP.exercise] || []).some(function (en) { return en.row !== row && !en.row.classList.contains('done') && !en.row.classList.contains('skipped'); }); // @none
+          (left ? (origP.alternates || []) : []).forEach(function (a) {// @none
+            if (!a || !/^(le|ue)_pain$/i.test(String(a.reason || '').trim()) || String(a.name) === String(ex.exercise)) return; // @C9 @C47
             var sw = el('button', 'pain-go pain-alt', 'Skip it — switch to ' + a.name); sw.type = 'button';
             sw.addEventListener('click', function () {
-              var where = [area, sideP].filter(Boolean).join(' '), other = String(note.value || '').trim();
-              p.remove(); postSkip(slot, origP.exercise, 'pain', setNo, { score: score, note: where + (other ? (where ? ' · ' : '') + other : '') });
-              swapToAlt(origP, a, { fromRow: row, keepSkipped: true });
+              var where = [area, sideP].filter(Boolean).join(' '), other = String(note.value || '').trim(); // @none
+              p.remove(); postSkip(slot, origP.exercise, 'pain', setNo, { score: score, note: where + (other ? (where ? ' · ' : '') + other : '') }); // @none
+              swapToAlt(origP, a, { fromRow: row, keepSkipped: true });// @C47
             });
             pr.appendChild(sw);
           });
@@ -3277,10 +3277,10 @@
   // Registry of rendered rows, keyed by the ORIGINAL exercise, so a swap can reach every set of that
   // exercise (QA-05), not just the row it was tapped from. Reset per render(); rebuilt rows re-register.
   var ROW_REG = {};
-  var SHOWN_NOTE = {};   // per-render: the one-line note (#35) shows under an exercise's FIRST row only
+  var SHOWN_NOTE = {};   // per-render: the one-line note (#35) shows under an exercise's FIRST row only @none
   function regRow(entry) {
-    var k = (entry.ex._alt_of || entry.ex).exercise;
-    (ROW_REG[k] = ROW_REG[k] || []).push(entry);
+    var k = (entry.ex._alt_of || entry.ex).exercise;// @no
+    (ROW_REG[k] = ROW_REG[k] || []).push(entry);// @no
   }
 
   // ---- Say it once (S17) ----
@@ -3293,14 +3293,14 @@
   function legendRow(slot, ex, timer) {
     var lr = el('div', 'lg-row');
     var nm = el('button', 'ex-name lg-name', exLabel(ex)); nm.type = 'button';
-    if (ex.video_url) nm.classList.add('has-video');
+    if (ex.video_url) nm.classList.add('has-video'); // @cell:video_url
     nm.addEventListener('click', function () { openVideo(ex.video_url); });
     lr.appendChild(nm);
     // R618 CLOSED AS NOT-A-DEFECT (2026-08-26): this function is DEAD since 5ff164f ("reverse
     // S17") — LEG_REG is never seeded, so no legend ever renders and this gate can hide nothing
     // from an athlete. Left as-is for the R529 dead-code sweep; the live law (every rendered
     // exercise row carries ⇄) is pinned by swap.mjs arm 4.
-    if ((ex.alternates && ex.alternates.length) || ex._alt_of) {
+    if ((ex.alternates && ex.alternates.length) || ex._alt_of) {// @none
       var sw = el('button', 'swapbtn'); sw.type = 'button'; sw.innerHTML = '⇄ Swap';
       sw.addEventListener('click', function () { toggleSwap(lr, ex); });
       lr.appendChild(sw);
@@ -3316,8 +3316,8 @@
     // the athlete fills it in, which alone looks broken. Show the instruction so it's obvious what to do.
     // Phil types a note in the Exercise Videos `note` column; that wins. Otherwise a max lift gets the
     // AMRAP instruction automatically. Phil raised this twice (2026-07-28).
-    var note = ex.note || (isMax ? 'Do as many as you can' : '');
-    if (!note || SHOWN_NOTE[ex.exercise]) return;
+    var note = ex.note || (isMax ? 'Do as many as you can' : ''); // @cell:note @none
+    if (!note || SHOWN_NOTE[ex.exercise]) return;// @none
     SHOWN_NOTE[ex.exercise] = true;
     row.appendChild(el('div', 'ex-note', note));
   }
@@ -3332,7 +3332,7 @@
   // level_goal to null for EVERY alternate, so swapping to Front Squat dropped the weight and the
   // goal on the floor and demoted it to an accessory. Anything else really is a different movement
   // with its own rep scheme, and keeps the old behaviour.
-  function altIsSame(a) { return String(a && a.reps || '').trim().toLowerCase() === 'same'; }
+  function altIsSame(a) { return String(a && a.reps || '').trim().toLowerCase() === 'same'; } // @none
   // R1708 — ON SINCE 2026-10-28: A49 PASS, PHIL'S OWN WORD IN THE DECISIONS TAB AT 13:55. A swapped
   // row that shows a distance goal and a distance box instead of a rep count is a kid's screen
   // (REFUSALS row 27), so this shipped false from 2026-10-27 until he answered — with it off, his
@@ -3347,7 +3347,7 @@
   // ONE DOOR AND IT IS A LITERAL, for the reason R1707's own flag records: the journey seam drives
   // this declaration (`BP_FLAGS=R1708_ALT_DISTANCE=false`) to re-prove the hold, and it refuses a
   // flag it cannot find in exactly one place. Reversing line: this declaration, back to false.
-  var R1708_ALT_DISTANCE = true;
+  var R1708_ALT_DISTANCE = true;// @C49
   // F2 max_cont_s (R1742). His A55 answer, verbatim (2026-10-31): "no: a max of continuous seconds is
   // a timed tile with play, like a hold, never a note line." Alternates col M is the longest bout of
   // one movement in seconds. True: a curated alternate that carries one, and has no clock of its own
@@ -3355,55 +3355,55 @@
   // stops it early, and the set logs the reps and load he prescribed, as it does today. The seconds
   // are a clock, never a dose. A `same` alternate keeps the rung verbatim (his 08-05 law). HELD OFF
   // EVERY PHONE until he answers the A-id that carries the shot (rule 27). Reversing line: false.
-  var R1742_ALT_MAXCONT_TILE = true;   // A57 pass (Phil, 2026-11-01); reversing line: false
-  var D395_RUNG_ROOT = true;   // D395: a ladder rung picked from the swap menu logs as its lift's variant, never its own exercise; reversing line: false
+  var R1742_ALT_MAXCONT_TILE = true;   // A57 pass (Phil, 2026-11-01); reversing line: false @C49
+  var D395_RUNG_ROOT = true;   // D395: a ladder rung picked from the swap menu logs as its lift's variant, never its own exercise; reversing line: false @none
   // F1 PHASE 6 (R1716) — the client half of the Speed seat, held off every phone until Phil answers
   // A53. False: `exerciseRow`'s dispatch reads the word 'conditioning' exactly as it has, so not one
   // rendered row moves. True: a served `mode: 'speed'` row — which no board in the Workbook carries,
   // because the engine flag of this same name holds the dose — renders through the distance row the
   // app already draws. GUARD: R1716_SPEED_SERVES=false. Reversing line: set this to false.
-  var R1716_SPEED_SERVES = true;   // A53 pass (Phil, 2026-10-30 12:01); reversing line: false
-  var F2_ONE_EFFORT = true;   // F2: a one-effort Work set draws no reps stepper (conditioningRow); A75 pass (Phil, 2026-11-09 13:19); reversing line: false
-  var F31_DIST_LOGS = true;   // F31: a distance row (an athlete's Linear Hops 10 yd, Fri 11/13) gets the round's Log button; A77 pass (Phil, 2026-11-10 13:28); reversing line: false
-  var F40_MARK = true;   // F40: a Run/Bike Work set's goal reads his Level Standards K mark (yd, W/lb); SHIPPED on his A85 pass (11-14) with D289/D290/D291; reversing line: false
+  var R1716_SPEED_SERVES = true;   // A53 pass (Phil, 2026-10-30 12:01); reversing line: false @C49
+  var F2_ONE_EFFORT = true;   // F2: a one-effort Work set draws no reps stepper (conditioningRow); A75 pass (Phil, 2026-11-09 13:19); reversing line: false @C49
+  var F31_DIST_LOGS = true;   // F31: a distance row (an athlete's Linear Hops 10 yd, Fri 11/13) gets the round's Log button; A77 pass (Phil, 2026-11-10 13:28); reversing line: false @C49
+  var F40_MARK = true;   // F40: a Run/Bike Work set's goal reads his Level Standards K mark (yd, W/lb); SHIPPED on his A85 pass (11-14) with D289/D290/D291; reversing line: false @C49
   // F32 (F2 remainder; his 08-05 law "same = dose follows the athlete's current rung", D195 Level Standards the one home): a
   // `same` swap kept the rung's reps and rest but dropped its seconds and yards, so Run 2:1min x5 swapped to Bike drew
   // x1 and a ✓ instead of 120 s intervals, and Linear Hops 10 yd swapped to Dribbles lost its 10 yd. True: the
   // swapped row carries the rung's work_s and distance too. GUARD: held off every phone until his A-id answers (REFUSALS
   // row 27). Rig: qa/journeys/f32-samedose.mjs. Reversing line: F32_SAME_DOSE = false.
-  var F32_SAME_DOSE = true;   // A78 pass (Phil, 2026-11-10 13:28); reversing line: false
+  var F32_SAME_DOSE = true;   // A78 pass (Phil, 2026-11-10 13:28); reversing line: false @C49
   // R686 (Phil's Band Walks -> 90-90 SW swap, 2026-08-29): does this alternate arrive with NO rep
   // prescription of its own? swapTarget's blank-reps branch falls back to the OUTGOING lift's reps
   // (his 90-90 SW field read Band Walks' 15 against its own 5) — his law: a swap inherits the
   // INCOMING exercise's full prescription. When this is true, the tap handler asks exscheme for the
   // athlete's real prescription and reconciles, exactly like the searched path. Pure for the harness.
   function altNeedsScheme(a) {
-    if (!a || a.main || altIsSame(a) || isMaxVal(a.reps)) return false;
-    if (a.duration_s != null) return false;                       // duration IS the prescription (L39)
+    if (!a || a.main || altIsSame(a) || isMaxVal(a.reps)) return false;// @none
+    if (a.duration_s != null) return false;                       // duration IS the prescription (L39) @none
     // R1708 (F2 `yd scheme`): so is a DISTANCE. His `20yd` cell for Inchworms used to land here —
     // isNaN('20yd') is true, so this read "no prescription of its own" and asked exscheme for a
     // movement that exists in ONE cell of his whole Workbook, got nothing, and left the screen
     // showing Jefferson Curl's reps. The twenty yards IS the prescription; there is nothing to ask.
-    if (R1708_ALT_DISTANCE && a.distance != null) return false;
-    return a.reps === '' || a.reps == null || isNaN(a.reps);
+    if (R1708_ALT_DISTANCE && a.distance != null) return false;// @none
+    return a.reps === '' || a.reps == null || isNaN(a.reps); // @none
   }
   function swapTarget(a, oEx, oT) {
-    if (a.main) return { ex: oEx, t: oT };
+    if (a.main) return { ex: oEx, t: oT };// @none
     var same = altIsSame(a);
     // A "max" alternate (Alternates `reps` = max) must carry 'max' THROUGH the swap. The old code ran
     // isNaN('max') -> numReps null -> target_reps fell back to the ORIGINAL exercise's reps, which is
     // Phil's "single-leg calf raise bodyweight gave me 10 reps instead of max" (#29).
-    var altMax = isMaxVal(a.reps);
-    var numReps = (!altMax && a.reps !== '' && a.reps != null && !isNaN(a.reps)) ? Number(a.reps) : null;
+    var altMax = isMaxVal(a.reps);// @none
+    var numReps = (!altMax && a.reps !== '' && a.reps != null && !isNaN(a.reps)) ? Number(a.reps) : null; // @cell:reps
     // R1708: a DISTANCE-prescribed alternate (Alternates `reps` = 20yd). It takes the one row the app
     // already has for "the number you record is a distance" — conditioningRow — rather than a second
     // distance control invented for the swap path; `mode: 'conditioning'` is how a row reaches it.
-    var altDist = (R1708_ALT_DISTANCE && !same && a.distance != null && a.distance !== '' && !isNaN(a.distance)) ? Number(a.distance) : null;
+    var altDist = (R1708_ALT_DISTANCE && !same && a.distance != null && a.distance !== '' && !isNaN(a.distance)) ? Number(a.distance) : null; // @none
     // R1742: his col M seconds, only where the row has no clock of its own. It rides on `t` beside the
     // dose and moves no number of it; exerciseRow turns it into the hold's ▶.
-    var altMaxCont = (R1742_ALT_MAXCONT_TILE && !same && a.duration_s == null && altDist == null
+    var altMaxCont = (R1742_ALT_MAXCONT_TILE && !same && a.duration_s == null && altDist == null// @none
                       && a.max_cont_s != null && isFinite(Number(a.max_cont_s)) && Number(a.max_cont_s) > 0)
-                     ? Number(a.max_cont_s) : null;
+                     ? Number(a.max_cont_s) : null;// @cell:max_cont_s
     // R687 PREVENTION (Phil's 08-23 variant-identity law; the 08-24 mislabel forensics): a swap to
     // a sibling VARIANT restamps variant_name and keeps the ROOT as the exercise identity — never
     // forking the variant into a new exercise name, which orphans its history/PRs from the variant
@@ -3414,38 +3414,38 @@
     // the lift's own variants and carried no `root`, so Grace's 11/16 Front Rack Bulgarian Split Squat (her 3.1 rung, picked
     // from the menu) logged as its own exercise and stood on the Coach View as an orphan row. A rung's root is the lift it
     // was offered on; a shown name stamped as the variant is read back by the engine (_stampResolve_, R1267).
-    var vRoot = String(a.root || ((D395_RUNG_ROOT && a.reason === 'rung') ? oEx.exercise : '') || '').trim();
-    var isVariant = !!(vRoot && vRoot.toLowerCase() !== String(a.name || '').trim().toLowerCase());
+    var vRoot = String(a.root || ((D395_RUNG_ROOT && a.reason === 'rung') ? oEx.exercise : '') || '').trim(); // @none
+    var isVariant = !!(vRoot && vRoot.toLowerCase() !== String(a.name || '').trim().toLowerCase()); // @none
     return {
-      ex: { exercise: isVariant ? vRoot : a.name, display_name: a.name, athlete_name: a.name,
-        variant_name: isVariant ? a.name : '',
-        video_url: a.video_url || '', note: a.note || '', best_reps: a.best_reps,   // best_reps -> "Max" last+1 (#29)
+      ex: { exercise: isVariant ? vRoot : a.name, display_name: a.name, athlete_name: a.name,// @none
+        variant_name: isVariant ? a.name : '', // @none
+        video_url: a.video_url || '', note: a.note || '', best_reps: a.best_reps,   // best_reps -> "Max" last+1 (#29) @no
         alternates: oEx.alternates,
         // NO ALTERNATE carries a level goal (Phil, 2026-07-28: "no alternates have level goal"). A
         // "same" alt keeps the set count, reps & %s, but not the original's level-goal weight — DB
         // Bulgarian Split Squat / 1-leg Step Down were showing BSS's / Step Down's goal, which is wrong.
         // A SEARCHED swap still carries its OWN prescription (a.level_goal from exscheme) when there is one.
-        level_goal: (a.level_goal || null),
-        mode: same ? oEx.mode : (altDist != null ? 'conditioning' : 'accessory'),   // R1708
+        level_goal: (a.level_goal || null),// @none
+        mode: same ? oEx.mode : (altDist != null ? 'conditioning' : 'accessory'),   // R1708 @none
         // A SEARCHED swap carries its own answer: Level Standards says whether that exercise is
         // loaded. Forcing false gave a reps-only Bent Row with nowhere to record the weight — a set
         // logged as "16 reps of Bent Row" is not a record of anything.
         // A `same` alt of a weighted lift stays weighted even though we blank the inherited load below:
         // `weighted` is otherwise inferred from target_load, so without this the blanked Front Squat
         // would read as a bodyweight lift and show reps where the load stepper belongs.
-        wants_load: same ? (oEx.wants_load || (oT.target_load !== '' && oT.target_load != null))
+        wants_load: same ? (oEx.wants_load || (oT.target_load !== '' && oT.target_load != null)) // @none
                          : (a.wants_load === true),
         // R1032 (Phil's Friday 09-11, the Athlete Review §4: DB Walking Lunge swapped in for the split squat): the
         // server stamps `best_load` on every curated alternate (the athlete's own memory of THAT movement — R116,
         // 2026-07-24) and this read only `prefill_load`, which a numeric-reps alternate never fetches (R686). So the
         // curated path forgot the athlete every time: his lunge carried best_load 35 and prefilled 0. The exscheme
         // answer still wins when it exists; the memory is next; blank the first time (R116's second half).
-        load_prefill: same ? oEx.load_prefill : (a.prefill_load != null ? a.prefill_load : (a.best_load != null ? a.best_load : undefined)),
+        load_prefill: same ? oEx.load_prefill : (a.prefill_load != null ? a.prefill_load : (a.best_load != null ? a.best_load : undefined)),// @none
         // D8: the alternate's OWN sidedness wins when the payload states it (the server stamps
         // each_side on searched swaps and, since @625, on slot alternates with an exact Exercise
         // Library row). Inheriting the original's flag split a bilateral swap-in into phantom L/R
         // rows and logged a two-sided swap-in as ONE row — half its evidence.
-        each_side: (a.each_side != null ? !!a.each_side : oEx.each_side),
+        each_side: (a.each_side != null ? !!a.each_side : oEx.each_side),// @none
         _alt_of: oEx, _alt_t: oT },
       t: { set_no: oT.set_no, kind: oT.kind,
         // A `same` alternate serves the CURRENT RUNG'S DOSE VERBATIM — reps, %BW load, ramp — per set
@@ -3454,20 +3454,20 @@
         // included. This SUPERSEDES the 2026-07-24 "own best + 5" rule that blanked the load: under the
         // clearing law a same-swap (Back Squat for an SSB rung, Hex Bar for a barbell rung) must carry
         // the rung's exact numbers — the sanctioned path clears with them, the mercy path just doses.
-        target_load: same ? oT.target_load
-                          : (a.prefill_load != null ? a.prefill_load : ''),
+        target_load: same ? oT.target_load// @none
+                          : (a.prefill_load != null ? a.prefill_load : ''), // @none
         // L39 (Phil 2026-08-08, Resisted Drag): a duration-prescribed alternate ('60s') must never
         // fall back to the ORIGINAL exercise's reps — duration is the prescription.
         // R1708: `altDist != null` joins L39's duration clause in the one place that matters — the
         // branch that otherwise reads oT.target_reps, the OUTGOING lift's count.
-        target_reps: altMax ? 'max' : ((a.duration_s != null || altDist != null) ? '' : (numReps == null ? oT.target_reps : numReps)),
-        duration_s: same ? oT.duration_s : (a.duration_s != null ? a.duration_s : null),
-        work_s: (F32_SAME_DOSE && same) ? oT.work_s : undefined,   // F32: the rung's seconds
-        wants_distance: altDist != null ? true : ((F32_SAME_DOSE && same) ? oT.wants_distance : undefined),
-        distance_goal: altDist != null ? altDist : ((F32_SAME_DOSE && same) ? oT.distance_goal : undefined),
-        distance_unit: altDist != null ? (a.distance_unit || 'yd') : ((F32_SAME_DOSE && same) ? oT.distance_unit : undefined),
-        max_cont_s: altMaxCont != null ? altMaxCont : undefined,   // R1742
-        rest_s: oT.rest_s }
+        target_reps: altMax ? 'max' : ((a.duration_s != null || altDist != null) ? '' : (numReps == null ? oT.target_reps : numReps)), // @none
+        duration_s: same ? oT.duration_s : (a.duration_s != null ? a.duration_s : null),// @none
+        work_s: (F32_SAME_DOSE && same) ? oT.work_s : undefined,   // F32: the rung's seconds @none
+        wants_distance: altDist != null ? true : ((F32_SAME_DOSE && same) ? oT.wants_distance : undefined),// @none
+        distance_goal: altDist != null ? altDist : ((F32_SAME_DOSE && same) ? oT.distance_goal : undefined),// @cell:distance
+        distance_unit: altDist != null ? (a.distance_unit || 'yd') : ((F32_SAME_DOSE && same) ? oT.distance_unit : undefined), // @none
+        max_cont_s: altMaxCont != null ? altMaxCont : undefined,   // R1742 @cell:max_cont_s
+        rest_s: oT.rest_s }// @C55
     };
   }
   // QA-05: apply the choice to EVERY set of that exercise in the session.
@@ -3479,14 +3479,14 @@
   // survives offline exactly as a logged set does, and it is a MARKER row (blank actuals, flag
   // `swap:<from> -> <to>`) so `_isMarkerFlag_` keeps it out of evidence at every reader.
   function postSwapEvent(slot, fromEx, toEx) {
-    if (!fromEx || !toEx || fromEx === toEx) return;          // a no-op swap is not an event
-    var sid = SESSION ? SESSION.session_id : '';
-    if (!sid) { try { sid = sessionStorage.getItem('bp_open_session') || ''; } catch (eS) {} }
-    if (!sid) return;
+    if (!fromEx || !toEx || fromEx === toEx) return;          // a no-op swap is not an event @none
+    var sid = SESSION ? SESSION.session_id : ''; // @no
+    if (!sid) { try { sid = sessionStorage.getItem('bp_open_session') || ''; } catch (eS) {} } // @machine:save
+    if (!sid) return;// @none
     try {
-      qAdd({ log_id: uuid(), session_id: sid, complex_name: (slot && slot.complex_name) || '',
+      qAdd({ log_id: uuid(), session_id: sid, complex_name: (slot && slot.complex_name) || '', // @machine:save
         exercise: fromEx, set_no: '', side: '', target_load: '', target_reps: '',
-        actual_load: '', actual_reps: '', flag: 'swap:' + fromEx + ' -> ' + toEx, variant_name: '' })
+        actual_load: '', actual_reps: '', flag: 'swap:' + fromEx + ' -> ' + toEx, variant_name: '' }) // @none
         .then(function () { drain(); }).catch(function () {});
     } catch (eQ) {}
   }
@@ -3496,39 +3496,39 @@
   // that alternate is logged today, once per session per lift. The answer is a MARKER row `default:<lift> -> <alt> yes|no` on the
   // same durable queue as a swap record (`default:` is in both marker vocabularies), so it is never a set. Yes is served from the
   // next mint. Reversing line: DEFAULT_ALT_ON = false. Shot: qa/journeys/f24-default-alt-shot.mjs.
-  var DEFAULT_ALT_ON = true;   // ON: A107 pass 2026-11-18 13:31
+  var DEFAULT_ALT_ON = true;   // ON: A107 pass 2026-11-18 13:31 @none
   function defaultAltAfterSet(slot, ex, cur) {
-    if (!DEFAULT_ALT_ON) return;
+    if (!DEFAULT_ALT_ON) return;// @C49
     try {
-      var orig = (cur && cur._alt_of) || (ex && ex._alt_of) || ex;
-      var a = orig && orig.default_alt_ask; if (!a || !a.alt || !a.lift) return;
-      var got = (cur && orig && cur.exercise === orig.exercise) ? (cur.variant_name || '') : ((cur && cur.exercise) || '');
-      if (String(got).trim().toLowerCase() !== String(a.alt).trim().toLowerCase()) return;
-      var sid = SESSION ? SESSION.session_id : '';
-      if (!sid) { try { sid = sessionStorage.getItem('bp_open_session') || ''; } catch (eS) {} }
-      if (!sid) return;
+      var orig = (cur && cur._alt_of) || (ex && ex._alt_of) || ex;// @no
+      var a = orig && orig.default_alt_ask; if (!a || !a.alt || !a.lift) return;// @none
+      var got = (cur && orig && cur.exercise === orig.exercise) ? (cur.variant_name || '') : ((cur && cur.exercise) || ''); // @none
+      if (String(got).trim().toLowerCase() !== String(a.alt).trim().toLowerCase()) return;// @none
+      var sid = SESSION ? SESSION.session_id : ''; // @no
+      if (!sid) { try { sid = sessionStorage.getItem('bp_open_session') || ''; } catch (eS) {} } // @machine:save
+      if (!sid) return;// @none
       var k = 'bp_f24_asked|' + sid + '|' + a.lift;
-      try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (eL) {}
-      var old = document.querySelector('.dalt-card'); if (old) old.remove();
+      try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (eL) {} // @none
+      var old = document.querySelector('.dalt-card'); if (old) old.remove(); // @no
       var card = el('div', 'dalt-card');
-      card.appendChild(el('div', 'dalt-q', 'Make ' + a.alt + ' your default for ' + a.lift + '?'));
-      card.appendChild(el('div', 'dalt-sub', 'You picked it two workouts in a row.'));
+      card.appendChild(el('div', 'dalt-q', 'Make ' + a.alt + ' your default for ' + a.lift + '?')); // @none
+      card.appendChild(el('div', 'dalt-sub', 'You picked it two workouts in a row.')); // @none
       var row = el('div', 'dalt-row');
       var yes = el('button', 'dalt-yes', 'Yes'); yes.type = 'button';
       var no = el('button', 'dalt-no', 'Not now'); no.type = 'button';
       var answer = function (word) {
         try {
-          qAdd({ log_id: uuid(), session_id: sid, complex_name: (slot && slot.complex_name) || '',
+          qAdd({ log_id: uuid(), session_id: sid, complex_name: (slot && slot.complex_name) || '', // @machine:save
             exercise: a.lift, set_no: '', side: '', target_load: '', target_reps: '',
-            actual_load: '', actual_reps: '', flag: 'default:' + a.lift + ' -> ' + a.alt + ' ' + word, variant_name: '' })
+            actual_load: '', actual_reps: '', flag: 'default:' + a.lift + ' -> ' + a.alt + ' ' + word, variant_name: '' }) // @none
             .then(function () { drain(); }).catch(function () {});
         } catch (eQ) {}
         card.remove();
-        if (word === 'yes') toast(a.alt + ' is your default for ' + a.lift + ' from your next workout.');
+        if (word === 'yes') toast(a.alt + ' is your default for ' + a.lift + ' from your next workout.'); // @none
       };
       yes.addEventListener('click', function () { answer('yes'); });
       no.addEventListener('click', function () { answer('no'); });
-      row.appendChild(no); row.appendChild(yes);
+      row.appendChild(no); row.appendChild(yes);// @none
       card.appendChild(row);
       document.body.appendChild(card);
     } catch (e) {}
@@ -3536,24 +3536,24 @@
   // F24 THE PROFILE LIST: one row per default, "<lift> → <alt>", the date it was set, and Remove.
   function defaultsBlock(sec, list) {
     sec.innerHTML = '';
-    if (!list.length) { sec.hidden = true; return; }
+    if (!list.length) { sec.hidden = true; return; }// @none
     sec.hidden = false;
     sec.appendChild(el('div', 'p-block-h', 'Your defaults'));
     list.forEach(function (d) {
       var row = el('div', 'dflt-row');
       var txt = el('div', 'dflt-txt');
       txt.appendChild(el('div', 'dflt-name', d.lift + ' → ' + d.alt));
-      var ms = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d.set || ''));
-      if (ms) txt.appendChild(el('div', 'dflt-set', 'since ' + Number(ms[2]) + '/' + Number(ms[3])));
+      var ms = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d.set || '')); // @no
+      if (ms) txt.appendChild(el('div', 'dflt-set', 'since ' + Number(ms[2]) + '/' + Number(ms[3]))); // @none
       var rm = el('button', 'dflt-rm', 'Remove'); rm.type = 'button';
       rm.addEventListener('click', function () {
-        if (!window.confirm('Stop serving ' + d.alt + ' for ' + d.lift + '? ' + d.lift + ' comes back from your next workout.')) return;
+        if (!window.confirm('Stop serving ' + d.alt + ' for ' + d.lift + '? ' + d.lift + ' comes back from your next workout.')) return; // @none
         rm.disabled = true;
-        fetch(bpTagRead(cfg.WEBAPP_URL + '?action=default_remove&athlete=' + encodeURIComponent(athlete) +
+        fetch(bpTagRead(cfg.WEBAPP_URL + '?action=default_remove&athlete=' + encodeURIComponent(athlete) + // @none
               '&token=' + encodeURIComponent(token) + '&lift=' + encodeURIComponent(d.lift)))
           .then(function (r) { return r.json(); })
           .then(function (j) {
-            if (j && j.ok) { row.remove(); toast(d.lift + ' is back from your next workout.'); if (!sec.querySelector('.dflt-row')) sec.hidden = true; }
+            if (j && j.ok) { row.remove(); toast(d.lift + ' is back from your next workout.'); if (!sec.querySelector('.dflt-row')) sec.hidden = true; } // @machine:save
             else { rm.disabled = false; toast('Could not remove — try again'); }
           })
           .catch(function () { rm.disabled = false; toast('Offline — try again when connected'); });
@@ -3568,12 +3568,12 @@
   // own prescription is untouched and every logged set is the alternate's own. The swap record posts once per workout per lift; a
   // tap back to the lift ("Keep original") holds the default off for that workout. Behind DEFAULT_ALT_ON.
   function defaultAltOf(ex) {
-    var d = ex && ex.default_alt; if (!d || !d.name || d.refused) return null;
-    var hit = null; (ex.alternates || []).forEach(function (a) { if (!hit && a && !a.main && String(a.name || '').toLowerCase() === String(d.name).toLowerCase()) hit = a; });
-    if (!hit) return null;
+    var d = ex && ex.default_alt; if (!d || !d.name || d.refused) return null;// @none
+    var hit = null; (ex.alternates || []).forEach(function (a) { if (!hit && a && !a.main && String(a.name || '').toLowerCase() === String(d.name).toLowerCase()) hit = a; }); // @none
+    if (!hit) return null;// @none
     var a2 = {}; Object.keys(hit).forEach(function (k) { a2[k] = hit[k]; });
-    if (d.load != null) a2.prefill_load = d.load;
-    if (d.reps != null) a2.reps = d.reps;
+    if (d.load != null) a2.prefill_load = d.load;// @none
+    if (d.reps != null) a2.reps = d.reps;// @none
     return a2;
   }
   // SWAP-SAVE (GRADER 12-06 06:12 row 463, Phil 06:11: "Mason swapped Overhead Press to Seated Overhead Press and the app saved those sets as Front
@@ -3586,26 +3586,26 @@
   function serveLoggedSwaps() {
     Object.keys(ROW_REG).forEach(function (k) {
       try {
-        var en = (ROW_REG[k] || [])[0]; if (!en || en.ex._alt_of) return;
-        var lv = String(en.ex.logged_variant || en.ex.logged_as || '').trim().toLowerCase(); if (!lv) return;   // a rung of the lift, or a different exercise (`logged_as`)
-        if (!(ROW_REG[k] || []).some(function (x) { return !x.row.classList.contains('done'); })) return;   // every set is logged: each saves under its own variant (heldAs)
-        var hit = null; (en.ex.alternates || []).forEach(function (a) { if (!hit && a && !a.main && String(a.name || '').trim().toLowerCase() === lv) hit = a; });
-        if (hit) applySwapAll(k, hit, { noEvent: true });
+        var en = (ROW_REG[k] || [])[0]; if (!en || en.ex._alt_of) return;// @none
+        var lv = String(en.ex.logged_variant || en.ex.logged_as || '').trim().toLowerCase(); if (!lv) return;   // a rung of the lift, or a different exercise (`logged_as`) @none
+        if (!(ROW_REG[k] || []).some(function (x) { return !x.row.classList.contains('done'); })) return;   // every set is logged: each saves under its own variant (heldAs) @none
+        var hit = null; (en.ex.alternates || []).forEach(function (a) { if (!hit && a && !a.main && String(a.name || '').trim().toLowerCase() === lv) hit = a; }); // @none
+        if (hit) applySwapAll(k, hit, { noEvent: true });// @none
       } catch (e) {}
     });
   }
   function serveDefaultAlts(s) {
-    if (!DEFAULT_ALT_ON) return;
-    var sid = (s && (s.session_id || s.date)) || '';
+    if (!DEFAULT_ALT_ON) return;// @none
+    var sid = (s && (s.session_id || s.date)) || ''; // @no
     Object.keys(ROW_REG).forEach(function (k) {
       try {
-        var en = (ROW_REG[k] || [])[0]; if (!en) return;
-        var orig = en.ex._alt_of || en.ex, a = defaultAltOf(orig); if (!a) return;
-        if (en.ex._alt_of) return;   // already on an alternate this render
-        if (!(ROW_REG[k] || []).some(function (x) { return !x.row.classList.contains('done'); })) return;   // nothing left to serve it on
+        var en = (ROW_REG[k] || [])[0]; if (!en) return;// @no
+        var orig = en.ex._alt_of || en.ex, a = defaultAltOf(orig); if (!a) return;// @none
+        if (en.ex._alt_of) return;   // already on an alternate this render @none
+        if (!(ROW_REG[k] || []).some(function (x) { return !x.row.classList.contains('done'); })) return;   // nothing left to serve it on @none
         var kOff = 'bp_f24_off|' + sid + '|' + orig.exercise, kPost = 'bp_f24_served|' + sid + '|' + orig.exercise, posted = false;
-        try { if (localStorage.getItem(kOff)) return; posted = !!localStorage.getItem(kPost); localStorage.setItem(kPost, '1'); } catch (eL) {}
-        applySwapAll(k, a, { noEvent: posted, byDefault: true });
+        try { if (localStorage.getItem(kOff)) return; posted = !!localStorage.getItem(kPost); localStorage.setItem(kPost, '1'); } catch (eL) {} // @none
+        applySwapAll(k, a, { noEvent: posted, byDefault: true });// @none
       } catch (e) {}
     });
   }
@@ -3617,35 +3617,35 @@
   // wrote a fresh event FROM `entries[0]` (the done row's never-changing prescription) instead of from what the sets still to
   // do were showing. Three rules now: the tapped panel ALWAYS closes; FROM is the lift on the first set still to do; an alternate
   // already in place writes nothing. A tap from a logged row also says where the change went. Reversing line: R1489_SWAP_READS = false.
-  var R1489_SWAP_READS = true;
+  var R1489_SWAP_READS = true;// @none
   function applySwapAll(key, a, opts) {
-    try { setTimeout(function () { document.querySelectorAll('.round').forEach(function (rb) { syncRound(rb); }); }, 400); } catch (eSR) {}
-    var entries = (ROW_REG[key] || []).slice();
-    var fromRow = (opts && opts.fromRow) || null;
+    try { setTimeout(function () { document.querySelectorAll('.round').forEach(function (rb) { syncRound(rb); }); }, 400); } catch (eSR) {} // @no
+    var entries = (ROW_REG[key] || []).slice();// @no
+    var fromRow = (opts && opts.fromRow) || null;// @no
     var eLive = null;   // R1489: the first set still to do — its lift is what the athlete sees as "current"
-    var keepSk = !!(opts && opts.keepSkipped);   // D322: a pain-skipped set stays skipped; the alternate takes the sets after it
-    if (R1489_SWAP_READS) entries.forEach(function (en) { if (!eLive && !(en.row.classList.contains('done')) && !(keepSk && en.row.classList.contains('skipped'))) eLive = en; });
+    var keepSk = !!(opts && opts.keepSkipped);   // D322: a pain-skipped set stays skipped; the alternate takes the sets after it @none
+    if (R1489_SWAP_READS) entries.forEach(function (en) { if (!eLive && !(en.row.classList.contains('done')) && !(keepSk && en.row.classList.contains('skipped'))) eLive = en; }); // @none
     var firstNew = null;
     try {
-      var e0 = (R1489_SWAP_READS && eLive) ? eLive : entries[0];
-      if (R1489_SWAP_READS) {
+      var e0 = (R1489_SWAP_READS && eLive) ? eLive : entries[0];// @none
+      if (R1489_SWAP_READS) {// @none
         // the tap READS as a tap: the panel it came from goes, even when its row is a logged one that stays (R997)
-        try { document.querySelectorAll('.swap-panel').forEach(function (p) { p.remove(); }); } catch (eP) {}
-        if (e0 && !eLive) { toast('Every set of ' + exLabel(e0.ex) + ' is already logged — nothing left to swap.'); return; }
+        try { document.querySelectorAll('.swap-panel').forEach(function (p) { p.remove(); }); } catch (eP) {} // @none
+        if (e0 && !eLive) { toast('Every set of ' + exLabel(e0.ex) + ' is already logged — nothing left to swap.'); return; } // @C43
       }
-      if (e0) {
+      if (e0) {// @no
         // FROM is what is on screen NOW, not the prescribed original — otherwise a revert
         // ("Keep original") reads from==to and no event is written, losing exactly the half of the
         // record that says an athlete changed their mind back.
         var fromN = e0.ex.exercise;
-        var toN = (a && a.main) ? ((e0.ex._alt_of || e0.ex).exercise) : (a && (a.name || a.exercise));
+        var toN = (a && a.main) ? ((e0.ex._alt_of || e0.ex).exercise) : (a && (a.name || a.exercise));// @none
         // R1489: a TAP on the alternate already in place — the record is who/when/from->to, never a count of taps. Only a
         // tap (fromRow) returns here: the exscheme reconcile (R686/R633) re-applies the same name with its real reps and
         // must still rebuild — postSwapEvent's own from==to guard already keeps it off the record.
-        if (R1489_SWAP_READS && fromRow && fromN && toN && String(fromN) === String(toN)) return;
-        if (!(opts && opts.noEvent)) postSwapEvent(e0.slot, fromN, toN || '');
+        if (R1489_SWAP_READS && fromRow && fromN && toN && String(fromN) === String(toN)) return;// @none
+        if (!(opts && opts.noEvent)) postSwapEvent(e0.slot, fromN, toN || ''); // @C47
         // F24: the athlete tapping back to the lift itself holds the default off for this workout
-        if (DEFAULT_ALT_ON && a && a.main && !(opts && opts.byDefault)) { try { var o24 = e0.ex._alt_of || e0.ex; if (o24.default_alt) localStorage.setItem('bp_f24_off|' + ((SESSION && (SESSION.session_id || SESSION.date)) || '') + '|' + o24.exercise, '1'); } catch (eO24) {} }
+        if (DEFAULT_ALT_ON && a && a.main && !(opts && opts.byDefault)) { try { var o24 = e0.ex._alt_of || e0.ex; if (o24.default_alt) localStorage.setItem('bp_f24_off|' + ((SESSION && (SESSION.session_id || SESSION.date)) || '') + '|' + o24.exercise, '1'); } catch (eO24) {} } // @none
       }
     } catch (eSw) {}
     ROW_REG[key] = [];                      // the rebuilt rows re-register themselves
@@ -3683,28 +3683,28 @@
       // under the new name as a not-done row the round button would then commit at its prefill (his Friday: BSS 55×5
       // real at 21:52, swapped 21:53, the rebuilt set-1 row committed as a second pair at 21:54). The swapped-in lift
       // starts at the first set not yet done.
-      if (en.row.classList.contains('done') || (keepSk && en.row.classList.contains('skipped'))) { ROW_REG[key].push(en); return; }
-      var oEx = en.ex._alt_of || en.ex, oT = en.ex._alt_t || en.t;   // each set keeps its own set_no
-      var tgt = swapTarget(a, oEx, oT);
-      if (!noteFreed) { delete SHOWN_NOTE[tgt.ex.exercise]; noteFreed = true; }   // D5: see above
+      if (en.row.classList.contains('done') || (keepSk && en.row.classList.contains('skipped'))) { ROW_REG[key].push(en); return; } // @C43 @none
+      var oEx = en.ex._alt_of || en.ex, oT = en.ex._alt_t || en.t;   // each set keeps its own set_no @none
+      var tgt = swapTarget(a, oEx, oT);// @none
+      if (!noteFreed) { delete SHOWN_NOTE[tgt.ex.exercise]; noteFreed = true; }   // D5: see above @none
       var newRow = exerciseRow(en.slot, tgt.ex, tgt.t, en.timer, en.isASide);
-      if (en.row.parentNode) en.row.replaceWith(newRow);
-      if (!firstNew) firstNew = newRow;
+      if (en.row.parentNode) en.row.replaceWith(newRow);// @no
+      if (!firstNew) firstNew = newRow;// @no
     });
     // R1489: tapped from a logged row, the change landed on a set the athlete is not looking at — say so and show it
-    if (R1489_SWAP_READS && firstNew && fromRow && fromRow.classList.contains('done')) {
-      try { var lgE = entries[0] && (entries[0].ex._alt_of || entries[0].ex); toast(exLabel(firstNew._ex || { exercise: (a && a.main) ? (lgE ? lgE.exercise : '') : (a && (a.name || a.exercise)) }) + ' is in for the sets you have left.'); } catch (eT) {}
-      try { firstNew.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eS) {}
+    if (R1489_SWAP_READS && firstNew && fromRow && fromRow.classList.contains('done')) { // @none
+      try { var lgE = entries[0] && (entries[0].ex._alt_of || entries[0].ex); toast(exLabel(firstNew._ex || { exercise: (a && a.main) ? (lgE ? lgE.exercise : '') : (a && (a.name || a.exercise)) }) + ' is in for the sets you have left.'); } catch (eT) {} // @none
+      try { firstNew.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eS) {} // @none
     }
     // The legend now owns the name/goal/Swap, so a swap has to redraw it too — otherwise the header
     // would still name the exercise you just swapped away from.
     var lg = LEG_REG[key];
-    if (lg) {
-      var lEx = lg.ex._alt_of || lg.ex;
-      var tgt2 = swapTarget(a, lEx, (lEx.sets && lEx.sets[0]) || {});
-      tgt2.ex.sets = lEx.sets;              // alternates carry no sets[]; the goal lookup needs them
+    if (lg) {// @no
+      var lEx = lg.ex._alt_of || lg.ex;// @no
+      var tgt2 = swapTarget(a, lEx, (lEx.sets && lEx.sets[0]) || {});// @no
+      tgt2.ex.sets = lEx.sets;              // alternates carry no sets[]; the goal lookup needs them @none
       var newLeg = legendRow(lg.slot, tgt2.ex, lg.timer);
-      if (lg.node.parentNode) lg.node.replaceWith(newLeg);
+      if (lg.node.parentNode) lg.node.replaceWith(newLeg);// @no
       LEG_REG[key] = { node: newLeg, ex: tgt2.ex, slot: lg.slot, timer: lg.timer };
     }
   }
@@ -3715,17 +3715,17 @@
   // shows as-is (that is the rule-1 escape hatch). `none` shows nothing — it is "just an alternative",
   // not a scenario. This lives in code, not the sheet, because Phil's sheet edits kept getting reverted
   // when the Alternates tab was regenerated and "le_pain" came back (feedback #28, more than once).
-  var REASON_LABELS = { le_pain: 'Lower body pain', ue_pain: 'Upper body pain',
-                        equip: 'Have equipment', noequip: 'No equipment', none: '', searched: '' };
+  var REASON_LABELS = { le_pain: 'Lower body pain', ue_pain: 'Upper body pain', // @none
+                        equip: 'Have equipment', noequip: 'No equipment', none: '', searched: '' }; // @none
   function reasonLabel(code) {
-    var k = String(code == null ? '' : code).trim();
-    return Object.prototype.hasOwnProperty.call(REASON_LABELS, k.toLowerCase()) ? REASON_LABELS[k.toLowerCase()] : k;
+    var k = String(code == null ? '' : code).trim(); // @no
+    return Object.prototype.hasOwnProperty.call(REASON_LABELS, k.toLowerCase()) ? REASON_LABELS[k.toLowerCase()] : k;// @none
   }
   // HISTORY panel: "what did I do last time?" — the most-used Everfit feature (Phil 2026-07-25). Fetches
   // this exercise's past days on tap (Blueprint sessions + Everfit legacy, newest first) so a kid can
   // check "wait, what did I do last time" without leaving the workout.
   function fmtHistDate(d) {
-    var m = String(d).match(/(\d{4})-(\d{2})-(\d{2})/); if (!m) return String(d || '');
+    var m = String(d).match(/(\d{4})-(\d{2})-(\d{2})/); if (!m) return String(d || ''); // @no
     return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(m[2]) - 1] + ' ' + Number(m[3]);
   }
   function fmtHistSet(s) {
@@ -3734,17 +3734,17 @@
     // coach as "15 lbs" on an athlete's Side Raise (she lifts 5 per hand) — a number with no unit invites
     // whichever convention the reader brings, and Everfit's was reps×weight. Bodyweight sets keep the
     // bare rep count; that is the established convention everywhere else on the profile.
-    if (s.load != null && s.load !== '') return s.load + ' lb × ' + (s.reps != null ? s.reps : '—');
-    return (s.reps != null ? s.reps : '—');
+    if (s.load != null && s.load !== '') return s.load + ' lb × ' + (s.reps != null ? s.reps : '—'); // @none
+    return (s.reps != null ? s.reps : '—'); // @no
   }
   function toggleHistory(row, ex) {
     var open = row.querySelector('.hist-panel');
-    if (open) { open.remove(); return; }
-    var sp = row.querySelector('.swap-panel'); if (sp) sp.remove();   // one panel at a time
+    if (open) { open.remove(); return; }// @no
+    var sp = row.querySelector('.swap-panel'); if (sp) sp.remove();   // one panel at a time @no
     // History is for the exercise ON THE ROW RIGHT NOW — the swapped-in one, not the original. Phil,
     // 2026-07-28: swapped in a calf machine, history showed the 4" calf raise. `ex` is the current
     // exercise; `ex._alt_of` is the thing it replaced (used by the swap panel, NOT here).
-    var panel = el('div', 'hist-panel');
+    var panel = el('div', 'hist-panel'); // @C47
     panel.appendChild(el('div', 'hist-h', 'History · ' + exLabel(ex)));
     var body = el('div', 'hist-body');
     panel.appendChild(body);
@@ -3759,19 +3759,19 @@
       // the panel shows the SERVED variant's own days — a day labeled with a different variant is
       // another exercise's history (his 18" days rendered under a "12"" header he had never done).
       // Unlabeled legacy days (pre-variant logging) stay visible for any variant.
-      var vGrain = String(ex.variant_name || '').trim().toLowerCase();
-      if (vGrain) days = days.filter(function (day) {
+      var vGrain = String(ex.variant_name || '').trim().toLowerCase(); // @no
+      if (vGrain) days = days.filter(function (day) {// @none
         // STRICT (Phil 2026-08-23 L124 proof): "if my one real 12\" session is all that exists,
         // one row is the correct render" — unlabeled legacy days are nobody's history.
-        var dv = String(day.variant || '').trim().toLowerCase();
-        return dv === vGrain;
+        var dv = String(day.variant || '').trim().toLowerCase(); // @no
+        return dv === vGrain;// @none
       });
-      if (!days.length) { body.appendChild(el('div', 'hist-note', 'No history yet — first time.')); return; }
+      if (!days.length) { body.appendChild(el('div', 'hist-note', 'No history yet — first time.')); return; } // @none
       days.forEach(function (day) {
         var line = el('div', 'hist-row');
         line.appendChild(el('span', 'hist-date', fmtHistDate(day.date)));
         var sets = el('div', 'hist-sets');
-        (day.sets || []).forEach(function (s) { sets.appendChild(el('span', 'hist-set', fmtHistSet(s))); });
+        (day.sets || []).forEach(function (s) { sets.appendChild(el('span', 'hist-set', fmtHistSet(s))); }); // @no
         line.appendChild(sets);
         body.appendChild(line);
       });
@@ -3781,7 +3781,7 @@
     // costs no round trip at all mid-set. The fetch below is the FALLBACK, not the path: it runs for a
     // swapped-in alternate, for a bundle the server time-boxed, and for an older build's payload.
     var local = SESSION && SESSION.history && SESSION.history[ex.exercise];
-    if (local) { paint(local); return; }
+    if (local) { paint(local); return; }// @no
     body.appendChild(el('div', 'hist-note', 'Loading…'));
     // F1(a) — RETRY, AND AN HONEST FAILURE THE ATHLETE CAN ACT ON. This was a bare `fetch` whose only
     // catch said "Could not load history." — no retry, no distinction between a throttled Apps Script
@@ -3792,9 +3792,9 @@
     fetchJson(readUrl() + '?action=history&athlete=' + encodeURIComponent(athlete) +
               '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(ex.exercise))
       .then(function (d) {
-        if (d && d.ok && d.days) { paint(d.days); return; }
+        if (d && d.ok && d.days) { paint(d.days); return; }// @no
         body.innerHTML = '';
-        body.appendChild(el('div', 'hist-note', (d && d.error === 'server') ? SERVER_HICCUP : 'Offline — reconnect to see history.'));
+        body.appendChild(el('div', 'hist-note', (d && d.error === 'server') ? SERVER_HICCUP : 'Offline — reconnect to see history.')); // @machine:error
         var again = el('button', 'hist-retry', 'Try again'); again.type = 'button';
         again.addEventListener('click', function (evt) {
           evt.stopPropagation();
@@ -3811,25 +3811,25 @@
     // R686: a curated alternate with a blank reps cell applies instantly (above) but must not
     // STAY on the outgoing lift's reps — fetch the incoming lift's own prescription and
     // reconcile untouched rows, the searched path's proven pattern (R633/R634).
-    if (altNeedsScheme(a)) {
+    if (altNeedsScheme(a)) {// @none
       fetch(bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) +
-            '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(a.name) + '&sets=3', 'exscheme'))   // R1724: the swap is ALREADY on the screen (applySwapAll above) and this read reconciles untouched rows behind it — nobody is waiting on it, so it never claims the device word
+            '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(a.name) + '&sets=3', 'exscheme'))   // R1724: the swap is ALREADY on the screen (applySwapAll above) and this read reconciles untouched rows behind it — nobody is waiting on it, so it never claims the device word @none
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          if (!d || !d.ok || d.reps == null) return;          // nothing better than what stands
-          var ents = ROW_REG[origEx.exercise] || [];
+          if (!d || !d.ok || d.reps == null) return;          // nothing better than what stands @none
+          var ents = ROW_REG[origEx.exercise] || [];// @no
           var touched = ents.some(function (en) {
-            return en.row.classList.contains('done') || en.row.querySelector('.stepper.confirmed');
+            return en.row.classList.contains('done') || en.row.querySelector('.stepper.confirmed'); // @none
           });
-          if (touched) return;                                // the athlete's screen wins (R533)
+          if (touched) return;                                // the athlete's screen wins (R533) @none
           applySwapAll(origEx.exercise, {
-            name: a.name, video_url: a.video_url || '', note: a.note || '', reason: a.reason,
-            best_reps: (d.best_reps != null ? d.best_reps : a.best_reps),
+            name: a.name, video_url: a.video_url || '', note: a.note || '', reason: a.reason, // @no
+            best_reps: (d.best_reps != null ? d.best_reps : a.best_reps),// @none
             reps: d.reps,
-            wants_load: (a.wants_load === true) || !!d.wants_load,
-            prefill_load: (d.load != null ? d.load : (a.prefill_load != null ? a.prefill_load : null)),
-            level_goal: null,                                 // "no alternates have level goal" (Phil 2026-07-28)
-            duration_s: (d.duration_s != null ? d.duration_s : null),
+            wants_load: (a.wants_load === true) || !!d.wants_load,// @none
+            prefill_load: (d.load != null ? d.load : (a.prefill_load != null ? a.prefill_load : null)),// @none
+            level_goal: null,                                 // "no alternates have level goal" (Phil 2026-07-28) @none
+            duration_s: (d.duration_s != null ? d.duration_s : null),// @none
             each_side: a.each_side
           }, { keepSkipped: !!(opts && opts.keepSkipped) });
         })
@@ -3843,14 +3843,14 @@
   // no ROW_REG row, no reps and no scheme to reconcile. Absent, every line below is the workout's as it was.
   function toggleSwap(row, ex, onPick) {
     var open = row.querySelector('.swap-panel');
-    if (open) { open.remove(); return; }
-    var origEx = ex._alt_of || ex;
+    if (open) { open.remove(); return; }// @no
+    var origEx = ex._alt_of || ex;// @no
     var panel = el('div', 'swap-panel');
     panel.appendChild(el('div', 'swap-h', 'Change exercise'));
-    var opts = [{ main: true }].concat(origEx.alternates || []);
+    var opts = [{ main: true }].concat(origEx.alternates || []);// @none
     opts.forEach(function (a) {
       var b = el('button', 'swap-opt'); b.type = 'button';
-      if (a.main) {
+      if (a.main) {// @none
         b.appendChild(el('span', 'swap-name', '↩ ' + exLabel(origEx)));
       } else {
         // Phil: "alternatives have catgories (i.e. equip) which should all be cpas w diff font to
@@ -3861,18 +3861,18 @@
         // instead of a reason ("LADDER 3.2"), because it is the same lift at another height — which is
         // the thing an athlete could not find. DESIGN.md rule 8: the level is coach-facing, so it rides the
         // quiet category chip, never the name lane.
-        var rl = a.reason === 'rung' ? ('Ladder ' + (a.level || '')).trim() : reasonLabel(a.reason);
-        if (rl) b.appendChild(el('span', 'swap-cat', rl));
+        var rl = a.reason === 'rung' ? ('Ladder ' + (a.level || '')).trim() : reasonLabel(a.reason); // @none
+        if (rl) b.appendChild(el('span', 'swap-cat', rl)); // @none
         b.appendChild(el('span', 'swap-name', a.name));
         // A `same` alternate keeps the whole prescription — worth saying, because it's the difference
         // between "swap and keep your working weight" and "swap into an accessory".
-        if (!onPick && altIsSame(a)) b.appendChild(el('span', 'swap-same', 'same sets & reps'));   // D171: a module has minutes, no sets to keep
+        if (!onPick && altIsSame(a)) b.appendChild(el('span', 'swap-same', 'same sets & reps'));   // D171: a module has minutes, no sets to keep @none
         // "each with its note" — his own coach line for that movement, from the tab. Quiet, under the
         // name, and only when he has typed one (DESIGN.md rule 8).
-        if (a.note) b.appendChild(el('span', 'swap-note', a.note));
+        if (a.note) b.appendChild(el('span', 'swap-note', a.note)); // @none
       }
       b.addEventListener('click', function () {
-        if (onPick) { onPick(a.main ? null : a); return; }
+        if (onPick) { onPick(a.main ? null : a); return; }// @none
         swapToAlt(origEx, a, { fromRow: row });
       });
       panel.appendChild(b);
@@ -3883,7 +3883,7 @@
     // list cannot cover a gym missing a rack, so this is the way out when it does not.
     var find = el('div', 'swap-find');
     var inp = document.createElement('input');
-    inp.type = 'search'; inp.className = 'swap-q'; inp.placeholder = 'Search any exercise…';
+    inp.type = 'search'; inp.className = 'swap-q'; inp.placeholder = 'Search any exercise…'; // @none
     inp.setAttribute('aria-label', 'Search any exercise');
     inp.autocomplete = 'off'; inp.autocapitalize = 'none'; inp.spellcheck = false;
     var hits = el('div', 'swap-hits');
@@ -3891,20 +3891,20 @@
     panel.appendChild(find);
 
     var already = {};
-    (origEx.alternates || []).forEach(function (a) { already[String(a.name || '').toLowerCase()] = 1; });
-    already[String(origEx.exercise || '').toLowerCase()] = 1;
+    (origEx.alternates || []).forEach(function (a) { already[String(a.name || '').toLowerCase()] = 1; }); // @none
+    already[String(origEx.exercise || '').toLowerCase()] = 1; // @none
 
     function paint(list, note) {
       hits.innerHTML = '';
-      if (note) { hits.appendChild(el('div', 'swap-note', note)); return; }
+      if (note) { hits.appendChild(el('div', 'swap-note', note)); return; } // @no
       // Keep the last result clear of the fixed bottom nav. Without this the final match sits behind
       // it and reads as "no more results" — the athlete simply never sees the one they wanted.
-      list.slice(0, 12).forEach(function (x) {
+      list.slice(0, 12).forEach(function (x) {// @none
         var hb = el('button', 'swap-opt'); hb.type = 'button';
-        if (x.region || x.tier_class) hb.appendChild(el('span', 'swap-cat', x.region || x.tier_class));
-        hb.appendChild(el('span', 'swap-name', x.display_name || x.exercise));
+        if (x.region || x.tier_class) hb.appendChild(el('span', 'swap-cat', x.region || x.tier_class)); // @none
+        hb.appendChild(el('span', 'swap-name', x.display_name || x.exercise)); // @cell:display_name
         hb.addEventListener('click', function () {
-          if (onPick) { onPick({ name: x.display_name || x.exercise, video_url: x.video_url || '' }); return; }
+          if (onPick) { onPick({ name: x.display_name || x.exercise, video_url: x.video_url || '' }); return; } // @none
           // INHERIT THE REAL PRESCRIPTION. Phil: "that exercise I choose should inherit the reps...
           // single-leg calf raise gave me 10 reps instead of max." Carrying only the ORIGINAL row's
           // numbers meant swapping a duration carry into Bent Row produced a load box and NO reps box,
@@ -3917,7 +3917,7 @@
           // row and block the rest, so it plainly reads as "working".
           hb.classList.add('loading');
           hb.appendChild(el('span', 'swap-spin'));
-          hits.querySelectorAll('.swap-opt').forEach(function (b) { if (b !== hb) b.disabled = true; });
+          hits.querySelectorAll('.swap-opt').forEach(function (b) { if (b !== hb) b.disabled = true; }); // @no
           // Whether a searched swap gets a weight field is DATA, not a guess: the Alternates 'weighted'
           // (Y/N) column and a variant's loaded root drive x.wants_load from the server (Phil, 2026-07-27:
           // "add a column G under Alternates for weighted exercises").
@@ -3926,42 +3926,42 @@
           // names); the swap opens at it NOW, by the swapped-in name or its root, and a weight he has lifted means a weight field.
           // The exscheme answer (the server's own last-load read, the same rule) still reconciles below while rows are untouched.
           var lastL = null;
-          try { var ll = (SESSION && SESSION.last_loads) || {}; lastL = ll[String(x.exercise || '').trim().toLowerCase()];
-                if (lastL == null && x.root) lastL = ll[String(x.root).trim().toLowerCase()]; } catch (eLL) { lastL = null; }
-          var fallback = { name: x.exercise, root: x.root || '', video_url: x.video_url || '', reps: x.default_reps,
-                           wants_load: (x.wants_load === true) || (lastL != null && lastL > 0), reason: 'searched',
-                           prefill_load: (lastL != null && lastL > 0 ? lastL : null) };
+          try { var ll = (SESSION && SESSION.last_loads) || {}; lastL = ll[String(x.exercise || '').trim().toLowerCase()]; // @none
+                if (lastL == null && x.root) lastL = ll[String(x.root).trim().toLowerCase()]; } catch (eLL) { lastL = null; }// @none
+          var fallback = { name: x.exercise, root: x.root || '', video_url: x.video_url || '', reps: x.default_reps, // @none
+                           wants_load: (x.wants_load === true) || (lastL != null && lastL > 0), reason: 'searched', // @none
+                           prefill_load: (lastL != null && lastL > 0 ? lastL : null) };// @none
           // R633 (an athlete's ~15s dips swap, on a cold just-deployed backend): the swap applies NOW,
           // from the library row the panel already holds — in-workout actions are <2s perceived.
           // The exscheme answer (the athlete's real prescription, 5-13s cold) RECONCILES the rows
           // in the background, and only while they are untouched: once a set is logged or a
           // stepper confirmed, the athlete's screen wins (the R533 mid-set discipline).
-          applySwapAll(origEx.exercise, fallback, { fromRow: row });   // R1489
+          applySwapAll(origEx.exercise, fallback, { fromRow: row });   // R1489 @none
           fetch(bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) +
                 '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(x.exercise) + '&sets=3', 'exscheme'))   // R1724: same reconcile, searched path — the fallback already serves the screen (R633), so this trip is behind the athlete's back
             .then(function (r) { return r.json(); })
             .then(function (d) {
-              if (!d || !d.ok) return;                       // the fallback already serves
-              var ents = ROW_REG[origEx.exercise] || [];
+              if (!d || !d.ok) return;                       // the fallback already serves @no
+              var ents = ROW_REG[origEx.exercise] || [];// @no
               var touched = ents.some(function (en) {
-                return en.row.classList.contains('done') || en.row.querySelector('.stepper.confirmed');
+                return en.row.classList.contains('done') || en.row.querySelector('.stepper.confirmed'); // @none
               });
-              if (touched) return;
+              if (touched) return;// @none
               applySwapAll(origEx.exercise, {
-                name: x.exercise, root: x.root || '', video_url: x.video_url || '', reason: 'searched',
-                best_reps: (d.best_reps != null ? d.best_reps : null),   // R634: the athlete's own variant basis rides the swap
-                reps: (d.reps != null ? d.reps : x.default_reps),
-                wants_load: (x.wants_load === true) || !!d.wants_load,   // weighted column OR Level Standards
-                prefill_load: (d.load != null ? d.load : null),
-                level_goal: d.level_goal || null,
-                duration_s: (d.duration_s != null ? d.duration_s : null)
+                name: x.exercise, root: x.root || '', video_url: x.video_url || '', reason: 'searched', // @none
+                best_reps: (d.best_reps != null ? d.best_reps : null),   // R634: the athlete's own variant basis rides the swap @none
+                reps: (d.reps != null ? d.reps : x.default_reps),// @none
+                wants_load: (x.wants_load === true) || !!d.wants_load,   // weighted column OR Level Standards @none
+                prefill_load: (d.load != null ? d.load : null),// @none
+                level_goal: d.level_goal || null,// @none
+                duration_s: (d.duration_s != null ? d.duration_s : null)// @none
               });
             })
             .catch(function () {});
         });
         hits.appendChild(hb);
       });
-      if (!list.length) hits.appendChild(el('div', 'swap-note', 'No exercise matches that.'));
+      if (!list.length) hits.appendChild(el('div', 'swap-note', 'No exercise matches that.')); // @none
       try { hits.scrollTop = 0; find.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     }
 
@@ -3970,24 +3970,24 @@
     // Squat" and "Single Leg RDL", so "one leg", "single leg" and "1 leg" must all find both (Phil,
     // 2026-07-27: "If I put in one leg, will one leg squat come up?"). Normalise every form to a digit.
     function normEx(s) {
-      return String(s || '').toLowerCase()
-        .replace(/\bsingle\b/g, '1').replace(/\bone\b/g, '1').replace(/\btwo\b/g, '2')
+      return String(s || '').toLowerCase() // @no
+        .replace(/\bsingle\b/g, '1').replace(/\bone\b/g, '1').replace(/\btwo\b/g, '2') // @none
         .replace(/\bthree\b/g, '3').replace(/\bfour\b/g, '4');
     }
     inp.addEventListener('input', function () {
       var q = inp.value.trim().toLowerCase();
       clearTimeout(typing);
-      if (q.length < 2) { hits.innerHTML = ''; return; }
+      if (q.length < 2) { hits.innerHTML = ''; return; } // @none
       var nq = normEx(q);
       typing = setTimeout(function () {
         exerciseList(function (all, err) {
-          if (err) return paint([], 'Offline — search needs a connection.');
+          if (err) return paint([], 'Offline — search needs a connection.'); // @machine:error
           paint(all.filter(function (x) {
-            if (already[String(x.exercise || '').toLowerCase()]) return false;   // already offered above
-            return normEx(String(x.display_name || '') + ' ' + String(x.exercise || '')).indexOf(nq) >= 0;
+            if (already[String(x.exercise || '').toLowerCase()]) return false;   // already offered above @none
+            return normEx(String(x.display_name || '') + ' ' + String(x.exercise || '')).indexOf(nq) >= 0; // @none
           }));
         });
-      }, 120);
+      }, 120);// @no
     });
 
     row.appendChild(panel);
@@ -3998,21 +3998,21 @@
   // then nothing — and a cached copy means search still works in a gym with no signal.
   var EXLIST = null;
   function exerciseList(cb) {
-    if (EXLIST) return cb(EXLIST, null);
+    if (EXLIST) return cb(EXLIST, null);// @no
     try {
       var raw = localStorage.getItem('bp_exlist_' + CACHE_V + '_' + athlete);
-      if (raw) { EXLIST = JSON.parse(raw).list; if (EXLIST && EXLIST.length) cb(EXLIST, null); }
+      if (raw) { EXLIST = JSON.parse(raw).list; if (EXLIST && EXLIST.length) cb(EXLIST, null); }// @no
     } catch (e) {}
     // R1724: THE WORD THIS LEG EARNS DEPENDS ON ITS OWN RUN. If the cache above already called back,
     // the search panel is up and this trip is a refresh nobody waits on; with no cache it IS the wait.
     var served = !!(EXLIST && EXLIST.length);
-    fetch(bpTagRead(readUrl() + '?action=exercises&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token), served ? 'exlist' : ''))
+    fetch(bpTagRead(readUrl() + '?action=exercises&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token), served ? 'exlist' : '')) // @no
       .then(function (r) { return r.json(); }).then(function (d) {
-        if (!d.ok || !d.exercises) { if (!EXLIST) cb([], 'bad'); return; }
+        if (!d.ok || !d.exercises) { if (!EXLIST) cb([], 'bad'); return; } // @machine:error
         EXLIST = d.exercises;
         try { localStorage.setItem('bp_exlist_' + CACHE_V + '_' + athlete, JSON.stringify({ at: Date.now(), list: EXLIST })); } catch (e) {}
         cb(EXLIST, null);
-      }).catch(function () { if (!EXLIST) cb([], 'offline'); });
+      }).catch(function () { if (!EXLIST) cb([], 'offline'); }); // @machine:error
   }
 
   // Conditioning: rolling work/rest timer runs all reps hands-free, then log distance.
@@ -4021,28 +4021,28 @@
   // `silent` = this phase begins on the athlete's own tap, so the tap IS the cue (U6/L171). Every
   // LATER phase flip is a real expiry and still sounds — that is the half you cannot watch a button for.
   function cuePhase(p, silent) {
-    if (!silent) beep();
-    if (p === 'WORK') timerAlert('GO', 'work');
+    if (!silent) beep();// @none
+    if (p === 'WORK') timerAlert('GO', 'work'); // @none
     else timerAlert('REST', 'recover', 'rest');
   }
   function startIntervals(btn, reps, work, rest, done) {
     primeAudio();                                          // unlock audio on the starting tap (iOS)
     btn.disabled = true; btn.classList.add('holding');
     var seq = [];
-    for (var i = 0; i < reps; i++) { seq.push({ p: 'WORK', s: work || 0 }); if (i < reps - 1 && rest > 0) seq.push({ p: 'REST', s: rest }); }
-    if (!seq.length) { btn.disabled = false; btn.classList.remove('holding'); done(0); return; }
+    for (var i = 0; i < reps; i++) { seq.push({ p: 'WORK', s: work || 0 }); if (i < reps - 1 && rest > 0) seq.push({ p: 'REST', s: rest }); } // @none
+    if (!seq.length) { btn.disabled = false; btn.classList.remove('holding'); done(0); return; } // @none
     var idx = 0, rem = seq[0].s, totalWork = 0;
     cuePhase(seq[0].p, true);                              // banner only — the starting tap already told them (L171)
     var iv = setInterval(function () {
       var cur = seq[idx];
-      btn.textContent = cur.p + ' ' + Math.max(0, Math.round(rem * 10) / 10) + 's';   // D276: a work time is tenths (2.4 s); never print float noise
-      if (cur.p === 'WORK') totalWork++;
+      btn.textContent = cur.p + ' ' + Math.max(0, Math.round(rem * 10) / 10) + 's';   // D276: a work time is tenths (2.4 s); never print float noise @none
+      if (cur.p === 'WORK') totalWork++; // @none
       rem--;
-      if (rem < 0) {
+      if (rem < 0) {// @no
         idx++;
-        if (idx >= seq.length) {                           // all intervals done
+        if (idx >= seq.length) {                           // all intervals done @no
           clearInterval(iv); btn.disabled = false; btn.classList.remove('holding');
-          beep(); timerAlert('Done', 'intervals complete');
+          beep(); timerAlert('Done', 'intervals complete'); // @none
           done(totalWork); return;
         }
         rem = seq[idx].s;
@@ -4054,63 +4054,63 @@
   // `hold lead-in s`, 3-2-1 beeps, go beep), counts his work time in tenths, buzzes, logs the set through the row's own
   // _commit (the A75 tile's x1, exactly what Log Set posts), then counts his rest on the next set's ▶ and repeats. A tap on
   // the running ▶ stops the series; the sets already buzzed stay logged. Leaving the workout stops it with no beep and no set.
-  var F36_TIMED_WORK = true;   // F36: the timed Work tile; SHIPPED on his A79 pass (11-13 13:38, REFUSALS row 27); reversing line: false
+  var F36_TIMED_WORK = true;   // F36: the timed Work tile; SHIPPED on his A79 pass (11-13 13:38, REFUSALS row 27); reversing line: false @none
   function startTimedWork(row) {
-    var host = row.closest('.slot') || row.parentNode, me = row._f36;
+    var host = row.closest('.slot') || row.parentNode, me = row._f36; // @no
     var series = [].slice.call(host.querySelectorAll('.ex-row.cond')).filter(function (r) {
-      return r._f36 && r._f36.ex === me.ex && r._f36.set >= me.set && !r.classList.contains('done');
-    }).sort(function (a, b) { return a._f36.set - b._f36.set; });
-    if (!series.length) return;
+      return r._f36 && r._f36.ex === me.ex && r._f36.set >= me.set && !r.classList.contains('done'); // @none
+    }).sort(function (a, b) { return a._f36.set - b._f36.set; });// @none
+    if (!series.length) return;// @no
     primeAudio(); requestWake();
     var i = 0, iv = null, stopped = false, btn = null, inLead = false;
-    HOLDS_RUNNING++;                                       // a re-render must not detach the series mid-set
+    HOLDS_RUNNING++;                                       // a re-render must not detach the series mid-set @no
     function end() {
-      if (iv) { clearInterval(iv); iv = null; }
-      if (btn) { btn.classList.remove('holding'); btn.removeEventListener('click', stop); delete btn.dataset.phase; if (!btn.classList.contains('done')) btn.textContent = '▶'; }
+      if (iv) { clearInterval(iv); iv = null; }// @no
+      if (btn) { btn.classList.remove('holding'); btn.removeEventListener('click', stop); delete btn.dataset.phase; if (!btn.classList.contains('done')) btn.textContent = '▶'; } // @no
       HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1);
     }
     function stop(ev) {
-      if (ev) ev.stopPropagation(); if (stopped) return; stopped = true;
-      if (inLead && btn) btn._leadStop = true;             // the lead-in's own clock ends silently, no go beep
-      end(); miniToast('Stopped');
+      if (ev) ev.stopPropagation(); if (stopped) return; stopped = true;// @no
+      if (inLead && btn) btn._leadStop = true;             // the lead-in's own clock ends silently, no go beep @none
+      end(); miniToast('Stopped'); // @none
     }
     function arm(b) {
-      if (btn) { btn.classList.remove('holding'); btn.removeEventListener('click', stop); delete btn.dataset.phase; }
+      if (btn) { btn.classList.remove('holding'); btn.removeEventListener('click', stop); delete btn.dataset.phase; } // @no
       btn = b; btn.classList.add('holding'); btn.dataset.phase = 'lead'; btn.addEventListener('click', stop);
     }
     function countdown(secs, phase, tick, fin) {           // tenths on the button, wall-clock exact (2.4 s is 2.4 s)
       var t0 = Date.now(), ms = secs * 1000;               // the button is the hold tile's ▶ and never grows: seconds only; the toast names the phase
       btn.dataset.phase = phase;
-      btn.textContent = secs.toFixed(secs % 1 ? 1 : 0) + 's';
+      btn.textContent = secs.toFixed(secs % 1 ? 1 : 0) + 's'; // @no
       iv = setInterval(function () {
-        if (stopped) return;
-        if (!btn.isConnected) { stopped = true; end(); return; }   // left the workout: no beep, no set
+        if (stopped) return;// @no
+        if (!btn.isConnected) { stopped = true; end(); return; }   // left the workout: no beep, no set @none
         var left = Math.max(0, ms - (Date.now() - t0));
-        btn.textContent = (secs % 1 ? (left / 1000).toFixed(1) : String(Math.ceil(left / 1000))) + 's';
-        if (tick) tick(left);
-        if (left <= 0) { clearInterval(iv); iv = null; fin(); }
+        btn.textContent = (secs % 1 ? (left / 1000).toFixed(1) : String(Math.ceil(left / 1000))) + 's'; // @no
+        if (tick) tick(left);// @no
+        if (left <= 0) { clearInterval(iv); iv = null; fin(); }// @no
       }, 100);
     }
     function rep() {
       var r = series[i]; arm(r._f36.check);
       inLead = true;
-      holdLeadIn(btn, function () {
+      holdLeadIn(btn, function () {// @cell:hold_lead_in_s
         inLead = false;
-        if (stopped || !btn.isConnected) { if (!stopped) { stopped = true; end(); } return; }
+        if (stopped || !btn.isConnected) { if (!stopped) { stopped = true; end(); } return; }// @none
         btn.classList.add('holding');
-        var ticks = F37_BEAT_COUNT ? [1000, 667, 333] : [];     // F37: 3 ticks in the last second before the buzzer
-        countdown(r._f36.work, 'go', ticks.length ? function (left) {
-          if (ticks.length && left <= ticks[0]) { ticks.shift(); tickCue(); }   // one per 100 ms frame: three apart, never stacked
+        var ticks = F37_BEAT_COUNT ? [1000, 667, 333] : [];     // F37: 3 ticks in the last second before the buzzer @none
+        countdown(r._f36.work, 'go', ticks.length ? function (left) { // @none
+          if (ticks.length && left <= ticks[0]) { ticks.shift(); tickCue(); }   // one per 100 ms frame: three apart, never stacked @none
         } : null, function () {
-          beep(); timerAlert('Time', 'set ' + r._f36.set);        // the buzzer at his time
-          if (r._f36.commit) r._f36.commit();                     // F41: a Run/Bike set logs its interval's time
-          else if (r._commit) r._commit();                        // logs this set (x1), same row Log Set posts
+          beep(); timerAlert('Time', 'set ' + r._f36.set);        // the buzzer at his time @none
+          if (r._f36.commit) r._f36.commit();                     // F41: a Run/Bike set logs its interval's time @none
+          else if (r._commit) r._commit();                        // logs this set (x1), same row Log Set posts @none
           i++;
-          if (i >= series.length) { end(); if (F37_BEAT_COUNT) beatCount(me.ex, F38_LEVEL_PASS ? blockSets(host, me.ex) : series.length, me.work, me.cx, me.mark, me.nomark); else timerAlert('Done', 'all sets logged'); return; }
-          if (!(r._f36.rest > 0)) { rep(); return; }
+          if (i >= series.length) { end(); if (F37_BEAT_COUNT) beatCount(me.ex, F38_LEVEL_PASS ? blockSets(host, me.ex) : series.length, me.work, me.cx, me.mark, me.nomark); else timerAlert('Done', 'all sets logged'); return; } // @C48
+          if (!(r._f36.rest > 0)) { rep(); return; }// @none
           arm(series[i]._f36.check);
           miniToast('Rest ' + r._f36.rest + ' s');
-          countdown(r._f36.rest, 'rest', null, function () { if (!stopped) rep(); });
+          countdown(r._f36.rest, 'rest', null, function () { if (!stopped) rep(); }); // @C48
         });
       });
     }
@@ -4122,14 +4122,14 @@
   // a stepper 0..N starting at N, one Save. The answer is kept on the phone per session and exercise (bp_f37_beat); F39
   // carries it to Sessions. GUARD: F37_BEAT_COUNT=false, held off every phone until his A-id answers (REFUSALS row 27).
   // Reversing line: F37_BEAT_COUNT = false.
-  var F37_BEAT_COUNT = true;   // F37: SHIPPED on his A80 pass (11-13 13:38, REFUSALS row 27); reversing line: false
+  var F37_BEAT_COUNT = true;   // F37: SHIPPED on his A80 pass (11-13 13:38, REFUSALS row 27); reversing line: false @C48
   // F38 (Phil 2026-11-12, his FEATURE line, verbatim: "Same tile: a level passes when every rep beat the time. Reps, time and
   // rest come from Level Standards H, K and N."). The count is asked over EVERY set the block serves (his H: the engine's
   // _workDose_ lays sets = H, work_s = K, rest_s = N), not over the sets left when the ▶ was tapped, so a set logged by
   // Log Set before the ▶ still counts against the pass. A pass is all H of H; the card says which, live, and Save keeps
   // `pass` beside the count for F39 (Sessions, and the level move at the next mint). GUARD: F38_LEVEL_PASS=false, held off
   // every phone until his A-id answers (REFUSALS row 27). Reversing line: F38_LEVEL_PASS = false.
-  var F38_LEVEL_PASS = true;   // F38: SHIPPED on his A81 pass (11-13 13:38, REFUSALS row 27); reversing line: false
+  var F38_LEVEL_PASS = true;   // F38: SHIPPED on his A81 pass (11-13 13:38, REFUSALS row 27); reversing line: false @C48
   // F39 (Phil 2026-11-12, his FEATURE line, verbatim: "Same tile: log reps made and the target time to Sessions. A pass moves the
   // level at the next mint, like any lift."). Save on the count card also queues ONE Sessions row for the block, through the
   // same logRows queue every set rides: flag `beat:<made>/<of>@<K>s`, plus ` pass` / ` no pass` when F38 judged it, on the
@@ -4138,24 +4138,24 @@
   // buzzer, so the count is a record beside them and no census counts it as a set. The level move reads it at the mint (the
   // engine half). GUARD: F39_BEAT_LOGS=false, held off every phone until his A-id answers (REFUSALS row 27), and the server
   // must know `beat:` first or D133 refuses the blank row. Reversing line: F39_BEAT_LOGS = false.
-  var F39_BEAT_LOGS = true;   // 11-13 run 2: shipped; the engine's `beat:` is on the kid door @1503 (clasp pull read).
+  var F39_BEAT_LOGS = true;   // 11-13 run 2: shipped; the engine's `beat:` is on the kid door @1503 (clasp pull read). @none
   // F41: the timed series on a Run/Bike row that carries his K mark (see conditioningRow). Reversing line: F41_MARK_BUZZER = false.
-  var F41_MARK_BUZZER = true;   // F41: SHIPPED on his A83 pass (11-13) under D303 ("One tap runs every rep; one end card asks how many made it"); reversing line: false
+  var F41_MARK_BUZZER = true;   // F41: SHIPPED on his A83 pass (11-13) under D303 ("One tap runs every rep; one end card asks how many made it"); reversing line: false @none
   // F42 (Phil 2026-11-12, his FEATURE line, verbatim: "Same tile: Bike shows total watts (mark x the athlete's BW); the athlete does
   // no math. A blank K counts as done, no pass."). (1) A Bike mark reads the engine's `watts` (his K x her Athletes BW cell, whole
   // watts: 1.43 W/lb x 155 lb is "222 W") on the goal line, the count card and the Sessions marker; no BW cell, no watts, and it
   // keeps W/lb. (2) A Run or Bike interval whose K is blank rides the same ▶; at the end the card asks nothing: every set is done,
   // and it says no pass (there is no mark to reach). Save queues the marker `beat:<N>/<N>@<s>s=nomark no pass`.
   // GUARD: F42_WATTS=false, held off every phone until his A-id answers (REFUSALS row 27). Reversing line: F42_WATTS = false.
-  var F42_WATTS = true;   // F42: SHIPPED on his A84 pass (11-13) under D303; reversing line: false
-  var D303_NO_BOX = true;   // D303: a timed Run/Bike tile on the ▶ draws no reps box. Reversing line: false
+  var F42_WATTS = true;   // F42: SHIPPED on his A84 pass (11-13) under D303; reversing line: false @none
+  var D303_NO_BOX = true;   // D303: a timed Run/Bike tile on the ▶ draws no reps box. Reversing line: false @none
   function markText(m) {   // F40's mark as the tile prints it; F42: Bike in total watts
-    if (!m || !(Number(m.value) > 0)) return '';
-    if (F42_WATTS && m.unit === 'W/lb' && Number(m.watts) > 0) return Math.round(Number(m.watts)) + ' W';
-    return (m.unit === 'yd' ? Math.round(Number(m.value)) : Number(m.value)) + ' ' + (m.unit || '');
+    if (!m || !(Number(m.value) > 0)) return ''; // @none
+    if (F42_WATTS && m.unit === 'W/lb' && Number(m.watts) > 0) return Math.round(Number(m.watts)) + ' W'; // @none
+    return (m.unit === 'yd' ? Math.round(Number(m.value)) : Number(m.value)) + ' ' + (m.unit || ''); // @none
   }
   function mmss(s) {   // D289: 600 -> "10:00", 180 -> "3:00"
-    s = Math.round(Number(s) || 0);
+    s = Math.round(Number(s) || 0);// @no
     return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
   }
   // F43 (Phil 2026-11-13, his FEATURE line, verbatim: "Every Work tile shows four fields: Goal, Work, Rest, Reps. Goal = time to
@@ -4165,42 +4165,42 @@
   // WORK: a sprint's distance off its name ("20 yd"), an interval's or a duration's clock ("10:00"). REST: his rest as a clock.
   // REPS: his reps (H), "Max" on a max set. The PRESCRIBED and WORK lanes leave the row; the input and the buttons are untouched.
   // GUARD: F43_FOUR_FIELDS=false, held off every phone until his A-id answers (REFUSALS row 27). Reversing line: F43_FOUR_FIELDS = false.
-  var F43_FOUR_FIELDS = true;   // F43: SHIPPED on his A87 pass (11-14) under D299 ("Deploy it and A87 by 12:00 today"); reversing line: false
-  var D302_ONE_CARD = true;   // D302: a timed one-effort block reads its reps once, on the tile. Reversing line: false
-  var D305_COND_VIDEO = true;   // D305: a Work or Speed tile's name opens its clip, as a lift's does. Reversing line: false
-  var D334_COURSE = true;   // D334: Agility 5-10-5's WORK reads its course, 20 yd. Reversing line: false
+  var F43_FOUR_FIELDS = true;   // F43: SHIPPED on his A87 pass (11-14) under D299 ("Deploy it and A87 by 12:00 today"); reversing line: false @none
+  var D302_ONE_CARD = true;   // D302: a timed one-effort block reads its reps once, on the tile. Reversing line: false @none
+  var D305_COND_VIDEO = true;   // D305: a Work or Speed tile's name opens its clip, as a lift's does. Reversing line: false @none
+  var D334_COURSE = true;   // D334: Agility 5-10-5's WORK reads its course, 20 yd. Reversing line: false @none
   function work4Fields(ex, t, oneEffortShape, distGoal) {
-    var m = t.mark && Number(t.mark.value) > 0 ? t.mark : null, ws = Number(t.work_s) || 0, nm = String(ex.exercise || '');
-    var nameDist = /(\d+)\s*(yd|m)\b/i.exec(nm), sprint = oneEffortShape && !!nameDist;
-    var oneTimed = oneEffortShape && ws > 0 && !m;   // D299: Agility 5-10-5's Goal is his 5.7 s too; Work is its distance or "—"
-    var goal = ((sprint || oneTimed) && ws > 0) ? (ws + ' s')
-      : m ? ((m.unit === 'W/lb' && Number(m.watts) > 0) ? Math.round(Number(m.watts)) + ' W' : markText(m))
-      : (distGoal || '—');
+    var m = t.mark && Number(t.mark.value) > 0 ? t.mark : null, ws = Number(t.work_s) || 0, nm = String(ex.exercise || ''); // @none
+    var nameDist = /(\d+)\s*(yd|m)\b/i.exec(nm), sprint = oneEffortShape && !!nameDist; // @none
+    var oneTimed = oneEffortShape && ws > 0 && !m;   // D299: Agility 5-10-5's Goal is his 5.7 s too; Work is its distance or "—" @none
+    var goal = ((sprint || oneTimed) && ws > 0) ? (ws + ' s') // @none
+      : m ? ((m.unit === 'W/lb' && Number(m.watts) > 0) ? Math.round(Number(m.watts)) + ' W' : markText(m)) // @none
+      : (distGoal || '—'); // @none
     // D334 (Phil 2026-11-14, verbatim: "D302 prints "WORK —" on Agility 5-10-5. A87 has a value in all four fields."). A drill
     // named by its yard legs (Agility 5-10-5) carries its course as a sprint's name does: WORK reads the legs summed, 20 yd.
     // Reversing line: D334_COURSE = false.
     var legs = D334_COURSE && /\b\d+(?:-\d+)+\b/.exec(nm);
-    var course = legs ? legs[0].split('-').reduce(function (a, b) { return a + Number(b); }, 0) + ' yd' : '';
-    var work = sprint ? (nameDist[1] + ' ' + nameDist[2].toLowerCase())
-      : oneTimed ? (course || '—')
-      : ws > 0 ? mmss(ws) : (Number(t.duration_s) > 0 ? mmss(t.duration_s) : '—');
-    var rest = Number(t.rest_s) > 0 ? mmss(t.rest_s) : '—';
-    var tr = t.target_reps, reps = isMaxVal(tr) ? 'Max' : ((tr != null && tr !== '') ? String(tr) : '—');
+    var course = legs ? legs[0].split('-').reduce(function (a, b) { return a + Number(b); }, 0) + ' yd' : ''; // @none
+    var work = sprint ? (nameDist[1] + ' ' + nameDist[2].toLowerCase()) // @none
+      : oneTimed ? (course || '—') // @none
+      : ws > 0 ? mmss(ws) : (Number(t.duration_s) > 0 ? mmss(t.duration_s) : '—'); // @none
+    var rest = Number(t.rest_s) > 0 ? mmss(t.rest_s) : '—'; // @none
+    var tr = t.target_reps, reps = isMaxVal(tr) ? 'Max' : ((tr != null && tr !== '') ? String(tr) : '—'); // @none
     // D302 (Phil 2026-11-14, verbatim: "Agility tile states the dose four times: "PRESCRIBED 1x5.7s", WORK 5.7s, REPS 1, sets
     // 1-8. Show the A87 fields only."). A timed one-effort block (Agility 5-10-5 1x5.7s x8, Sprint 20yd 1x2.4s x8) is one card:
     // REPS is every rep in the block (8), and its later sets print no Next/Set line (roundSummary). Reversing line: D302_ONE_CARD = false.
-    if (D302_ONE_CARD && (sprint || oneTimed) && Number(tr) === 1) {
-      var blk = (ex.targets || ex.sets || []).filter(function (x) { return Number(x.work_s) > 0 && Number(x.target_reps) === 1; });
-      if (blk.length > 1) reps = String(blk.length);
+    if (D302_ONE_CARD && (sprint || oneTimed) && Number(tr) === 1) {// @none
+      var blk = (ex.targets || ex.sets || []).filter(function (x) { return Number(x.work_s) > 0 && Number(x.target_reps) === 1; });// @none
+      if (blk.length > 1) reps = String(blk.length);// @none
     }
     return [['Goal', goal], ['Work', work], ['Rest', rest], ['Reps', reps]];
   }
   function beatFlag(made, of, workS, judged, mark, nomark) {   // F41: a mark row reads `beat:2/2@600s=2339yd pass`; F42: `=nomark no pass`
-    if (nomark) return 'beat:' + of + '/' + of + '@' + workS + 's=nomark no pass';
-    return 'beat:' + made + '/' + of + '@' + workS + 's' + (mark ? '=' + String(mark).replace(/\s+/g, '') : '') + (judged ? (made >= of && of > 0 ? ' pass' : ' no pass') : '');
+    if (nomark) return 'beat:' + of + '/' + of + '@' + workS + 's=nomark no pass'; // @none
+    return 'beat:' + made + '/' + of + '@' + workS + 's' + (mark ? '=' + String(mark).replace(/\s+/g, '') : '') + (judged ? (made >= of && of > 0 ? ' pass' : ' no pass') : ''); // @C48
   }
   function blockSets(host, exName) {
-    return [].slice.call(host.querySelectorAll('.ex-row.cond')).filter(function (r) { return r._f36 && r._f36.ex === exName; }).length;
+    return [].slice.call(host.querySelectorAll('.ex-row.cond')).filter(function (r) { return r._f36 && r._f36.ex === exName; }).length; // @C48
   }
   // C48-WORK-TIME (GRADER 12-10 07:18 row 567; his Canon C48): EVERY TIMED WORK BLOCK ENDS IN ITS COUNT. The card was asked only
   // where the ▶ series ran to its last set, so a block finished by Log Set, or stopped part-way (June's Agility 3 Cone, 3 of 6,
@@ -4210,55 +4210,55 @@
   // no seconds in the question or the pass line, and the card starts at all reps at each of the three ends. A block she saves no
   // count for is not judged (his Canon C48; small/Work.gs levels). A147 PASS (Phil 12-10 12:11, GRADER row 575 item 1): on.
   // Reversing line: C48_BLOCK_END = false.
-  var C48_BLOCK_END = true;
+  var C48_BLOCK_END = true;// @C48
   function beatSaved(exName) {
-    try { return !!JSON.parse(localStorage.getItem('bp_f37_beat') || '{}')[String(SESSION && SESSION.session_id) + '|' + exName]; } catch (e) { return false; }
+    try { return !!JSON.parse(localStorage.getItem('bp_f37_beat') || '{}')[String(SESSION && SESSION.session_id) + '|' + exName]; } catch (e) { return false; } // @no
   }
   function beatOwed() {   // timed work blocks on the screen with a set logged and no count saved
     var g = {}, order = [];
-    [].slice.call(document.querySelectorAll('.ex-row.cond')).forEach(function (r) { if (!r._f36) return;
-      var k = r._f36.ex; if (!g[k]) { g[k] = { f: r._f36, of: 0, done: 0 }; order.push(k); } g[k].of++; if (r.classList.contains('done')) g[k].done++; });
-    return order.map(function (k) { return g[k]; }).filter(function (b) { return b.done > 0 && !beatSaved(b.f.ex); });
+    [].slice.call(document.querySelectorAll('.ex-row.cond')).forEach(function (r) { if (!r._f36) return; // @no
+      var k = r._f36.ex; if (!g[k]) { g[k] = { f: r._f36, of: 0, done: 0 }; order.push(k); } g[k].of++; if (r.classList.contains('done')) g[k].done++; }); // @no
+    return order.map(function (k) { return g[k]; }).filter(function (b) { return b.done > 0 && !beatSaved(b.f.ex); });// @C48
   }
   function beatAskOwed(owed, then) {   // one card after another, then on
-    var b = owed.shift(); if (!b) { then(); return; }
+    var b = owed.shift(); if (!b) { then(); return; }// @none
     beatCount(b.f.ex, b.of, b.f.work, b.f.cx, b.f.mark, b.f.nomark, function () { beatAskOwed(owed, then); });
   }
   function beatCount(exName, of, workS, cx, mark, nomark, then) {
-    var old = document.querySelector('.beat-card'); if (old) old.remove();
-    var n = of, card = el('div', 'beat-card'), bz = C48_BLOCK_END;   // row 574: the buzzer's words, no seconds
-    card.appendChild(el('div', 'beat-line', nomark ? ('All ' + of + ' done') : mark ? ('How many reached ' + mark + '?') : bz ? 'How many reps did you finish before the buzzer?' : ('How many beat ' + workS + ' s?')));   // F41: a mark row asks for the mark; F42: a blank K asks nothing
+    var old = document.querySelector('.beat-card'); if (old) old.remove(); // @no
+    var n = of, card = el('div', 'beat-card'), bz = C48_BLOCK_END;   // row 574: the buzzer's words, no seconds @none
+    card.appendChild(el('div', 'beat-line', nomark ? ('All ' + of + ' done') : mark ? ('How many reached ' + mark + '?') : bz ? 'How many reps did you finish before the buzzer?' : ('How many beat ' + workS + ' s?')));   // F41: a mark row asks for the mark; F42: a blank K asks nothing @none
     var st = el('div', 'stepper beat-step'), minus = el('button', 'step', '−'), val = el('span', 'val', String(n) + ' of ' + of), plus = el('button', 'step', '+');
     minus.type = plus.type = 'button';
-    var verdict = F38_LEVEL_PASS ? el('div', 'beat-verdict') : null;
-    function show() { val.textContent = n + ' of ' + of; minus.disabled = n <= 0; plus.disabled = n >= of;
-      if (verdict && !nomark) { var ok = n >= of && of > 0; verdict.className = 'beat-verdict ' + (ok ? 'pass' : 'nopass');
-        verdict.textContent = mark ? (ok ? 'Level pass: every rep reached ' + mark : 'No pass: all ' + of + ' must reach ' + mark)
-          : bz ? (ok ? 'Level pass: every rep beat the buzzer' : 'No pass: all ' + of + ' must beat the buzzer')
-          : (ok ? 'Level pass: every rep beat ' + workS + ' s' : 'No pass: all ' + of + ' must beat ' + workS + ' s'); } }
-    minus.addEventListener('click', function () { if (n > 0) { n--; show(); } });
-    plus.addEventListener('click', function () { if (n < of) { n++; show(); } });
-    st.appendChild(minus); st.appendChild(val); st.appendChild(plus); if (!nomark) card.appendChild(st);
-    if (nomark) verdict = el('div', 'beat-verdict nopass', 'No pass: no mark is set for this level');   // F42: done, no pass
-    if (verdict) card.appendChild(verdict);
+    var verdict = F38_LEVEL_PASS ? el('div', 'beat-verdict') : null; // @C48
+    function show() { val.textContent = n + ' of ' + of; minus.disabled = n <= 0; plus.disabled = n >= of; // @none
+      if (verdict && !nomark) { var ok = n >= of && of > 0; verdict.className = 'beat-verdict ' + (ok ? 'pass' : 'nopass'); // @C48
+        verdict.textContent = mark ? (ok ? 'Level pass: every rep reached ' + mark : 'No pass: all ' + of + ' must reach ' + mark) // @none
+          : bz ? (ok ? 'Level pass: every rep beat the buzzer' : 'No pass: all ' + of + ' must beat the buzzer') // @none
+          : (ok ? 'Level pass: every rep beat ' + workS + ' s' : 'No pass: all ' + of + ' must beat ' + workS + ' s'); } } // @none
+    minus.addEventListener('click', function () { if (n > 0) { n--; show(); } }); // @none
+    plus.addEventListener('click', function () { if (n < of) { n++; show(); } }); // @none
+    st.appendChild(minus); st.appendChild(val); st.appendChild(plus); if (!nomark) card.appendChild(st);// @none
+    if (nomark) verdict = el('div', 'beat-verdict nopass', 'No pass: no mark is set for this level');   // F42: done, no pass @none
+    if (verdict) card.appendChild(verdict);// @no
     var save = el('button', 'beat-save', 'Save'); save.type = 'button';
     save.addEventListener('click', function () {
       try {
-        var all = JSON.parse(localStorage.getItem('bp_f37_beat') || '{}');
-        all[String(SESSION && SESSION.session_id) + '|' + exName] = { made: n, of: of, work_s: workS, at: new Date().toISOString() };
-        if (mark) all[String(SESSION && SESSION.session_id) + '|' + exName].mark = mark;
-        if (F38_LEVEL_PASS || nomark) all[String(SESSION && SESSION.session_id) + '|' + exName].pass = !nomark && n >= of && of > 0;
-        if (nomark) all[String(SESSION && SESSION.session_id) + '|' + exName].nomark = true;
+        var all = JSON.parse(localStorage.getItem('bp_f37_beat') || '{}'); // @machine:save
+        all[String(SESSION && SESSION.session_id) + '|' + exName] = { made: n, of: of, work_s: workS, at: new Date().toISOString() }; // @machine:save
+        if (mark) all[String(SESSION && SESSION.session_id) + '|' + exName].mark = mark; // @machine:save
+        if (F38_LEVEL_PASS || nomark) all[String(SESSION && SESSION.session_id) + '|' + exName].pass = !nomark && n >= of && of > 0; // @C48
+        if (nomark) all[String(SESSION && SESSION.session_id) + '|' + exName].nomark = true; // @machine:save
         localStorage.setItem('bp_f37_beat', JSON.stringify(all));
       } catch (e) {}
-      if (F39_BEAT_LOGS) {   // F39: the block's count reaches Sessions as one marker row, on the set queue
-        var bSid = SESSION ? SESSION.session_id : '';
-        if (!bSid) { try { bSid = sessionStorage.getItem('bp_open_session') || ''; } catch (eB) {} }
-        if (bSid) logRows([{ log_id: uuid(), session_id: bSid, complex_name: cx || '', exercise: exName, set_no: '', side: '',
+      if (F39_BEAT_LOGS) {   // F39: the block's count reaches Sessions as one marker row, on the set queue @machine:save
+        var bSid = SESSION ? SESSION.session_id : ''; // @machine:save
+        if (!bSid) { try { bSid = sessionStorage.getItem('bp_open_session') || ''; } catch (eB) {} } // @none
+        if (bSid) logRows([{ log_id: uuid(), session_id: bSid, complex_name: cx || '', exercise: exName, set_no: '', side: '', // @none
           target_load: '', target_reps: '', actual_load: '', actual_reps: '', flag: beatFlag(n, of, workS, F38_LEVEL_PASS, mark, nomark), variant_name: '' }]);
       }
-      card.remove(); miniToast(nomark ? (of + ' of ' + of + ' done') : (n + ' of ' + of + (mark ? ' reached ' + mark : bz ? ' beat the buzzer' : ' beat ' + workS + ' s')));
-      if (then) then();
+      card.remove(); miniToast(nomark ? (of + ' of ' + of + ' done') : (n + ' of ' + of + (mark ? ' reached ' + mark : bz ? ' beat the buzzer' : ' beat ' + workS + ' s'))); // @none
+      if (then) then();// @no
     });
     card.appendChild(save);
     show(); document.body.appendChild(card);
@@ -4272,7 +4272,7 @@
     // holds them. Link every tile today."): this row drew its name as a bare span, so every Work tile and, under
     // R1716, every Speed warm-up lost the clip the engine already serves. Same name as exerciseRow's: a tappable
     // `.ex-name.has-video` when there IS a clip, the plain name when there is none. Reversing line: D305_COND_VIDEO = false.
-    if (D305_COND_VIDEO && ex.video_url) {
+    if (D305_COND_VIDEO && ex.video_url) {// @none
       var nmV = el('button', 'ex-name has-video', exLabel(ex)); nmV.type = 'button';
       nmV.addEventListener('click', function () { openVideo(ex.video_url); });
       l1.appendChild(nmV);
@@ -4282,36 +4282,36 @@
     // A conditioning row is swappable too — Depth Jump had no swap icon at all (Phil 2026-07-27:
     // "Depth jump has no swap option ... every exercise needs that swap icon"). The row registers below
     // so a swap replaces every set of it, exactly like a lifting row (QA-05).
-    var sw = el('button', 'swapbtn'); sw.type = 'button'; sw.innerHTML = '⇄';
+    var sw = el('button', 'swapbtn'); sw.type = 'button'; sw.innerHTML = '⇄'; // @none
     sw.title = 'Change exercise';
     sw.addEventListener('click', function () { toggleSwap(row, ex); });
     l1.appendChild(sw);
-    var hb = el('button', 'histbtn'); hb.type = 'button'; hb.innerHTML = '🕐';   // "what did I do last time" (#history)
+    var hb = el('button', 'histbtn'); hb.type = 'button'; hb.innerHTML = '🕐';   // "what did I do last time" (#history) @none
     hb.title = 'History — what you did last time';
     hb.addEventListener('click', function () { toggleHistory(row, ex); });
     l1.appendChild(hb);
     row.appendChild(l1);
-    noteUnder(row, ex, isMaxVal(t.target_reps));
+    noteUnder(row, ex, isMaxVal(t.target_reps));// @none
     // R1708: a DISTANCE prescription says the distance. Without this the label fell through to the
     // rep branch and read "1 reps" over a distance box — the two halves of one row contradicting each
     // other, and neither of them Phil's number. His cell says 20yd, so the goal line says 20 yd.
     var distGoal = (t.distance_goal != null && t.distance_goal !== '')
-      ? (t.distance_goal + ' ' + (t.distance_unit || 'yd')) : '';
+      ? (t.distance_goal + ' ' + (t.distance_unit || 'yd')) : ''; // @none
     // F40 (Phil 2026-11-12, his FEATURE line, verbatim: "Same tile: Bike and Run rows read their mark from Level Standards K: yards
     // for Run, watts per lb of BW for Bike."). A Run or Bike set read "1×600s" (the interval's seconds, already on the work lane);
     // its goal is now his K mark, "2370 yd" or "1.65 W/lb" (the engine's `mark`, D278). Bike's total watts are F42.
     // GUARD: F40_MARK=false, held off every phone until his A-id answers (REFUSALS row 27). Reversing line: F40_MARK = false.
     // A yard mark reads whole (his K 2339.29 is "2339 yd"); watts per lb keep his hundredths.
-    var markGoal = (F40_MARK && t.mark && Number(t.mark.value) > 0) ? markText(t.mark) : '';   // F42: Bike reads total watts
-    var scheme = distGoal ? distGoal : markGoal ? markGoal
-      : (t.duration_s ? (Math.round(t.duration_s / 60) + ' min')
-      : ((t.target_reps || 1) + (t.work_s ? ('×' + t.work_s + 's') : ' reps')));
+    var markGoal = (F40_MARK && t.mark && Number(t.mark.value) > 0) ? markText(t.mark) : '';   // F42: Bike reads total watts @none
+    var scheme = distGoal ? distGoal : markGoal ? markGoal// @none
+      : (t.duration_s ? (Math.round(t.duration_s / 60) + ' min') // @none
+      : ((t.target_reps || 1) + (t.work_s ? ('×' + t.work_s + 's') : ' reps'))); // @none
     var dist = { v: '' }, repsOut = { v: '' };
     var l2 = el('div', 'l2');
     // Only a DISTANCE prescription gets a distance box. Depth Jump ("4x") and Overhead Slam ("6x")
     // are rep counts — drawing a distance field for them asked the athlete for a number that does
     // not exist. Phil: "no distance, just reps you put in for overhead slam or depth jump."
-    var wantsDist = !!t.wants_distance;
+    var wantsDist = !!t.wants_distance;// @none
     // A PURE REP COUNT gets the same control as a stability row. Phil 2026-07-22: "The depth jump
     // overhead slam showed prescribed reps, and the reps box was really wide. There should just be one
     // box for reps, just like the stability exercises, like band pull apart or band walks. Just make
@@ -4321,7 +4321,7 @@
     // screen, and it duplicated the number: "prescribed 4 reps" sat next to an empty box whose
     // placeholder was also 4. One stepper, pre-filled with the prescription, is the whole row — you
     // tap it to confirm 4, or +/- to say what you actually did (rule 2b, same as every other row).
-    var isPureReps = !wantsDist && !t.duration_s && !t.work_s;
+    var isPureReps = !wantsDist && !t.duration_s && !t.work_s;// @none
     // F2 (Phil 11-08, D196-D201): a Work set of ONE effort (an athlete's Sprint 40yd x5: reps 1, rest 55, no work_s) drew a reps
     // stepper at 1 and read "1 reps" on every set — the one-rep set he refused by name 07-21. One effort has nothing to
     // count: the tile reads x1 and his rest, and the round's Log button logs the prescription. GUARD: held off every phone
@@ -4338,71 +4338,71 @@
     // name, so they drew the old PRESCRIBED/WORK/REPS tile and no ▶. The engine's own unit tell (D278: Sprint, Shuttle, Agility
     // -> K is seconds) is one effort; an interval is named by its time (Run 10:3min, Bike 60:60s) or is a Run/Bike mark row.
     // Reversing line: D299_AGILITY_ONE = false.
-    var D299_AGILITY_ONE = true, exNm = String(ex.exercise || '');
-    var oneEffortShape = isPureReps || (!wantsDist && !t.duration_s && t.work_s > 0 && (/\d\s*(yd|m)\b/i.test(exNm)
-      || (D299_AGILITY_ONE && !(t.mark && Number(t.mark.value) > 0) && !/^(Run|Bike)\b/i.test(exNm)
-          && !/\d\s*:\s*\d|\d\s*(s|sec|min)\b/i.test(exNm))));
-    var oneEffort = F2_ONE_EFFORT && oneEffortShape && ex.mode === 'conditioning' && Number(t.target_reps) === 1;
-    if (oneEffort) {
-      l2.appendChild(lane('c-goal', 'prescribed', el('span', 'cv goal-v', '×1')));
-      l2.appendChild(lane('c-actual', t.rest_s ? 'rest' : '', t.rest_s ? el('span', 'cv', t.rest_s + ' s') : null));
-    } else if (isPureReps) {
+    var D299_AGILITY_ONE = true, exNm = String(ex.exercise || ''); // @none
+    var oneEffortShape = isPureReps || (!wantsDist && !t.duration_s && t.work_s > 0 && (/\d\s*(yd|m)\b/i.test(exNm) // @none
+      || (D299_AGILITY_ONE && !(t.mark && Number(t.mark.value) > 0) && !/^(Run|Bike)\b/i.test(exNm) // @none
+          && !/\d\s*:\s*\d|\d\s*(s|sec|min)\b/i.test(exNm)))); // @none
+    var oneEffort = F2_ONE_EFFORT && oneEffortShape && ex.mode === 'conditioning' && Number(t.target_reps) === 1; // @none
+    if (oneEffort) {// @none
+      l2.appendChild(lane('c-goal', 'prescribed', el('span', 'cv goal-v', '×1'))); // @none
+      l2.appendChild(lane('c-actual', t.rest_s ? 'rest' : '', t.rest_s ? el('span', 'cv', t.rest_s + ' s') : null)); // @none
+    } else if (isPureReps) {// @none
       var tr = t.target_reps;
       // MAX reps (#29): the goal is literally "Max", and the input PRE-FILLS with one more than the
       // athlete did last time (best logged reps + 1), or 0 if they have never done it — so a teenager
       // sees a concrete number to beat, not the word "max" they have to interpret and tap.
       var isMaxLift = isMaxVal(tr);
-      var lastReps = Number(ex.best_reps) || 0;
-      var repState = { reps: isMaxLift ? (lastReps ? lastReps + 1 : 0)
-                                       : ((tr != null && tr !== '') ? Number(tr) : '') };
-      var st = stepper(repState, 'reps', 1, '', 'unconfirmed',
+      var lastReps = Number(ex.best_reps) || 0;// @none
+      var repState = { reps: isMaxLift ? (lastReps ? lastReps + 1 : 0)// @none
+                                       : ((tr != null && tr !== '') ? Number(tr) : '') }; // @none
+      var st = stepper(repState, 'reps', 1, '', 'unconfirmed', // @none
         // R1297: TYPING IS TOUCHING. The round's Log button was armed only by the stepper's own click
         // listener below; a thumb that taps the field and types a number fires click too, but a typed
         // correction that never re-taps (dictation, a paste, a second digit after a redraw) would have
         // left the row unconfirmed and the button naming a row the athlete had just answered.
-        function () { repsOut.v = repState.reps; if (row) { row._confirmed = true; syncRound(row.closest('.round')); } },
-        (ex.best_reps || t.target_reps), true, true);   // tap-to-type, whole reps
-      l2.appendChild(lane('c-goal', '', isMaxLift ? el('span', 'goal-max', 'Max') : null));
+        function () { repsOut.v = repState.reps; if (row) { row._confirmed = true; syncRound(row.closest('.round')); } }, // @none
+        (ex.best_reps || t.target_reps), true, true);   // tap-to-type, whole reps @none
+      l2.appendChild(lane('c-goal', '', isMaxLift ? el('span', 'goal-max', 'Max') : null)); // @none
       l2.appendChild(lane('c-actual', 'reps', st));
     } else {
-    var di = el('input', wantsDist ? 'dist-in' : 'reps-in'); di.type = 'number';
+    var di = el('input', wantsDist ? 'dist-in' : 'reps-in'); di.type = 'number'; // @none
     // R1708: the prescribed distance is the box's own placeholder when there is one — same as every
     // rep box on the screen, which shows the number you are being asked for rather than a dash.
-    di.placeholder = wantsDist ? (distGoal ? String(t.distance_goal) : '—') : String(t.target_reps || '');
-    di.inputMode = wantsDist ? 'decimal' : 'numeric';
-    di.addEventListener('input', function () { if (wantsDist) dist.v = di.value; else repsOut.v = di.value; });
+    di.placeholder = wantsDist ? (distGoal ? String(t.distance_goal) : '—') : String(t.target_reps || ''); // @none
+    di.inputMode = wantsDist ? 'decimal' : 'numeric'; // @no
+    di.addEventListener('input', function () { if (wantsDist) dist.v = di.value; else repsOut.v = di.value; }); // @no
     // D290 (Phil 2026-11-13, his A82 answer, verbatim: "A82 tile: "2339 yd" has no label and collides with the Reps box at 390
     // wide. Label it Goal, on its own line."). A marked Run/Bike set's mark leaves the narrow PRESCRIBED lane for a GOAL line of
     // its own under the name; the reps and work lanes take the row. Rides F40_MARK's guard. Reversing line: `markLine = false`.
-    var markLine = !!markGoal && !distGoal && !F43_FOUR_FIELDS;   // F43: Goal is one of the four fields
-    if (markLine) {
+    var markLine = !!markGoal && !distGoal && !F43_FOUR_FIELDS;   // F43: Goal is one of the four fields @none
+    if (markLine) {// @none
       var ml = el('div', 'mark-line');
       ml.appendChild(el('span', 'lane-l', 'goal'));
       ml.appendChild(el('span', 'cv mark-v', markGoal));
       row.appendChild(ml);
       row.classList.add('mark-row');
     }
-    l2.appendChild(lane('c-goal', markLine ? '' : 'prescribed', markLine ? null : el('span', 'cv goal-v', scheme)));
-    l2.appendChild(lane('c-actual', wantsDist ? 'distance' : (F43_FOUR_FIELDS && ex.mode === 'conditioning' ? 'reps done' : 'reps'), di));   // F43: REPS is his field above
+    l2.appendChild(lane('c-goal', markLine ? '' : 'prescribed', markLine ? null : el('span', 'cv goal-v', scheme))); // @none
+    l2.appendChild(lane('c-actual', wantsDist ? 'distance' : (F43_FOUR_FIELDS && ex.mode === 'conditioning' ? 'reps done' : 'reps'), di));   // F43: REPS is his field above @none
     }
     // D289 (Phil 2026-11-13, his A82 answer, verbatim: "A82 tile shows Work as "600s" and shows no Rest. Show Work 10:00 and
     // Rest 3:00; the 13:00 on the button is their sum."). A marked Run/Bike set reads its work and rest as a clock, rest under
     // work in the same lane, so the two add up to the Start Complex time. Rides F40_MARK's guard. Reversing line: `markClock = false`.
-    var markClock = !!markGoal && Number(t.work_s) > 0;
-    var secLane = lane('c-second', oneEffort ? '' : (t.duration_s ? 'time' : (t.work_s ? 'work' : '')),
-      oneEffort ? null : (t.duration_s ? el('span', 'cv', Math.round(t.duration_s / 60) + ' min')
-        : (t.work_s ? el('span', 'cv', markClock ? mmss(t.work_s) : (t.work_s + 's')) : null)));
-    if (markClock && Number(t.rest_s) > 0) {
+    var markClock = !!markGoal && Number(t.work_s) > 0;// @none
+    var secLane = lane('c-second', oneEffort ? '' : (t.duration_s ? 'time' : (t.work_s ? 'work' : '')), // @none
+      oneEffort ? null : (t.duration_s ? el('span', 'cv', Math.round(t.duration_s / 60) + ' min') // @none
+        : (t.work_s ? el('span', 'cv', markClock ? mmss(t.work_s) : (t.work_s + 's')) : null))); // @none
+    if (markClock && Number(t.rest_s) > 0) {// @none
       secLane.appendChild(el('span', 'lane-l', 'rest'));
       secLane.appendChild(el('span', 'cv rest-v', mmss(t.rest_s)));
     }
     l2.appendChild(secLane);
-    if (F43_FOUR_FIELDS && ex.mode === 'conditioning') {   // F43: GOAL · WORK · REST · REPS under the name; the l2 lanes keep only the input
+    if (F43_FOUR_FIELDS && ex.mode === 'conditioning') {   // F43: GOAL · WORK · REST · REPS under the name; the l2 lanes keep only the input @none
       var f4 = work4Fields(ex, t, oneEffortShape, distGoal), w4 = el('div', 'work4');
       f4.forEach(function (f) { var c = el('div', 'w4-cell w4-' + f[0].toLowerCase()); c.appendChild(el('span', 'lane-l', f[0])); c.appendChild(el('span', 'cv', f[1])); w4.appendChild(c); });
       row.appendChild(w4);
       row.classList.add('work4-row');
-      if (oneEffort) row.classList.add('w4-noinput');   // one effort: nothing to type, the round's Log button logs it
+      if (oneEffort) row.classList.add('w4-noinput');   // one effort: nothing to type, the round's Log button logs it @none
     }
     row.appendChild(l2);
     // F36 (Phil 2026-11-12, his FEATURE line): a timed one-effort Work set (June's Sprint 20yd at his Level Standards K 2.4 s)
@@ -4417,30 +4417,30 @@
     // It rides F36's series and F37's card, so it moves nothing until those flags are on too.
     // GUARD: F41_MARK_BUZZER=false, held off every phone until his A-id answers (REFUSALS row 27). Reversing line: F41_MARK_BUZZER = false.
     var markRow = F41_MARK_BUZZER && !oneEffort && !wantsDist && !t.duration_s && Number(t.work_s) > 0
-      && t.mark && Number(t.mark.value) > 0 && ex.mode === 'conditioning';
+      && t.mark && Number(t.mark.value) > 0 && ex.mode === 'conditioning'; // @none
     // F42: a Run or Bike interval with his K blank rides the same ▶ and is done with no pass (see F42_WATTS).
     var noMark = F42_WATTS && F41_MARK_BUZZER && !markRow && !oneEffort && !wantsDist && !t.duration_s && Number(t.work_s) > 0
-      && !(t.mark && Number(t.mark.value) > 0) && ex.mode === 'conditioning' && /^(Run|Bike)\b/i.test(String(ex.exercise || ''));
-    if (noMark) markRow = true;
-    var timedWork = F36_TIMED_WORK && (oneEffort || markRow) && Number(t.work_s) > 0;
+      && !(t.mark && Number(t.mark.value) > 0) && ex.mode === 'conditioning' && /^(Run|Bike)\b/i.test(String(ex.exercise || '')); // @none
+    if (noMark) markRow = true;// @none
+    var timedWork = F36_TIMED_WORK && (oneEffort || markRow) && Number(t.work_s) > 0;// @none
     // D303 (Phil 2026-11-14, verbatim: "No editable Reps or Reps Done box on a timed Work tile. One tap runs every rep; one end card
     // asks how many made it."). A Run/Bike row on the ▶ (F41/F42) drew F43's "reps done" box beside the ▶; the ▶ runs every set
     // and F37's card asks how many reached his mark, so the row takes no number. Reversing line: D303_NO_BOX = false.
-    if (D303_NO_BOX && timedWork && markRow && F43_FOUR_FIELDS) row.classList.add('w4-noinput');   // D303: the ▶ and the end card are the whole tile
-    var check = el('button', 'check cond-go' + (timedWork ? ' dur' : ''), timedWork ? '▶' : ((t.work_s && !oneEffort) ? 'Start' : (t.duration_s ? ('Start ' + Math.round(t.duration_s / 60) + 'm') : '✓'))); check.type = 'button';
-    if (timedWork) row._f36 = { work: Number(t.work_s), rest: Number(t.rest_s) || 0, set: Number(t.set_no) || 0, check: check, ex: ex.exercise, cx: (slot && slot.complex_name) || '', one: oneEffort,
-      mark: (markRow && !noMark) ? markText(t.mark) : '', nomark: noMark,
-      commit: markRow ? function () { if (!row.classList.contains('done')) logIt(Number(t.work_s)); } : null };   // F41: logs the interval's time; the round's Log button is untouched
-    if (oneEffort) {   // no number to pass through (rule 2b), so the row is confirmed as drawn
-      row._commit = function () { if (!row.classList.contains('done')) logIt(0); };
-      row._isDur = false; row._confirmed = true;
-      row._sum = function () { return { name: (ex.athlete_name || ex.display_name || ex.exercise), val: '×1' }; };
-    } else if (isPureReps) {
+    if (D303_NO_BOX && timedWork && markRow && F43_FOUR_FIELDS) row.classList.add('w4-noinput');   // D303: the ▶ and the end card are the whole tile @none
+    var check = el('button', 'check cond-go' + (timedWork ? ' dur' : ''), timedWork ? '▶' : ((t.work_s && !oneEffort) ? 'Start' : (t.duration_s ? ('Start ' + Math.round(t.duration_s / 60) + 'm') : '✓'))); check.type = 'button'; // @none
+    if (timedWork) row._f36 = { work: Number(t.work_s), rest: Number(t.rest_s) || 0, set: Number(t.set_no) || 0, check: check, ex: ex.exercise, cx: (slot && slot.complex_name) || '', one: oneEffort, // @none
+      mark: (markRow && !noMark) ? markText(t.mark) : '', nomark: noMark, // @none
+      commit: markRow ? function () { if (!row.classList.contains('done')) logIt(Number(t.work_s)); } : null };   // F41: logs the interval's time; the round's Log button is untouched @none
+    if (oneEffort) {   // no number to pass through (rule 2b), so the row is confirmed as drawn @none
+      row._commit = function () { if (!row.classList.contains('done')) logIt(0); }; // @none
+      row._isDur = false; row._confirmed = true;// @none
+      row._sum = function () { return { name: (ex.athlete_name || ex.display_name || ex.exercise), val: '×1' }; }; // @none
+    } else if (isPureReps) {// @none
       // Phil: "it still doesn't let me save the set like on the others. When you tap the boxes, it
       // puts log set." A pure rep count has no timer to start, so it is an ordinary row — the round's
       // one Log button should record it along with everything else in that round (rule 2b). Timed and
       // interval rows keep their own Start control, because there the timer IS the exercise.
-      row._commit = function () { if (!row.classList.contains('done')) logIt(0); };
+      row._commit = function () { if (!row.classList.contains('done')) logIt(0); }; // @none
       row._isDur = false;
       // The round button names the field it is waiting on ("Tap Woodchop's reps"). Without _needs it
       // read "Tap Depth Jump's undefined" — Phil, 2026-07-22 — because a conditioning row was given
@@ -4450,11 +4450,11 @@
       // cannot record a lift you did not do without passing through the number). A conditioning row
       // never set this flag, so the button was permanently disabled and Phil had to hunt for the
       // row's own control: "it still doesn't let me save the set like on the others."
-      row._confirmed = false;
+      row._confirmed = false;// @none
       st.addEventListener('click', function () { row._confirmed = true; syncRound(row.closest('.round')); });
       row._sum = function () {
         var v = repState.reps;
-        return { name: (ex.athlete_name || ex.display_name || ex.exercise), val: (v === '' || v == null ? '—' : v) + ' reps' };
+        return { name: (ex.athlete_name || ex.display_name || ex.exercise), val: (v === '' || v == null ? '—' : v) + ' reps' }; // @none
       };
     }
     // F31 (2026-11-09 run 2; F2 remainder, rebuilt from 20f4f601e after A67 no): A DISTANCE ROW HAS NO CONTROL. The row's ✓ is
@@ -4464,64 +4464,64 @@
     // an untouched box logs his prescribed yards (a blank distance would be refused at write, D133); a number she types wins.
     // GUARD: F31_DIST_LOGS=false, held off every phone until his A-id answers (REFUSALS row 27).
     // BP_FLAGS=F31_DIST_LOGS=true arms it for qa/journeys/f2-speedlog.mjs. Reversing line: F31_DIST_LOGS = false.
-    if (F31_DIST_LOGS && wantsDist && !t.duration_s && !t.work_s) {
-      row._commit = function () { if (!row.classList.contains('done')) logIt(0); };
-      row._isDur = false; row._needs = 'distance'; row._confirmed = false; row._blocks = false;
+    if (F31_DIST_LOGS && wantsDist && !t.duration_s && !t.work_s) {// @none
+      row._commit = function () { if (!row.classList.contains('done')) logIt(0); }; // @machine:save
+      row._isDur = false; row._needs = 'distance'; row._confirmed = false; row._blocks = false; // @none
       row._sum = function () {
-        var v = dist.v || t.distance_goal;
-        return { name: (ex.athlete_name || ex.display_name || ex.exercise), val: (v === '' || v == null ? '—' : v) + ' ' + (t.distance_unit || 'yd') };
+        var v = dist.v || t.distance_goal;// @none
+        return { name: (ex.athlete_name || ex.display_name || ex.exercise), val: (v === '' || v == null ? '—' : v) + ' ' + (t.distance_unit || 'yd') }; // @none
       };
       di.addEventListener('input', function () { row._confirmed = true; syncRound(row.closest('.round')); });
     }
     function logIt(dur) {
       // log the reps the athlete actually did (falling back to the prescription), and a distance ONLY
       // when the prescription was a distance
-      var rawReps = (!wantsDist && repsOut.v !== '' && repsOut.v != null) ? repsOut.v : t.target_reps;
+      var rawReps = (!wantsDist && repsOut.v !== '' && repsOut.v != null) ? repsOut.v : t.target_reps; // @none
       // Never log the word. An untouched "max" means the athlete did not tell us the count, so the
       // reps go blank rather than as a string no report can read.
       // R1708: a distance-prescribed row logs NO reps. `Number('')` is 0, so without this the swap
       // would have written a 0-rep set beside the distance — a row no report can read as anything.
       // Keyed on distance_goal, a key only the R1708 swap path sets, so no existing row moves.
-      var doneReps = (t.distance_goal != null && t.distance_goal !== '') ? ''
-        : (isMaxVal(rawReps) ? '' : Number(rawReps));
+      var doneReps = (t.distance_goal != null && t.distance_goal !== '') ? '' // @none
+        : (isMaxVal(rawReps) ? '' : Number(rawReps)); // @none
       var l = mkLog(slot, ex.exercise, t, { load: '', reps: doneReps }, ex.variant_name);
-      if (!l) return;                         // athlete left the workout mid-interval; nothing to log
-      l.duration_s = dur || ''; l.distance = wantsDist ? (dist.v || (F31_DIST_LOGS ? t.distance_goal : '') || '') : '';
-      if (arguments.length > 1 && arguments[1] != null && arguments[1] > 0) l.duration_s2 = arguments[1];
+      if (!l) return;                         // athlete left the workout mid-interval; nothing to log @none
+      l.duration_s = dur || ''; l.distance = wantsDist ? (dist.v || (F31_DIST_LOGS ? t.distance_goal : '') || '') : ''; // @none
+      if (arguments.length > 1 && arguments[1] != null && arguments[1] > 0) l.duration_s2 = arguments[1];// @none
       LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)] = true;
-      logRows(splitSides(l, freshEachSide(slot, ex.exercise, ex.each_side))); row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';
+      logRows(splitSides(l, freshEachSide(slot, ex.exercise, ex.each_side))); row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; // @none
       // COLLAPSE. refocus() is what recomputes a round and folds it away once every row in it is done,
       // and the lifting commit() has always called it — this one never did. So a complex collapsed and
       // a warm-up containing a carry or a Depth Jump did not, which is exactly the split Phil saw:
       // "complex 3 and complex 2 collapsed, it just didn't do that for the warm-up sets."
-      refocus();
-      if (C48_BLOCK_END && row._f36 && !HOLDS_RUNNING) {   // C48-WORK-TIME: the block's last set, logged with no series running, asks its count
-        var owedB = beatOwed().filter(function (b) { return b.f.ex === ex.exercise && b.done >= b.of; });
-        if (owedB.length) beatAskOwed(owedB, function () {});
+      refocus();// @none
+      if (C48_BLOCK_END && row._f36 && !HOLDS_RUNNING) {   // C48-WORK-TIME: the block's last set, logged with no series running, asks its count @none
+        var owedB = beatOwed().filter(function (b) { return b.f.ex === ex.exercise && b.done >= b.of; });// @C48
+        if (owedB.length) beatAskOwed(owedB, function () {});// @none
       }
     }
     check.addEventListener('click', function () {
-      if (check.classList.contains('done') || check.disabled) return;
-      if (check.classList.contains('holding')) return;   // same orphan-timer guard as the lifting row
-      if (check._side2arm) return;                     // armed for side 2 (each-side carry)
-      if (timedWork) { startTimedWork(row); return; }   // F36
-      if (t.work_s && !oneEffort) startIntervals(check, t.target_reps || 1, t.work_s, t.rest_s || 0, logIt);
-      else if (t.duration_s) {
-        if (ex.each_side) {
+      if (check.classList.contains('done') || check.disabled) return; // @machine:save
+      if (check.classList.contains('holding')) return;   // same orphan-timer guard as the lifting row @no
+      if (check._side2arm) return;                     // armed for side 2 (each-side carry) @no
+      if (timedWork) { startTimedWork(row); return; }   // F36 @none
+      if (t.work_s && !oneEffort) startIntervals(check, t.target_reps || 1, t.work_s, t.rest_s || 0, logIt);// @none
+      else if (t.duration_s) {// @none
+        if (ex.each_side) {// @none
           startHold(check, t.duration_s, function (h1) {
             miniToast('Side 1 done — ▶ other side');
             check.textContent = '▶2'; check._side2arm = true;
             var second = function (ev) {
               ev.stopPropagation();
-              if (check.classList.contains('holding') || check.classList.contains('done')) return;
+              if (check.classList.contains('holding') || check.classList.contains('done')) return; // @no
               check._side2arm = false; check.removeEventListener('click', second);
               startHold(check, t.duration_s, function (h2) { logIt(h1, h2); });
             };
             check.addEventListener('click', second);
           });
-        } else startHold(check, t.duration_s, function (h1) { logIt(h1); });
+        } else startHold(check, t.duration_s, function (h1) { logIt(h1); });// @none
       }
-      else logIt('');
+      else logIt(''); // @none
     });
     l1.appendChild(check);   // same as a lifting row: the action rides with the name
     regRow({ row: row, slot: slot, ex: ex, t: t, timer: timer, isASide: false });   // so a swap reaches it (QA-05)
@@ -4555,10 +4555,10 @@
   // level goal. With the flag on, that card (a) shows the level goal on its warm-up sets too, (b) starts each later set at the weight she
   // logged on the set before, and (c) reads '— lb' instead of '0 lb' in the lines of the sets still to come. Held off every phone until
   // his pass on qa/for-phil/no-target/ (REFUSALS row 27): SHIPPED on his pass (Phil 12-06 06:53, GRADER 06:55 row 465). Reversing line: false
-  var F61_NO_TARGET = true;
+  var F61_NO_TARGET = true;// @C61
   function ntCarry(row, exName, setNo, v) {
-    var card = row.closest ? row.closest('.slot') : null; if (!card) return;
-    [].slice.call(card.querySelectorAll('.ex-row')).forEach(function (r) { if (r !== row && r._ntKey === exName && r._ntSet > setNo && r._ntTake) r._ntTake(v); });
+    var card = row.closest ? row.closest('.slot') : null; if (!card) return; // @no
+    [].slice.call(card.querySelectorAll('.ex-row')).forEach(function (r) { if (r !== row && r._ntKey === exName && r._ntSet > setNo && r._ntTake) r._ntTake(v); }); // @none
   }
   // P3-LOGTRUTH 2A (Phil 12-05 pick, GRADER 12-08 07:53 row 492): A HOLD LOGS THE REPS MADE AT THE FULL TIME, zero allowed; the level
   // passes only when every rep makes the time. A hold is a set served with seconds (duration_s: his Stability Standards "sec" rows, the
@@ -4566,55 +4566,55 @@
   // flag on, the set row's actual is a whole-number stepper "made of N × Ss" (0 to type or step to), the ✓ logs it, and the log row
   // carries actual_reps = reps made, target_reps = reps asked (1 for a set served with no reps), duration_s = the full time, every other
   // field as today. Held off every phone until his pass on the 390px shot (REFUSALS row 27). Reversing line: false.
-  var HOLD_REPS_MADE_ON = false;
+  var HOLD_REPS_MADE_ON = false;// @none
   function holdMade(ex, t) {
-    if (!HOLD_REPS_MADE_ON || !t || t.kind === 'warmup') return null;
-    var asked = Number(t.target_reps), secs = Number(t.duration_s) > 0 ? Number(t.duration_s) : Number(t.hold_s) > 0 ? Number(t.hold_s) : 0;
-    if (!secs && ex && ex.mode === 'stab-rung' && asked > 0) { var m = /(\d+)\s*(?:s|sec|secs|seconds)\b/i.exec(String(ex.variant_name || '')); if (m) secs = Number(m[1]); }
-    if (!(secs > 0)) return null;
-    return { asked: asked > 0 ? Math.round(asked) : 1, secs: secs };
+    if (!HOLD_REPS_MADE_ON || !t || t.kind === 'warmup') return null; // @none
+    var asked = Number(t.target_reps), secs = Number(t.duration_s) > 0 ? Number(t.duration_s) : Number(t.hold_s) > 0 ? Number(t.hold_s) : 0;// @none
+    if (!secs && ex && ex.mode === 'stab-rung' && asked > 0) { var m = /(\d+)\s*(?:s|sec|secs|seconds)\b/i.exec(String(ex.variant_name || '')); if (m) secs = Number(m[1]); } // @none
+    if (!(secs > 0)) return null;// @none
+    return { asked: asked > 0 ? Math.round(asked) : 1, secs: secs };// @none
   }
   function holdMadeLabel(hm) { return 'made of ' + hm.asked + ' × ' + hm.secs + 's'; }
   function holdMadeLog(log, hm, state) {
-    var n = Number(state.reps); log.actual_reps = (isFinite(n) && n >= 0) ? Math.round(n) : 0;
-    log.target_reps = hm.asked; log.duration_s = hm.secs; return log;
+    var n = Number(state.reps); log.actual_reps = (isFinite(n) && n >= 0) ? Math.round(n) : 0;// @none
+    log.target_reps = hm.asked; log.duration_s = hm.secs; return log;// @none
   }
   // P3-LOGTRUTH 3A (Phil 12-05 pick): JEFFERSON CURL LOGS THE RUNG REACHED AS ITS VARIANT, zero allowed. His rungs are his Stability
   // Standards VariantName rows of the lift (Floor, 2" Box, 4" Box), which the session payload already carries: the served rung in
   // variant_name, every other rung in alternates with reason 'rung' and its level. With the flag on, the set row gets one line of the
   // rungs in his order, the served one picked; the ✓ logs variant = the rung picked, every other field as today (the reps stepper
   // already reaches 0). Held off every phone until his pass on the 390px shot (REFUSALS row 27). Reversing line: false.
-  var JCURL_RUNG_ON = false;
+  var JCURL_RUNG_ON = false;// @none
   function jcRungs(ex, t) {
-    if (!JCURL_RUNG_ON || !ex || !t || t.kind === 'warmup' || ex._alt_of || !/^jefferson curl$/i.test(String(ex.exercise || '').trim())) return null;
-    var seen = {}, list = [], add = function (name, level) { var k = String(name || '').trim().toLowerCase(); if (!k || seen[k]) return; seen[k] = 1; list.push({ name: String(name).trim(), level: Number(level) || 0 }); };
+    if (!JCURL_RUNG_ON || !ex || !t || t.kind === 'warmup' || ex._alt_of || !/^jefferson curl$/i.test(String(ex.exercise || '').trim())) return null; // @none
+    var seen = {}, list = [], add = function (name, level) { var k = String(name || '').trim().toLowerCase(); if (!k || seen[k]) return; seen[k] = 1; list.push({ name: String(name).trim(), level: Number(level) || 0 }); }; // @no
     add(ex.variant_name, ex.level);
-    (ex.alternates || []).forEach(function (a) { if (a && a.reason === 'rung') add(a.name, a.level); });
-    if (list.length < 2 || list.some(function (r) { return !(r.level > 0); })) return null;
-    list.sort(function (a, b) { return a.level - b.level; });
-    return { rungs: list, picked: String(ex.variant_name || '').trim() };
+    (ex.alternates || []).forEach(function (a) { if (a && a.reason === 'rung') add(a.name, a.level); }); // @none
+    if (list.length < 2 || list.some(function (r) { return !(r.level > 0); })) return null;// @none
+    list.sort(function (a, b) { return a.level - b.level; });// @none
+    return { rungs: list, picked: String(ex.variant_name || '').trim() }; // @none
   }
   function jcRungLine(jr, onPick) {
     var line = el('div', 'l3 jc-rungs'), lift = /^jefferson curl\s*/i;
     line.appendChild(el('span', 'lane-l', 'rung reached'));
     jr.rungs.forEach(function (r) {
-      var b = el('button', 'jc-rung' + (r.name.toLowerCase() === jr.picked.toLowerCase() ? ' on' : ''), r.name.replace(lift, '') || r.name); b.type = 'button';
-      b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
+      var b = el('button', 'jc-rung' + (r.name.toLowerCase() === jr.picked.toLowerCase() ? ' on' : ''), r.name.replace(lift, '') || r.name); b.type = 'button'; // @none
+      b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false'); // @no
       b.addEventListener('click', function () {
         jr.picked = r.name;
-        [].slice.call(line.querySelectorAll('.jc-rung')).forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-        if (onPick) onPick(r.name);
+        [].slice.call(line.querySelectorAll('.jc-rung')).forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); // @no
+        if (onPick) onPick(r.name);// @no
       });
       line.appendChild(b);
     });
     return line;
   }
   function exerciseRow(slot, ex, t, timer, isASide) {
-    if (ex.mode === 'conditioning' || (R1716_SPEED_SERVES && ex.mode === 'speed')) return conditioningRow(slot, ex, t, timer);
-    var isDur = !!t.duration_s, isAcc = ex.mode === 'accessory';
-    var hm = holdMade(ex, t), jr = jcRungs(ex, t); if (hm) isDur = false;   // P3-LOGTRUTH 2A / 3A (both null with their flags off)
-    var row = el('div', 'ex-row' + (t.kind === 'warmup' ? ' warmup' : ''));
-    if (Number(t.set_no) > 1) row.classList.add('set-n');   // R638-2: lets CSS scope icon labels to set 1
+    if (ex.mode === 'conditioning' || (R1716_SPEED_SERVES && ex.mode === 'speed')) return conditioningRow(slot, ex, t, timer); // @none
+    var isDur = !!t.duration_s, isAcc = ex.mode === 'accessory'; // @none
+    var hm = holdMade(ex, t), jr = jcRungs(ex, t); if (hm) isDur = false;   // P3-LOGTRUTH 2A / 3A (both null with their flags off) @none
+    var row = el('div', 'ex-row' + (t.kind === 'warmup' ? ' warmup' : '')); // @none
+    if (Number(t.set_no) > 1) row.classList.add('set-n');   // R638-2: lets CSS scope icon labels to set 1 @none
     // swap target. `each_side` rides along because the LOG needs it (splitSides) and because it must
     // follow the SWAP: swapping Bulgarian Split Squat for a two-legged alternate has to stop writing
     // L/R rows, and the swap handler already carries the flag onto the new `ex` (see the alternates
@@ -4626,7 +4626,7 @@
     // Only render a tappable name when there IS a clip (QA-03). Swapped-in alternates mostly have no
     // video in the Workbook, and a button that opens nothing reads as broken.
     var name;
-    if (cur.video) {
+    if (cur.video) {// @none
       name = el('button', 'ex-name has-video', exLabel(ex)); name.type = 'button';
       name.addEventListener('click', function () { openVideo(cur.video); });
     } else {
@@ -4643,20 +4643,20 @@
     // R638-2 (Phil 2026-08-27): the icons carry small TEXT LABELS. His eyewitness rejected the old
     // "no room" claim — correctly: that claim was reasoned from layout code and never rendered
     // (L292 now makes that class unlawful — feasibility claims need a rendered screenshot).
-    var sw = el('button', 'swapbtn'); sw.type = 'button'; sw.innerHTML = '⇄';
+    var sw = el('button', 'swapbtn'); sw.type = 'button'; sw.innerHTML = '⇄'; // @none
     sw.title = 'Change exercise';
     sw.appendChild(el('span', 'btn-lbl', 'Swap'));
     sw.addEventListener('click', function () { toggleSwap(row, ex); });
     l1.appendChild(sw);
     // HISTORY — "what did I do last time?" the most-used Everfit feature (Phil 2026-07-25). Beside the
     // swap icon; taps open a panel of past days (Blueprint sessions + Everfit legacy).
-    var hb = el('button', 'histbtn'); hb.type = 'button'; hb.innerHTML = '🕐';
+    var hb = el('button', 'histbtn'); hb.type = 'button'; hb.innerHTML = '🕐'; // @none
     hb.title = 'History — what you did last time';
     hb.appendChild(el('span', 'btn-lbl', 'History'));
     hb.addEventListener('click', function () { toggleHistory(row, ex); });
     l1.appendChild(hb);
     // SKIP (L162) — beside history, same idiom as swap: acts on the exercise, lives with its name.
-    var skb = el('button', 'skipbtn'); skb.type = 'button'; skb.innerHTML = '⏭';
+    var skb = el('button', 'skipbtn'); skb.type = 'button'; skb.innerHTML = '⏭'; // @none
     skb.title = 'Skip this set';
     skb.appendChild(el('span', 'btn-lbl', 'Skip'));
     skb.addEventListener('click', function () { toggleSkip(row, ex, slot, t.set_no, t.target_load); });
@@ -4666,28 +4666,28 @@
     // skipped the whole exercise before the per-set law existed.
     // R632: read the skip state from the PRESCRIBED exercise — a swapped row's `ex` is the
     // alternate, whose object never carries the payload's skipped/skipped_sets.
-    var skBase = ex._alt_of || ex;
-    var skReason = (skBase.skipped_sets && skBase.skipped_sets[String(t.set_no)]) || skBase.skipped;
-    if (skReason) {
+    var skBase = ex._alt_of || ex;// @none
+    var skReason = (skBase.skipped_sets && skBase.skipped_sets[String(t.set_no)]) || skBase.skipped;// @none
+    if (skReason) {// @none
       row.classList.add('skipped');
       // A LEGACY whole-exercise skip voids with a blank set_no; a per-set skip voids at its own set.
-      attachSkipLabel(row, skBase.exercise, skReason, slot,
-                      (skBase.skipped_sets && skBase.skipped_sets[String(t.set_no)]) ? t.set_no : null);
+      attachSkipLabel(row, skBase.exercise, skReason, slot,// @none
+                      (skBase.skipped_sets && skBase.skipped_sets[String(t.set_no)]) ? t.set_no : null);// @none
     }
-    noteUnder(row, ex, isMaxVal(t.target_reps));
+    noteUnder(row, ex, isMaxVal(t.target_reps));// @none
 
-    var prefill = isAcc ? ((ex.load_prefill === '' || ex.load_prefill == null) ? '' : ex.load_prefill) : t.target_load;
+    var prefill = isAcc ? ((ex.load_prefill === '' || ex.load_prefill == null) ? '' : ex.load_prefill) : t.target_load; // @none @C61
     // MAX reps (#29): the goal is literally "Max"; the input pre-fills with the athlete's best logged
     // reps for THIS movement + 1 (best_reps, keyed by name across sessions), or 0 if never done — a
     // concrete number to beat, not the word "max". Carried through a swap by swapTarget.
     var isMaxReps = isMaxVal(t.target_reps);
-    var maxPrefill = (Number(ex.best_reps) || 0) ? Number(ex.best_reps) + 1 : 0;
-    var state = { load: prefill, reps: isMaxReps ? maxPrefill : t.target_reps };
-    if (hm) state.reps = hm.asked;   // P3-LOGTRUTH 2A: opens at every rep made
+    var maxPrefill = (Number(ex.best_reps) || 0) ? Number(ex.best_reps) + 1 : 0;// @none
+    var state = { load: prefill, reps: isMaxReps ? maxPrefill : t.target_reps };// @none
+    if (hm) state.reps = hm.asked;   // P3-LOGTRUTH 2A: opens at every rep made @none
     // Weighted = has a prescribed load, a loaded accessory with a prefill, or a flagged loaded carry.
-    var weighted = (t.target_load !== '' && t.target_load != null) || (isAcc && prefill !== '') || !!ex.wants_load;
-    if (weighted && (state.load === '' || state.load == null)) state.load = 0;   // carries/blank start at 0 to bump up
-    var noTarget = F61_NO_TARGET && !isAcc && !!ex.wants_load && (t.target_load === '' || t.target_load == null) && !!ex.level_goal && ex.level_goal.load != null;
+    var weighted = (t.target_load !== '' && t.target_load != null) || (isAcc && prefill !== '') || !!ex.wants_load; // @none
+    if (weighted && (state.load === '' || state.load == null)) state.load = 0;   // carries/blank start at 0 to bump up @none
+    var noTarget = F61_NO_TARGET && !isAcc && !!ex.wants_load && (t.target_load === '' || t.target_load == null) && !!ex.level_goal && ex.level_goal.load != null; // @C61
     // EDIT: if this set was already logged (opening a completed day), show the LOGGED actuals and start
     // it checked. Uncheck → adjust → re-check appends a correction row (server keeps the latest).
     // Match a logged set by set number REGARDLESS of side. An each-side exercise logs TWO rows for one
@@ -4695,27 +4695,27 @@
     // lookup missed them, so after a reload an each-side set failed to re-show as done (#38, an
     // interaction with the S9 each-side split — one such row broke the whole round's restore).
     var lgd = null;
-    if (ex.logged) {
+    if (ex.logged) {// @no
       var _pfx = String(t.set_no) + '|';
-      lgd = ex.logged[_pfx];                                                   // normal set (empty side)
-      if (!lgd) for (var _k in ex.logged) { if (_k.indexOf(_pfx) === 0) { lgd = ex.logged[_k]; break; } }  // |L or |R
+      lgd = ex.logged[_pfx];                                                   // normal set (empty side) @none
+      if (!lgd) for (var _k in ex.logged) { if (_k.indexOf(_pfx) === 0) { lgd = ex.logged[_k]; break; } }  // |L or |R @no
     }
     // SWAP-SAVE: a set the server holds under another variant than this card's IS that variant's set; a later commit of it never renames it
     var heldAs = null, heldEach = false;
-    if (lgd && !ex._alt_of) {
-      if (ex.logged_as) heldAs = { exercise: String(ex.logged_as), variant: '' };   // a different exercise stood in: the set is that exercise's
-      else if (lgd.variant && String(lgd.variant).trim().toLowerCase() !== String(ex.variant_name || '').trim().toLowerCase()) heldAs = { exercise: ex.exercise, variant: String(lgd.variant) };
-      if (heldAs) { for (var _hk in ex.logged) { if (_hk.indexOf(String(t.set_no) + '|') === 0 && /\|[LR]$/.test(_hk)) heldEach = true; }
-        if (lgd.load === '' || lgd.load == null) state.load = ''; }   // it was logged with no weight: the planned card's load is not its load
+    if (lgd && !ex._alt_of) {// @C43
+      if (ex.logged_as) heldAs = { exercise: String(ex.logged_as), variant: '' };   // a different exercise stood in: the set is that exercise's @C43
+      else if (lgd.variant && String(lgd.variant).trim().toLowerCase() !== String(ex.variant_name || '').trim().toLowerCase()) heldAs = { exercise: ex.exercise, variant: String(lgd.variant) }; // @C43
+      if (heldAs) { for (var _hk in ex.logged) { if (_hk.indexOf(String(t.set_no) + '|') === 0 && /\|[LR]$/.test(_hk)) heldEach = true; } // @none
+        if (lgd.load === '' || lgd.load == null) state.load = ''; }   // it was logged with no weight: the planned card's load is not its load @none
     }
     // The server's map OR this device's own record — whichever knows. A queued-but-unconfirmed set is
     // still a set the athlete did.
-    var wasLogged = !!lgd || !!LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)];
-    if (lgd) {
-      if (jr && lgd.variant) jr.picked = String(lgd.variant);   // P3-LOGTRUTH 3A: a logged set shows the rung it was logged at
-      if (lgd.load !== '' && lgd.load != null) state.load = Number(lgd.load);
-      if (lgd.reps !== '' && lgd.reps != null) state.reps = Number(lgd.reps);
-      if (Number(lgd.dur) > 0) { state.held = Number(lgd.dur); state.heldSet = true; }   // D172
+    var wasLogged = !!lgd || !!LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)];// @none
+    if (lgd) {// @none
+      if (jr && lgd.variant) jr.picked = String(lgd.variant);   // P3-LOGTRUTH 3A: a logged set shows the rung it was logged at @none
+      if (lgd.load !== '' && lgd.load != null) state.load = Number(lgd.load); // @none
+      if (lgd.reps !== '' && lgd.reps != null) state.reps = Number(lgd.reps); // @none
+      if (Number(lgd.dur) > 0) { state.held = Number(lgd.dur); state.heldSet = true; }   // D172 @none
     }
     // R533 — A SET THIS DEVICE ALREADY LOGGED MUST NOT RE-RENDER SHOWING THE PRESCRIPTION.
     //
@@ -4738,23 +4738,23 @@
     // sessionStorage (R381's durable half) — the value was there all along and nothing read it back.
     // Seeded ONLY where the server has no answer, so a genuine server correction still wins, and a
     // never-committed row is untouched: an unlogged set must keep showing its prescription.
-    if (wasLogged) {
+    if (wasLogged) {// @machine:save
       var _sk = doneKey(SESSION && SESSION.session_id, slot, cur.exercise, t.set_no);
       var _cs = COMMIT_SIG[_sk];
-      if (_cs != null) {
+      if (_cs != null) {// @machine:save
         var _p = String(_cs).split('|');
-        if ((!lgd || lgd.load === '' || lgd.load == null) && _p[0] !== '' && _p[0] !== 'undefined') state.load = isNaN(Number(_p[0])) ? _p[0] : Number(_p[0]);
-        if ((!lgd || lgd.reps === '' || lgd.reps == null) && _p[1] !== '' && _p[1] !== 'undefined') state.reps = isNaN(Number(_p[1])) ? _p[1] : Number(_p[1]);
-        if (D172_HOLD_TILE && !state.heldSet && Number(_p[2]) > 0) { state.held = Number(_p[2]); state.heldSet = true; }
+        if ((!lgd || lgd.load === '' || lgd.load == null) && _p[0] !== '' && _p[0] !== 'undefined') state.load = isNaN(Number(_p[0])) ? _p[0] : Number(_p[0]); // @none
+        if ((!lgd || lgd.reps === '' || lgd.reps == null) && _p[1] !== '' && _p[1] !== 'undefined') state.reps = isNaN(Number(_p[1])) ? _p[1] : Number(_p[1]); // @none
+        if (D172_HOLD_TILE && !state.heldSet && Number(_p[2]) > 0) { state.held = Number(_p[2]); state.heldSet = true; }// @none
       }
     }
 
     // F61 (b), at a re-render: a set not yet logged starts at the weight of the newest earlier set of this lift, off the server's map or this device's own record
-    if (noTarget && !wasLogged && !(Number(state.load) > 0)) {
+    if (noTarget && !wasLogged && !(Number(state.load) > 0)) {// @none
       var _nb = 0, _nl = null, _nk, _nn;
-      if (ex.logged) for (_nk in ex.logged) { var _ns = parseInt(_nk, 10), _nv = Number(ex.logged[_nk] && ex.logged[_nk].load); if (_ns < Number(t.set_no) && _ns >= _nb && _nv > 0) { _nb = _ns; _nl = _nv; } }
-      for (_nn = Number(t.set_no) - 1; _nn > _nb; _nn--) { var _nc = COMMIT_SIG[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, _nn)], _nw = _nc == null ? 0 : Number(String(_nc).split('|')[0]); if (_nw > 0) { _nl = _nw; break; } }
-      if (_nl != null) state.load = _nl;
+      if (ex.logged) for (_nk in ex.logged) { var _ns = parseInt(_nk, 10), _nv = Number(ex.logged[_nk] && ex.logged[_nk].load); if (_ns < Number(t.set_no) && _ns >= _nb && _nv > 0) { _nb = _ns; _nl = _nv; } }// @none
+      for (_nn = Number(t.set_no) - 1; _nn > _nb; _nn--) { var _nc = COMMIT_SIG[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, _nn)], _nw = _nc == null ? 0 : Number(String(_nc).split('|')[0]); if (_nw > 0) { _nl = _nw; break; } } // @none
+      if (_nl != null) state.load = _nl;// @none
     }
 
     // --- line 2: FIXED COLUMNS, identical for every row type ---
@@ -4779,11 +4779,11 @@
     //   weighted lift  -> the WEIGHT   (reps are prescribed and generally held)
     //   bodyweight lift -> the REPS    (there is no weight; reps are the whole result)
     // Warm-ups are exempt — they are a ramp, not merit data, and stay one tap.
-    var critical = weighted ? 'load' : ((!isDur && t.target_reps !== '' && t.target_reps != null) ? 'reps' : null);
-    if (hm && !weighted) critical = 'reps';   // P3-LOGTRUTH 2A: the reps made are the actual
-    var needsConfirm = !!critical && t.kind !== 'warmup' && !wasLogged;
+    var critical = weighted ? 'load' : ((!isDur && t.target_reps !== '' && t.target_reps != null) ? 'reps' : null); // @none
+    if (hm && !weighted) critical = 'reps';   // P3-LOGTRUTH 2A: the reps made are the actual @none
+    var needsConfirm = !!critical && t.kind !== 'warmup' && !wasLogged; // @none
     row._confirmed = !needsConfirm;
-    row._needs = critical === 'load' ? 'weight' : 'reps';
+    row._needs = critical === 'load' ? 'weight' : 'reps'; // @none
     // L181 — A WEIGHT FIELD CAN NEVER BLOCK LOGGING (Phil 2026-08-15, mid-workout).
     // "90-90 Switch Weighted" serves wants_load:true with NO prescribed load and NO prefill, so it
     // rendered an empty weight field; the round button then refused the whole round (:2193) and its
@@ -4794,76 +4794,76 @@
     // added weight). Only REPS may ever block — a set of zero reps is not evidence (rule 40), while
     // a set at zero load is an ordinary bodyweight set. "A kid unable to log is the worst class we
     // have." Guarded by j28.
-    row._blocks = (critical === 'reps');
+    row._blocks = (critical === 'reps'); // @none
     // A timed row logs through its own ▶, which the round button deliberately doesn't drive — so the
     // gate has to be applied to the ▶ as well, or a loaded carry records at 0 lb and the allocator
     // believes it.
     function confirmActual() {
       row._confirmed = true;
-      if (check) { check.disabled = false; check.classList.remove('locked'); }
+      if (check) { check.disabled = false; check.classList.remove('locked'); } // @no
       syncRound(row.parentNode);
     }
 
-    var hasReps = !isDur && (t.target_reps !== '' && t.target_reps != null);
-    if (hm) hasReps = true;   // P3-LOGTRUTH 2A
+    var hasReps = !isDur && (t.target_reps !== '' && t.target_reps != null); // @none
+    if (hm) hasReps = true;   // P3-LOGTRUTH 2A @none
     function repsStepper() {
-      var s = stepper(state, 'reps', 1, '', '', critical === 'reps' ? confirmActual : null, null, true, true);   // R1297: tap-to-type, whole reps
-      if (needsConfirm && critical === 'reps') s.classList.add('unconfirmed');
+      var s = stepper(state, 'reps', 1, '', '', critical === 'reps' ? confirmActual : null, null, true, true);   // R1297: tap-to-type, whole reps @none
+      if (needsConfirm && critical === 'reps') s.classList.add('unconfirmed'); // @none
       return s;
     }
     // a. GOAL — first lane. Phil: "level goal not goal" (the label keeps the word LEVEL) and "why
     // number bolded?" — it is coach-facing context, so it is NOT bold and never competes with the
     // actual (rule 8).
-    var gv = goalValue(ex, t) || (noTarget ? goalValue(ex, {}) : null);   // F61 (a): the goal is the only number on a no-target card, warm-up sets included
+    var gv = goalValue(ex, t) || (noTarget ? goalValue(ex, {}) : null);   // F61 (a): the goal is the only number on a no-target card, warm-up sets included @C61
     // R1742: his col M seconds take the goal lane, which no curated alternate fills (no alternate
     // carries a level goal, Phil 07-28), so every row keeps its three lanes.
-    var capS = (!isDur && !gv && !isMaxReps && Number(t.max_cont_s) > 0) ? Number(t.max_cont_s) : 0;
-    if (!gv && !isMaxReps && !capS) row.classList.add('no-goal');   // "collapse set to be shorter if no goal"
+    var capS = (!isDur && !gv && !isMaxReps && Number(t.max_cont_s) > 0) ? Number(t.max_cont_s) : 0;// @none
+    if (!gv && !isMaxReps && !capS) row.classList.add('no-goal');   // "collapse set to be shorter if no goal" @none
     // D172: THE SECONDS ARE A FIELD LIKE REPS. It opens at the prescription and reads `held` once the clock or
     // the athlete has spoken. A number typed on a set not yet logged turns the ▶ into a ✓ that logs it with no
     // clock; on a logged set it appends a correction, after a pause so a typed 14 is not also a logged 1.
     var heldLanes = [], secsTyped = false, editT = null, secsStep = null;
-    function markHeld() { heldLanes.forEach(function (n) { n.textContent = 'held'; }); if (secsStep && secsStep._draw) secsStep._draw(); }
+    function markHeld() { heldLanes.forEach(function (n) { n.textContent = 'held'; }); if (secsStep && secsStep._draw) secsStep._draw(); } // @none
     function secsTouched() {
       state.heldSet = true; markHeld();
-      if (row.classList.contains('done')) {
+      if (row.classList.contains('done')) { // @C43
         clearTimeout(editT);
-        editT = setTimeout(function () { if (Number(state.held) > 0) commit(Number(state.held)); }, 1200);
-      } else { secsTyped = Number(state.held) > 0; check.textContent = secsTyped ? '✓' : '▶'; }
+        editT = setTimeout(function () { if (Number(state.held) > 0) commit(Number(state.held)); }, 1200);// @C43 @machine:save
+      } else { secsTyped = Number(state.held) > 0; check.textContent = secsTyped ? '✓' : '▶'; } // @none
     }
     function secsLane(cls, label, secs) {
-      if (state.held == null) state.held = secs;
-      secsStep = stepper(state, 'held', 1, '', cls === 'c-goal' ? 'secs-bare' : '', secsTouched, null, true, true);   // the goal lane has no room for ±
-      var inp = secsStep.querySelector('input'); if (inp) inp.setAttribute('aria-label', 'seconds');
-      var ln = lane(cls, state.heldSet ? 'held' : label, secsStep);
+      if (state.held == null) state.held = secs;// @none
+      secsStep = stepper(state, 'held', 1, '', cls === 'c-goal' ? 'secs-bare' : '', secsTouched, null, true, true);   // the goal lane has no room for ± @none
+      var inp = secsStep.querySelector('input'); if (inp) inp.setAttribute('aria-label', 'seconds'); // @no
+      var ln = lane(cls, state.heldSet ? 'held' : label, secsStep); // @none
       heldLanes.push(ln.querySelector('.lane-l'));
       return ln;
     }
-    l2.appendChild(D172_HOLD_TILE && capS ? secsLane('c-goal', 'max', capS) : lane('c-goal', capS ? 'max' : 'level goal',
-      isMaxReps ? el('span', 'cv goal-max', 'Max') : (gv ? el('span', 'cv goal-v', gv)
-        : (capS ? el('span', 'cv goal-v', capS + 's') : null))));
+    l2.appendChild(D172_HOLD_TILE && capS ? secsLane('c-goal', 'max', capS) : lane('c-goal', capS ? 'max' : 'level goal', // @none
+      isMaxReps ? el('span', 'cv goal-max', 'Max') : (gv ? el('span', 'cv goal-v', gv) // @none
+        : (capS ? el('span', 'cv goal-v', capS + 's') : null)))); // @none
 
     // b. THE ACTUAL — always this lane, whatever kind of number it is.
     // c. THE SECONDARY — the lane still exists when empty, so every row is the same shape (rule 6).
     var aLabel = 'reps', bLabel = '', aNode = null, bNode = null;
-    if (weighted) {
-      var wStep = stepper(state, 'load', 2.5, '', '', critical === 'load' ? confirmActual : null, null, true);   // editable: tap-to-type the weight (B2)
-      if (needsConfirm && critical === 'load') wStep.classList.add('unconfirmed');
-      aLabel = (cur.per_hand || ex.per_hand) ? 'lb per hand' : 'lb';   // a DB pair logs ONE hand's weight (Phil 2026-08-05)
+    if (weighted) {// @none
+      var wStep = stepper(state, 'load', 2.5, '', '', critical === 'load' ? confirmActual : null, null, true);   // editable: tap-to-type the weight (B2) @none
+      if (needsConfirm && critical === 'load') wStep.classList.add('unconfirmed'); // @none
+      aLabel = (cur.per_hand || ex.per_hand) ? 'lb per hand' : 'lb';   // a DB pair logs ONE hand's weight (Phil 2026-08-05) @none
       aNode = wStep;
-      if (isDur) { bLabel = 'time'; bNode = D172_HOLD_TILE ? 'secs' : el('span', 'cv', t.duration_s + 's'); }   // carry: time is secondary
-      else if (hasReps) { bLabel = 'reps'; bNode = repsStepper(); }
-    } else if (isDur) {
-      aLabel = 'time'; aNode = D172_HOLD_TILE ? 'secs' : el('span', 'cv', t.duration_s + 's');   // a hold: time IS the actual
-    } else if (hasReps) {
+      if (isDur) { bLabel = 'time'; bNode = D172_HOLD_TILE ? 'secs' : el('span', 'cv', t.duration_s + 's'); }   // carry: time is secondary @none
+      else if (hasReps) { bLabel = 'reps'; bNode = repsStepper(); } // @none
+    } else if (isDur) {// @none
+      aLabel = 'time'; aNode = D172_HOLD_TILE ? 'secs' : el('span', 'cv', t.duration_s + 's');   // a hold: time IS the actual @none
+    } else if (hasReps) {// @none
       aLabel = 'reps'; aNode = repsStepper();                                         // bodyweight: reps ARE the actual
       // A HOLD PER REP SAYS SO IN THE SECONDARY LANE (item 4b). The reps stay the actual — what she logs
       // is reps — and the seconds ride beside them, so "3 × 20s hold" is readable before she taps.
-      if (t.hold_s > 0) { bLabel = 'hold'; bNode = D172_HOLD_TILE ? 'secs' : el('span', 'cv', t.hold_s + 's'); }
+      if (t.hold_s > 0) { bLabel = 'hold'; bNode = D172_HOLD_TILE ? 'secs' : el('span', 'cv', t.hold_s + 's'); } // @none
     }
-    if (hm) { if (weighted) bLabel = holdMadeLabel(hm); else { aLabel = holdMadeLabel(hm); bLabel = ''; bNode = null; } }   // P3-LOGTRUTH 2A: no clock field; the time is in the label
-    l2.appendChild(aNode === 'secs' ? secsLane('c-actual', aLabel, t.duration_s) : lane('c-actual', aLabel, aNode));
-    l2.appendChild(bNode === 'secs' ? secsLane('c-second', bLabel, isDur ? t.duration_s : t.hold_s) : lane('c-second', bLabel, bNode));
+    if (hm) { if (weighted) bLabel = holdMadeLabel(hm); else { aLabel = holdMadeLabel(hm); bLabel = ''; bNode = null; } }   // P3-LOGTRUTH 2A: no clock field; the time is in the label @none
+    l2.appendChild(aNode === 'secs' ? secsLane('c-actual', aLabel, t.duration_s) : lane('c-actual', aLabel, aNode)); // @no
+    l2.appendChild(bNode === 'secs' ? secsLane('c-second', bLabel, isDur ? t.duration_s : t.hold_s) : lane('c-second', bLabel, bNode)); // @no
 
     var lastLogId = null;
     var lastSig = null;   // L167 writer guard: what this row last appended, so an identical re-fire is a no-op
@@ -4881,7 +4881,7 @@
       // same tab. A CORRECTION still appends: only a byte-identical re-fire is dropped. That direction
       // is deliberate (rule 40) — an extra append is lawful debris, a suppressed correction is lost work.
       var sigK = doneKey(SESSION && SESSION.session_id, slot, cur.exercise, t.set_no);
-      if (lastSig === null && COMMIT_SIG[sigK] != null) lastSig = COMMIT_SIG[sigK];
+      if (lastSig === null && COMMIT_SIG[sigK] != null) lastSig = COMMIT_SIG[sigK];// @machine:save
       // L167 — NO PHANTOM APPENDS (Phil 2026-08-15, rider 2). The round Log button re-commits EVERY
       // row when none are pending (:2192) so an "Update" can correct a mis-entered set — legitimate.
       // But nothing stopped a re-fire that changes NOTHING from appending another row, and each one
@@ -4889,39 +4889,39 @@
       // took 48 rows for 26 sets that way, and a burst inside ONE second wrote 55x10 then 55x0 twice
       // for a set he had performed. A correction still appends — an identical re-commit does not.
       // D172: a clock's or a field's seconds; a tile nobody timed claims none (a max tile logged from the round button).
-      var heldV = !D172_HOLD_TILE ? null : (heldS != null ? heldS : (state.heldSet ? Number(state.held) : null));
-      var sig = String(state.load) + '|' + String(state.reps) + '|' + (isDur ? String(heldS == null ? '' : heldS) : (heldV != null ? String(heldV) : ''));
-      if (jr) sig += '|' + jr.picked;   // P3-LOGTRUTH 3A: a new rung on a logged set is a correction
-      if (lastSig !== null && sig === lastSig) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; return; }
-      var held = (heldAs && cur.exercise === ex.exercise) ? heldAs : null;
+      var heldV = !D172_HOLD_TILE ? null : (heldS != null ? heldS : (state.heldSet ? Number(state.held) : null));// @none
+      var sig = String(state.load) + '|' + String(state.reps) + '|' + (isDur ? String(heldS == null ? '' : heldS) : (heldV != null ? String(heldV) : '')); // @machine:save
+      if (jr) sig += '|' + jr.picked;   // P3-LOGTRUTH 3A: a new rung on a logged set is a correction @C43
+      if (lastSig !== null && sig === lastSig) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; return; } // @machine:save
+      var held = (heldAs && cur.exercise === ex.exercise) ? heldAs : null;// @C43
       var log = held
-        ? mkLog(slot, held.exercise, { set_no: t.set_no, target_load: '', target_reps: '' }, state, held.variant)   // SWAP-SAVE: the planned card's target is not this set's
-        : mkLog(slot, cur.exercise, t, state, (cur.exercise === ex.exercise ? ex.variant_name : ''));
+        ? mkLog(slot, held.exercise, { set_no: t.set_no, target_load: '', target_reps: '' }, state, held.variant)   // SWAP-SAVE: the planned card's target is not this set's @C43
+        : mkLog(slot, cur.exercise, t, state, (cur.exercise === ex.exercise ? ex.variant_name : '')); // @none
       // mkLog returns null once the athlete has left the workout (SESSION is gone). A timed hold can
       // finish AFTER that — the whole reason the guard exists — so every caller has to check, not just
       // logRows. Dereferencing it threw here and took the rest of the commit with it.
-      if (!log) return;
+      if (!log) return;// @machine:save
       // Log what was actually HELD, not what was prescribed — a carry stopped at 40s is a 40s carry.
-      if (isDur) log.duration_s = (heldS != null && heldS > 0) ? heldS : t.duration_s;
-      if (heldV != null) { log.duration_s = heldV; state.held = heldV; state.heldSet = true; markHeld(); secsTyped = false; }
-      if (isDur && arguments.length > 1 && arguments[1] != null && arguments[1] > 0) log.duration_s2 = arguments[1];
-      if (hm) holdMadeLog(log, hm, state);   // P3-LOGTRUTH 2A
-      if (jr) log.variant_name = jr.picked;   // P3-LOGTRUTH 3A: the rung reached is the variant
+      if (isDur) log.duration_s = (heldS != null && heldS > 0) ? heldS : t.duration_s;// @none
+      if (heldV != null) { log.duration_s = heldV; state.held = heldV; state.heldSet = true; markHeld(); secsTyped = false; }// @machine:save
+      if (isDur && arguments.length > 1 && arguments[1] != null && arguments[1] > 0) log.duration_s2 = arguments[1];// @none
+      if (hm) holdMadeLog(log, hm, state);   // P3-LOGTRUTH 2A @none
+      if (jr) log.variant_name = jr.picked;   // P3-LOGTRUTH 3A: the rung reached is the variant @none
       lastLogId = log.log_id;
       lastSig = sig;
-      if (LOG_CHECK_ON && !isDur) logCheckNote(cur.exercise, t, state, row, function (n) { state.load = n; try { if (wStep && wStep._draw) wStep._draw(); } catch (eLc) {} commit(); });   // LOG-CHECK
+      if (LOG_CHECK_ON && !isDur) logCheckNote(cur.exercise, t, state, row, function (n) { state.load = n; try { if (wStep && wStep._draw) wStep._draw(); } catch (eLc) {} commit(); });   // LOG-CHECK @none
       COMMIT_SIG[sigK] = sig; saveCommitSig();   // R381: outlives this render
       LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, t.set_no)] = true;
       // R904: the FRESH payload's flag wins over the render-time `cur` (a swapped alternate has no fresh
       // entry under its own name and keeps the swap's flag)
-      logRows(splitSides(log, held ? heldEach : freshEachSide(slot, cur.exercise, cur.each_side)));
+      logRows(splitSides(log, held ? heldEach : freshEachSide(slot, cur.exercise, cur.each_side)));// @none
       row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';
-      if (noTarget && Number(state.load) > 0) ntCarry(row, cur.exercise, Number(t.set_no), Number(state.load));   // F61 (b)
-      refocus();   // rule 1: finishing a set advances what's in focus
-      defaultAltAfterSet(slot, ex, cur);   // F24: the default ask, after a set of the alternate (off: returns at once)
+      if (noTarget && Number(state.load) > 0) ntCarry(row, cur.exercise, Number(t.set_no), Number(state.load));   // F61 (b) @none
+      refocus();   // rule 1: finishing a set advances what's in focus @none
+      defaultAltAfterSet(slot, ex, cur);   // F24: the default ask, after a set of the alternate (off: returns at once) @none
     }
     function uncheck() {   // undo an accidental check — and the undo must REACH THE SHEET (R016, j30)
-      if (lastLogId) { queueDropped(lastLogId, 'uncheck', 'the athlete undid the check'); qDel([lastLogId]).then(updateBadge).catch(function () {}); }   // L381 as amended 09-15
+      if (lastLogId) { queueDropped(lastLogId, 'uncheck', 'the athlete undid the check'); qDel([lastLogId]).then(updateBadge).catch(function () {}); }   // L381 as amended 09-15 @none
       // Sessions is append-only (hard rule 1): once the row has drained, pulling it back is
       // impossible — the undo is a CORRECTION APPEND. A marker row (flag 'uncheck', same set, blank
       // actuals) voids the set at every server intake, newest-wins, so a genuine re-log wins the set
@@ -4930,18 +4930,18 @@
       // Sent whenever the sheet may know the set — it was server-logged at render (wasLogged), or
       // this pageload logged it and the queue may have drained already. A marker for a set the sheet
       // never received is a harmless record: it voids nothing.
-      if (wasLogged || lastLogId) {
-        var uSid = SESSION ? SESSION.session_id : '';
-        if (!uSid) { try { uSid = sessionStorage.getItem('bp_open_session') || ''; } catch (eU) {} }
-        if (uSid) {
+      if (wasLogged || lastLogId) {// @machine:save
+        var uSid = SESSION ? SESSION.session_id : ''; // @machine:save
+        if (!uSid) { try { uSid = sessionStorage.getItem('bp_open_session') || ''; } catch (eU) {} } // @machine:save
+        if (uSid) {// @machine:save
           // R373 (an athlete 8/18 CSR pile-up): the void must reach the rows the SHEET holds, whatever
           // shape they were logged in — a swap or re-render that changes sidedness must not strand
           // old-shape rows immune to undo. So the undo voids ALL THREE shapes of this set; a marker
           // for a shape the sheet never received voids nothing (harmless by construction).
           var mkUn = function (side) { return { log_id: uuid(), session_id: uSid, complex_name: slot.complex_name,
-            exercise: (heldAs && cur.exercise === ex.exercise) ? heldAs.exercise : cur.exercise, set_no: t.set_no, side: side, target_load: '', target_reps: '',
+            exercise: (heldAs && cur.exercise === ex.exercise) ? heldAs.exercise : cur.exercise, set_no: t.set_no, side: side, target_load: '', target_reps: '', // @machine:save
             actual_load: '', actual_reps: '', flag: 'uncheck', variant_name: '' }; };
-          logRows([mkUn(''), mkUn('L'), mkUn('R')]);
+          logRows([mkUn(''), mkUn('L'), mkUn('R')]); // @C43
         }
       }
       delete LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, t.set_no)];
@@ -4950,29 +4950,29 @@
       // would be swallowed by the remembered signature and the set would stay voided.
       delete COMMIT_SIG[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, t.set_no)]; saveCommitSig();
       row.classList.remove('done'); check.classList.remove('done');
-      check.textContent = (isDur || capS > 0 || (D172_HOLD_TILE && repHold)) ? '▶' : '✓';   // R1742: an undone timed tile is a ▶ again
+      check.textContent = (isDur || capS > 0 || (D172_HOLD_TILE && repHold)) ? '▶' : '✓';   // R1742: an undone timed tile is a ▶ again @none
       secsTyped = false;
       refocus();
     }
     // What the collapsed one-line form of this row says (rule 1). Reads live state, so a correction
     // shows the corrected numbers without a re-render.
     row._commit = commit; row._isDur = isDur;   // the round-level Log button drives these (rule 2b)
-    if (noTarget) { row._ntKey = cur.exercise; row._ntSet = Number(t.set_no);
-      row._ntTake = function (v) { if (row.classList.contains('done') || row._touched() || Number(state.load) > 0) return; state.load = v; if (wStep && wStep._draw) wStep._draw(); }; }
+    if (noTarget) { row._ntKey = cur.exercise; row._ntSet = Number(t.set_no);// @none
+      row._ntTake = function (v) { if (row.classList.contains('done') || row._touched() || Number(state.load) > 0) return; state.load = v; if (wStep && wStep._draw) wStep._draw(); }; } // @none
     // R997: a pain skip voids this row when it was committed by a round tap WITHOUT a real touch — the stepper's
     // `.confirmed` class is set only by the athlete's own tap (touched()), never by the round button's accept-on-tap.
     row._uncheck = uncheck;
-    row._touched = function () { return !!row.querySelector('.stepper.confirmed'); };
-    row._critVal = function () { return critical === 'reps' ? state.reps : (critical === 'load' ? state.load : 1); };
+    row._touched = function () { return !!row.querySelector('.stepper.confirmed'); }; // @none
+    row._critVal = function () { return critical === 'reps' ? state.reps : (critical === 'load' ? state.load : 1); }; // @none
     row._confirmActual = confirmActual;         // round-level accept-on-tap (2026-08-06)
     row._sum = function () {
-      var v = isDur ? (t.duration_s + 's')
-        : (weighted ? ((noTarget && !(Number(state.load) > 0) ? '—' : state.load) + ' lb × ' + state.reps)
-          : (state.reps + (t.hold_s > 0 ? ' × ' + ((D172_HOLD_TILE && state.heldSet) ? state.held : t.hold_s) + 's hold' : ' reps')));
+      var v = isDur ? (t.duration_s + 's') // @none
+        : (weighted ? ((noTarget && !(Number(state.load) > 0) ? '—' : state.load) + ' lb × ' + state.reps) // @none
+          : (state.reps + (t.hold_s > 0 ? ' × ' + ((D172_HOLD_TILE && state.heldSet) ? state.held : t.hold_s) + 's hold' : ' reps'))); // @none
       return { name: name.textContent, val: v };   // reads the node, so a swap renames the summary too
     };
-    if (hm) row._sum = function () { return { name: name.textContent, val: (weighted ? state.load + ' lb · ' : '') + state.reps + ' of ' + hm.asked + ' × ' + hm.secs + 's' }; };   // P3-LOGTRUTH 2A
-    if (jr) { var jrSum = row._sum; row._sum = function () { var o = jrSum(); o.name = jr.picked || o.name; return o; }; }   // P3-LOGTRUTH 3A: the line names the rung logged
+    if (hm) row._sum = function () { return { name: name.textContent, val: (weighted ? state.load + ' lb · ' : '') + state.reps + ' of ' + hm.asked + ' × ' + hm.secs + 's' }; };   // P3-LOGTRUTH 2A @none
+    if (jr) { var jrSum = row._sum; row._sum = function () { var o = jrSum(); o.name = jr.picked || o.name; return o; }; }   // P3-LOGTRUTH 3A: the line names the rung logged @none
     // Same-size control in the rightmost lane for every row: ✓ to log, ▶ to start a timed hold (the
     // duration is already shown as "Ns hold" in the goal cell), so it lines up with the checkmarks.
     // A PER-REP HOLD IS A TIMED HOLD AND KEEPS ITS CONTROL (2026-10-01, found by rendering the screen
@@ -4985,46 +4985,46 @@
     // tapped "Log Set 1" and logged 3 reps with no countdown at all: his whole item, invisible on the
     // one screen it exists for. The class is the law's mechanism, so the row that the law's own reason
     // covers now carries it. Reversing line: drop `|| repHold` from the two expressions below.
-    var repHold = !isDur && Number(t.hold_s) > 0;
-    if (hm) repHold = false;   // P3-LOGTRUTH 2A: the ✓ logs the reps made
-    var timed = isDur || repHold || capS > 0;   // R1742: his max_cont_s is a timed tile, so it keeps the ▶
-    if (D172_HOLD_TILE && repHold) row._isDur = true;   // his rung reads the seconds, so the round button never logs a hold nobody timed
-    var check = el('button', 'check' + (timed ? ' dur' : ''), timed ? '▶' : '✓'); check.type = 'button';
+    var repHold = !isDur && Number(t.hold_s) > 0;// @none
+    if (hm) repHold = false;   // P3-LOGTRUTH 2A: the ✓ logs the reps made @none
+    var timed = isDur || repHold || capS > 0;   // R1742: his max_cont_s is a timed tile, so it keeps the ▶ @none
+    if (D172_HOLD_TILE && repHold) row._isDur = true;   // his rung reads the seconds, so the round button never logs a hold nobody timed @none
+    var check = el('button', 'check' + (timed ? ' dur' : ''), timed ? '▶' : '✓'); check.type = 'button'; // @none
     check.addEventListener('click', function () {
-      if (check.disabled) return;
+      if (check.disabled) return;// @no
       // A running hold registers its OWN stop-early listener, but THIS handler was registered first,
       // so a second tap ran here BEFORE the stop — starting a SECOND countdown. The first was stopped
       // and logged; the orphan kept running and fired "Done" minutes later, after the athlete had
       // moved on. Phil: "I get a message of done when the timer's done, even though I already checked
       // it off... then I get a timer that it's done later. That shouldn't come up."
-      if (check.classList.contains('holding')) return;   // the hold's own handler owns this tap
+      if (check.classList.contains('holding')) return;   // the hold's own handler owns this tap @none
       // R372 (an athlete 8/18): a skipped row's ✓ stayed live and logged a set the athlete never did —
       // Roller Leg Curl reps-8 survived its own skip. A skipped row never logs; the label un-skips.
-      if (row.classList.contains('skipped')) { miniToast('Skipped — tap the skip label to undo'); return; }
-      if (check.classList.contains('done')) { uncheck(); return; }   // tap a done set again to undo
+      if (row.classList.contains('skipped')) { miniToast('Skipped — tap the skip label to undo'); return; } // @none
+      if (check.classList.contains('done')) { uncheck(); return; }   // tap a done set again to undo @none
       // A LOCKED button must never be a DEAD tap (Phil 2026-08-05, right after a swap: "I couldn't
       // log my first set"). A real weight on screen: this tap ACCEPTS it and proceeds — it is
       // editable either way. Blank or zero: say what's needed and keep the 0-lb guard.
-      if (check.classList.contains('locked')) {
+      if (check.classList.contains('locked')) { // @none
         // the guard speaks the row's own critical value (2026-08-06: a searched BODYWEIGHT swap
         // could never log — the guard demanded a weight the row doesn't have)
-        var critVal = critical === 'reps' ? state.reps : state.load;
+        var critVal = critical === 'reps' ? state.reps : state.load; // @none
         // L181: a weight never blocks here either — a loaded carry with no prescribed load is the
         // same trap one level down. Only reps can hold a tap.
-        if (critical !== 'reps' || (critVal != null && critVal !== '' && Number(critVal) > 0)) confirmActual();
+        if (critical !== 'reps' || (critVal != null && critVal !== '' && Number(critVal) > 0)) confirmActual(); // @none
         else {
-          miniToast('Enter your reps first');
-          var wf = row.querySelector('.stepper.editable') || row.querySelector('.stepper');
-          if (wf) { wf.classList.add('flash'); setTimeout(function () { wf.classList.remove('flash'); }, 1200);
-            var wi = wf.querySelector('input'); if (wi) { try { wi.focus(); } catch (eF) {} } }
+          miniToast('Enter your reps first'); // @none
+          var wf = row.querySelector('.stepper.editable') || row.querySelector('.stepper'); // @none
+          if (wf) { wf.classList.add('flash'); setTimeout(function () { wf.classList.remove('flash'); }, 1200); // @no
+            var wi = wf.querySelector('input'); if (wi) { try { wi.focus(); } catch (eF) {} } } // @no
           return;
         }
       }
-      if (check._side2arm) return;                     // armed for side 2: its own listener owns this tap
-      if (check._holdNextArm) return;                  // armed for the next rep's hold: its own listener owns this tap
-      if (secsTyped) { commit(Number(state.held)); return; }   // D172: the athlete typed the seconds, no clock runs
-      if (isDur) {
-        if (cur.each_side) {
+      if (check._side2arm) return;                     // armed for side 2: its own listener owns this tap @none
+      if (check._holdNextArm) return;                  // armed for the next rep's hold: its own listener owns this tap @none
+      if (secsTyped) { commit(Number(state.held)); return; }   // D172: the athlete typed the seconds, no clock runs @none
+      if (isDur) {// @none
+        if (cur.each_side) {// @none
           // TIMER OPTION 1 (Phil 2026-08-05): each side gets its OWN timer — the chime fires, the
           // SAME button re-arms for the other side, and the set logs once with each side's real
           // held seconds. Rest stays at the round level, so each side keeps its full rest.
@@ -5033,38 +5033,38 @@
             check.textContent = '▶2'; check._side2arm = true;
             var second = function (ev) {
               ev.stopPropagation();
-              if (check.classList.contains('holding') || check.classList.contains('done')) return;
+              if (check.classList.contains('holding') || check.classList.contains('done')) return; // @none
               check._side2arm = false; check.removeEventListener('click', second);
               holdLeadIn(check, function () { startHold(check, t.duration_s, function (h2) { commit(h1, h2); }); });
             };
             check.addEventListener('click', second);
           }); });
         } else holdLeadIn(check, function () { startHold(check, t.duration_s, function (heldS) {
-          if (D172_HOLD_TILE && !(heldS > 0)) { check.textContent = '▶'; return; }   // stopped on the go beep: nothing was held
+          if (D172_HOLD_TILE && !(heldS > 0)) { check.textContent = '▶'; return; }   // stopped on the go beep: nothing was held @none
           commit(heldS);
         }); });
-      } else if (!hm && t.hold_s > 0 && Number(state.reps) > 0) {
+      } else if (!hm && t.hold_s > 0 && Number(state.reps) > 0) {// @none
         // item 4b: reps, each one a countdown. The logged set is still REPS — the countdown is the
         // coaching half, not a second number to record (his words name reps x a countdown, nothing else).
         // D172: the seconds are recorded now, and the set carries its SHORTEST rep: his rung clears only when every rep reaches Hold (s).
-        startRepHolds(check, Number(state.reps), t.hold_s, function (held) { if (D172_HOLD_TILE) commit(Math.min.apply(null, held)); else commit(); });
-      } else if (capS > 0) {
+        startRepHolds(check, Number(state.reps), t.hold_s, function (held) { if (D172_HOLD_TILE) commit(Math.min.apply(null, held)); else commit(); });// @none
+      } else if (capS > 0) {// @none
         // R1742: his seconds count down like a hold, a tap stops it early, and the set logs the reps
         // and load on the row — the clock is the coaching half, never a number recorded.
-        holdLeadIn(check, function () { startHold(check, capS, function (h) { if (D172_HOLD_TILE) commit(h); else commit(); }); });
+        holdLeadIn(check, function () { startHold(check, capS, function (h) { if (D172_HOLD_TILE) commit(h); else commit(); }); });// @none
       } else commit();
     });
-    if (needsConfirm && isDur) { check.classList.add('locked'); }   // visual lock only — a tap now answers instead of dying
+    if (needsConfirm && isDur) { check.classList.add('locked'); }   // visual lock only — a tap now answers instead of dying @none
     // Phil: "4 tiles is too much per row (goal, actual, reps, and checkmark) so maybe move checkmark
     // to be same row as exercise name and swap icon". So line 1 carries name + swap + ✓, and the
     // value line is down to three lanes.
     l1.appendChild(check);
     row.appendChild(l2);
-    if (jr) row.appendChild(jcRungLine(jr, function () { if (row.classList.contains('done')) { clearTimeout(editT); editT = setTimeout(function () { commit(); }, 1200); } }));   // P3-LOGTRUTH 3A
+    if (jr) row.appendChild(jcRungLine(jr, function () { if (row.classList.contains('done')) { clearTimeout(editT); editT = setTimeout(function () { commit(); }, 1200); } }));   // P3-LOGTRUTH 3A @C43
     // L290: a set with a STANDING skip never renders a checkmark — the skip wins the render even
     // when an older logged state survives locally (LOCAL_DONE); the server's evidence readers
     // already refuse to count it.
-    if (wasLogged && !skReason) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; }   // show as logged; tap to edit
+    if (wasLogged && !skReason) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; }   // show as logged; tap to edit @none
     regRow({ row: row, slot: slot, ex: ex, t: t, timer: timer, isASide: isASide });   // so a swap can reach every set (QA-05)
     return row;
   }
@@ -5074,7 +5074,7 @@
     // cold, because the Finish bumps the plan version that keys the profile cache). Pre-warm it in
     // the background while the athlete reads this screen: by the time they tap Profile, the server
     // has rebuilt and cached it. Fire-and-forget — a failure costs nothing but the old cold path.
-    try { fetch(bpTagRead(readUrl() + '?action=profile&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token), 'prewarm')).catch(function () {}); } catch (eW) {}   // R1724: NOBODY WAITS ON THIS ONE. It is fired while the athlete reads the finish screen, and until today its whole wall was recorded as the athlete's own profile open — the 7.5 s `nosay` mark of 10-29 was this call. It declares `bg=prewarm` and may NEVER declare the device word.
+    try { fetch(bpTagRead(readUrl() + '?action=profile&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token), 'prewarm')).catch(function () {}); } catch (eW) {}   // R1724: NOBODY WAITS ON THIS ONE. It is fired while the athlete reads the finish screen, and until today its whole wall was recorded as the athlete's own profile open — the 7.5 s `nosay` mark of 10-29 was this call. It declares `bg=prewarm` and may NEVER declare the device word. @no
     app.innerHTML = '';
     // Phil: "You've got a massive 'Back to Calendar' button. You can take out that button. Make it
     // really small. Put that at the bottom. At the top should be the AI summary, and then any sort of
@@ -5087,65 +5087,65 @@
     // highlight (the takeaway, R928 — painted first from the phone's own data), line 2 the pairing line, line 3 the session in one
     // line (sets logged · lifts done · Skipped: <name> (why) — R993 keeps every skipped lift named with its reason), then one tap
     // "Show every lift" that opens the R995 per-lift list; nothing else. OFF: the screen as it stands. Reversing line: the flag.
-    var R1111_THREE_LINES = true;   // ACCEPTED by Phil 2026-09-18 14:2x ("R1111 accepted", on the r1111-three-lines-hl screenshot) — ON for every phone from the 09-19 ship
-    try { if (localStorage.getItem('bp_r1111') === '1') R1111_THREE_LINES = true; } catch (e11) {}
+    var R1111_THREE_LINES = true;   // ACCEPTED by Phil 2026-09-18 14:2x ("R1111 accepted", on the r1111-three-lines-hl screenshot) — ON for every phone from the 09-19 ship @C49
+    try { if (localStorage.getItem('bp_r1111') === '1') R1111_THREE_LINES = true; } catch (e11) {} // @no
     // R995: the server's count of THIS session's sets (each-side collapsed, echoes voided) when it has answered
-    var nShown = (d && d.lifts && d.sets_logged != null) ? d.sets_logged : n;
-    if (!R1111_THREE_LINES) app.appendChild(el('p', 'sum-sub', nShown + ' set' + (nShown === 1 ? '' : 's') + ' logged'));
+    var nShown = (d && d.lifts && d.sets_logged != null) ? d.sets_logged : n;// @none
+    if (!R1111_THREE_LINES) app.appendChild(el('p', 'sum-sub', nShown + ' set' + (nShown === 1 ? '' : 's') + ' logged')); // @none
     // R995 — the per-lift list (this session only). `lifts` come from the server (every device's rows) or, before it
     // answers, from this phone's own commits/skips/swaps. One line per lift served, in board order; nothing else.
     function setsText(sets) {
-      if (!sets || !sets.length) return '';
-      var parts = sets.map(function (s) { return (s.load != null && s.load > 0) ? (s.load + '×' + s.reps) : ((s.reps != null ? s.reps : '') + ' reps'); });
+      if (!sets || !sets.length) return ''; // @no
+      var parts = sets.map(function (s) { return (s.load != null && s.load > 0) ? (s.load + '×' + s.reps) : ((s.reps != null ? s.reps : '') + ' reps'); }); // @none
       var uniq = parts.filter(function (p, i) { return parts.indexOf(p) === i; });
-      return uniq.length === 1 ? uniq[0] : parts.join(', ');
+      return uniq.length === 1 ? uniq[0] : parts.join(', '); // @none
     }
     function liftLine(l) {
-      var name = titleName(l.exercise), why = (l.reason === 'pain') ? 'pain' : (l.reason === 'mine') ? 'your choice' : (l.reason === 'coach') ? 'coach said to' : String(l.reason || 'skipped');
-      var altN = l.alt_sets ? l.alt_sets.length : 0, own = l.sets ? l.sets.length : 0;
+      var name = titleName(l.exercise), why = (l.reason === 'pain') ? 'pain' : (l.reason === 'mine') ? 'your choice' : (l.reason === 'coach') ? 'coach said to' : String(l.reason || 'skipped'); // @none
+      var altN = l.alt_sets ? l.alt_sets.length : 0, own = l.sets ? l.sets.length : 0;// @no
       // an alternate shows when it carries sets, or when the lift itself has none (chosen, 0 sets); a variant swap
       // whose sets were logged under the lift's own name is not a separate alternate
-      var altPart = (l.alt_name && (altN || !own)) ? ('alternate ' + titleName(l.alt_name) + ' · ' + altN + ' set' + (altN === 1 ? '' : 's') + (altN ? ' · ' + setsText(l.alt_sets) : '') + ' · no target') : '';
-      var onVar = l.variant ? ' on the ' + titleName(l.variant) : '';
-      if (l.state === 'skipped') return { cls: 'skip', text: name + ' — skipped (' + why + ')' + (own ? ' · ' + own + ' set' + (own === 1 ? '' : 's') + onVar + ' logged before the skip (' + setsText(l.sets) + ')' : '') + (altPart ? ' · ' + altPart : '') };
-      if (l.state === 'done') {
+      var altPart = (l.alt_name && (altN || !own)) ? ('alternate ' + titleName(l.alt_name) + ' · ' + altN + ' set' + (altN === 1 ? '' : 's') + (altN ? ' · ' + setsText(l.alt_sets) : '') + ' · no target') : ''; // @none
+      var onVar = l.variant ? ' on the ' + titleName(l.variant) : ''; // @none
+      if (l.state === 'skipped') return { cls: 'skip', text: name + ' — skipped (' + why + ')' + (own ? ' · ' + own + ' set' + (own === 1 ? '' : 's') + onVar + ' logged before the skip (' + setsText(l.sets) + ')' : '') + (altPart ? ' · ' + altPart : '') }; // @none
+      if (l.state === 'done') { // @none
         // a verdict only where BOTH halves of a target exist; a reps-only target is stated, never judged (his rule)
-        var tgt = l.target ? ' (target ' + (l.target.load != null ? l.target.load + '×' + l.target.reps + (l.met ? ' — met ✅' : ' — not met') : l.target.reps + ' reps') + ')' : '';
-        return { cls: l.met ? 'met' : 'done', text: name + ' — done · ' + own + ' set' + (own === 1 ? '' : 's') + ' · ' + setsText(l.sets) + tgt + (altPart ? ' · then ' + altPart : '') };
+        var tgt = l.target ? ' (target ' + (l.target.load != null ? l.target.load + '×' + l.target.reps + (l.met ? ' — met ✅' : ' — not met') : l.target.reps + ' reps') + ')' : ''; // @none
+        return { cls: l.met ? 'met' : 'done', text: name + ' — done · ' + own + ' set' + (own === 1 ? '' : 's') + ' · ' + setsText(l.sets) + tgt + (altPart ? ' · then ' + altPart : '') }; // @none
       }
-      if (l.state === 'alternate') return { cls: 'done', text: name + ' — ' + altPart };
-      return { cls: 'skip', text: name + ' — not logged' };
+      if (l.state === 'alternate') return { cls: 'done', text: name + ' — ' + altPart }; // @none
+      return { cls: 'skip', text: name + ' — not logged' }; // @none
     }
     // REGEN v1.1 change 3 (Phil 06:0x): the pairing line renders on THIS screen, directly under the highlight line (highlights paint
     // first, R928), as a statement-question, no tap — the phone's own record of today's row (regen_status read-back), never a fetch here
     function regenPairLine() {
       try {
         var d9 = regenToday();   // item 16: today's row, the day it was logged
-        var st9 = regenKnown(d9); if (!st9 || !st9.logged || !st9.pair || !st9.pair.text) return;
-        if (app.querySelector('.sum-regen-pair')) return;
+        var st9 = regenKnown(d9); if (!st9 || !st9.logged || !st9.pair || !st9.pair.text) return;// @none
+        if (app.querySelector('.sum-regen-pair')) return; // @no
         app.appendChild(el('p', 'sum-regen-pair', st9.pair.text));
       } catch (e9) {}
     }
     function renderLifts(lifts, setsLogged, hl) {
-      if (hl && !app.querySelector('.sum-highlight')) app.appendChild(el('p', 'sum-highlight', hl));   // once — the headline above may already carry it (seen on the 09-15 shot: twice)
+      if (hl && !app.querySelector('.sum-highlight')) app.appendChild(el('p', 'sum-highlight', hl));   // once — the headline above may already carry it (seen on the 09-15 shot: twice) @none
       regenPairLine();
-      if (R1111_THREE_LINES) {
+      if (R1111_THREE_LINES) {// @none
         // line 3 — the session in one line; every skipped lift named with its reason (R993), never celebrated
-        var doneN = lifts.filter(function (l) { return l.state === 'done' || l.state === 'alternate'; }).length;
-        var skipped = lifts.filter(function (l) { return l.state === 'skipped'; }).map(function (l) {
-          var why = (l.reason === 'pain') ? 'pain' : (l.reason === 'mine') ? 'your choice' : (l.reason === 'coach') ? 'coach said to' : String(l.reason || 'skipped');
+        var doneN = lifts.filter(function (l) { return l.state === 'done' || l.state === 'alternate'; }).length; // @none
+        var skipped = lifts.filter(function (l) { return l.state === 'skipped'; }).map(function (l) { // @none
+          var why = (l.reason === 'pain') ? 'pain' : (l.reason === 'mine') ? 'your choice' : (l.reason === 'coach') ? 'coach said to' : String(l.reason || 'skipped'); // @none
           return titleName(l.exercise) + ' (' + why + ')';
         });
-        var nS = (setsLogged != null) ? setsLogged : n;
-        var line3 = nS + ' set' + (nS === 1 ? '' : 's') + ' logged · ' + doneN + ' lift' + (doneN === 1 ? '' : 's') + ' done' + (skipped.length ? ' · Skipped: ' + skipped.join(', ') : '');
+        var nS = (setsLogged != null) ? setsLogged : n;// @none
+        var line3 = nS + ' set' + (nS === 1 ? '' : 's') + ' logged · ' + doneN + ' lift' + (doneN === 1 ? '' : 's') + ' done' + (skipped.length ? ' · Skipped: ' + skipped.join(', ') : ''); // @none
         var l3 = app.querySelector('.sum-line3');
-        if (l3) l3.textContent = line3; else app.appendChild(el('p', 'sum-line3', line3));   // the server's answer upgrades the phone's own line in place
+        if (l3) l3.textContent = line3; else app.appendChild(el('p', 'sum-line3', line3));   // the server's answer upgrades the phone's own line in place @no
         // the done-list behind one tap (R995's list, unchanged, hidden until asked for)
         var more = app.querySelector('.sum-more'), list = app.querySelector('.sum-lifts');
-        if (!more) {
+        if (!more) {// @no
           more = el('button', 'sum-more', 'Show every lift ▾'); more.type = 'button';
-          list = el('div', 'sum-lifts'); list.hidden = true;
-          more.addEventListener('click', function () { list.hidden = !list.hidden; more.textContent = list.hidden ? 'Show every lift ▾' : 'Hide the list ▴'; });
+          list = el('div', 'sum-lifts'); list.hidden = true; // @C49
+          more.addEventListener('click', function () { list.hidden = !list.hidden; more.textContent = list.hidden ? 'Show every lift ▾' : 'Hide the list ▴'; }); // @none
           app.appendChild(more); app.appendChild(list);
         }
         list.innerHTML = '';
@@ -5155,21 +5155,21 @@
       lifts.forEach(function (l) { var ln = liftLine(l); app.appendChild(el('div', 'sum-row lift ' + ln.cls, ln.text)); });
     }
     function localLifts() {
-      var out = [], sid = SESSION && SESSION.session_id; if (!sid) return { lifts: out, sets: 0 };
+      var out = [], sid = SESSION && SESSION.session_id; if (!sid) return { lifts: out, sets: 0 };// @no
       var pref = sid + '|', setsBy = {};
       Object.keys(COMMIT_SIG).forEach(function (k) {
-        if (k.indexOf(pref) !== 0) return; var kp = k.split('|'); if (kp.length < 4) return;
+        if (k.indexOf(pref) !== 0) return; var kp = k.split('|'); if (kp.length < 4) return; // @no
         var ex = kp[kp.length - 2], setNo = Number(kp[kp.length - 1]), sv = String(COMMIT_SIG[k]).split('|');
-        (setsBy[ex] = setsBy[ex] || []).push({ set_no: setNo, load: Number(sv[0]) || null, reps: Number(sv[1]) || null });
+        (setsBy[ex] = setsBy[ex] || []).push({ set_no: setNo, load: Number(sv[0]) || null, reps: Number(sv[1]) || null });// @no
       });
       var altOf = {};
-      Object.keys(ROW_REG || {}).forEach(function (k0) { (ROW_REG[k0] || []).forEach(function (en) { var o = en && en.ex && en.ex._alt_of; if (o && en.ex.exercise !== o.exercise) altOf[o.exercise] = en.ex.exercise; }); });
+      Object.keys(ROW_REG || {}).forEach(function (k0) { (ROW_REG[k0] || []).forEach(function (en) { var o = en && en.ex && en.ex._alt_of; if (o && en.ex.exercise !== o.exercise) altOf[o.exercise] = en.ex.exercise; }); });// @none
       var total = 0;
-      ((SESSION && SESSION.slots) || []).forEach(function (sl) { (sl.exercises || []).forEach(function (e2) {
-        var ex = e2.exercise, own = (setsBy[ex] || []).sort(function (a, b) { return a.set_no - b.set_no; }), alt = altOf[ex] || '', altSets = alt ? (setsBy[alt] || []) : [];
-        var state = SKIPPED_LOCAL[ex] ? 'skipped' : (own.length ? 'done' : (alt ? 'alternate' : 'open'));
+      ((SESSION && SESSION.slots) || []).forEach(function (sl) { (sl.exercises || []).forEach(function (e2) {// @no
+        var ex = e2.exercise, own = (setsBy[ex] || []).sort(function (a, b) { return a.set_no - b.set_no; }), alt = altOf[ex] || '', altSets = alt ? (setsBy[alt] || []) : []; // @no
+        var state = SKIPPED_LOCAL[ex] ? 'skipped' : (own.length ? 'done' : (alt ? 'alternate' : 'open')); // @none
         total += own.length + altSets.length;
-        out.push({ exercise: ex, state: state, reason: SKIPPED_LOCAL[ex] || '', sets: own, target: null, met: false, alt_name: alt, alt_sets: altSets });
+        out.push({ exercise: ex, state: state, reason: SKIPPED_LOCAL[ex] || '', sets: own, target: null, met: false, alt_name: alt, alt_sets: altSets }); // @none
       }); });
       return { lifts: out, sets: total };
     }
@@ -5180,39 +5180,39 @@
     function rungProgress() {
       try {
         var best = null;
-        ((SESSION && SESSION.slots) || []).forEach(function (sl) {
-          (sl.exercises || []).forEach(function (e2) {
-            if (!e2 || !e2.level_goal || e2.level_goal.load == null || !e2.level) return;
+        ((SESSION && SESSION.slots) || []).forEach(function (sl) {// @no
+          (sl.exercises || []).forEach(function (e2) {// @no
+            if (!e2 || !e2.level_goal || e2.level_goal.load == null || !e2.level) return;// @none
             var top = null;
-            (e2.setPlan || []).forEach(function (st) { if (st.kind === 'work' && st.load != null && (top == null || st.load > top)) top = st.load; });
-            if (top == null && e2.today && e2.today.load != null) top = e2.today.load;
-            if (top == null) return;
+            (e2.setPlan || []).forEach(function (st) { if (st.kind === 'work' && st.load != null && (top == null || st.load > top)) top = st.load; }); // @none
+            if (top == null && e2.today && e2.today.load != null) top = e2.today.load;// @none
+            if (top == null) return;// @none
             var gap = Number(e2.level_goal.load) - Number(top);
-            if (gap > 0 && (!best || gap < best.gap)) best = { name: exLabel(e2), gap: gap, level: e2.level };
+            if (gap > 0 && (!best || gap < best.gap)) best = { name: exLabel(e2), gap: gap, level: e2.level };// @none
           });
         });
-        if (best) return Math.round(best.gap * 2) / 2 + ' lb from L' + best.level + ' on ' + titleName(best.name);
+        if (best) return Math.round(best.gap * 2) / 2 + ' lb from L' + best.level + ' on ' + titleName(best.name); // @none
       } catch (eRP) {}
       return null;
     }
-    if (d && d.highlight) { app.appendChild(el('p', 'sum-highlight', d.highlight)); regenPairLine(); }
-    else if (d && d.ok && !d.lifts) {   // R995: with the per-lift list, nothing cleared → "N sets logged" and nothing else
+    if (d && d.highlight) { app.appendChild(el('p', 'sum-highlight', d.highlight)); regenPairLine(); } // @none
+    else if (d && d.ok && !d.lifts) {   // R995: with the per-lift list, nothing cleared → "N sets logged" and nothing else @none
       // No PR today — the filler is a streak + the distance to the next rung, never a deficit.
       var rp0 = rungProgress();
-      app.appendChild(el('p', 'sum-highlight', '\u2705 Session #' + (d.sessions_n || '?') + ' in the books' + (rp0 ? ' \u2014 ' + rp0 : '')));
+      app.appendChild(el('p', 'sum-highlight', '\u2705 Session #' + (d.sessions_n || '?') + ' in the books' + (rp0 ? ' \u2014 ' + rp0 : ''))); // @none
       regenPairLine();
     }
     function block(title, items, cls) {
-      if (!items || !items.length) return;
+      if (!items || !items.length) return;// @no
       app.appendChild(el('h3', 'sum-t ' + cls, title));
       items.forEach(function (c) {
         var txt;
-        if (c.first) txt = titleName(c.exercise) + ' — first time 🎉';
+        if (c.first) txt = titleName(c.exercise) + ' — first time 🎉'; // @none
         else {
           var parts = [];
-          if (c.intensity_pct != null) parts.push((c.intensity_pct >= 0 ? '+' : '') + c.intensity_pct + '% 1RM');
-          if (c.volume_pct != null) parts.push((c.volume_pct >= 0 ? '+' : '') + c.volume_pct + '% vol');
-          txt = titleName(c.exercise) + ' — ' + (parts.join(' · ') || 'logged');
+          if (c.intensity_pct != null) parts.push((c.intensity_pct >= 0 ? '+' : '') + c.intensity_pct + '% 1RM'); // @none
+          if (c.volume_pct != null) parts.push((c.volume_pct >= 0 ? '+' : '') + c.volume_pct + '% vol'); // @none
+          txt = titleName(c.exercise) + ' — ' + (parts.join(' · ') || 'logged'); // @none
         }
         app.appendChild(el('div', 'sum-row ' + cls, txt));
       });
@@ -5221,12 +5221,12 @@
       // R112 (Phil 2026-07-24): a way BACK INTO the finished workout to edit — reopening serves the
       // session with every logged set restored, and opened rounds offer the per-row ✓ undo (the
       // R016 two-mode law). Same quiet styling as the calendar link; navigation stays at the bottom.
-      var sid = (SESSION && SESSION.session_id) || (function () { try { return sessionStorage.getItem('bp_open_session') || ''; } catch (e) { return ''; } })();
-      if (sid) {
+      var sid = (SESSION && SESSION.session_id) || (function () { try { return sessionStorage.getItem('bp_open_session') || ''; } catch (e) { return ''; } })(); // @no
+      if (sid) {// @none
         // R1208 (Phil 2026-09-21): the way back in is a REOPEN — the server puts the day's rows back to started, so the workout opens to
         // log, not read-only (the R112 button opened the R1003 done screen since 09-12). No confirm step; the reopen is the guard.
         var edit = el('button', 'sum-back sum-reopen', '↩ Reopen workout'); edit.type = 'button';
-        edit.addEventListener('click', function () { edit.disabled = true; reopenSession(sid).then(function (ok) { if (!ok) edit.disabled = false; }); });
+        edit.addEventListener('click', function () { edit.disabled = true; reopenSession(sid).then(function (ok) { if (!ok) edit.disabled = false; }); }); // @none
         app.appendChild(edit);
       }
       var back = el('button', 'sum-back', '← Back to calendar'); back.type = 'button';
@@ -5243,43 +5243,43 @@
     function localHighlights() {
       var out = { top: null, rows: [] };
       try {
-        var sid = SESSION && SESSION.session_id; if (!sid) return out;
+        var sid = SESSION && SESSION.session_id; if (!sid) return out;// @no
         var pref = sid + '|', today = {};
         // R1109 (Phil 2026-09-17): today's tonnage counts WORK sets only — the set plan names each set's kind; a lift whose plan is
         // unknown here sums every set (an old payload), matching the server's legacy rule
         var workNos = {};
-        try { ((SESSION && SESSION.slots) || []).forEach(function (sl) { (sl.exercises || []).forEach(function (e2) { if (!e2 || !e2.setPlan || !e2.setPlan.length) return; var w9 = {}; e2.setPlan.forEach(function (st, i9) { if (st && st.kind === 'work') w9[i9 + 1] = 1; }); workNos[e2.exercise] = w9; }); }); } catch (eW9) {}
+        try { ((SESSION && SESSION.slots) || []).forEach(function (sl) { (sl.exercises || []).forEach(function (e2) { if (!e2 || !e2.setPlan || !e2.setPlan.length) return; var w9 = {}; e2.setPlan.forEach(function (st, i9) { if (st && st.kind === 'work') w9[i9 + 1] = 1; }); workNos[e2.exercise] = w9; }); }); } catch (eW9) {} // @none
         Object.keys(COMMIT_SIG).forEach(function (k) {
-          if (k.indexOf(pref) !== 0) return;
-          var kp = k.split('|'); if (kp.length < 4) return;
+          if (k.indexOf(pref) !== 0) return;// @no
+          var kp = k.split('|'); if (kp.length < 4) return; // @no
           var ex = kp[kp.length - 2];             // complex names may carry '|'; the exercise is 2nd-from-end
-          if (SKIPPED_LOCAL[ex]) return;          // R993: a lift skipped this session is never celebrated
+          if (SKIPPED_LOCAL[ex]) return;          // R993: a lift skipped this session is never celebrated @none
           var sv = String(COMMIT_SIG[k]).split('|');
           var load = Number(sv[0]), reps = Number(sv[1]);
-          if (!(reps > 0)) return;
-          var t9 = (today[ex] = today[ex] || { vol: 0, bestE: 0, best: null });
-          var isWork9 = !workNos[ex] || !!workNos[ex][Number(kp[kp.length - 1])];
-          if (load > 0 && isWork9) t9.vol += load * reps;
-          var e9 = load > 0 ? load * (1 + reps / 30) : reps;
-          if (e9 > t9.bestE) { t9.bestE = e9; t9.best = { load: load, reps: reps }; }
+          if (!(reps > 0)) return;// @none
+          var t9 = (today[ex] = today[ex] || { vol: 0, bestE: 0, best: null });// @no
+          var isWork9 = !workNos[ex] || !!workNos[ex][Number(kp[kp.length - 1])];// @none
+          if (load > 0 && isWork9) t9.vol += load * reps;// @none
+          var e9 = load > 0 ? load * (1 + reps / 30) : reps;// @none
+          if (e9 > t9.bestE) { t9.bestE = e9; t9.best = { load: load, reps: reps }; }// @none
         });
         var prs = [], tops = [];
         Object.keys(today).forEach(function (ex) {
           var t9 = today[ex], hb = 0, hv = 0;
-          (((SESSION && SESSION.history) || {})[ex] || []).forEach(function (day) {
-            hv = Math.max(hv, Number(day.vol) || 0);
-            (day.sets || []).forEach(function (s2) {
-              var l = Number(s2.load), rp = Number(s2.reps) || 0; if (rp <= 0) return;
-              var e8 = l > 0 ? l * (1 + rp / 30) : rp;
-              if (e8 > hb) hb = e8;
+          (((SESSION && SESSION.history) || {})[ex] || []).forEach(function (day) {// @no
+            hv = Math.max(hv, Number(day.vol) || 0);// @none
+            (day.sets || []).forEach(function (s2) {// @no
+              var l = Number(s2.load), rp = Number(s2.reps) || 0; if (rp <= 0) return;// @none
+              var e8 = l > 0 ? l * (1 + rp / 30) : rp;// @none
+              if (e8 > hb) hb = e8;// @none
             });
           });
-          var bs = t9.best ? (t9.best.load > 0 ? t9.best.load + ' lb × ' + t9.best.reps : t9.best.reps + ' reps') : null;
-          if (hb > 0 && t9.bestE > hb && bs) prs.push('🏆 ' + titleName(ex) + ' — new best set: ' + bs);
-          else if (hv > 0 && t9.vol > hv) prs.push('📈 ' + titleName(ex) + ' — best volume yet: ' + Math.round(t9.vol) + ' lb');
-          else if (bs) tops.push(titleName(ex) + ' — top set ' + bs + (t9.vol > 0 ? ' · vol ' + Math.round(t9.vol) : ''));
+          var bs = t9.best ? (t9.best.load > 0 ? t9.best.load + ' lb × ' + t9.best.reps : t9.best.reps + ' reps') : null; // @none
+          if (hb > 0 && t9.bestE > hb && bs) prs.push('🏆 ' + titleName(ex) + ' — new best set: ' + bs); // @none
+          else if (hv > 0 && t9.vol > hv) prs.push('📈 ' + titleName(ex) + ' — best volume yet: ' + Math.round(t9.vol) + ' lb'); // @none
+          else if (bs) tops.push(titleName(ex) + ' — top set ' + bs + (t9.vol > 0 ? ' · vol ' + Math.round(t9.vol) : '')); // @none
         });
-        if (prs.length) { out.top = prs[0]; out.rows = prs.slice(1).concat(tops).slice(0, 4); }
+        if (prs.length) { out.top = prs[0]; out.rows = prs.slice(1).concat(tops).slice(0, 4); }// @none
         else out.rows = tops.slice(0, 4);
       } catch (eLH) {}
       return out;
@@ -5288,35 +5288,35 @@
     // session print under their own heading, by name and reason, and never in a celebration list. The server
     // names them (d.skipped); before it answers, or on an old payload, the phone's own skip map does.
     function isSkipped(nm) {
-      var t = titleName(nm || '');
-      if (SKIPPED_LOCAL[nm] || SKIPPED_LOCAL[t]) return true;
-      return ((d && d.skipped) || []).some(function (k9) { return k9.exercise === nm || titleName(k9.exercise) === t; });
+      var t = titleName(nm || ''); // @no
+      if (SKIPPED_LOCAL[nm] || SKIPPED_LOCAL[t]) return true;// @none
+      return ((d && d.skipped) || []).some(function (k9) { return k9.exercise === nm || titleName(k9.exercise) === t; });// @none
     }
     function skippedBlock() {
-      var items = ((d && d.skipped) || []).map(function (k9) { return { exercise: k9.exercise, reason: k9.reason }; });
+      var items = ((d && d.skipped) || []).map(function (k9) { return { exercise: k9.exercise, reason: k9.reason }; });// @no
       Object.keys(SKIPPED_LOCAL).forEach(function (nm) {
-        if (!items.some(function (k9) { return k9.exercise === nm; })) items.push({ exercise: nm, reason: SKIPPED_LOCAL[nm] });
+        if (!items.some(function (k9) { return k9.exercise === nm; })) items.push({ exercise: nm, reason: SKIPPED_LOCAL[nm] });// @none
       });
-      if (!items.length) return;
+      if (!items.length) return;// @no
       app.appendChild(el('h3', 'sum-t skip', 'Skipped'));
       items.forEach(function (k9) {
-        var why = (k9.reason === 'pain') ? 'pain' : (k9.reason === 'mine') ? 'your choice' : (k9.reason === 'coach') ? 'coach said to' : String(k9.reason || 'skipped');
+        var why = (k9.reason === 'pain') ? 'pain' : (k9.reason === 'mine') ? 'your choice' : (k9.reason === 'coach') ? 'coach said to' : String(k9.reason || 'skipped'); // @none
         app.appendChild(el('div', 'sum-row skip', titleName(k9.exercise) + ' — skipped (' + why + ')'));
       });
     }
-    if (!d) {   // R995: before the server answers, this phone's own rows render the same per-lift model — nothing else
+    if (!d) {   // R995: before the server answers, this phone's own rows render the same per-lift model — nothing else @none
       var ll = localLifts();
-      if (ll.lifts.length) { renderLifts(ll.lifts, ll.sets, null); backLink(); return; }
+      if (ll.lifts.length) { renderLifts(ll.lifts, ll.sets, null); backLink(); return; }// @none
     }
-    if (!d || !d.ok || !d.logged) {
-      var lh = localHighlights();
-      if (lh.top) app.appendChild(el('p', 'sum-highlight', lh.top));
+    if (!d || !d.ok || !d.logged) {// @none
+      var lh = localHighlights();// @none
+      if (lh.top) app.appendChild(el('p', 'sum-highlight', lh.top)); // @none
       regenPairLine();
-      if (lh.rows.length) {
+      if (lh.rows.length) {// @none
         app.appendChild(el('h3', 'sum-t up', 'Today’s best work'));
         lh.rows.forEach(function (r9) { app.appendChild(el('div', 'sum-row up', r9)); });
       }
-      if (!lh.top && !lh.rows.length) app.appendChild(el('p', 'empty', 'Nice work.'));
+      if (!lh.top && !lh.rows.length) app.appendChild(el('p', 'empty', 'Nice work.')); // @none
       skippedBlock();
       backLink(); return;
     }
@@ -5326,7 +5326,7 @@
     // reps-only alternate never says met. The highlight line reads only from a lift logged today; if none cleared
     // anything, it says 'N sets logged' and nothing else."). The server's `lifts` is the truth (every device's rows);
     // the four-section body below serves only an OLD payload without it.
-    if (d.lifts) { renderLifts(d.lifts, d.sets_logged, d.highlight); backLink(); return; }
+    if (d.lifts) { renderLifts(d.lifts, d.sets_logged, d.highlight); backLink(); return; }// @none
     // ══ THE FOUR-SECTION SHAPE (Phil 2026-08-29 redesign — his spec verbatim) ══════════════════
     // HEADLINE (above) — trophy hierarchy, never repeated below (d.highlight_ex is the dedupe key).
     // LEVELS — one line per hinge trained today: performed · verdict vs asked · distance to next
@@ -5338,23 +5338,23 @@
     // NO GARBAGE STRINGS (his #3 defect 2): performed prints load×reps or reps; a null half drops;
     // the verdict is +N over / met / −N short — never a bare fraction.
     function performedStr(m) {
-      return m.loaded
-        ? (m.load != null && m.reps != null ? m.load + '×' + m.reps
-           : m.load != null ? m.load + ' lb' : m.reps != null ? m.reps + ' reps' : '')
-        : (m.reps != null ? m.reps + ' reps' : '');
+      return m.loaded// @none
+        ? (m.load != null && m.reps != null ? m.load + '×' + m.reps // @none
+           : m.load != null ? m.load + ' lb' : m.reps != null ? m.reps + ' reps' : '') // @none
+        : (m.reps != null ? m.reps + ' reps' : ''); // @none
     }
     function verdictStr(m) {
       var v = m.verdict;
-      if (!v) return '';
-      if (v.kind === 'beat' && m.beat) {
-        var asked = (m.beat.tl != null ? m.beat.tl + '×' + (m.beat.tr != null ? m.beat.tr : m.beat.reps)
-                     : (m.beat.tr != null ? m.beat.tr + ' reps' : ''));
-        var by = (m.beat.tl != null && m.beat.load != null && m.beat.load > m.beat.tl) ? (m.beat.load - m.beat.tl)
-               : (m.beat.tr != null && m.beat.reps != null ? (m.beat.reps - m.beat.tr) : null);
-        return 'beat ' + asked + (by != null ? ' by ' + by : '') + ' 🔥';
+      if (!v) return ''; // @no
+      if (v.kind === 'beat' && m.beat) { // @none
+        var asked = (m.beat.tl != null ? m.beat.tl + '×' + (m.beat.tr != null ? m.beat.tr : m.beat.reps) // @none
+                     : (m.beat.tr != null ? m.beat.tr + ' reps' : '')); // @none
+        var by = (m.beat.tl != null && m.beat.load != null && m.beat.load > m.beat.tl) ? (m.beat.load - m.beat.tl)// @none
+               : (m.beat.tr != null && m.beat.reps != null ? (m.beat.reps - m.beat.tr) : null);// @none
+        return 'beat ' + asked + (by != null ? ' by ' + by : '') + ' 🔥'; // @none
       }
-      if (v.kind === 'met') return 'met ✅';
-      if (v.kind === 'short') return '−' + v.n + ' ' + v.unit + (v.n === 1 ? '' : 's') + ' short';
+      if (v.kind === 'met') return 'met ✅'; // @none
+      if (v.kind === 'short') return '−' + v.n + ' ' + v.unit + (v.n === 1 ? '' : 's') + ' short'; // @none
       return '';
     }
     // distance to the next rung, per exercise, from the session the athlete just finished — the
@@ -5362,62 +5362,62 @@
     function rungGapOf(exName) {
       try {
         var hit = null;
-        ((SESSION && SESSION.slots) || []).forEach(function (sl) {
-          (sl.exercises || []).forEach(function (e2) {
-            if (!e2 || hit) return;
-            var names = [e2.exercise, e2.athlete_name, exLabel(e2)].map(function (s) { return String(s || '').toLowerCase(); });
-            if (names.indexOf(String(exName || '').toLowerCase()) < 0) return;
-            if (!e2.level_goal || e2.level_goal.load == null || !e2.level) return;
+        ((SESSION && SESSION.slots) || []).forEach(function (sl) {// @no
+          (sl.exercises || []).forEach(function (e2) {// @no
+            if (!e2 || hit) return;// @no
+            var names = [e2.exercise, e2.athlete_name, exLabel(e2)].map(function (s) { return String(s || '').toLowerCase(); }); // @none
+            if (names.indexOf(String(exName || '').toLowerCase()) < 0) return; // @no
+            if (!e2.level_goal || e2.level_goal.load == null || !e2.level) return;// @none
             var top = null;
-            (e2.setPlan || []).forEach(function (st) { if (st.kind === 'work' && st.load != null && (top == null || st.load > top)) top = st.load; });
-            if (top == null && e2.today && e2.today.load != null) top = e2.today.load;
-            if (top == null) return;
-            hit = { gap: Math.round((Number(e2.level_goal.load) - Number(top)) * 2) / 2, level: e2.level };
+            (e2.setPlan || []).forEach(function (st) { if (st.kind === 'work' && st.load != null && (top == null || st.load > top)) top = st.load; }); // @none
+            if (top == null && e2.today && e2.today.load != null) top = e2.today.load;// @none
+            if (top == null) return;// @none
+            hit = { gap: Math.round((Number(e2.level_goal.load) - Number(top)) * 2) / 2, level: e2.level };// @none
           });
         });
         return hit;
       } catch (eRG) { return null; }
     }
-    var mainsK = (d.mains || []).filter(function (m) { return !isSkipped(m.exercise) && !isSkipped(m.name); });   // R993
-    var hinges = mainsK.filter(function (m) { return m.hinge !== false; });   // absent flag (old payload) = keep all
+    var mainsK = (d.mains || []).filter(function (m) { return !isSkipped(m.exercise) && !isSkipped(m.name); });   // R993 @none
+    var hinges = mainsK.filter(function (m) { return m.hinge !== false; });   // absent flag (old payload) = keep all @none
     var others = mainsK.filter(function (m) { return m.hinge === false; });
-    if (hinges.length) {
+    if (hinges.length) {// @none
       app.appendChild(el('h3', 'sum-t main', 'Levels 📊'));
       hinges.forEach(function (m) {
         var parts = [performedStr(m)].filter(Boolean);
-        var vs = verdictStr(m); if (vs) parts.push(vs);
-        if (m.leveled) parts.push('leveled up → L' + m.level + ' 🎉');
+        var vs = verdictStr(m); if (vs) parts.push(vs);// @none
+        if (m.leveled) parts.push('leveled up → L' + m.level + ' 🎉'); // @none
         else {
-          var rg = rungGapOf(m.exercise) || rungGapOf(m.name);
-          if (rg && rg.gap > 0) parts.push(rg.gap + ' lb from L' + rg.level);
-          else if (rg) parts.push('L' + rg.level + ' cleared ✅');
+          var rg = rungGapOf(m.exercise) || rungGapOf(m.name);// @no
+          if (rg && rg.gap > 0) parts.push(rg.gap + ' lb from L' + rg.level); // @none
+          else if (rg) parts.push('L' + rg.level + ' cleared ✅'); // @none
         }
-        var cls2 = (m.verdict && m.verdict.kind === 'short') ? 'sum-row main lvl-amber' : 'sum-row main lvl-green';
-        app.appendChild(el('div', cls2, titleName(m.name || m.exercise) + ' — ' + parts.join(' · ')));
+        var cls2 = (m.verdict && m.verdict.kind === 'short') ? 'sum-row main lvl-amber' : 'sum-row main lvl-green'; // @none
+        app.appendChild(el('div', cls2, titleName(m.name || m.exercise) + ' — ' + parts.join(' · '))); // @none
       });
     }
-    if (d.level_ups && d.level_ups.length) {
+    if (d.level_ups && d.level_ups.length) {// @none
       d.level_ups.forEach(function (u) {
-        if (hinges.some(function (m) { return m.exercise === u.canonical || m.exercise === u.exercise; })) return;
+        if (hinges.some(function (m) { return m.exercise === u.canonical || m.exercise === u.exercise; })) return;// @none
         app.appendChild(el('div', 'sum-row up levelup', titleName(u.exercise) + ' → level ' + u.level + ' 🎉'));
       });
     }
     var bestRows = [];
-    (d.secondary != null ? d.secondary : []).forEach(function (c) {
-      if (d.highlight_ex && titleName(c.exercise) === d.highlight_ex) return;   // never repeat the headline
-      if (c.rep_pr) bestRows.push(titleName(c.exercise) + ' — ' + c.rep_pr.reps + ' reps (prev ' + c.rep_pr.prior + ') 🔺');
-      else if (c.intensity_pct != null && c.intensity_pct > 0) bestRows.push(titleName(c.exercise) + ' — load PR ▲ +' + c.intensity_pct + '%');
-      else if (c.first) bestRows.push(titleName(c.exercise) + ' — first time 🎉');
+    (d.secondary != null ? d.secondary : []).forEach(function (c) {// @no
+      if (d.highlight_ex && titleName(c.exercise) === d.highlight_ex) return;   // never repeat the headline @none
+      if (c.rep_pr) bestRows.push(titleName(c.exercise) + ' — ' + c.rep_pr.reps + ' reps (prev ' + c.rep_pr.prior + ') 🔺'); // @none
+      else if (c.intensity_pct != null && c.intensity_pct > 0) bestRows.push(titleName(c.exercise) + ' — load PR ▲ +' + c.intensity_pct + '%'); // @none
+      else if (c.first) bestRows.push(titleName(c.exercise) + ' — first time 🎉'); // @none
     });
     // a tested non-hinge lift still shows what was performed (the 2026-07-27 never-crowded-out law
     // survives the redesign — verdict format, no PR required, riding under BEST WORK)
     others.forEach(function (m) {
       // the headline lift never repeats below (his rule) — its performance already leads the page
-      if (d.highlight_ex && (titleName(m.name || m.exercise) === d.highlight_ex || m.name === d.highlight_ex)) return;
-      var parts = [performedStr(m)].filter(Boolean); var vs = verdictStr(m); if (vs) parts.push(vs);
-      if (parts.length) bestRows.push(titleName(m.name || m.exercise) + ' — ' + parts.join(' · '));
+      if (d.highlight_ex && (titleName(m.name || m.exercise) === d.highlight_ex || m.name === d.highlight_ex)) return;// @none
+      var parts = [performedStr(m)].filter(Boolean); var vs = verdictStr(m); if (vs) parts.push(vs);// @none
+      if (parts.length) bestRows.push(titleName(m.name || m.exercise) + ' — ' + parts.join(' · ')); // @none
     });
-    if (bestRows.length) {
+    if (bestRows.length) {// @none
       app.appendChild(el('h3', 'sum-t up', 'Best work 🔺'));
       bestRows.forEach(function (t2) { app.appendChild(el('div', 'sum-row up', t2)); });
     }
@@ -5428,7 +5428,7 @@
     var prof = el('button', 'sum-profile', 'See your levels → Profile 📈'); prof.type = 'button';
     prof.addEventListener('click', function () { loadProfile(); });
     app.appendChild(prof);
-    if (d.sessions_n) app.appendChild(el('div', 'sum-row', '\u2705 Session #' + d.sessions_n + ' in the books'));
+    if (d.sessions_n) app.appendChild(el('div', 'sum-row', '\u2705 Session #' + d.sessions_n + ' in the books')); // @none
     backLink();                                  // small, and last — it is navigation, not the point
   }
 
@@ -5439,13 +5439,13 @@
   // wait. Tapping any collapsed thing opens it, so nothing is unreachable (rule 7).
   function roundSummary(rb) {
     var sum = rb.querySelector('.round-sum');
-    if (!sum) { sum = el('div', 'round-sum'); rb.appendChild(sum); sum.addEventListener('click', function () { rb.classList.toggle('open'); }); }
+    if (!sum) { sum = el('div', 'round-sum'); rb.appendChild(sum); sum.addEventListener('click', function () { rb.classList.toggle('open'); }); } // @none
     sum.innerHTML = '';
-    var title = rb.getAttribute('data-title') || '';
+    var title = rb.getAttribute('data-title') || ''; // @no
     var rows = [].slice.call(rb.querySelectorAll('.ex-row'));
-    if (rb.classList.contains('is-done')) {
+    if (rb.classList.contains('is-done')) { // @none
       rows.forEach(function (r) {
-        var s = r._sum && r._sum(); if (!s) return;
+        var s = r._sum && r._sum(); if (!s) return;// @no
         var line = el('div', 'done-line');
         line.appendChild(el('span', 'dl-t', '✓ ' + title + ' · ' + s.name));
         line.appendChild(el('span', 'dl-v', s.val));
@@ -5453,21 +5453,21 @@
       });
     }
     // D302: the later sets of a timed one-effort block print nothing; the tile's REPS already says how many, and its ▶ runs them.
-    var oneCard = D302_ONE_CARD && !rb.classList.contains('is-done') && (rb.classList.contains('is-next') || rb.classList.contains('is-later'))
+    var oneCard = D302_ONE_CARD && !rb.classList.contains('is-done') && (rb.classList.contains('is-next') || rb.classList.contains('is-later')) // @none
       && rows.length > 0 && rows.every(function (r) { return r._f36 && r._f36.one; });
     rb.classList.toggle('w1-hid', oneCard);
-    if (!oneCard && !rb.classList.contains('is-done') && (rb.classList.contains('is-next') || rb.classList.contains('is-later'))) {
+    if (!oneCard && !rb.classList.contains('is-done') && (rb.classList.contains('is-next') || rb.classList.contains('is-later'))) { // @none
       // Phil, on a real phone: "There are only sets one and two. There are no work sets for squat and
       // for split squat... so that's a pretty massive problem." The work sets existed — rule 1 was
       // HIDING every round past the next one, so a session he couldn't advance through looked like a
       // session with no work in it. Collapsing what's ahead is right; erasing it is not. Every
       // upcoming set now shows one line, so the shape of the session is always visible.
       var isNext = rb.classList.contains('is-next');
-      var names = rows.map(function (r) { var s = r._sum && r._sum(); return s ? s.name : ''; }).filter(Boolean).join(' + ');
+      var names = rows.map(function (r) { var s = r._sum && r._sum(); return s ? s.name : ''; }).filter(Boolean).join(' + '); // @none
       var line = el('div', 'up-line');
-      line.appendChild(el('span', 'dl-t', (isNext ? 'Next · ' : '') + title + (isNext ? ' — ' + names : '')));
+      line.appendChild(el('span', 'dl-t', (isNext ? 'Next · ' : '') + title + (isNext ? ' — ' + names : ''))); // @none
       var s0 = rows[0] && rows[0]._sum && rows[0]._sum();
-      if (s0) line.appendChild(el('span', 'dl-v', s0.val));
+      if (s0) line.appendChild(el('span', 'dl-v', s0.val)); // @none
       sum.appendChild(line);
     }
   }
@@ -5476,14 +5476,14 @@
   // record rather than saying "done", and stays disabled until every actual in the round is confirmed
   // (rule 2b) — the athlete cannot record a lift they did not do without passing through the number.
   function syncRound(rb) {
-    if (!rb || !rb.classList || !rb.classList.contains('round')) return;
-    var btn = rb.querySelector('.roundlog'); if (!btn) return;
-    var rows = [].slice.call(rb.querySelectorAll('.ex-row')).filter(function (r) { return r._commit && !r._isDur; });
-    if (!rows.length) { btn.hidden = true; return; }
+    if (!rb || !rb.classList || !rb.classList.contains('round')) return; // @no
+    var btn = rb.querySelector('.roundlog'); if (!btn) return; // @no
+    var rows = [].slice.call(rb.querySelectorAll('.ex-row')).filter(function (r) { return r._commit && !r._isDur; }); // @none
+    if (!rows.length) { btn.hidden = true; return; }// @none
     btn.hidden = false;
-    var title = rb.getAttribute('data-title') || 'set';
+    var title = rb.getAttribute('data-title') || 'set'; // @none
     var pending = rows.filter(function (r) { return !r.classList.contains('done'); });
-    if (!pending.length) {
+    if (!pending.length) {// @C43
       // Phil: "some of them have checkboxes, and some of them have logs... it's totally unpredictable
       // how you log workouts." So there is now exactly ONE control for a round in every state. A round
       // you already logged offers Update, which appends a correction (the server keeps the latest).
@@ -5497,8 +5497,8 @@
     // The button names the SET, never the exercise. Phil, 2026-07-27: after swapping he saw
     // "…90-90 Lift" in the button — "It should just say 'Log Set whatever number it is.'" So both the
     // prompt and the log label lead with the set number ("Set 1"), dropping the "(warm-up)" clutter.
-    var setLabel = String(title || 'set').replace(/\s*\(.*\)\s*$/, '');   // "Set 1 (warm-up)" -> "Set 1"
-    if (unconfirmed.length) {
+    var setLabel = String(title || 'set').replace(/\s*\(.*\)\s*$/, '');   // "Set 1 (warm-up)" -> "Set 1" @none
+    if (unconfirmed.length) {// @no
       // NEVER a dead grey button (2026-08-06, the searched-swap round: an athlete "couldn't log my first
       // set", j6 red). The button stays TAPPABLE; the tap itself accepts any row whose number is
       // really on screen and only blocks on a truly empty one — same law as the row-level ▶.
@@ -5509,7 +5509,7 @@
       // whatever number it is.'" Phil reaffirmed it 2026-08-15 when ruling this fix. The attribution
       // now lives in the toast, which may name the row because it is answering "why did nothing
       // happen?" rather than labelling a control.
-      btn.disabled = false;
+      btn.disabled = false;// @none
       btn.textContent = 'Log ' + setLabel;
     } else {
       btn.disabled = false;
@@ -5526,7 +5526,7 @@
       var doneCount = 0;
       rounds.forEach(function (rb) {
         var rows = [].slice.call(rb.querySelectorAll('.ex-row'));
-        if (rows.length > 0 && rows.every(function (r) { return r.classList.contains('done'); })) doneCount++;
+        if (rows.length > 0 && rows.every(function (r) { return r.classList.contains('done'); })) doneCount++; // @none
       });
       return { card: card, rounds: rounds, done: doneCount, total: rounds.length,
                allDone: rounds.length > 0 && doneCount === rounds.length, anyDone: doneCount > 0 };
@@ -5536,17 +5536,17 @@
     // the phone never claims done before the server would. refocus() runs on every commit path.
     try {
       var allRowsR = [].slice.call(app.querySelectorAll('.ex-row'));
-      if (SESSION && SESSION.session_id && allRowsR.length) {
+      if (SESSION && SESSION.session_id && allRowsR.length) {// @no
         var doneRowsR = allRowsR.filter(function (r) { return r.classList.contains('done'); }).length;
-        if (doneRowsR === allRowsR.length) patchWeekCacheStatus(SESSION.session_id, 'done');
-        else if (doneRowsR > 0) patchWeekCacheStatus(SESSION.session_id, 'started');
+        if (doneRowsR === allRowsR.length) patchWeekCacheStatus(SESSION.session_id, 'done'); // @none
+        else if (doneRowsR > 0) patchWeekCacheStatus(SESSION.session_id, 'started'); // @none
       }
     } catch (eR9) {}
     // A collapsed, not-fully-logged complex: "X of Y done" if some sets landed (partial), else "not done"
     // (Phil, 2026-07-27: "five of the six were done… it shouldn't say not done").
-    var partialLabel = function (x) { return x.done > 0 ? (x.done + ' of ' + x.total + ' done') : 'not done'; };
+    var partialLabel = function (x) { return x.done > 0 ? (x.done + ' of ' + x.total + ' done') : 'not done'; }; // @none
     var lastActiveIdx = -1;
-    info.forEach(function (x, i) { if (x.anyDone) lastActiveIdx = i; });   // last slot with any logged round
+    info.forEach(function (x, i) { if (x.anyDone) lastActiveIdx = i; });   // last slot with any logged round @none
     var seenCurrent = false;
     info.forEach(function (x, i) {
       var card = x.card, rounds = x.rounds, nowIdx = -1;
@@ -5554,32 +5554,32 @@
         var rows = [].slice.call(rb.querySelectorAll('.ex-row'));
         var done = rows.length > 0 && rows.every(function (r) { return r.classList.contains('done'); });
         rb.classList.toggle('is-done', done);
-        if (!done && nowIdx < 0) nowIdx = ri;
+        if (!done && nowIdx < 0) nowIdx = ri;// @none
       });
       rounds.forEach(function (rb, ri) {
         rb.classList.remove('is-now', 'is-next', 'is-later');
-        if (ri === nowIdx) rb.classList.add('is-now');
-        else if (nowIdx >= 0 && ri === nowIdx + 1) rb.classList.add('is-next');
-        else if (nowIdx >= 0 && ri > nowIdx + 1) rb.classList.add('is-later');
+        if (ri === nowIdx) rb.classList.add('is-now'); // @none
+        else if (nowIdx >= 0 && ri === nowIdx + 1) rb.classList.add('is-next'); // @none
+        else if (nowIdx >= 0 && ri > nowIdx + 1) rb.classList.add('is-later'); // @none
         roundSummary(rb); syncRound(rb);
       });
       card.classList.remove('slot-done', 'slot-now', 'slot-later');
       card.classList.toggle('slot-last', i === info.length - 1);   // R589(b): the last complex's summary shows Begin
       var st = card.querySelector('.slot-state');
-      if (x.allDone) {
+      if (x.allDone) {// @none
         card.classList.add('slot-done');                 // fully logged -> collapsed, "done"
-        if (st) st.textContent = 'done';
-      } else if (i < lastActiveIdx) {
+        if (st) st.textContent = 'done'; // @none
+      } else if (i < lastActiveIdx) {// @none
         // a LATER slot has logged sets, so the athlete moved past this one. Collapse it: "X of Y done"
         // if partial, else "not done" — never "not started" (Phil, 2026-07-27).
         card.classList.add('slot-later');
-        if (st) st.textContent = partialLabel(x);
-      } else if (!seenCurrent) {
+        if (st) st.textContent = partialLabel(x);// @none
+      } else if (!seenCurrent) {// @none
         seenCurrent = true; card.classList.add('slot-now');   // the slot the athlete is actually on -> expanded
-        if (st) st.textContent = '';
-      } else {
+        if (st) st.textContent = ''; // @none
+      } else {// @none
         card.classList.add('slot-later');                 // not reached -> collapsed; partial-aware label
-        if (st) st.textContent = partialLabel(x);
+        if (st) st.textContent = partialLabel(x);// @none
       }
     });
   }
@@ -5603,16 +5603,16 @@
     app.innerHTML = '';
     app.appendChild(el('div', 'ex-note', 'One-time setup — how many can you do?'));
     var entries = [];
-    (s.climbs || []).forEach(function (c) {
-      var r = c.ladder[c.start_idx || 0] || c.ladder[0];
+    (s.climbs || []).forEach(function (c) {// @no
+      var r = c.ladder[c.start_idx || 0] || c.ladder[0];// @none
       var card = el('section', 'slot open');
       var head = el('div', 'slot-head');
-      head.appendChild(el('h2', 'slot-title', c.display_name || c.exercise));
+      head.appendChild(el('h2', 'slot-title', c.display_name || c.exercise)); // @none
       card.appendChild(head);
       var body = el('div', 'sets');
       var row = el('div', 'ex-row');
       row.appendChild(el('div', 'ex-name', r.variant));
-      if (r.video_url) {
+      if (r.video_url) {// @none
         var vid = el('a', 'ex-note', 'watch: ' + r.variant); vid.href = r.video_url; vid.target = '_blank';
         row.appendChild(vid);
       }
@@ -5624,13 +5624,13 @@
       stepper.appendChild(minus); stepper.appendChild(count); stepper.appendChild(plus);
       var entry = { c: c, r: r, reps: 0, touched: false, stepper: stepper };
       function bump(d) {
-        entry.reps = Math.max(0, entry.reps + d);
+        entry.reps = Math.max(0, entry.reps + d);// @none
         count.textContent = String(entry.reps);
         entry.touched = true; stepper.classList.add('confirmed'); refresh();
       }
       minus.addEventListener('click', function () { bump(-1); });
       plus.addEventListener('click', function () { bump(+1); });
-      count.addEventListener('click', function () { entry.touched = true; stepper.classList.add('confirmed'); refresh(); });   // a deliberate 0
+      count.addEventListener('click', function () { entry.touched = true; stepper.classList.add('confirmed'); refresh(); });   // a deliberate 0 @none
       lane.appendChild(stepper);
       row.appendChild(lane);
       body.appendChild(row);
@@ -5644,17 +5644,17 @@
     var hint = el('div', 'ex-note', 'Tap each number (0 is fine) to confirm.');
     app.appendChild(hint);
     function refresh() {
-      var ready = entries.length && entries.every(function (e) { return e.touched; });
+      var ready = entries.length && entries.every(function (e) { return e.touched; });// @none
       save.disabled = !ready;
-      save.textContent = ready ? 'Save' : 'Save (' + entries.filter(function (e) { return e.touched; }).length + '/' + entries.length + ')';
+      save.textContent = ready ? 'Save' : 'Save (' + entries.filter(function (e) { return e.touched; }).length + '/' + entries.length + ')'; // @none
     }
     refresh();
     save.addEventListener('click', function () {
-      if (save.disabled) return;
+      if (save.disabled) return;// @no
       logRows(entries.map(function (e) {
         return { log_id: uuid(), session_id: s.session_id, complex_name: 'Baseline',
           exercise: e.c.exercise, set_no: 1, side: '', target_load: '', target_reps: '',
-          actual_load: '', actual_reps: e.reps, flag: 'climb|' + e.r.variant + '|' + e.r.level };
+          actual_load: '', actual_reps: e.reps, flag: 'climb|' + e.r.variant + '|' + e.r.level }; // @none
       }));
       app.innerHTML = '';
       app.appendChild(el('div', 'ex-note', '\u2713 All set \u2014 your program is built from these.'));
@@ -5670,86 +5670,86 @@
   // a swap under the name performed; never the plan's unlogged sets as sets to log (an athlete's third Pullups set), never a
   // stepper, a timer or a Log button. Reversing line: delete the dispatch below and the DONE session renders as before.
   function isDoneSession(s) {
-    if (!s || s.baseline) return false;
-    if (s.readonly) return true;
-    var sl = s.slots || []; return sl.length > 0 && sl.every(function (x) { return String(x.status || '').toLowerCase() === 'done'; });
+    if (!s || s.baseline) return false;// @none
+    if (s.readonly) return true;// @none
+    var sl = s.slots || []; return sl.length > 0 && sl.every(function (x) { return String(x.status || '').toLowerCase() === 'done'; }); // @none
   }
   function renderDone(s) {
     // R1208 (Phil 2026-09-21 A1: "The timer dies at completion, always."): the sid-matched early return of clearTimerBar kept his complex
     // timer counting on a workout the server had just marked done (09-20 23:1x). A done screen has no timer — stopped unconditionally.
-    clearTimerBar();
+    clearTimerBar();// @none
     SESSION = s; ROW_REG = {}; LEG_REG = {}; SHOWN_NOTE = {};
     renderNav('wo');
-    meta.textContent = (s.from_rows ? 'Completed' : woTitle(s)) + ' · ' + s.date;
-    if (meta.parentNode) Array.prototype.forEach.call(meta.parentNode.querySelectorAll('.hdr-dur'), function (n) { n.remove(); });
+    meta.textContent = (s.from_rows ? 'Completed' : woTitle(s)) + ' · ' + s.date; // @none
+    if (meta.parentNode) Array.prototype.forEach.call(meta.parentNode.querySelectorAll('.hdr-dur'), function (n) { n.remove(); }); // @no
     app.innerHTML = '';
     var back = el('button', 'back', '← Calendar'); back.type = 'button';
     back.addEventListener('click', function () { loadHome(); });
     app.appendChild(back);
     app.appendChild(el('div', 'done-note', 'Completed — what you logged.'));
     // R1208: for the rest of the day it was done, one tap reopens it to log (his 09-20 Cossack sets); on another day the button is absent.
-    if (!s.from_rows && s.date === regenToday()) {
+    if (!s.from_rows && s.date === regenToday()) {// @none
       var ro = el('button', 'sum-back sum-reopen', '↩ Reopen workout'); ro.type = 'button';
-      ro.addEventListener('click', function () { ro.disabled = true; reopenSession(s.session_id).then(function (ok) { if (!ok) ro.disabled = false; }); });
+      ro.addEventListener('click', function () { ro.disabled = true; reopenSession(s.session_id).then(function (ok) { if (!ok) ro.disabled = false; }); }); // @machine:save
       app.appendChild(ro);
     }
     var compSeen = 0, anySet = false;
-    (s.slots || []).forEach(function (slot) {
+    (s.slots || []).forEach(function (slot) {// @no
       var sec = el('section', 'done-slot');
-      var label = s.from_rows ? (String(slot.complex_name || slot.slot || '') || 'Session') : slotLabel(slot.slot);
-      if (!s.from_rows && /^Comp\s*\d/i.test(String(slot.slot || ''))) { compSeen += 1; label = 'Complex ' + compSeen; }
+      var label = s.from_rows ? (String(slot.complex_name || slot.slot || '') || 'Session') : slotLabel(slot.slot); // @none
+      if (!s.from_rows && /^Comp\s*\d/i.test(String(slot.slot || ''))) { compSeen += 1; label = 'Complex ' + compSeen; } // @none
       sec.appendChild(el('div', 'done-slot-h', label));
-      (slot.exercises || []).forEach(function (ex) {
+      (slot.exercises || []).forEach(function (ex) {// @no
         var row = el('div', 'done-ex');
-        var nm = el('div', 'done-ex-name', titleName(ex.logged_as || ex.athlete_name || ex.display_name || ex.exercise));
-        if (ex.logged_as) nm.appendChild(el('span', 'done-ex-as', '(swapped from ' + titleName(ex.display_name || ex.exercise) + ')'));
+        var nm = el('div', 'done-ex-name', titleName(ex.logged_as || ex.athlete_name || ex.display_name || ex.exercise)); // @none
+        if (ex.logged_as) nm.appendChild(el('span', 'done-ex-as', '(swapped from ' + titleName(ex.display_name || ex.exercise) + ')')); // @none
         row.appendChild(nm);
-        var sets = el('div', 'done-sets'), lg = ex.logged || {}, keys = Object.keys(lg);
-        keys.sort(function (a, b) { var pa = a.split('|'), pb = b.split('|'); return (Number(pa[0]) - Number(pb[0])) || String(pa[1]).localeCompare(String(pb[1])); });
+        var sets = el('div', 'done-sets'), lg = ex.logged || {}, keys = Object.keys(lg); // @no
+        keys.sort(function (a, b) { var pa = a.split('|'), pb = b.split('|'); return (Number(pa[0]) - Number(pb[0])) || String(pa[1]).localeCompare(String(pb[1])); }); // @none
         keys.forEach(function (k) {
-          var p = k.split('|'), v = lg[k] || {}, hasL = v.load !== '' && v.load != null && Number(v.load) > 0;
-          var txt = 'set ' + p[0] + (p[1] ? ' ' + p[1] : '') + ' · ' + (hasL ? v.load + ' × ' : '') + (v.reps === '' || v.reps == null ? '—' : v.reps);
+          var p = k.split('|'), v = lg[k] || {}, hasL = v.load !== '' && v.load != null && Number(v.load) > 0; // @none
+          var txt = 'set ' + p[0] + (p[1] ? ' ' + p[1] : '') + ' · ' + (hasL ? v.load + ' × ' : '') + (v.reps === '' || v.reps == null ? '—' : v.reps); // @none
           sets.appendChild(el('span', 'done-set', txt)); anySet = true;
         });
-        var sk = ex.skipped_sets || {};
-        Object.keys(sk).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (n) { sets.appendChild(el('span', 'done-set skip', 'set ' + n + ' · skipped (' + sk[n] + ')')); });
-        if (!keys.length && ex.skipped) sets.appendChild(el('span', 'done-set skip', 'skipped (' + ex.skipped + ')'));
-        if (!sets.childNodes.length) sets.appendChild(el('span', 'done-none', 'no sets logged'));
+        var sk = ex.skipped_sets || {};// @no
+        Object.keys(sk).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (n) { sets.appendChild(el('span', 'done-set skip', 'set ' + n + ' · skipped (' + sk[n] + ')')); }); // @none
+        if (!keys.length && ex.skipped) sets.appendChild(el('span', 'done-set skip', 'skipped (' + ex.skipped + ')')); // @none
+        if (!sets.childNodes.length) sets.appendChild(el('span', 'done-none', 'no sets logged')); // @none
         row.appendChild(sets);
         sec.appendChild(row);
       });
       app.appendChild(sec);
     });
-    if (!anySet) app.appendChild(el('div', 'done-none', 'No sets were logged in this session.'));
+    if (!anySet) app.appendChild(el('div', 'done-none', 'No sets were logged in this session.')); // @none
     var back2 = el('button', 'back', '← Calendar'); back2.type = 'button';
     back2.addEventListener('click', function () { loadHome(); });
     app.appendChild(back2);
   }
   function render(s) {
-    if (s && s.baseline) return renderBaseline(s);
-    if (isDoneSession(s)) return renderDone(s);
-    clearTimerBar(s && (s.session_id || s.date));   // same session re-rendering keeps its live timer
+    if (s && s.baseline) return renderBaseline(s);// @none
+    if (isDoneSession(s)) return renderDone(s);// @none
+    clearTimerBar(s && (s.session_id || s.date));   // same session re-rendering keeps its live timer @none
     SESSION = s;
-    if (PAIN_TILES_LR) painAreas();   // PAIN-WORDS: keep his Regions words for a Tell coach opened before any workout
+    if (PAIN_TILES_LR) painAreas();   // PAIN-WORDS: keep his Regions words for a Tell coach opened before any workout @C12
     ROW_REG = {}; LEG_REG = {}; SHOWN_NOTE = {};   // fresh registries per session render
     renderNav('wo');
     // PREFETCH the swap search library (and warm the backend) the instant a workout opens, so tapping
     // Swap and searching is immediate instead of the ~10s cold wait an athlete hit mid-set (Phil, 2026-07-27).
     // exerciseList() caches in memory + localStorage, so this fetches once and every later call is free.
-    try { setTimeout(function () { exerciseList(function () {}); }, 0); } catch (e) {}
+    try { setTimeout(function () { exerciseList(function () {}); }, 0); } catch (e) {}// @no
     // S19 AC2: the athlete sees what they're signing up for before they start.
     // Duration gets its OWN LINE. Phil: "the title's cut off. The number of time for the workout is a
     // really key thing for the athlete, so that 34 minutes should be on a new line in the header, its
     // own line." Appending it to the title meant the long session name truncated and took the
     // duration with it — the one number the athlete plans their evening around.
-    meta.textContent = woTitle(s) + ' · ' + s.date;   // R375: the header matches the tile they tapped
+    meta.textContent = woTitle(s) + ' · ' + s.date;   // R375: the header matches the tile they tapped @none
     // REMOVE THE OLD ONE FIRST. This line lives in the HEADER, outside #app, so `app.innerHTML = ''`
     // below never cleared it — and render() runs again on every post-log refresh, so each logged set
     // stacked another "~46 min" under the title. Phil saw three, then five.
-    if (meta.parentNode) {
+    if (meta.parentNode) {// @no
       Array.prototype.forEach.call(meta.parentNode.querySelectorAll('.hdr-dur'), function (n) { n.remove(); });
     }
-    if (s.est_min && meta.parentNode) {
+    if (s.est_min && meta.parentNode) {// @none
       meta.parentNode.insertBefore(el('div', 'hdr-dur', '~' + s.est_min + ' min'), meta.nextSibling);
     }
     app.innerHTML = '';
@@ -5759,13 +5759,13 @@
     // R606 slices 2-3: the chain belongs to ONE session; opening a different one ends it. The slot
     // list is rebuilt every render (fresh start closures over fresh cards); on/sid survive, so a
     // post-log refresh never kills a running chain (the R589 adoption keeps the live timer too).
-    if (CHAIN.on && CHAIN.sid !== (s.session_id || s.date)) chainStop();
+    if (CHAIN.on && CHAIN.sid !== (s.session_id || s.date)) chainStop();// @none
     CHAIN.list = [];
-    CHAIN.switchS = Number(s.switch_s || 0);   // older cached payloads: 0 = advance on the trailing rest
+    CHAIN.switchS = Number(s.switch_s || 0);   // older cached payloads: 0 = advance on the trailing rest @none
     // R685: a reload killed the chain silently — re-adopt a remembered running chain for THIS
     // session (bounded 3h; the athlete restarts the current complex, advances chain from there).
-    if (!CHAIN.on && chainRecall(s.session_id || s.date)) {
-      CHAIN.on = true; CHAIN.sid = s.session_id || s.date; requestWake();
+    if (!CHAIN.on && chainRecall(s.session_id || s.date)) {// @none
+      CHAIN.on = true; CHAIN.sid = s.session_id || s.date; requestWake();// @none
     }
     var beginWo = el('button', 'begin-wo', 'Begin Workout'); beginWo.type = 'button';
     // R685 tell (staged): an armed chain used to render as NOTHING (the button just hid), so
@@ -5773,21 +5773,21 @@
     // trailing-rest-only report. The button now becomes a quiet running strip instead of
     // vanishing; when the chain dies (expiry, other session), the tappable button returns.
     function chainTell() {
-      if (CHAIN.on && CHAIN.sid === (s.session_id || s.date)) {
-        beginWo.textContent = 'Workout running'; beginWo.classList.add('chain-on'); beginWo.disabled = true;
+      if (CHAIN.on && CHAIN.sid === (s.session_id || s.date)) {// @none
+        beginWo.textContent = 'Workout running'; beginWo.classList.add('chain-on'); beginWo.disabled = true; // @none
       } else {
         beginWo.textContent = 'Begin Workout'; beginWo.classList.remove('chain-on'); beginWo.disabled = false;
       }
     }
     beginWo.addEventListener('click', function () {
-      if (!CHAIN.list.length) return;
-      CHAIN.on = true; CHAIN.sid = s.session_id || s.date; requestWake(); chainRemember();
+      if (!CHAIN.list.length) return;// @no
+      CHAIN.on = true; CHAIN.sid = s.session_id || s.date; requestWake(); chainRemember();// @none
       // RESET 10-13 (REFUSALS.md row 11): the Begin tap is the dynamic freeze's first mark — one fire-and-forget event_begin row, never an error
-      try { reportError('event_begin', 'Begin Workout ' + (s.session_id || s.date), 'begin-wo', '', false); } catch (eBegin) {}
+      try { reportError('event_begin', 'Begin Workout ' + (s.session_id || s.date), 'begin-wo', '', false); } catch (eBegin) {} // @C52
       // start at the first slot with unlogged work, so a resumed workout begins where the athlete is
       var target = null;
-      for (var ci = 0; ci < CHAIN.list.length; ci++) if (!CHAIN.list[ci].doneAll()) { target = CHAIN.list[ci]; break; }
-      (target || CHAIN.list[0]).start();
+      for (var ci = 0; ci < CHAIN.list.length; ci++) if (!CHAIN.list[ci].doneAll()) { target = CHAIN.list[ci]; break; }// @none
+      (target || CHAIN.list[0]).start();// @none
       chainTell();
     });
     chainTell();
@@ -5804,54 +5804,54 @@
       var card = el('section', 'slot');
       var head = el('div', 'slot-head');
       var sLabel = slotLabel(slot.slot);
-      if (/^Comp\s*\d/i.test(String(slot.slot || ''))) { compSeen += 1; sLabel = 'Complex ' + compSeen; }
+      if (/^Comp\s*\d/i.test(String(slot.slot || ''))) { compSeen += 1; sLabel = 'Complex ' + compSeen; } // @none
       head.appendChild(el('h2', 'slot-title', sLabel));   // "Warm Up 1" / "Complex 1"
       var timerNode = el('span', 'timer');
       // "Begin complex · 3:00" — a check means "I already did that set", so the timer can't
       // auto-start off one; it needs an explicit "I'm starting now". The label says what it does
       // and how long the complex runs, so it reads without a coach standing there.
-      var ivs = (slot.round_intervals_s && slot.round_intervals_s.length) ? slot.round_intervals_s : [slot.interval_s || 300];
+      var ivs = (slot.round_intervals_s && slot.round_intervals_s.length) ? slot.round_intervals_s : [slot.interval_s || 300];// @none
       // R606 (Phil 2026-08-28): "Begin" alone is ambiguous next to Begin Workout — every complex's
       // independent start is labeled "Start Complex"; a warm-up slot says what IT is.
-      var isComp = /^Comp\s*\d/i.test(String(slot.slot || ''));
-      var startWord = isComp ? 'Start Complex' : (/^W\s*U\s*p?\s*\d/i.test(String(slot.slot || '')) ? 'Start Warm Up' : 'Start');
+      var isComp = /^Comp\s*\d/i.test(String(slot.slot || '')); // @none
+      var startWord = isComp ? 'Start Complex' : (/^W\s*U\s*p?\s*\d/i.test(String(slot.slot || '')) ? 'Start Warm Up' : 'Start'); // @none
       var startBtn = el('button', 'tstart', startWord + ' · ' + fmt(ivs[0])); startBtn.type = 'button';
       var pauseBtn = el('button', 'pause', '⏸'); pauseBtn.type = 'button'; pauseBtn.hidden = true;
       // F14 (A63 pass, Phil 2026-11-04): the Profile's own ⓘ beside Complex 1 opens the timer lesson and a tap closes it;
       // nothing moves for a kid who never taps it. Complex 1 alone, the one he passed.
       var timerLesson = null;
-      if (F14_TIMER_INFO && isComp && (compSeen === 1 || F51_EVERY_COMPLEX_INFO)) {   // F51: every complex
+      if (F14_TIMER_INFO && isComp && (compSeen === 1 || F51_EVERY_COMPLEX_INFO)) {   // F51: every complex @C49
         var infoBtn = el('button', 'p-info', 'ⓘ'); infoBtn.type = 'button'; infoBtn.title = 'How the complex timer works';
-        timerLesson = el('div', 'p-clk-n slot-lesson', F45_LESSON_OPEN ? COMPLEX_TIMER_LESSON_A91 : COMPLEX_TIMER_LESSON); timerLesson.hidden = true;   // D426: opens only on the athlete's ⓘ tap
+        timerLesson = el('div', 'p-clk-n slot-lesson', F45_LESSON_OPEN ? COMPLEX_TIMER_LESSON_A91 : COMPLEX_TIMER_LESSON); timerLesson.hidden = true;   // D426: opens only on the athlete's ⓘ tap @C49
         infoBtn.addEventListener('click', function (ev) { ev.stopPropagation(); timerLesson.hidden = !timerLesson.hidden; });
         timerLesson.addEventListener('click', function () { timerLesson.hidden = true; });
         head.classList.add('has-info'); head.appendChild(infoBtn);
       }
       head.appendChild(startBtn); head.appendChild(timerNode); head.appendChild(pauseBtn);
       card.appendChild(head);
-      if (timerLesson) card.appendChild(timerLesson);
+      if (timerLesson) card.appendChild(timerLesson);// @no
       // Round titles in interval order, so the pinned bar can say "Complex 1 · Set 3".
       var roundTitles = [];
       (function () {
         var aSideX = slot.exercises[0], maxX = 0;
-        slot.exercises.forEach(function (ex) { if (ex.sets.length > maxX) maxX = ex.sets.length; });
+        slot.exercises.forEach(function (ex) { if (ex.sets.length > maxX) maxX = ex.sets.length; });// @no
         for (var q = 0; q < maxX; q++) {
           var aS = aSideX && aSideX.sets[q];
-          roundTitles.push('Set ' + (q + 1) + (aS && aS.kind === 'warmup' ? ' (warm-up)' : ''));
+          roundTitles.push('Set ' + (q + 1) + (aS && aS.kind === 'warmup' ? ' (warm-up)' : '')); // @none
         }
       })();
       // R589 — RE-ADOPT, NEVER RE-OFFER. If this slot's timer is the one already counting, the new
       // header takes over the LIVE timer and hides its own "Begin complex": tapping that button
       // restarted the complex at set 1, which is how a post-log refresh cost an athlete her place
       // mid-complex. Identity is the Plan's slot id, not the displayed label (labels renumber).
-      var slotKey = String(slot.slot || sLabel);
-      var live = liveTimerFor(slotKey, s.session_id || s.date);
-      var timer = live ? live.adopt(timerNode, pauseBtn)
+      var slotKey = String(slot.slot || sLabel);// @no
+      var live = liveTimerFor(slotKey, s.session_id || s.date);// @no
+      var timer = live ? live.adopt(timerNode, pauseBtn)// @none
                        : makeTimer(timerNode, pauseBtn, ivs, sLabel, roundTitles, slotKey);
-      if (live) startBtn.hidden = true;
-      if (typeof tclipPlanSlot === 'function') tclipPlanSlot(slotKey, slot);   // P3-TIMERS 6A: which rounds speak a tempo
+      if (live) startBtn.hidden = true;// @none
+      if (typeof tclipPlanSlot === 'function') tclipPlanSlot(slotKey, slot);   // P3-TIMERS 6A: which rounds speak a tempo @none
       startBtn.addEventListener('click', function () {
-        if (timerLesson) timerLesson.hidden = true;
+        if (timerLesson) timerLesson.hidden = true;// @none
         timer.start(); startBtn.hidden = true;
       });
 
@@ -5869,20 +5869,20 @@
       sumBegin.addEventListener('click', function (ev) {
         ev.stopPropagation();
         card.classList.add('open');
-        if (!startBtn.hidden) startBtn.click();
+        if (!startBtn.hidden) startBtn.click();// @none
       });
       slotSum.appendChild(sumBegin);
-      slotSum.addEventListener('click', function () { card.classList.toggle('open'); });
+      slotSum.addEventListener('click', function () { card.classList.toggle('open'); }); // @none
       card.appendChild(slotSum);
       // R606: this slot's seat in the workout chain — start through the startBtn path (one timer
       // authority), trailing = its final set's own rest (already elapsed when the chain advances,
       // so the transition adds only the excess over it).
       CHAIN.list.push({
-        key: slotKey, isComp: isComp, trailing: Number(ivs[ivs.length - 1] || 0),
-        start: function () { card.classList.add('open'); if (!startBtn.hidden) startBtn.click(); },
+        key: slotKey, isComp: isComp, trailing: Number(ivs[ivs.length - 1] || 0),// @none
+        start: function () { card.classList.add('open'); if (!startBtn.hidden) startBtn.click(); }, // @none
         doneAll: function () {
           var rows = card.querySelectorAll('.ex-row');
-          return rows.length > 0 && card.querySelectorAll('.ex-row:not(.done)').length === 0;
+          return rows.length > 0 && card.querySelectorAll('.ex-row:not(.done)').length === 0; // @none
         }
       });
 
@@ -5893,8 +5893,8 @@
       // they always did, so a stale cached session degrades to the old layout rather than vanishing.
       var maxSets = 0;
       slot.exercises.forEach(function (ex) {
-        var end = (ex.round_offset || 0) + ex.sets.length;
-        if (end > maxSets) maxSets = end;
+        var end = (ex.round_offset || 0) + ex.sets.length;// @none
+        if (end > maxSets) maxSets = end;// @no
       });
       // QA-06: ordinals match the athlete's real count — warm-ups are sets too, so the work sets
       // continue from them (3 warm-ups -> the work sets read Set 4, 5, 6), never restarting at 1.
@@ -5906,31 +5906,31 @@
         // naming of warm up 1 or warm up 2". The SLOT is called "Warm Up 1"; a ROUND inside it being
         // called "Warm-up 2" read as a second warm-up slot. Now every round counts on one sequence
         // and the ramp sets are annotated, which also keeps QA-06 (ordinals match the real count).
-        var title = 'Set ' + (r + 1) + (isWarmRound ? ' (warm-up)' : '');
+        var title = 'Set ' + (r + 1) + (isWarmRound ? ' (warm-up)' : ''); // @none
         roundBox.setAttribute('data-title', title);   // the NOW tag and the collapsed lines both read this
         roundBox.appendChild(el('div', 'round-title', title));
         var count = 0;
         slot.exercises.forEach(function (ex) {
-          var o = ex.round_offset || 0;
-          if (r >= o && r - o < ex.sets.length) {
-            roundBox.appendChild(exerciseRow(slot, ex, ex.sets[r - o], timer, ex === aSide)); count++;
+          var o = ex.round_offset || 0;// @none
+          if (r >= o && r - o < ex.sets.length) {// @none
+            roundBox.appendChild(exerciseRow(slot, ex, ex.sets[r - o], timer, ex === aSide)); count++;// @none
           }
         });
-        if (count > 1) roundBox.classList.add('paired');
+        if (count > 1) roundBox.classList.add('paired'); // @none
         // "collapse set to be shorter if no goal" — but the goal lane is dropped for the ROUND, never
         // for a single row. A warm-up row (no goal) sitting beside a work row (goal) with different
         // lane counts would put their weights at different x, which is exactly the raggedness the
         // symmetry pass fixed. Collapse only when nothing in the round has a goal.
         var rr = [].slice.call(roundBox.querySelectorAll('.ex-row'));
-        if (rr.length && rr.every(function (row) { return row.classList.contains('no-goal'); })) roundBox.classList.add('no-goal');
+        if (rr.length && rr.every(function (row) { return row.classList.contains('no-goal'); })) roundBox.classList.add('no-goal'); // @none
         // One Log button per round (rule 2). Rounds made entirely of timed holds don't get one — the
         // hold's own ▶ IS the action, and you can't log a 45s hold you haven't stood through.
-        var loggable = [].slice.call(roundBox.querySelectorAll('.ex-row')).some(function (r) { return r._commit && !r._isDur; });
+        var loggable = [].slice.call(roundBox.querySelectorAll('.ex-row')).some(function (r) { return r._commit && !r._isDur; }); // @none
         // ALWAYS create the button (2026-08-06, j6): a round born all-timed-holds rendered no Log
         // control, so swapping a carry into a loggable lift left the round unloggable. The button
         // now always exists — hidden until syncRound (which already manages visibility) needs it.
-        if (true) {
-          var act = el('button', 'roundlog'); act.type = 'button'; act.disabled = true;
+        if (true) {// @none
+          var act = el('button', 'roundlog'); act.type = 'button'; act.disabled = true; // @none
           act.hidden = !loggable;
           // `var act` is FUNCTION-scoped, and this runs inside the round loop — so every round's
           // handler closed over the SAME variable, which by click time held the LAST round's button.
@@ -5940,35 +5940,35 @@
           // Capture THIS button explicitly, and read state off the event target as well.
           act.addEventListener('click', (function (rb, btn) {
             return function () {
-              if (btn.disabled) return;
-              var all = [].slice.call(rb.querySelectorAll('.ex-row')).filter(function (r) { return r._commit && !r._isDur; });
+              if (btn.disabled) return;// @none
+              var all = [].slice.call(rb.querySelectorAll('.ex-row')).filter(function (r) { return r._commit && !r._isDur; }); // @none
               var pending = all.filter(function (r) { return !r.classList.contains('done'); });
               // ACCEPT-ON-TAP (2026-08-06): a shown value IS the athlete's answer. Only a truly
               // empty critical value blocks — with a toast naming it and a flash showing where.
               var blocked = null;
-              (pending.length ? pending : all).forEach(function (r) {
-                if (r._confirmed || blocked) return;
-                var v = r._critVal ? r._critVal() : 1;
+              (pending.length ? pending : all).forEach(function (r) {// @none
+                if (r._confirmed || blocked) return;// @none
+                var v = r._critVal ? r._critVal() : 1;// @none
                 // L181: only a REPS row may block. A weight row's blank/0 is a real answer and logs
                 // as it stands — one unweighted lift must never strand its partners in the round.
-                if (r._blocks === false || (v != null && v !== '' && Number(v) > 0)) { if (r._confirmActual) r._confirmActual(); else r._confirmed = true; }
+                if (r._blocks === false || (v != null && v !== '' && Number(v) > 0)) { if (r._confirmActual) r._confirmActual(); else r._confirmed = true; } // @none
                 else blocked = r;
               });
-              if (blocked) {
+              if (blocked) {// @none
                 // L185 — THE TOAST NAMES THE ROW THAT IS ACTUALLY DEMANDING (Phil 2026-08-15):
                 // "90-90 Switch Weighted needs a weight", not a bare "Enter your weight first" that
                 // the athlete attributes to whichever row they were looking at. Naming the exercise
                 // here does NOT breach the 07-27 button ruling — that governs the control's LABEL;
                 // this is the answer to "why did nothing happen?", and it is useless without the name.
-                var bn = ((blocked.querySelector('.ex-name') || {}).textContent || '').trim();
-                var need = blocked._needs || 'number';
-                miniToast(bn ? (bn + ' needs ' + (need === 'weight' ? 'a weight' : 'its reps'))
+                var bn = ((blocked.querySelector('.ex-name') || {}).textContent || '').trim(); // @no
+                var need = blocked._needs || 'number'; // @none
+                miniToast(bn ? (bn + ' needs ' + (need === 'weight' ? 'a weight' : 'its reps')) // @none
                              : ('Enter your ' + need + ' first'));
-                var bf = blocked.querySelector('.stepper.editable') || blocked.querySelector('.stepper');
-                if (bf) { bf.classList.add('flash'); setTimeout(function () { bf.classList.remove('flash'); }, 1200); }
+                var bf = blocked.querySelector('.stepper.editable') || blocked.querySelector('.stepper'); // @none
+                if (bf) { bf.classList.add('flash'); setTimeout(function () { bf.classList.remove('flash'); }, 1200); } // @none
                 // AND SCROLL IT INTO VIEW (his (a) half). A flash on a row below the fold is a flash
                 // nobody sees — which is the same failure as not naming it.
-                try { blocked.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eS) {}
+                try { blocked.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eS) {} // @none
                 return;
               }
               // UPDATE vs LOG. Skipping rows that are already `.done` made the "Update" button a
@@ -5977,12 +5977,12 @@
               // is now the ONLY way to fix a set you mis-entered — it has to re-commit everything.
               // Re-committing appends a fresh log_id; the server keeps the latest per set (hard rule 1:
               // Sessions is append-only, corrections append).
-              (pending.length ? pending : all).forEach(function (r) { r._commit(); });
+              (pending.length ? pending : all).forEach(function (r) { r._commit(); });// @C43
               // COLLAPSE ON UPDATE, like a first-time log (#23). Reaching this round to edit it added
               // `.open` (round-sum click), and CSS only folds a done round when `is-done:not(.open)`.
               // A fresh log never had `.open`, so it collapsed; an edit left it set and the round stayed
               // expanded after Update. Committing is "I'm done with this round" either way — drop `.open`.
-              rb.classList.remove('open');
+              rb.classList.remove('open'); // @none
             };
           })(roundBox, act));
           roundBox.appendChild(act);
@@ -5992,22 +5992,22 @@
       card.appendChild(body);
       app.appendChild(card);
     });
-    serveLoggedSwaps();    // SWAP-SAVE: a lift whose logged sets are a swapped variant's opens on that card again
-    serveDefaultAlts(s);   // F24: a lift with the athlete's default alternate opens already on it
-    LC_SETS = {};   // LOG-CHECK: a fresh render reads only its own checks
-    var finish = el('button', 'finish', 'Finish workout');
+    serveLoggedSwaps();    // SWAP-SAVE: a lift whose logged sets are a swapped variant's opens on that card again @none
+    serveDefaultAlts(s);   // F24: a lift with the athlete's default alternate opens already on it @none
+    LC_SETS = {};   // LOG-CHECK: a fresh render reads only its own checks @no
+    var finish = el('button', 'finish', 'Finish workout'); // @none
     finish.addEventListener('click', function () {
       var total = document.querySelectorAll('.ex-row').length, n = document.querySelectorAll('.ex-row.done').length;
-      if (!finish._lcAsked && n < total && !window.confirm((total - n) + ' of ' + total + ' sets aren’t checked off yet. Finish anyway?')) return;
-      if (LOG_CHECK_ON && !finish._lcAsked) { finish._lcAsked = true; var lcOdd = logCheckOdd();   // LOG-CHECK: asked once, before the day is sent as done
-        if (lcOdd.length) { logCheckScreen(lcOdd, function () { finish.click(); }); return; } }
-      if (C48_BLOCK_END && !finish._beatAsked) { finish._beatAsked = true; var owedF = beatOwed();   // C48-WORK-TIME: asked once, before the day is sent as done
-        if (owedF.length) { beatAskOwed(owedF, function () { finish.click(); }); return; } }
-      drain();   // flush the queue so the summary sees this session's sets
+      if (!finish._lcAsked && n < total && !window.confirm((total - n) + ' of ' + total + ' sets aren’t checked off yet. Finish anyway?')) return; // @none
+      if (LOG_CHECK_ON && !finish._lcAsked) { finish._lcAsked = true; var lcOdd = logCheckOdd();   // LOG-CHECK: asked once, before the day is sent as done @none
+        if (lcOdd.length) { logCheckScreen(lcOdd, function () { finish.click(); }); return; } }// @none
+      if (C48_BLOCK_END && !finish._beatAsked) { finish._beatAsked = true; var owedF = beatOwed();   // C48-WORK-TIME: asked once, before the day is sent as done @C48
+        if (owedF.length) { beatAskOwed(owedF, function () { finish.click(); }); return; } }// @C48
+      drain();   // flush the queue so the summary sees this session's sets @machine:save
       // Phil, after a full session: "i logged the workout, but complex 1 timer still going so that
       // should end if workout is ended". A rest timer counting down for a workout that is over is
       // just noise that follows you out of the gym.
-      clearTimerBar();
+      clearTimerBar();// @none
       // Mark done → reopening advances to the next session. On the server's ACK, drop the locally
       // cached week and silently re-warm it with post-complete truth — otherwise the calendar's
       // instant-paint shows the workout un-done "for a while" (Phil 2026-08-08: same race as the
@@ -6021,12 +6021,12 @@
       // The app already had the idiom at :1826 and :2076; this path is where it never landed.
       // Proven red-then-green by j38 ARM 3 (BP_R1330=1): pre-fix 1 session_id pageerror and NO
       // completion_slow; post-fix neither. Reversing line: this var, and the four uses below.
-      var finSid = SESSION ? SESSION.session_id : '';
-      sendComplete(finSid).then(function () {
-        try { localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); weekTouch(); } catch (e) {}   // R1385: a completion is a local change to the week
+      var finSid = SESSION ? SESSION.session_id : ''; // @no
+      sendComplete(finSid).then(function () {// @none
+        try { localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); weekTouch(); } catch (e) {}   // R1385: a completion is a local change to the week @machine:save
         fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
           .then(function (d) {
-            if (d && d.ok && d.sessions && d.sessions.length) {
+            if (d && d.ok && d.sessions && d.sessions.length) {// @no
               try { localStorage.setItem('bp_week_' + CACHE_V + '_' + athlete, JSON.stringify({ at: Date.now(), plain: weekPlain(d), sessions: d.sessions })); } catch (e) {}
             }
           });
@@ -6036,8 +6036,8 @@
       // 'Loading summary…' + a fetch with an empty catch — sat frozen for the summary's own
       // cold-build seconds and FOREVER on a failed fetch (the R631 stall class on the exit door).
       var sumScreen = newScreen();
-      renderSummary(n, null);
-      if (FINISH_SUMMARY_BEHIND && finSid) BEHIND_CALL['summary|' + finSid] = 1;   // PHONE-TRACK2: the screen is up; the read below is behind her
+      renderSummary(n, null);// @none
+      if (FINISH_SUMMARY_BEHIND && finSid) BEHIND_CALL['summary|' + finSid] = 1;   // PHONE-TRACK2: the screen is up; the read below is behind her @machine:error
       var url = cfg.WEBAPP_URL + '?action=summary&athlete=' + encodeURIComponent(athlete) +
         '&session_id=' + encodeURIComponent(finSid) + '&token=' + encodeURIComponent(token);
       // R798(b) — completion_slow (Phil 2026-08-31: "add completion_slow and route it to the
@@ -6056,15 +6056,15 @@
       // already grades for api_slow (K4_FELT_LAW: hidden >= half the wall = background), and the message says
       // "no wait felt" in that case. Nothing about when the summary is fetched, painted or reported changes.
       // Reversing line: drop sumH0 and the two `_sumClock_()` extras, and restore the two bare messages.
-      var COMPLETION_SLOW_MS = 10000, COMPLETION_WATCHDOG_MS = 20000;
+      var COMPLETION_SLOW_MS = 10000, COMPLETION_WATCHDOG_MS = 20000;// @none
       var sumT0 = Date.now(), sumH0 = _hiddenMs(), sumSettled = false, sumReported = false;
       var _sumClock_ = function () {
         var ms = Math.max(0, Date.now() - sumT0), hid = Math.max(0, Math.min(ms, _hiddenMs() - sumH0));
         return { ms: ms, hid: hid, extra: 'ms=' + ms + ' hidden=' + hid,
-                 said: hid >= ms / 2 ? ', the app was in the background for ' + (Math.round(hid / 100) / 10) + 's of it — no wait felt' : '' };
+                 said: hid >= ms / 2 ? ', the app was in the background for ' + (Math.round(hid / 100) / 10) + 's of it — no wait felt' : '' }; // @none
       };
       setTimeout(function () {
-        if (sumSettled || sumReported) return;
+        if (sumSettled || sumReported) return;// @machine:error
         sumReported = true;
         var ck = _sumClock_();
         reportError('completion_slow', 'summary still pending after ' + COMPLETION_WATCHDOG_MS + 'ms' + ck.said, finSid, ck.extra);   // R1330: finSid, never SESSION — the athlete may have left
@@ -6074,15 +6074,15 @@
           delete BEHIND_CALL['summary|' + finSid];
           sumSettled = true;
           var sumMs = Date.now() - sumT0;
-          if (sumMs > COMPLETION_SLOW_MS && !sumReported) {
+          if (sumMs > COMPLETION_SLOW_MS && !sumReported) {// @machine:error
             sumReported = true;
             var ck2 = _sumClock_();
             reportError('completion_slow', 'summary landed after ' + (Math.round(sumMs / 100) / 10) + 's' + ck2.said, finSid, ck2.extra);   // R1330: finSid, never SESSION
           }
-          if (!isCurrent(sumScreen)) return;             // the athlete moved on; leave their screen alone
-          if (d && d.ok) renderSummary(n, d);            // any failure: the local completion stands
+          if (!isCurrent(sumScreen)) return;             // the athlete moved on; leave their screen alone @no
+          if (d && d.ok) renderSummary(n, d);            // any failure: the local completion stands @none
         });
-      }, 1200);
+      }, 1200);// @none
     });
     app.appendChild(finish);
     refocus();   // rule 1: set the opening focus before the athlete sees anything
@@ -6094,22 +6094,22 @@
     var kill = [];
     for (var ki = 0; ki < localStorage.length; ki++) {
       var k = localStorage.key(ki);
-      if (/^bp_(sess|week|prof|exlist)_/.test(k) && k.indexOf('_' + CACHE_V + '_') < 0) kill.push(k);
+      if (/^bp_(sess|week|prof|exlist)_/.test(k) && k.indexOf('_' + CACHE_V + '_') < 0) kill.push(k); // @no
     }
     kill.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   } catch (e) {}
 
   function load() {
-    if (!cfg.WEBAPP_URL || cfg.WEBAPP_URL.indexOf('REPLACE_') === 0) return show('App not configured yet (WEBAPP_URL).', 'err');
-    if (!athlete || !token) return show('Missing athlete or token — open your personal link.', 'err');
+    if (!cfg.WEBAPP_URL || cfg.WEBAPP_URL.indexOf('REPLACE_') === 0) return show('App not configured yet (WEBAPP_URL).', 'err'); // @machine:error
+    if (!athlete || !token) return show('Missing athlete or token — open your personal link.', 'err'); // @machine:signin
     enrollDevice();   // R601: one-time invisible device enrollment; a no-op once enrolled
     var open = null; try { open = sessionStorage.getItem('bp_open_session'); } catch (e) {}
-    if (open) return openSession(open);   // restore the workout a reload interrupted
-    loadHome();
+    if (open) return openSession(open);   // restore the workout a reload interrupted @none
+    loadHome();// @none
   }
 
   // ---- Home = calendar of the athlete's sessions; tap a day to open that workout ----
-  function mondayOf(s) { var x = new Date(s + 'T00:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+  function mondayOf(s) { var x = new Date(s + 'T00:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; } // @none
   function ymd(d) { return d.toLocaleDateString('en-CA'); }
   // R1385 (QUEUE b, 2026-10-03 21:08 slot) — THE CALENDAR THE ATHLETE IS ALREADY LOOKING AT.
   // an athlete's `week` rows are the felt action with no request-side owner: Phil's felt ruler (R1356)
@@ -6147,13 +6147,13 @@
   //      however young it is. Accuracy first (goal 1): a kid never reads a day the phone has
   //      already changed under it.
   // Reversing line: WEEK_FRESH_MS = 0 restores the unconditional refetch (every cache reads stale).
-  var WEEK_FRESH_MS = 5 * 60 * 1000;
+  var WEEK_FRESH_MS = 5 * 60 * 1000;// @none
   var WEEK_BOOTED = false;
   var WEEK_DREW_DATED = false;   // set by renderCalendar: did the paint put at least one DATED row on the grid
-  function weekEpoch() { try { return Number(localStorage.getItem('bp_week_epoch')) || 0; } catch (eWE) { return 0; } }
+  function weekEpoch() { try { return Number(localStorage.getItem('bp_week_epoch')) || 0; } catch (eWE) { return 0; } } // @no
   function weekTouch() { try { localStorage.setItem('bp_week_epoch', String(Date.now())); } catch (eWT) {} }
-  function weekCacheFresh(at) { var n = Number(at) || 0; return n > 0 && (Date.now() - n) <= WEEK_FRESH_MS && n >= weekEpoch(); }
-  function weekPlain(d) { return !(d && d.bw_missing); }   // see condition 2 above: bw_missing is the only week key that draws anything the sessions repaint does not
+  function weekCacheFresh(at) { var n = Number(at) || 0; return n > 0 && (Date.now() - n) <= WEEK_FRESH_MS && n >= weekEpoch(); }// @none
+  function weekPlain(d) { return !(d && d.bw_missing); }   // see condition 2 above: bw_missing is the only week key that draws anything the sessions repaint does not @none
   try { window.BP_weekFresh = weekCacheFresh; } catch (eWS) {}   // j70 seam
   // R564: the server ACK is the truth about a move, so the cached week adopts it immediately.
   // loadHome instant-paints that cache, and its refresh path deliberately keeps the paint on a
@@ -6163,10 +6163,10 @@
   function patchWeekCacheDate(sessionId, toDate) {
     try {
       var k = 'bp_week_' + CACHE_V + '_' + athlete;
-      var raw = localStorage.getItem(k); if (!raw) return;
+      var raw = localStorage.getItem(k); if (!raw) return;// @no
       var obj = JSON.parse(raw);
-      (obj.sessions || []).forEach(function (s) {
-        if (String(s.session_id) === String(sessionId)) s.date = String(toDate);
+      (obj.sessions || []).forEach(function (s) {// @no
+        if (String(s.session_id) === String(sessionId)) s.date = String(toDate);// @machine:save
       });
       localStorage.setItem(k, JSON.stringify(obj));
       weekTouch();   // R1385: the phone changed the week itself — the next loadHome reads the server, not this guess
@@ -6180,12 +6180,12 @@
   function patchWeekCacheStatus(sessionId, status) {
     try {
       var k = 'bp_week_' + CACHE_V + '_' + athlete;
-      var raw = localStorage.getItem(k); if (!raw) return;
+      var raw = localStorage.getItem(k); if (!raw) return;// @no
       var obj = JSON.parse(raw), changed = false;
-      (obj.sessions || []).forEach(function (s) {
-        if (String(s.session_id) === String(sessionId) && s.status !== 'done' && s.status !== status) { s.status = status; changed = true; }
+      (obj.sessions || []).forEach(function (s) {// @no
+        if (String(s.session_id) === String(sessionId) && s.status !== 'done' && s.status !== status) { s.status = status; changed = true; } // @none
       });
-      if (changed) { localStorage.setItem(k, JSON.stringify(obj)); weekTouch(); }   // R1385: a local status flip supersedes the clock
+      if (changed) { localStorage.setItem(k, JSON.stringify(obj)); weekTouch(); }   // R1385: a local status flip supersedes the clock @machine:save
     } catch (e) {}
   }
   function loadHome() {
@@ -6200,68 +6200,68 @@
     var cachedWk = null, cachedWkAt = 0, cachedWkPlain = false;
     try {
       var raw = localStorage.getItem('bp_week_' + CACHE_V + '_' + athlete);
-      var rawO = raw ? JSON.parse(raw) : null;
-      cachedWk = rawO ? rawO.sessions : null; cachedWkAt = rawO ? rawO.at : 0; cachedWkPlain = !!(rawO && rawO.plain === true);
+      var rawO = raw ? JSON.parse(raw) : null;// @no
+      cachedWk = rawO ? rawO.sessions : null; cachedWkAt = rawO ? rawO.at : 0; cachedWkPlain = !!(rawO && rawO.plain === true);// @no
     } catch (e) {}
-    if (cachedWk && cachedWk.length) { renderCalendar(cachedWk); prefetchNext(cachedWk, cachedWkAt); } else show('Loading your plan…');
+    if (cachedWk && cachedWk.length) { renderCalendar(cachedWk); prefetchNext(cachedWk, cachedWkAt); } else show('Loading your plan…'); // @none
     // R1385: the calendar is PAINTED with a dated grid and its payload is fresh, plain and
     // un-superseded — there is nothing a cold round trip can add, so no request is made. See the block
     // above patchWeekCacheDate for why each of the four conditions is there; drop any one of them and
     // the skip buys speed with either accuracy (goal 1) or the stale-client self-heal.
-    if (WEEK_BOOTED && cachedWk && cachedWk.length && cachedWkPlain && WEEK_DREW_DATED && weekCacheFresh(cachedWkAt)) {
-      try { window.BP_weekSkips = (window.BP_weekSkips || 0) + 1; } catch (eWk) {}   // j70 seam
+    if (WEEK_BOOTED && cachedWk && cachedWk.length && cachedWkPlain && WEEK_DREW_DATED && weekCacheFresh(cachedWkAt)) {// @none
+      try { window.BP_weekSkips = (window.BP_weekSkips || 0) + 1; } catch (eWk) {}   // j70 seam @no
       return;   // renderCalendar above already set the nav and the screen — this path draws nothing new
     }
     WEEK_BOOTED = true;
     fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
       .then(function (data) {
-        if (data && data.pwa_ver) versionHandshake(data.pwa_ver);   // stale-client self-heal (P0 2026-08-12)
-        if (data && (data.error === 'offline' || data.error === 'server')) {
-          if (!cachedWk && isCurrent(mine)) show(data.error === 'server' ? SERVER_HICCUP : 'Offline — reconnect to see your plan.', 'err');
+        if (data && data.pwa_ver) versionHandshake(data.pwa_ver);   // stale-client self-heal (P0 2026-08-12) @none
+        if (data && (data.error === 'offline' || data.error === 'server')) { // @machine:error
+          if (!cachedWk && isCurrent(mine)) show(data.error === 'server' ? SERVER_HICCUP : 'Offline — reconnect to see your plan.', 'err'); // @machine:error
           return;
         }
         // Cache the week regardless — it is good data. Only DRAW if the athlete is still here.
-        if (data.ok && data.sessions && data.sessions.length) {
+        if (data.ok && data.sessions && data.sessions.length) {// @no
           try { localStorage.setItem('bp_week_' + CACHE_V + '_' + athlete, JSON.stringify({ at: Date.now(), plain: weekPlain(data), sessions: data.sessions })); } catch (e) {}
         }
-        if (!isCurrent(mine)) return;
+        if (!isCurrent(mine)) return;// @no
         // R601 self-heal: a REVOKED device token gets ok:false here — drop it, fall back to the
         // bookmark's link token, and retry ONCE. A genuinely dead link still shows the denial.
-        if (!data.ok && tokenRejected()) { loadHome(); return; }
-        if (!data.ok) { if (!cachedWk) show('Access denied — check your link.', 'err'); return; }
-        if (!data.sessions || !data.sessions.length) {
-          if (!cachedWk) {
+        if (!data.ok && tokenRejected()) { loadHome(); return; }// @machine:signin
+        if (!data.ok) { if (!cachedWk) show('Access denied — check your link.', 'err'); return; } // @machine:signin
+        if (!data.sessions || !data.sessions.length) {// @none
+          if (!cachedWk) {// @none
             // A not-yet-started athlete (an athlete, an athlete) has no program until their start date — tell them
             // WHEN it begins instead of a bare "no workouts" (Phil 2026-07-28). Past/absent start -> generic.
             var sd = data.start_date, today2 = todayISO();
-            if (sd && sd > today2) {
+            if (sd && sd > today2) {// @none
               var p2 = String(sd).split('-'), dd = new Date(+p2[0], +p2[1] - 1, +p2[2]);
               var mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][dd.getMonth()];
               var dow = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dd.getDay()];
               show('Your program starts ' + dow + ', ' + mon + ' ' + dd.getDate() + '. See you then! 💪');
-            } else if (data.round_pending) {
+            } else if (data.round_pending) {// @none
               // L120 FAIL SOFT (Phil 2026-08-11): a round generation refused by the lawfulness gate
               // must never read as "you have nothing". The kid did everything right — he finished his
               // round. The refusal is ours and it pages the morning report, not him.
               show('Nice work — you finished the round! 💪 Your next one is being built. Check back soon.');
-            } else if (F49_INJURY_INTAKE && data.first_board_building) { show('Building your first workout — about ' + (Number(data.first_board_minutes) || 5) + ' minutes. Keep this open, or come back.');
-            } else { show('No workouts scheduled yet.'); }
+            } else if (F49_INJURY_INTAKE && data.first_board_building) { show('Building your first workout — about ' + (Number(data.first_board_minutes) || 5) + ' minutes. Keep this open, or come back.'); // @none
+            } else { show('No workouts scheduled yet.'); } // @none
           }
           // BW card renders on the pre-start screen TOO (found before it bit: an athlete opening his
           // invite link SUNDAY would have hit this early return and never seen the card; the setup
           // is one tap whenever he first opens, not gated on sessions existing).
-          if (data.bw_missing) renderBwIntake(data);
+          if (data.bw_missing) renderBwIntake(data);// @none
           return;
         }
-        if (Number(data.round_days) > 0) { WEEK_ROUND_DAYS = Number(data.round_days); try { localStorage.setItem('bp_round_days', String(WEEK_ROUND_DAYS)); } catch (eRd) {} }
-        WEEK_WIN_END = String(data.round_window_end || '');   // R1428: the move picker's ceiling, from the server's own window read
+        if (Number(data.round_days) > 0) { WEEK_ROUND_DAYS = Number(data.round_days); try { localStorage.setItem('bp_round_days', String(WEEK_ROUND_DAYS)); } catch (eRd) {} } // @C41
+        WEEK_WIN_END = String(data.round_window_end || '');   // R1428: the move picker's ceiling, from the server's own window read @C41
         renderCalendar(data.sessions, data.next_round_preview, data.round_pending);
         prefetchNext(data.sessions, Date.now());
         // BW SELF-ENTRY (Phil 2026-08-29 launch ruling: the athlete types their own body weight;
         // the server writes BLANK cells only, so a coach-typed value is never touched). One quiet
         // card above the calendar; it disappears on success and never returns (planver bump drops
         // the flag from the next week payload).
-        if (data.bw_missing) renderBwIntake(data);
+        if (data.bw_missing) renderBwIntake(data);// @none
       });
   }
   // R796 HALF 2 (2026-09-02): the THREE-FIELD intake screen — Phil's spec verbatim: BW (required,
@@ -6271,71 +6271,71 @@
   // payload — rule 16, never hardcoded). Falls back to the original one-field BW card when the
   // payload predates the intake fields (older server), so no client/server deploy order can strand it.
   function renderBwIntake(data) {
-    if (document.querySelector('.bw-intake')) return;
-    data = data || {};
-    var pf = data.intake_prefill || {};
-    var sports = data.intake_sports || null;
-    var threeField = !!(data.intake_missing && sports);
+    if (document.querySelector('.bw-intake')) return; // @no
+    data = data || {};// @no
+    var pf = data.intake_prefill || {};// @no
+    var sports = data.intake_sports || null;// @no
+    var threeField = !!(data.intake_missing && sports);// @none
     var card = el('section', 'slot open bw-intake');
     card.appendChild(el('h2', 'slot-title', 'One-time setup'));
     var body = el('div', 'sets');
-    body.appendChild(el('div', 'ex-note', 'Your body weight (lb) — your levels are computed from it:'));
+    body.appendChild(el('div', 'ex-note', 'Your body weight (lb) — your levels are computed from it:')); // @none
     var inp = document.createElement('input');
-    inp.type = 'number'; inp.inputMode = 'decimal'; inp.className = 'bw-in'; inp.min = 60; inp.max = 400; inp.placeholder = 'lb';
-    if (threeField && pf.bw) inp.value = String(pf.bw);
+    inp.type = 'number'; inp.inputMode = 'decimal'; inp.className = 'bw-in'; inp.min = 60; inp.max = 400; inp.placeholder = 'lb'; // @none
+    if (threeField && pf.bw) inp.value = String(pf.bw);// @none
     body.appendChild(inp);   // the BW field sits under its own label, ahead of the sex/sport fields
     var sexSel = null, sportSel = null;
-    if (threeField) {
-      body.appendChild(el('div', 'ex-note', F49_INJURY_INTAKE ? 'Sex assigned at birth:' : 'Sex:'));
-      if (pf.sex) {
-        body.appendChild(el('div', 'ex-note', pf.sex === 'M' ? 'Male — set by your coach' : 'Female — set by your coach'));
+    if (threeField) {// @none
+      body.appendChild(el('div', 'ex-note', F49_INJURY_INTAKE ? 'Sex assigned at birth:' : 'Sex:')); // @none
+      if (pf.sex) {// @C49
+        body.appendChild(el('div', 'ex-note', pf.sex === 'M' ? 'Male — set by your coach' : 'Female — set by your coach')); // @none
       } else {
         sexSel = document.createElement('select'); sexSel.className = 'bw-in';
-        [['', 'Choose…'], ['M', 'Male'], ['F', 'Female']].forEach(function (o) {
+        [['', 'Choose…'], ['M', 'Male'], ['F', 'Female']].forEach(function (o) { // @none
           var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sexSel.appendChild(op);
         });
         body.appendChild(sexSel);
       }
       body.appendChild(el('div', 'ex-note', 'Sport & position:'));
-      if (pf.sport) {
+      if (pf.sport) {// @C49
         body.appendChild(el('div', 'ex-note', pf.sport + ' — set by your coach'));
       } else {
         sportSel = document.createElement('select'); sportSel.className = 'bw-in';
         var op0 = document.createElement('option'); op0.value = ''; op0.textContent = 'Choose…'; sportSel.appendChild(op0);
-        sports.forEach(function (s9) {
+        sports.forEach(function (s9) {// @cell:Position_Plan
           var op9 = document.createElement('option'); op9.value = s9; op9.textContent = s9; sportSel.appendChild(op9);
         });
         body.appendChild(sportSel);
       }
     }
     var daysSel = null, startIn = null;
-    if (G3_SETUP_DAYS_START && threeField && Number(data.intake_days) > 0) {
+    if (G3_SETUP_DAYS_START && threeField && Number(data.intake_days) > 0) {// @none
       body.appendChild(el('div', 'ex-note', 'Days a week you train:'));
-      if (pf.days) body.appendChild(el('div', 'ex-note', pf.days + ' days a week — set by your coach'));
+      if (pf.days) body.appendChild(el('div', 'ex-note', pf.days + ' days a week — set by your coach')); // @C49
       else {
         daysSel = document.createElement('select'); daysSel.className = 'bw-in';
         var opD = document.createElement('option'); opD.value = ''; opD.textContent = 'Choose…'; daysSel.appendChild(opD);
-        for (var dn = 1; dn <= Number(data.intake_days); dn++) { var opN2 = document.createElement('option'); opN2.value = String(dn); opN2.textContent = String(dn); daysSel.appendChild(opN2); }
+        for (var dn = 1; dn <= Number(data.intake_days); dn++) { var opN2 = document.createElement('option'); opN2.value = String(dn); opN2.textContent = String(dn); daysSel.appendChild(opN2); } // @none
         body.appendChild(daysSel);
       }
       body.appendChild(el('div', 'ex-note', 'The day you start:'));
-      if (data.start_date) body.appendChild(el('div', 'ex-note', String(data.start_date) + ' — set by your coach'));
+      if (data.start_date) body.appendChild(el('div', 'ex-note', String(data.start_date) + ' — set by your coach')); // @C49
       else { startIn = document.createElement('input'); startIn.type = 'date'; startIn.className = 'bw-in'; body.appendChild(startIn); }
     }
     var injRows = [];   // F49-INJURY (A119b): one injury at a time; a region picked asks its pain now, 0 to 10; up to three
-    if (F49_INJURY_INTAKE && threeField && data.intake_regions && data.intake_regions.length) {
+    if (F49_INJURY_INTAKE && threeField && data.intake_regions && data.intake_regions.length) {// @C12
       body.appendChild(el('div', 'ex-note', 'Any past injury?'));
       var addInj = el('button', 'p-more', '+ Add another injury'); addInj.type = 'button';
-      var injSync = function () { var lastI = injRows[injRows.length - 1]; addInj.style.display = (injRows.length < 3 && lastI && lastI.sel.value) ? '' : 'none'; };
+      var injSync = function () { var lastI = injRows[injRows.length - 1]; addInj.style.display = (injRows.length < 3 && lastI && lastI.sel.value) ? '' : 'none'; }; // @none
       var injAdd = function () {
-        if (injRows.length >= 3) return;
+        if (injRows.length >= 3) return;// @none
         var selI = document.createElement('select'); selI.className = 'bw-in';
-        var opN = document.createElement('option'); opN.value = ''; opN.textContent = 'None'; selI.appendChild(opN);
+        var opN = document.createElement('option'); opN.value = ''; opN.textContent = 'None'; selI.appendChild(opN); // @none
         data.intake_regions.forEach(function (rg) { var opR = document.createElement('option'); opR.value = rg; opR.textContent = rg; selI.appendChild(opR); });
         var painL = el('div', 'ex-note', 'Pain there now? 0 = none … 10'), painS = document.createElement('select'); painS.className = 'bw-in';
-        for (var pn = 0; pn <= 10; pn++) { var opP = document.createElement('option'); opP.value = String(pn); opP.textContent = String(pn); painS.appendChild(opP); }
-        painL.style.display = painS.style.display = 'none';
-        selI.addEventListener('change', function () { painL.style.display = painS.style.display = selI.value ? '' : 'none'; injSync(); });
+        for (var pn = 0; pn <= 10; pn++) { var opP = document.createElement('option'); opP.value = String(pn); opP.textContent = String(pn); painS.appendChild(opP); } // @none
+        painL.style.display = painS.style.display = 'none'; // @none
+        selI.addEventListener('change', function () { painL.style.display = painS.style.display = selI.value ? '' : 'none'; injSync(); }); // @none
         [selI, painL, painS].forEach(function (nd) { body.insertBefore(nd, addInj); }); injRows.push({ sel: selI, pain: painS }); injSync();
       };
       addInj.addEventListener('click', injAdd); body.appendChild(addInj); injAdd();
@@ -6344,31 +6344,31 @@
     var note = el('div', 'ex-note', '');
     save.addEventListener('click', function () {
       var v2 = Number(inp.value);
-      if (!v2 || v2 < 60 || v2 > 400) { note.textContent = 'Enter your weight in pounds (60–400).'; return; }
-      var sexV = pf.sex || (sexSel ? sexSel.value : '');
-      if (threeField && !sexV) { note.textContent = 'Choose Male or Female.'; return; }
-      var sportV = pf.sport ? '' : (sportSel ? sportSel.value : '');   // a coach-set sport is never re-sent
-      if (threeField && !pf.sport && !sportV) { note.textContent = 'Choose your sport & position.'; return; }
-      if (daysSel && !daysSel.value) { note.textContent = 'Choose how many days a week you train.'; return; }
-      if (startIn && !startIn.value) { note.textContent = 'Choose the day you start.'; return; }
+      if (!v2 || v2 < 60 || v2 > 400) { note.textContent = 'Enter your weight in pounds (60–400).'; return; } // @none
+      var sexV = pf.sex || (sexSel ? sexSel.value : ''); // @cell:sex
+      if (threeField && !sexV) { note.textContent = 'Choose Male or Female.'; return; } // @C60
+      var sportV = pf.sport ? '' : (sportSel ? sportSel.value : '');   // a coach-set sport is never re-sent @C49
+      if (threeField && !pf.sport && !sportV) { note.textContent = 'Choose your sport & position.'; return; } // @none
+      if (daysSel && !daysSel.value) { note.textContent = 'Choose how many days a week you train.'; return; } // @none
+      if (startIn && !startIn.value) { note.textContent = 'Choose the day you start.'; return; } // @none
       save.disabled = true; note.textContent = 'Saving…';
-      var url = threeField
-        ? cfg.WEBAPP_URL + '?action=setintake&athlete=' + encodeURIComponent(athlete) +
+      var url = threeField// @none
+        ? cfg.WEBAPP_URL + '?action=setintake&athlete=' + encodeURIComponent(athlete) + // @machine:save
           '&token=' + encodeURIComponent(token) + '&bw=' + encodeURIComponent(v2) +
-          '&sex=' + encodeURIComponent(sexV) + '&sport=' + encodeURIComponent(sportV) + (daysSel ? '&days=' + encodeURIComponent(daysSel.value) : '') + (startIn ? '&start=' + encodeURIComponent(startIn.value) : '') +
-          injRows.filter(function (q) { return q.sel.value; }).map(function (q, n) { return '&inj' + (n + 1) + '=' + encodeURIComponent(q.sel.value) + '&pain' + (n + 1) + '=' + encodeURIComponent(q.pain.value); }).join('')
+          '&sex=' + encodeURIComponent(sexV) + '&sport=' + encodeURIComponent(sportV) + (daysSel ? '&days=' + encodeURIComponent(daysSel.value) : '') + (startIn ? '&start=' + encodeURIComponent(startIn.value) : '') + // @machine:save
+          injRows.filter(function (q) { return q.sel.value; }).map(function (q, n) { return '&inj' + (n + 1) + '=' + encodeURIComponent(q.sel.value) + '&pain' + (n + 1) + '=' + encodeURIComponent(q.pain.value); }).join('') // @none
         : cfg.WEBAPP_URL + '?action=setbw&athlete=' + encodeURIComponent(athlete) +
           '&token=' + encodeURIComponent(token) + '&bw=' + encodeURIComponent(v2);
       fetchJson(url)
         .then(function (r2) {
-          if (r2 && r2.ok) { card.remove(); loadHome(); }
-          else { save.disabled = false; note.textContent = 'Could not save — try again.'; }
+          if (r2 && r2.ok) { card.remove(); loadHome(); }// @none
+          else { save.disabled = false; note.textContent = 'Could not save — try again.'; } // @machine:save
         })
         .catch(function () { save.disabled = false; note.textContent = 'Could not save — try again.'; });
     });
     body.appendChild(save); body.appendChild(note);
     card.appendChild(body);
-    app.insertBefore(card, app.firstChild);
+    app.insertBefore(card, app.firstChild);// @none
   }
   // Calendar = a CURRENT-WEEK strip + a day list. Phil, after using the month grid: "the list is
   // probably better than the calendar above. I don't know why we have the calendar above." He was
@@ -6391,16 +6391,16 @@
   // the list (the week cache's own `at`; omitted = served just now). Cost: an open on a stale cache warms the next workout
   // one week round trip later, off the fresh week. Reversing line: PREFETCH_TRUST_MS = Infinity.
   var PREFETCH_INFLIGHT = {}, PREFETCH_LAST = null, PREFETCH_LAST_AT = 0;   // K4-BGROT: the list the re-warm below re-asks with
-  var PREFETCH_TRUST_MS = 60 * 60 * 1000;
+  var PREFETCH_TRUST_MS = 60 * 60 * 1000;// @no
   function prefetchNext(sessions, at) {
     try {
-      var servedAt = (at === undefined) ? Date.now() : (Number(at) || 0);
-      if (!(servedAt > 0 && Date.now() - servedAt <= PREFETCH_TRUST_MS)) return;
-      if (sessions && sessions.length) { PREFETCH_LAST = sessions; PREFETCH_LAST_AT = servedAt; }   // K4-BGROT: so the wake can re-ask the same question
+      var servedAt = (at === undefined) ? Date.now() : (Number(at) || 0);// @no
+      if (!(servedAt > 0 && Date.now() - servedAt <= PREFETCH_TRUST_MS)) return;// @no
+      if (sessions && sessions.length) { PREFETCH_LAST = sessions; PREFETCH_LAST_AT = servedAt; }   // K4-BGROT: so the wake can re-ask the same question @no
       var todo = [];
-      (sessions || []).forEach(function (s) { if (s && s.open_round && s.status !== 'done' && s.status !== 'missed' && s.session_id) todo.push(s.session_id); });
-      if (!todo.length) return;
-      prefetchChain(PREFETCH_ROUND_ON ? todo : todo.slice(0, 1), 0);
+      (sessions || []).forEach(function (s) { if (s && s.open_round && s.status !== 'done' && s.status !== 'missed' && s.session_id) todo.push(s.session_id); }); // @none
+      if (!todo.length) return;// @no
+      prefetchChain(PREFETCH_ROUND_ON ? todo : todo.slice(0, 1), 0);// @no
     } catch (ePf) {}
   }
   // PHONE-1208 (b1) (GRADER 12-08 04:48 row 479 item 10, "an open with no saved copy"): the calendar warmed ONE workout, the
@@ -6417,22 +6417,22 @@
       var sid = '';
       for (; i < list.length; i++) {
         sid = list[i];
-        if (PREFETCH_INFLIGHT[sid]) return;   // a warm of this list is already running; it walks on by itself (one in flight, never two)
-        if (cachedSession(sid)) { if (!PREFETCH_ROUND_ON) return; continue; }
-        try { if (sessionStorage.getItem('bp_open_session') === sid) { if (!PREFETCH_ROUND_ON) return; continue; } } catch (eO) {}
+        if (PREFETCH_INFLIGHT[sid]) return;   // a warm of this list is already running; it walks on by itself (one in flight, never two) @no
+        if (cachedSession(sid)) { if (!PREFETCH_ROUND_ON) return; continue; }// @no
+        try { if (sessionStorage.getItem('bp_open_session') === sid) { if (!PREFETCH_ROUND_ON) return; continue; } } catch (eO) {} // @no
         break;
       }
-      if (i >= list.length) return;
-      if (i > 0) { var openNow = ''; try { openNow = sessionStorage.getItem('bp_open_session') || ''; } catch (eO2) {} if (openNow) return; }
-      var next = function () { if (PREFETCH_ROUND_ON) setTimeout(function () { prefetchChain(list, i + 1); }, 0); };
+      if (i >= list.length) return;// @no
+      if (i > 0) { var openNow = ''; try { openNow = sessionStorage.getItem('bp_open_session') || ''; } catch (eO2) {} if (openNow) return; } // @no
+      var next = function () { if (PREFETCH_ROUND_ON) setTimeout(function () { prefetchChain(list, i + 1); }, 0); };// @no
       PREFETCH_INFLIGHT[sid] = 1;
       // R1637: ... AND IT ASKS THE RIDE-ALONG QUESTION TOO (`regenAskParam`, R1612/A35 `pass`). Until
       // tonight this read was the ONE copy of the open's own question that did not carry `&regen_date=`,
       // which is why a tap could never join it and a cold open cost two builds of the same workout. With
       // the param on both, the pair differs by `&bg=prefetch` alone — the one thing the join key ignores
       // — so the tap joins this trip and is handed the status the card paints from, with no second read.
-      fetchJson(readUrl() + '?action=session&athlete=' + encodeURIComponent(athlete) + '&session_id=' + encodeURIComponent(sid) + '&token=' + encodeURIComponent(token) + '&bg=prefetch' + regenAskParam(), 0)   // K4-BGROT: `0` tries. A prefetch is a cache warm and its retry is the kid's own tap, and the default two would re-enter `fetchJson` 1200 ms after the hide abort — on a page that is already freezing, which is the very call this row ends. bg=prefetch: a background call — its slowness reports as such, never as a wait (Phil 09-18 item 2)
-        .then(function (data) { delete PREFETCH_INFLIGHT[sid]; if (data && data.ok && data.session && !cachedSession(sid)) cacheSession(sid, data.session); if (data && data.ok) next(); })
+      fetchJson(readUrl() + '?action=session&athlete=' + encodeURIComponent(athlete) + '&session_id=' + encodeURIComponent(sid) + '&token=' + encodeURIComponent(token) + '&bg=prefetch' + regenAskParam(), 0)   // K4-BGROT: `0` tries. A prefetch is a cache warm and its retry is the kid's own tap, and the default two would re-enter `fetchJson` 1200 ms after the hide abort — on a page that is already freezing, which is the very call this row ends. bg=prefetch: a background call — its slowness reports as such, never as a wait (Phil 09-18 item 2) @no
+        .then(function (data) { delete PREFETCH_INFLIGHT[sid]; if (data && data.ok && data.session && !cachedSession(sid)) cacheSession(sid, data.session); if (data && data.ok) next(); })// @no
         .catch(function () { delete PREFETCH_INFLIGHT[sid]; });
     } catch (ePc) {}
   }
@@ -6445,9 +6445,9 @@
   try {
     document.addEventListener('visibilitychange', function () {
       try {
-        if (document.hidden || !PREFETCH_LAST) return;
-        var openSid = ''; try { openSid = sessionStorage.getItem('bp_open_session') || ''; } catch (eW1) {}
-        if (openSid) return;
+        if (document.hidden || !PREFETCH_LAST) return;// @no
+        var openSid = ''; try { openSid = sessionStorage.getItem('bp_open_session') || ''; } catch (eW1) {} // @no
+        if (openSid) return;// @no
         setTimeout(function () { try { prefetchNext(PREFETCH_LAST, PREFETCH_LAST_AT); } catch (eW2) {} }, 0);
       } catch (eW3) {}
     });
@@ -6458,38 +6458,38 @@
     // date grid, no empty future rows, no scroll anchor — the clever version rendered a desert of
     // empty day rows and loaded scrolled into it, so the phone read as an empty app while the menu
     // sat 1000px above the fold. Boring and true beats clever and empty.
-    try { sessionStorage.removeItem('bp_open_session'); } catch (e) {}
+    try { sessionStorage.removeItem('bp_open_session'); } catch (e) {} // @none
     SESSION = null; app.innerHTML = ''; renderNav('cal');
     // L132: a reload deferred mid-workout (versionHandshake) fires HERE — the calendar, with no live
     // session, is the safe point. The mark machinery below it still guarantees once-per-version.
     var pendR = null; try { pendR = sessionStorage.getItem('bp_pending_reload'); } catch (e) {}
-    if (pendR) { try { sessionStorage.removeItem('bp_pending_reload'); } catch (e) {} versionHandshake(pendR); }
-    meta.textContent = athlete + ' · pick a workout';
+    if (pendR) { try { sessionStorage.removeItem('bp_pending_reload'); } catch (e) {} versionHandshake(pendR); } // @none
+    meta.textContent = athlete + ' · pick a workout'; // @C42
     var open = [], nextOpen = [], logged = [];
     // FINISH-CLOSE (12-08 18:2x): a Finish still in her queue paints done, as her own tap's Finish screen does (R635); the server's
     // status wins once it answers, and a stale_complete drops the queue entry (so the tile reads open again). Reversing line: delete this.
-    if (FINISH_CLOSE_DRAIN) { var pendSids = {}; pendingCompletes().forEach(function (x) { pendSids[x.sid] = 1; });
-      sessions = (sessions || []).map(function (s) { return (pendSids[s.session_id] && s.status !== 'done') ? Object.assign({}, s, { status: 'done' }) : s; }); }
-    if (DAY_MOVE_INSTANT) sessions = moveOverlay(sessions);   // DAY-MOVE-WAIT: a move still behind her is already on its new day
-    (sessions || []).forEach(function (s) {
-      if (s.next_round && s.open_round && s.status !== 'done') nextOpen.push(s);   // rolling-law unlock: tappable, next-round section
-      else if (s.open_round && s.status !== 'done') open.push(s);
-      else if (s.status === 'done' || s.status === 'started') logged.push(s);
-      // closed-round unlogged debris renders nowhere: not actionable, not logged (board items 9/11)
+    if (FINISH_CLOSE_DRAIN) { var pendSids = {}; pendingCompletes().forEach(function (x) { pendSids[x.sid] = 1; });// @none
+      sessions = (sessions || []).map(function (s) { return (pendSids[s.session_id] && s.status !== 'done') ? Object.assign({}, s, { status: 'done' }) : s; }); } // @none
+    if (DAY_MOVE_INSTANT) sessions = moveOverlay(sessions);   // DAY-MOVE-WAIT: a move still behind her is already on its new day @none
+    (sessions || []).forEach(function (s) {// @no
+      if (s.next_round && s.open_round && s.status !== 'done') nextOpen.push(s);   // rolling-law unlock: tappable, next-round section @none
+      else if (s.open_round && s.status !== 'done') open.push(s); // @C42
+      else if (s.status === 'done' || s.status === 'started') logged.push(s); // @none
+      // closed-round unlogged debris renders nowhere: not actionable, not logged (board items 9/11) @none
     });
     function tile(s) {
-      var b = el('button', 'wo st-' + (s.status === 'missed' ? 'planned' : s.status));
+      var b = el('button', 'wo st-' + (s.status === 'missed' ? 'planned' : s.status)); // @none
       b.type = 'button'; b.dataset.session = s.session_id;
       b.appendChild(el('div', 'wo-name', woTitle(s)));
       // R376 (Phil 2026-08-19): the status as a WORD, "a status rather than a color, or both": completed (faint) · started (no
       // "resume" — his words: "you don't need resume") · missed (still tappable inside the round's window; the word waits on his
       // word on C41, GRADER 12-11 05:47 row 587) · not started.
-      var bits = [s.status === 'done' ? 'completed' : s.status === 'started' ? 'started' : s.status === 'missed' ? 'missed' : 'not started'];
+      var bits = [s.status === 'done' ? 'completed' : s.status === 'started' ? 'started' : s.status === 'missed' ? 'missed' : 'not started']; // @none
       // R375: the anchors moved UP into the title; the theme word ("Full Body") lives here.
-      if (s.top_ex && s.top_ex.length) bits.push(titlePhrase(s.name || s.theme || ''));
-      if (s.est_min) bits.push('~' + s.est_min + ' min');
+      if (s.top_ex && s.top_ex.length) bits.push(titlePhrase(s.name || s.theme || '')); // @C16
+      if (s.est_min) bits.push('~' + s.est_min + ' min'); // @none
       b.appendChild(el('div', 'wo-sub', bits.join(' · ')));
-      b.addEventListener('click', function () { openSession(s.session_id); });
+      b.addEventListener('click', function () { openSession(s.session_id); }); // @C42
       return b;
     }
     // DAY-GRID (Phil's calendar ruling 2026-08-12, restoring the original presentation): workouts
@@ -6499,58 +6499,58 @@
     // workout to another day (the athlete's right). History scrolls
     // back above; the view anchors with today at the top; next round renders below.
     function dayRowFor(ds, grid, rowsByDate) {
-      if (rowsByDate[ds]) return rowsByDate[ds];
+      if (rowsByDate[ds]) return rowsByDate[ds];// @no
       var row = el('div', 'day-row'); row.dataset.date = ds;
       var g = el('div', 'day-g');
       var d = null; try { var pp = String(ds).split('-'); d = new Date(+pp[0], +pp[1] - 1, +pp[2]); } catch (e) {}
-      g.appendChild(el('div', 'day-dow', d ? dowName(d) : ''));
-      g.appendChild(el('div', 'day-date', d ? ((d.getMonth() + 1) + '/' + d.getDate()) : String(ds)));
+      g.appendChild(el('div', 'day-dow', d ? dowName(d) : '')); // @no
+      g.appendChild(el('div', 'day-date', d ? ((d.getMonth() + 1) + '/' + d.getDate()) : String(ds))); // @no
       row.appendChild(g);
       var slot = el('div', 'day-wos'); row.appendChild(slot);
       row._slot = slot; rowsByDate[ds] = row; grid.appendChild(row);
       return row;
     }
     var grid = el('div', 'days'), rowsByDate = {}, todayStr = ymd(new Date()), todayRow = null;
-    var dated = logged.concat(open).filter(function (s) { return s.date; });
+    var dated = logged.concat(open).filter(function (s) { return s.date; });// @none
     WEEK_DREW_DATED = dated.length > 0;   // R1385 condition 4: with a dated grid the `roundPending` line below is unreachable, so a cached repaint cannot freeze it
     try { window.BP_weekDrewDated = WEEK_DREW_DATED; } catch (eWD) {}   // j70 seam
-    dated.sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });   // oldest first: history above, today at anchor
+    dated.sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });   // oldest first: history above, today at anchor @none
     // F2 (Phil 2026-08-13): ONE workout is ONE card. A started-unfinished session renders on TODAY and
     // nowhere else — the 2026-08-12 ruling put it on today's row *as well as* its own date, which gave
     // one workout two tiles, two places to look and two things to tap. The card carries its resume
     // label below. DONE rows never move: their date is the record (L123, dates are for logged work).
-    function effDate(s) { return (s.status === 'started' && s.date !== todayStr) ? todayStr : s.date; }
+    function effDate(s) { return (s.status === 'started' && s.date !== todayStr) ? todayStr : s.date; } // @none
     var allDates = [];
-    dated.forEach(function (s) { var ed = effDate(s); if (allDates.indexOf(ed) < 0) allDates.push(ed); });
+    dated.forEach(function (s) { var ed = effDate(s); if (allDates.indexOf(ed) < 0) allDates.push(ed); });// @no
     allDates.sort();   // a resumed session lands today, which may be later than every logged date
     // slim rest rows only inside the round's future span (bounded — no desert, no phantom weeks)
-    var lastOpenDate = open.length ? open.map(function (s) { return s.date; }).sort().pop() : null;
-    if (lastOpenDate && todayStr < lastOpenDate) {
+    var lastOpenDate = open.length ? open.map(function (s) { return s.date; }).sort().pop() : null;// @no
+    if (lastOpenDate && todayStr < lastOpenDate) {// @none
       var cur = new Date(); cur.setHours(0, 0, 0, 0);
-      for (var gi = 0; gi < 14; gi++) {
+      for (var gi = 0; gi < 14; gi++) {// @none
         var dsG = ymd(cur);
-        if (dsG > lastOpenDate) break;
-        if (allDates.indexOf(dsG) < 0) allDates.push(dsG);
+        if (dsG > lastOpenDate) break;// @none
+        if (allDates.indexOf(dsG) < 0) allDates.push(dsG);// @none
         cur.setDate(cur.getDate() + 1);
       }
       allDates.sort();
     }
     allDates.forEach(function (ds) {
       var row = dayRowFor(ds, grid, rowsByDate);
-      if (ds === todayStr) { row.classList.add('today'); todayRow = row; }
+      if (ds === todayStr) { row.classList.add('today'); todayRow = row; } // @none
     });
     var nextMarked = false;   // R376 (Phil's pick (a)): exactly ONE highlighted card — the next workout up
     dated.forEach(function (s) {
       var ed = effDate(s), resumed = (ed !== s.date);
-      var row = rowsByDate[ed] || dayRowFor(ed, grid, rowsByDate);
-      if (resumed && !todayRow) { row.classList.add('today'); todayRow = row; }
+      var row = rowsByDate[ed] || dayRowFor(ed, grid, rowsByDate);// @no
+      if (resumed && !todayRow) { row.classList.add('today'); todayRow = row; } // @none
       var t = tile(s);
       // R376: the ONE accent marks the next workout UP — a missed session keeps its word and stays
       // quietly tappable (Phil: still doable inside the round's 7-day window), never the highlight.
-      if (!nextMarked && s.open_round && s.status !== 'done' && s.status !== 'missed') { t.classList.add('wo-next'); nextMarked = true; }
+      if (!nextMarked && s.open_round && s.status !== 'done' && s.status !== 'missed') { t.classList.add('wo-next'); nextMarked = true; } // @none
       // R376: no "resume" wording (Phil 2026-08-19: "you don't need resume — just put started");
       // the one-card-on-today placement itself (F2) is unchanged.
-      if (s.open_round && s.status !== 'done' && !F54_NO_MOVE) {
+      if (s.open_round && s.status !== 'done' && !F54_NO_MOVE) { // @C42
         // ⇄ TAP BUTTON RESTORED (Phil 2026-08-21, ruling (a)). It was deleted on 2026-08-12 inside a
         // CHECKPOINT auto-snapshot (8317a03) when the calendar rewrite made hold-drag the move
         // gesture — but the original code kept it deliberately ("the ⇄ button stays for tap users"),
@@ -6566,7 +6566,7 @@
         mv.addEventListener('click', function (ev) { ev.stopPropagation(); toggleMove(wrap, s); });
         line.appendChild(mv);
         wrap.appendChild(line);          // the panel appends to `wrap`, BELOW this line, full width
-        if (DAY_MOVE_INSTANT && MOVE_BACK[String(s.session_id)]) {   // DAY-MOVE-WAIT: the move did not land; the day is back and says so
+        if (DAY_MOVE_INSTANT && MOVE_BACK[String(s.session_id)]) {   // DAY-MOVE-WAIT: the move did not land; the day is back and says so @none
           var backP = el('div', 'move-panel move-back');
           backP.appendChild(el('div', 'move-h err', MOVE_BACK[String(s.session_id)]));
           var backOk = el('button', 'move-opt', 'OK'); backOk.type = 'button';
@@ -6579,7 +6579,7 @@
       }
     });
     Object.keys(rowsByDate).forEach(function (ds) {
-      if (!rowsByDate[ds]._slot.childNodes.length) rowsByDate[ds]._slot.appendChild(el('div', 'wo-sub', 'rest'));
+      if (!rowsByDate[ds]._slot.childNodes.length) rowsByDate[ds]._slot.appendChild(el('div', 'wo-sub', 'rest')); // @none
     });
     // D316 (Phil 2026-11-14, verbatim: "June could not tell days can be switched. Rule 10-12: any session, any day in
     // the window."). HIS A88 NO (Phil 2026-11-15, verbatim: "no written line. Put an i after "Pick a Workout"; a tap
@@ -6588,24 +6588,24 @@
     // picker's own ceiling, WEEK_WIN_END) and both ways to move one. It sits in the sticky header, so the anchor never
     // scrolls it off. Only while an open workout exists. On since his A114 pass (11-21; held off every phone until then);
     // BP_FLAGS=D316_INFO_ON=true arms it for qa/journeys/d316-anyday-shot.mjs. Reversing line: D316_INFO_ON = false.
-    if (D316_INFO_ON && !CAL_NOTE_BOTTOM && open.length) {
+    if (D316_INFO_ON && !CAL_NOTE_BOTTOM && open.length) {// @none
       var anyI = el('button', 'p-info cal-info', '\u24D8'); anyI.type = 'button'; anyI.title = 'Any workout, any day';
       anyI.setAttribute('aria-label', 'How picking and moving a workout works');
-      var anyL = el('div', 'cal-anyday', 'Any workout, any day' +
-        (WEEK_WIN_END ? ' through ' + dowLabel(WEEK_WIN_END) : ' this week') + ': tap one to start it.' +
-        (F54_NO_MOVE ? '' : ' To move one to another day, tap \u21C4 beside it.'));
+      var anyL = el('div', 'cal-anyday', 'Any workout, any day' + // @C41 @C42
+        (WEEK_WIN_END ? ' through ' + dowLabel(WEEK_WIN_END) : ' this week') + ': tap one to start it.' + // @none
+        (F54_NO_MOVE ? '' : ' To move one to another day, tap \u21C4 beside it.')); // @none
       anyL.hidden = true;
       anyI.addEventListener('click', function () { anyL.hidden = !anyL.hidden; });
       meta.appendChild(anyI); meta.appendChild(anyL);
     }
-    if (!dated.length) {
-      grid.appendChild(el('div', 'wo-sub', roundPending
-        ? 'Your next round is being built — check back soon 💪'
+    if (!dated.length) {// @none
+      grid.appendChild(el('div', 'wo-sub', roundPending // @none
+        ? 'Your next round is being built — check back soon 💪' // @none
         : 'Nothing scheduled right now.'));
     }
     app.appendChild(grid);
     var menu = el('div', 'open-round');
-    if (nextOpen.length) menu.appendChild(el('div', 'day-dow', 'NEXT ROUND'));
+    if (nextOpen.length) menu.appendChild(el('div', 'day-dow', 'NEXT ROUND')); // @none
     nextOpen.forEach(function (s) { menu.appendChild(tile(s)); });   // unlocked per the rolling law: tappable
     app.appendChild(menu);
     // ANYDAY-NOTE (GRADER 12-10 07:58 row 568 item 2; Phil: the i at the top "is found only by scrolling past hundreds of workouts"):
@@ -6615,18 +6615,18 @@
     // lesson at the top are not drawn while this is on. Styled here, not in styles.css, so the switch holds every pixel of it.
     // Canon C41 and C51 read beside these words: qa/for-phil/PHONE-TRACK2.md. A kid screen: off every phone until his pass (C49).
     // Reversing line: CAL_NOTE_BOTTOM = false.
-    if (CAL_NOTE_BOTTOM) {
+    if (CAL_NOTE_BOTTOM) {// @none
       var rNote = el('div', 'cal-round-note'), rPad = el('div', 'cal-round-pad');
       rNote.setAttribute('role', 'note');
       rNote.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:39;background:var(--white);color:var(--ink);border-top:1px solid var(--line);' +
         'padding:8px 14px;font-size:var(--fs-12);line-height:1.35;';
-      var rdN = WEEK_ROUND_DAYS > 0 ? WEEK_ROUND_DAYS + ' days' : '';
-      if (!F54_NO_MOVE) rNote.appendChild(el('div', 'crn-move', 'You can move the days to any days you want, as long as you get these in ' + (rdN || 'the round') + ', and then the new round starts.'));
-      var rLine = el('div', 'crn-round', rdN ? 'A round is up to ' + rdN + '. It ends early when every day in it is logged. After ' + rdN + ' a new one starts, whatever was logged.' : 'A round ends early when every day in it is logged.');
+      var rdN = WEEK_ROUND_DAYS > 0 ? WEEK_ROUND_DAYS + ' days' : ''; // @C41
+      if (!F54_NO_MOVE) rNote.appendChild(el('div', 'crn-move', 'You can move the days to any days you want, as long as you get these in ' + (rdN || 'the round') + ', and then the new round starts.')); // @C41
+      var rLine = el('div', 'crn-round', rdN ? 'A round is up to ' + rdN + '. It ends early when every day in it is logged. After ' + rdN + ' a new one starts, whatever was logged.' : 'A round ends early when every day in it is logged.'); // @C41 @C51 @none
       rLine.style.cssText = 'margin-top:4px;color:var(--muted);';
       rNote.appendChild(rLine);
       app.appendChild(rPad); app.appendChild(rNote);
-      var rSeat = function () { try { rNote.style.bottom = ((NAV && NAV.offsetHeight) || 0) + 'px'; rPad.style.height = rNote.offsetHeight + 'px'; } catch (eRn) {} };
+      var rSeat = function () { try { rNote.style.bottom = ((NAV && NAV.offsetHeight) || 0) + 'px'; rPad.style.height = rNote.offsetHeight + 'px'; } catch (eRn) {} }; // @no
       rSeat(); requestAnimationFrame(rSeat);
     }
     // ANCHOR (the ruling's clause): open at the current week, today visible at top, history
@@ -6634,17 +6634,17 @@
     // HARDENED (Phil 2026-08-14, an athlete opening at 7/27): when every dated row is history — no today
     // row, no future row — the anchor previously never fired and the view sat at the OLDEST row.
     // The anchor law has no exception: with nothing current, anchor at the newest content instead.
-    var anchorEl = todayRow || (menu.childNodes.length ? menu : grid.lastElementChild);
-    if (anchorEl) requestAnimationFrame(function () { try { anchorEl.scrollIntoView({ block: 'start' }); } catch (e) {} });
+    var anchorEl = todayRow || (menu.childNodes.length ? menu : grid.lastElementChild);// @none
+    if (anchorEl) requestAnimationFrame(function () { try { anchorEl.scrollIntoView({ block: 'start' }); } catch (e) {} }); // @no
   }
-  var CAL_NOTE_BOTTOM = true;   // ANYDAY-NOTE (row 568 item 2): the any-day note and the round line at the calendar's bottom, the i at the top gone. Off until his pass (C49). Reversing line: false
-  var D316_INFO_ON = true;   // his A114 pass, 2026-11-21 (D316-SHIP, GRADER 12-08 04:48 row 479 item 7); reversing line: false
+  var CAL_NOTE_BOTTOM = true;   // ANYDAY-NOTE (row 568 item 2): the any-day note and the round line at the calendar's bottom, the i at the top gone. Off until his pass (C49). Reversing line: false @C49
+  var D316_INFO_ON = true;   // his A114 pass, 2026-11-21 (D316-SHIP, GRADER 12-08 04:48 row 479 item 7); reversing line: false @C49
   // F54 (Phil 2026-11-14, verbatim: "Kill the Move-a-workout panel. Dates are placeholders (rule 10-09)."): an open
   // workout loses its ⇄ and the date panel it opens, and the hold-drag that moved it the same way. A kid taps any open
   // workout on any day to start it; nothing on the phone rewrites a date. The server's move door is untouched (no
   // engine byte). D316's ⓘ lesson drops its move sentence when this is on. Held off every phone until his pass
   // on the shot (REFUSALS row 27); BP_FLAGS=F54_NO_MOVE=true arms it for qa/journeys/f54-no-move.mjs. Reversing line: false
-  var F54_NO_MOVE = false;
+  var F54_NO_MOVE = false;// @none
   function dowName(d) { return ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()]; }
   function dowLabel(iso) { var p = String(iso).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return dowName(d) + ' ' + (d.getMonth() + 1) + '/' + d.getDate(); }
   function addDays(iso, n) {
@@ -6659,19 +6659,19 @@
   // still ahead of you is pushed back from where it sits.
   function toggleMove(wrap, s) {
     var open = wrap.querySelector('.move-panel:not(.move-back)');
-    if (open) { open.remove(); return; }
+    if (open) { open.remove(); return; }// @none
     var p = el('div', 'move-panel');
-    p.appendChild(el('div', 'move-h', 'Move \u201c' + (s.name || s.theme || 'workout') + '\u201d to'));
+    p.appendChild(el('div', 'move-h', 'Move \u201c' + (s.name || s.theme || 'workout') + '\u201d to')); // @none
     function go(iso) {
-      if (DAY_MOVE_INSTANT) { p.remove(); moveInstant(s, iso); return; }   // DAY-MOVE-WAIT: shown at the tap, sent behind her
+      if (DAY_MOVE_INSTANT) { p.remove(); moveInstant(s, iso); return; }   // DAY-MOVE-WAIT: shown at the tap, sent behind her @none
       p.innerHTML = ''; p.appendChild(el('div', 'move-h', 'Moving to ' + dowLabel(iso) + '\u2026'));
       // Reload only once the server has ANSWERED. The old code reloaded after a fixed 1300ms, which
       // is often shorter than an Apps Script cold start \u2014 so the calendar re-read the cache before
       // the move had landed and showed the old day.
       sendMove(s.session_id, iso).then(function (res) {
-        if (res && res.ok) { patchWeekCacheDate(s.session_id, iso); loadHome(); return; }
+        if (res && res.ok) { patchWeekCacheDate(s.session_id, iso); loadHome(); return; }// @machine:save
         p.innerHTML = '';
-        p.appendChild(el('div', 'move-h err', moveErrText(res)));
+        p.appendChild(el('div', 'move-h err', moveErrText(res))); // @machine:error
         var again = el('button', 'move-opt', 'Back'); again.type = 'button';
         again.addEventListener('click', function () { p.remove(); toggleMove(wrap, s); });
         p.appendChild(again);
@@ -6683,20 +6683,20 @@
     // day. The old -2/-1/+1/+2 relative row is gone; a specific date is clearer than counting offsets.
     var today2 = todayISO();
     var rowEl = el('div', 'move-any');
-    var todayBtn = el('button', 'move-opt', 'Today'); todayBtn.type = 'button';
+    var todayBtn = el('button', 'move-opt', 'Today'); todayBtn.type = 'button'; // @none
     todayBtn.addEventListener('click', function () { go(today2); });
     var dIn = el('input', 'move-date'); dIn.type = 'date';
-    dIn.value = (s.date < today2) ? today2 : s.date;
-    dIn.min = today2;                                    // nothing moves into the past
+    dIn.value = (s.date < today2) ? today2 : s.date;// @none
+    dIn.min = today2;                                    // nothing moves into the past @none
     // R1428 — AND NOTHING MOVES PAST THE ROUND. This input carried a `min` and NO `max`, so the native
     // iOS date wheel offered every day to the end of time: on 2026-10-05 Phil picked 2026-10-10 against
     // a Phil-R13 window of 2026-10-03→2026-10-09, the server took it (no window read in `_handleMove_`,
     // fixed in the same commit) and `roundspan` went PASS → FAIL with four PAST WINDOW rows. The ceiling
     // is the server's own window read, so the client never holds its own copy of the cadence arithmetic.
     // Absent (an older server, or an athlete with no Start Date anchor) -> no max, exactly as before.
-    if (WEEK_WIN_END) dIn.max = WEEK_WIN_END;
+    if (WEEK_WIN_END) dIn.max = WEEK_WIN_END;// @C41
     var gBtn = el('button', 'move-go', 'Move'); gBtn.type = 'button';
-    gBtn.addEventListener('click', function () { if (dIn.value) go(dIn.value); });
+    gBtn.addEventListener('click', function () { if (dIn.value) go(dIn.value); }); // @no
     rowEl.appendChild(todayBtn); rowEl.appendChild(dIn); rowEl.appendChild(gBtn);
     p.appendChild(rowEl);
     wrap.appendChild(p);
@@ -6710,15 +6710,15 @@
   // was sent from and the open session ride the request so the Coach View can tie it to the day.
   function tellCoachNote() {
     var words = window.prompt('Tell coach — one line, anything:');
-    if (!words || !words.trim()) return;
+    if (!words || !words.trim()) return;// @none
     var scr = 'app';
-    try { var onB = NAV && NAV.querySelector('.nav-b.on'); if (onB && onB.dataset.k) scr = { cal: 'calendar', wo: 'workout', prof: 'profile' }[onB.dataset.k] || onB.dataset.k; } catch (e) {}
-    try { if (document.querySelector('.summary')) scr = 'completion'; } catch (e) {}
+    try { var onB = NAV && NAV.querySelector('.nav-b.on'); if (onB && onB.dataset.k) scr = { cal: 'calendar', wo: 'workout', prof: 'profile' }[onB.dataset.k] || onB.dataset.k; } catch (e) {} // @no
+    try { if (document.querySelector('.summary')) scr = 'completion'; } catch (e) {} // @no
     fetch(bpTagRead(cfg.WEBAPP_URL + '?action=report&athlete=' + encodeURIComponent(athlete) +
           '&token=' + encodeURIComponent(token) + '&kind=note&screen=' + encodeURIComponent(scr) +
           '&detail=' + encodeURIComponent(words.trim())))   // R1724: a tap the athlete waits on — they typed a line and the screen owes them 'Sent to coach'
       .then(function (r) { return r.json(); })
-      .then(function (d) { toast(d && d.ok ? 'Sent to coach 👍' : 'Could not send — try again'); })
+      .then(function (d) { toast(d && d.ok ? 'Sent to coach 👍' : 'Could not send — try again'); }) // @none
       .catch(function () { toast('Offline — try again when connected'); });
   }
   // F52 (Phil 2026-11-14, verbatim: "Tell coach nav opens a real screen (New pain or injury, Fewer days this week, one
@@ -6727,25 +6727,25 @@
   // call the same doors Profile's Tell coach calls (report kind=injury, the judged lifehappens rebuild, report
   // kind=note with the screen it was opened from), so the coach's side reads them exactly as before. Profile's block
   // stays until F53 removes it. Held off every phone until his pass on the shot (REFUSALS row 27). Reversing line: false
-  var F52_TELL_SCREEN = true;   // F52: SHIPPED on his A94 pass (11-15); reversing line: false
+  var F52_TELL_SCREEN = true;   // F52: SHIPPED on his A94 pass (11-15); reversing line: false @C49
   // D353 (A99 no, Phil 2026-11-16, verbatim: "rebuild at the tap, not tonight. Ask \"How many more days can you train this
   // week?\" and count what is left."): the question asks for the days LEFT, the tap sends more_days, and the server adds
   // them to the days already done and rebuilds at the tap (today counts as one of them). Held off every phone until his
   // pass on the shot (REFUSALS row 27). Reversing line: D353_MORE_DAYS = false.
-  var D353_MORE_DAYS = true;   // D353: SHIPPED on his A109 pass (11-19); reversing line: false
-  var DAYS_Q = D353_MORE_DAYS ? 'How many more days can you train this week?' : 'How many days can you train this week?';
+  var D353_MORE_DAYS = true;   // D353: SHIPPED on his A109 pass (11-19); reversing line: false @C49
+  var DAYS_Q = D353_MORE_DAYS ? 'How many more days can you train this week?' : 'How many days can you train this week?'; // @none
   // D353-TEXT (GRADER 12-08 04:48 row 479 item 7): the rebuild these words promise is NOT BUILT. The lifehappens tap logs
   // one ErrorLog row and marks the athlete owed, and the owed step runs only the round-close judge (small/Serve.gs
   // _smallLifeHappens_, small/Close.gs), so no workout moves and nothing ends the round at 0. On, the card says only what
   // happens: her answer is sent and her workouts stay as they are; no reload. The POST is unchanged. KID SCREEN: false
   // until his pass of the 390px shot (REFUSALS row 27). Reversing line: delete the flag and the four DAYS_ lines under it.
-  var D353_HONEST_TEXT = true;   // his A131 pass, 2026-12-08 07:19 (GRADER 07:22 row 487 item 1); reversing line: false
-  var DAYS_SUB = D353_HONEST_TEXT ? DAYS_Q : DAYS_Q + ' 0 ends this round early.';
-  var DAYS_GO = D353_HONEST_TEXT ? 'Send' : 'Rebuild my week';
-  var DAYS_BUSY = D353_HONEST_TEXT ? 'Sending…' : 'Rebuilding your week…';
-  var DAYS_DONE = D353_HONEST_TEXT ? 'Sent 👍 Your workouts didn’t change.' : 'Done — your week is updated 👍';
-  function daysAsk(nd) { if (D353_HONEST_TEXT) return 'Send that you can train ' + nd + ' more day(s) this week? Your workouts won’t change.';
-    return D353_MORE_DAYS ? 'Train ' + nd + ' more day(s) this week? This rebuilds the workouts you have left over those days. Workouts you already finished don’t change.'
+  var D353_HONEST_TEXT = true;   // his A131 pass, 2026-12-08 07:19 (GRADER 07:22 row 487 item 1); reversing line: false @C51
+  var DAYS_SUB = D353_HONEST_TEXT ? DAYS_Q : DAYS_Q + ' 0 ends this round early.'; // @none
+  var DAYS_GO = D353_HONEST_TEXT ? 'Send' : 'Rebuild my week'; // @none
+  var DAYS_BUSY = D353_HONEST_TEXT ? 'Sending…' : 'Rebuilding your week…'; // @none
+  var DAYS_DONE = D353_HONEST_TEXT ? 'Sent 👍 Your workouts didn’t change.' : 'Done — your week is updated 👍'; // @C51
+  function daysAsk(nd) { if (D353_HONEST_TEXT) return 'Send that you can train ' + nd + ' more day(s) this week? Your workouts won’t change.'; // @none
+    return D353_MORE_DAYS ? 'Train ' + nd + ' more day(s) this week? This rebuilds the workouts you have left over those days. Workouts you already finished don’t change.' // @none
     : 'Train ' + nd + ' day(s) this week? This rebuilds your remaining sessions. Workouts you already finished don’t change.'; }
   // P3-LIFE (Phil 12-08 07:19; GRADER 12-08 15:47 row 510 item 2: "REVERT TO THE CARD KIDS HAVE TODAY: the same 0-6 day buttons, the same layout
   // and words. The ONLY changes: her current number of training days and every number above it are greyed and cannot be picked; after Send, 'Sent.
@@ -6756,17 +6756,17 @@
   // begun days counted and never touched; off, the door refuses and the card says it could not rebuild); (c) the answer reads exactly LIFE_SENT. The
   // ask before Send drops the clause 'Your workouts won’t change.' (it would be false). KID SCREEN: false until his pass of the 390px shots (REFUSALS
   // row 27; qa/for-phil/P3-LIFE/). Reversing line: false (or delete the flag, LIFE_SENT, lifeGrey and the LIFE_HAPPENS terms in loadTellCoach/daysBody).
-  var LIFE_HAPPENS = false;
-  var LIFE_SENT = 'Sent. Your workouts will change in 15 minutes';   // his words, exactly (12-08 07:19)
+  var LIFE_HAPPENS = false;// @C51
+  var LIFE_SENT = 'Sent. Your workouts will change in 15 minutes';   // his words, exactly (12-08 07:19) @none
   function lifeGrey(picks, ask) {
     fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
-      .then(function (d) { if (!d || !d.ok) return;
-        var cur = (d.sessions || []).filter(function (s) { return s && s.session_id && s.cur_round && s.status !== 'missed'; }).length;
-        if (!cur) return;
-        Array.prototype.forEach.call(picks.children, function (x) { if (Number(x.dataset.n) >= cur) { if (x.classList.contains('on')) ask.hidden = true; x.disabled = true; x.classList.remove('on'); } }); })
+      .then(function (d) { if (!d || !d.ok) return;// @none
+        var cur = (d.sessions || []).filter(function (s) { return s && s.session_id && s.cur_round && s.status !== 'missed'; }).length; // @none
+        if (!cur) return;// @none
+        Array.prototype.forEach.call(picks.children, function (x) { if (Number(x.dataset.n) >= cur) { if (x.classList.contains('on')) ask.hidden = true; x.disabled = true; x.classList.remove('on'); } }); }) // @none
       .catch(function () {});
   }
-  function daysBody(athlete, token, nd) { var b = { action: 'lifehappens', athlete: athlete, token: token }; if (LIFE_HAPPENS) { b.life = 1; b.days = nd; return JSON.stringify(b); } b[D353_MORE_DAYS ? 'more_days' : 'new_days'] = nd; return JSON.stringify(b); }
+  function daysBody(athlete, token, nd) { var b = { action: 'lifehappens', athlete: athlete, token: token }; if (LIFE_HAPPENS) { b.life = 1; b.days = nd; return JSON.stringify(b); } b[D353_MORE_DAYS ? 'more_days' : 'new_days'] = nd; return JSON.stringify(b); } // @none
   // F49-INJURY (ORDERS TAB 2026-11-27 11:08, Phil 11:05: "injury history: go with your recommendation"): the intake card asks 'Any past injury?'
   // (up to three regions, his Regions key words on the week payload as intake_regions), and a new athlete whose first board is being built reads
   // that it is, not 'No workouts scheduled yet.' A119 (KID SCREEN): false until his pass of the two 390px shots. Reversing line: delete the flag,
@@ -6775,17 +6775,17 @@
   // questions."): the setup card also asks how many days a week he trains (1 to intake_days, his P3 Schedule's days, off the week) and the day he
   // starts; each is written only into a blank cell (a value the coach typed reads 'set by your coach'). KID SCREEN: false until his pass of the 390px
   // shots. Reversing line: delete the flag, the daysSel/startIn block in renderBwIntake and the &days/&start params.
-  var G3_SETUP_DAYS_START = true;   // his A124 pass, ORDERS TAB 2026-11-28 14:55 ('Option 1. Pass on all.'); the engine half is at the doors since 15:35
-  var F49_INJURY_INTAKE = true;   // his A120 pass, ORDERS TAB 2026-11-27 12:15 ('pass on the attached card'); the engine half is at the doors since 22:40
+  var G3_SETUP_DAYS_START = true;   // his A124 pass, ORDERS TAB 2026-11-28 14:55 ('Option 1. Pass on all.'); the engine half is at the doors since 15:35 @C49
+  var F49_INJURY_INTAKE = true;   // his A120 pass, ORDERS TAB 2026-11-27 12:15 ('pass on the attached card'); the engine half is at the doors since 22:40 @C49
   function tellCoachFrom() {
     var scr = 'app';
-    try { var onB = NAV && NAV.querySelector('.nav-b.on'); if (onB && onB.dataset.k) scr = { cal: 'calendar', wo: 'workout', prof: 'profile' }[onB.dataset.k] || onB.dataset.k; } catch (e) {}
-    try { if (document.querySelector('.summary')) scr = 'completion'; } catch (e) {}
+    try { var onB = NAV && NAV.querySelector('.nav-b.on'); if (onB && onB.dataset.k) scr = { cal: 'calendar', wo: 'workout', prof: 'profile' }[onB.dataset.k] || onB.dataset.k; } catch (e) {} // @no
+    try { if (document.querySelector('.summary')) scr = 'completion'; } catch (e) {} // @no
     return scr;
   }
   function loadTellCoach() {
     var from = tellCoachFrom();
-    if (from === 'msg') from = 'app';
+    if (from === 'msg') from = 'app'; // @none
     newScreen();
     renderNav('msg');
     app.innerHTML = '';
@@ -6793,35 +6793,35 @@
     var wrap = el('div', 'tellscreen');
     var card = function (h, sub) {
       var c = el('div', 'tc-card'); c.appendChild(el('div', 'p-block-h', h));
-      if (sub) c.appendChild(el('p', 'tc-sub', sub));
+      if (sub) c.appendChild(el('p', 'tc-sub', sub)); // @no
       wrap.appendChild(c); return c;
     };
     var status = function (c) { var s = el('p', 'tc-status'); s.setAttribute('role', 'status'); c.appendChild(s); return s; };
     var send = function (kind, detail, st, done) {
       st.textContent = 'Sending…';
       fetch(bpTagRead(cfg.WEBAPP_URL + '?action=report&athlete=' + encodeURIComponent(athlete) +
-            '&token=' + encodeURIComponent(token) + '&kind=' + kind + (kind === 'note' ? '&screen=' + encodeURIComponent(from) : '') +
+            '&token=' + encodeURIComponent(token) + '&kind=' + kind + (kind === 'note' ? '&screen=' + encodeURIComponent(from) : '') + // @no
             '&detail=' + encodeURIComponent(detail)))   // R1724: the athlete's own tap — they wait on 'Sent to coach'
         .then(function (r) { return r.json(); })
-        .then(function (d) { if (d && d.ok) { st.textContent = 'Sent to coach 👍'; if (done) done(); } else st.textContent = 'Could not send — try again'; })
+        .then(function (d) { if (d && d.ok) { st.textContent = 'Sent to coach 👍'; if (done) done(); } else st.textContent = 'Could not send — try again'; }) // @machine:error
         .catch(function () { st.textContent = 'Offline — try again when connected'; });
     };
     // one line + Send; Send lights only when the line holds a word
     var lineCard = function (c, cls, ph, kind) {
       var row = el('div', 'move-any');
-      var inp = el('input', 'move-date tc-in ' + cls); inp.type = 'text'; inp.placeholder = ph; inp.maxLength = 200;
+      var inp = el('input', 'move-date tc-in ' + cls); inp.type = 'text'; inp.placeholder = ph; inp.maxLength = 200; // @none
       inp.setAttribute('enterkeyhint', 'send');
-      var go = el('button', 'move-go', 'Send'); go.type = 'button'; go.disabled = true;
+      var go = el('button', 'move-go', 'Send'); go.type = 'button'; go.disabled = true; // @none
       var st = status(c);
-      var fire = function () { var w = inp.value.trim(); if (!w) return; send(kind, w, st, function () { inp.value = ''; go.disabled = true; }); };
-      inp.addEventListener('input', function () { go.disabled = !inp.value.trim(); if (st.textContent) st.textContent = ''; });
-      inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); fire(); } });
+      var fire = function () { var w = inp.value.trim(); if (!w) return; send(kind, w, st, function () { inp.value = ''; go.disabled = true; }); }; // @no
+      inp.addEventListener('input', function () { go.disabled = !inp.value.trim(); if (st.textContent) st.textContent = ''; }); // @none
+      inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); fire(); } }); // @none
       go.addEventListener('click', fire);
       row.appendChild(inp); row.appendChild(go); c.insertBefore(row, st);
     };
 
-    var tcAreas = PAIN_TILES_LR ? painAreas() : [];
-    if (!tcAreas.length) lineCard(card('🚑 New pain or injury', 'Where does it hurt?'), 'tc-pain', 'e.g. left knee', 'injury');
+    var tcAreas = PAIN_TILES_LR ? painAreas() : [];// @C12
+    if (!tcAreas.length) lineCard(card('🚑 New pain or injury', 'Where does it hurt?'), 'tc-pain', 'e.g. left knee', 'injury'); // @none
     else {   // PAIN-WORDS: his Regions words, then the side; Send lights once both are picked
       var pc = card('🚑 New pain or injury', 'Where does it hurt?'), pword = null;
       var prow = el('div', 'regen-row tc-pain-areas'); pc.appendChild(prow);
@@ -6832,15 +6832,15 @@
         c.addEventListener('click', function () {
           [].slice.call(prow.children).forEach(function (x) { x.classList.toggle('on', x === c); });
           pword = null; pgo.disabled = true; pst.textContent = '';
-          painSideTiles(pc, 'regen-chip', nm, function (word) { pword = word; pgo.disabled = false; pc.appendChild(pgo); pc.appendChild(pst); });
+          painSideTiles(pc, 'regen-chip', nm, function (word) { pword = word; pgo.disabled = false; pc.appendChild(pgo); pc.appendChild(pst); }); // @none
         });
         prow.appendChild(c);
       });
       pgo.addEventListener('click', function () {
-        if (!pword) return;
+        if (!pword) return;// @no
         send('injury', pword, pst, function () {
           pword = null; pgo.disabled = true;
-          var sq = pc.querySelector('.pain-side-q'); if (sq) sq.remove();
+          var sq = pc.querySelector('.pain-side-q'); if (sq) sq.remove(); // @none
           [].slice.call(prow.children).forEach(function (x) { x.classList.remove('on'); });
         });
       });
@@ -6853,19 +6853,19 @@
     var ask = el('div', 'tc-ask'); ask.hidden = true; dc.appendChild(ask);
     var dst = status(dc);
     var chosen = null;
-    for (var nd0 = 0; nd0 <= 6; nd0++) (function (nd) {
+    for (var nd0 = 0; nd0 <= 6; nd0++) (function (nd) {// @none
       var b = el('button', 'move-opt', String(nd)); b.type = 'button'; b.dataset.n = nd;
       b.addEventListener('click', function () {
         chosen = nd; dst.textContent = '';
         Array.prototype.forEach.call(picks.children, function (x) { x.classList.toggle('on', x === b); });
         ask.innerHTML = '';
-        ask.appendChild(el('p', 'tc-sub', LIFE_HAPPENS ? daysAsk(nd).replace(' Your workouts won’t change.', '') : daysAsk(nd)));
+        ask.appendChild(el('p', 'tc-sub', LIFE_HAPPENS ? daysAsk(nd).replace(' Your workouts won’t change.', '') : daysAsk(nd))); // @none
         var row = el('div', 'move-any');
         var no = el('button', 'move-opt', 'Cancel'); no.type = 'button';
         var yes = el('button', 'move-go', DAYS_GO); yes.type = 'button';
         no.addEventListener('click', function () { chosen = null; ask.hidden = true; Array.prototype.forEach.call(picks.children, function (x) { x.classList.remove('on'); }); });
         yes.addEventListener('click', function () {
-          if (chosen == null || (LIFE_HAPPENS && b.disabled)) return;
+          if (chosen == null || (LIFE_HAPPENS && b.disabled)) return;// @none
           var n = chosen; yes.disabled = true; no.disabled = true;
           dst.textContent = DAYS_BUSY;
           try { _writeEpochBump_('lifehappens'); } catch (eEb) {}   // R1636: this re-lays the week — no read opened before it may be joined after it
@@ -6874,8 +6874,8 @@
             .then(function (r) { return r.json(); })
             .then(function (d) {
               ask.hidden = true;
-              if (d && d.ok) { dst.textContent = LIFE_HAPPENS ? LIFE_SENT : DAYS_DONE; if (!D353_HONEST_TEXT) setTimeout(function () { try { location.reload(); } catch (e) {} }, 900); }
-              else if (d && d.result && /REFUSED/.test(d.result)) {
+              if (d && d.ok) { dst.textContent = LIFE_HAPPENS ? LIFE_SENT : DAYS_DONE; if (!D353_HONEST_TEXT) setTimeout(function () { try { location.reload(); } catch (e) {} }, 900); }// @none
+              else if (d && d.result && /REFUSED/.test(d.result)) { // @none
                 dst.textContent = 'Could not rebuild — nothing was changed. Your coach has been told why.';
                 fetch(bpTagRead(cfg.WEBAPP_URL + '?action=report&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) +
                       '&kind=days&detail=' + encodeURIComponent('asked for ' + n + ' day(s); the rebuild refused'))).catch(function () {});
@@ -6888,25 +6888,25 @@
       });
       picks.appendChild(b);
     })(nd0);
-    if (LIFE_HAPPENS) lifeGrey(picks, ask);
+    if (LIFE_HAPPENS) lifeGrey(picks, ask);// @none
     dc.appendChild(dst);
 
-    lineCard(card('💬 Anything else', 'One line, anything — your coach reads it.'), 'tc-note', 'Type here', 'note');
+    lineCard(card('💬 Anything else', 'One line, anything — your coach reads it.'), 'tc-note', 'Type here', 'note'); // @none
     app.appendChild(wrap);
   }
   function toast(msg) {
     // never show(): that replaces the whole screen mid-workout. A small self-removing chip.
     var t = el('div', 'mini-toast', msg);   // the existing chip style — no new theme values (UI-gov rule 3)
     document.body.appendChild(t);
-    setTimeout(function () { try { t.remove(); } catch (e) {} }, 2500);
+    setTimeout(function () { try { t.remove(); } catch (e) {} }, 2500);// @none
   }
   function renderNav(active) {
-    if (!NAV) {
+    if (!NAV) {// @no
       NAV = el('nav', 'nav');
-      [['cal', '📅', 'Calendar', function () { loadHome(); }],
+      [['cal', '📅', 'Calendar', function () { loadHome(); }], // @none
        ['wo', '🏋️', 'Workout', function () { openToday(); }],
        ['prof', '📈', 'Profile', function () { loadProfile(); }],
-       ['msg', '💬', 'Tell coach', function () { if (F52_TELL_SCREEN) loadTellCoach(); else tellCoachNote(); }]]
+       ['msg', '💬', 'Tell coach', function () { if (F52_TELL_SCREEN) loadTellCoach(); else tellCoachNote(); }]] // @none
         .forEach(function (d) {
         var b = el('button', 'nav-b'); b.type = 'button'; b.dataset.k = d[0];
         b.appendChild(el('span', 'nav-i', d[1])); b.appendChild(el('span', 'nav-t', d[2]));
@@ -6925,7 +6925,7 @@
       // of 78.0px under the edge's CSS and under HEAD's. WITH THE FLAG OFF IT MOVES NO PIXEL — 4
       // buttons measure one row of 97.5px in all four combinations, which is the hold.
       // Reversing line: delete this line (and `.nav`'s grid-auto-flow becomes load-bearing again).
-      NAV.style.gridTemplateColumns = 'repeat(' + NAV.childElementCount + ', 1fr)';
+      NAV.style.gridTemplateColumns = 'repeat(' + NAV.childElementCount + ', 1fr)'; // @no
       document.body.appendChild(NAV);
     }
     Array.prototype.forEach.call(NAV.querySelectorAll('.nav-b'), function (b) { b.classList.toggle('on', b.dataset.k === active); });
@@ -6939,22 +6939,22 @@
     // (openSession re-fetches it and restores every logged set). Only fall back to "today" when there is
     // no session open. (Phil, 2026-07-27 — worst bug of the launch.)
     var open = null; try { open = sessionStorage.getItem('bp_open_session'); } catch (e) {}
-    if (open) return openSession(open);
+    if (open) return openSession(open);// @none
     var mine = newScreen();
     show('Loading…'); renderNav('wo');
-    fetch(planUrl()).then(function (r) { return r.json(); }).then(function (data) {
-      if (!isCurrent(mine)) return;                 // do not yank the athlete back from a newer screen
+    fetch(planUrl()).then(function (r) { return r.json(); }).then(function (data) {// @none
+      if (!isCurrent(mine)) return;                 // do not yank the athlete back from a newer screen @no
       // A123 (his word 2026-11-28 12:03, ORDERS TAB 12:05): the Workout icon's stopped screen says what the workout's stopped screen says, with Try again,
       // never the link-denial words. Reversing line: delete this `if`.
-      if (!data.ok && data.error === 'small_serve_stopped') {
+      if (!data.ok && data.error === 'small_serve_stopped') { // @none
         app.innerHTML = ''; app.appendChild(el('p', 'slowload', 'This workout did not load. (small_serve_stopped)'));
         var rb = el('button', 'retry-open', 'Try again'); rb.type = 'button'; rb.addEventListener('click', function () { openToday(); }); app.appendChild(rb);
         return;
       }
-      if (!data.ok) return show('Access denied — check your link.', 'err');
-      if (!data.session) return show('All caught up — no upcoming session.');
+      if (!data.ok) return show('Access denied — check your link.', 'err'); // @machine:signin
+      if (!data.session) return show('All caught up — no upcoming session.'); // @none
       render(data.session);
-    }).catch(function () { show('Offline — reconnect to open your workout.', 'err'); });
+    }).catch(function () { show('Offline — reconnect to open your workout.', 'err'); }); // @machine:error
   }
 
   // ---- Profile: distance-to-next-rung first; bests are the record, not the headline ----
@@ -6974,7 +6974,7 @@
   // Cleared per session render only when the server's own logged-map has caught up.
   var LOCAL_DONE = {};
   function doneKey(sid, slot, exName, setNo) {
-    return [sid, slot && slot.complex_name, exName, setNo].join('|');
+    return [sid, slot && slot.complex_name, exName, setNo].join('|'); // @machine:save
   }
   // R904 RE-OPENED (Phil 2026-09-06): his phone painted a CACHED session from before his 09-03 Workbook
   // flip (Hanging Leg Raise each_side true) and, because he was already logging, the fresh payload's
@@ -6986,25 +6986,25 @@
   var FRESH_BY_LIFT = {};   // SIDEKEPT-SWAPSLOT: sid|lift -> the flag every slot serving it agrees on (null = they disagree)
   function liftSides(sess) {
     var m = {};
-    (sess.slots || []).forEach(function (sl) {
-      (sl.exercises || []).forEach(function (e) {
-        if (!e || !e.exercise || e._alt_of) return;
+    (sess.slots || []).forEach(function (sl) {// @no
+      (sl.exercises || []).forEach(function (e) {// @no
+        if (!e || !e.exercise || e._alt_of) return;// @none
         var k = sess.session_id + '|' + e.exercise, f = !!e.each_side;
-        m[k] = (Object.prototype.hasOwnProperty.call(m, k) && m[k] !== f) ? null : f;
+        m[k] = (Object.prototype.hasOwnProperty.call(m, k) && m[k] !== f) ? null : f;// @none
       });
     });
     return m;
   }
   function adoptFreshFlags(sess) {
-    if (!sess || !sess.session_id) return;
-    (sess.slots || []).forEach(function (sl) {
-      (sl.exercises || []).forEach(function (e) {
-        if (!e || !e.exercise) return;
-        FRESH_FLAGS[[sess.session_id, sl.complex_name, e.exercise].join('|')] = !!e.each_side;
+    if (!sess || !sess.session_id) return;// @no
+    (sess.slots || []).forEach(function (sl) {// @no
+      (sl.exercises || []).forEach(function (e) {// @no
+        if (!e || !e.exercise) return;// @no
+        FRESH_FLAGS[[sess.session_id, sl.complex_name, e.exercise].join('|')] = !!e.each_side; // @none
       });
     });
     var bl = liftSides(sess);
-    for (var k in FRESH_BY_LIFT) if (k.indexOf(sess.session_id + '|') === 0 && !(k in bl)) delete FRESH_BY_LIFT[k];
+    for (var k in FRESH_BY_LIFT) if (k.indexOf(sess.session_id + '|') === 0 && !(k in bl)) delete FRESH_BY_LIFT[k]; // @machine:save
     for (var k2 in bl) FRESH_BY_LIFT[k2] = bl[k2];
   }
   // SIDEKEPT-SWAPSLOT (2026-10-31, an athlete): a lift swapped into ANOTHER complex misses the slot key above,
@@ -7016,11 +7016,11 @@
   // Reversing line: `return v == null ? fallback : v;` in place of the two lines after `if (v != null)`.
   function freshEachSide(slot, exName, fallback) {
     var sid = SESSION && SESSION.session_id;
-    if (!sid) return fallback;
+    if (!sid) return fallback;// @machine:save
     var v = FRESH_FLAGS[[sid, slot && slot.complex_name, exName].join('|')];
-    if (v != null) return v;
-    var k = sid + '|' + exName, w = Object.prototype.hasOwnProperty.call(FRESH_BY_LIFT, k) ? FRESH_BY_LIFT[k] : liftSides(SESSION)[k];
-    return w == null ? fallback : w;
+    if (v != null) return v;// @none
+    var k = sid + '|' + exName, w = Object.prototype.hasOwnProperty.call(FRESH_BY_LIFT, k) ? FRESH_BY_LIFT[k] : liftSides(SESSION)[k]; // @machine:save
+    return w == null ? fallback : w;// @machine:save
   }
   // R381 — THE L167 WRITER GUARD'S DURABLE HALF. `lastSig` (the per-row closure at the commit site)
   // only ever remembered what THIS render appended; a re-render re-armed every row and the round's
@@ -7028,14 +7028,14 @@
   // per SET, which is what the server buckets on too — and held in sessionStorage so a reload of the
   // same tab (the iOS memory-kill class, all over ErrorLog) does not re-arm it either. Deliberately
   // NOT seeded from the server's logged map: an extra append is lawful debris under hard rule 1,
-  // while suppressing a real correction loses work the athlete performed (rule 40's direction).
-  var SIG_STORE = 'bp_commit_sig';
+  // while suppressing a real correction loses work the athlete performed (rule 40's direction). @C43
+  var SIG_STORE = 'bp_commit_sig'; // @machine:save
   // R993 (Phil 2026-09-12): the lifts skipped THIS session on this phone — the instant-paint highlights and the
   // skipped line read it before the server answers; postSkip writes it, the skip label's undo clears it.
   var SKIPPED_LOCAL = {};
   var PAIN_SCORE = {};   // R1001: exercise → the 1–10 score the athlete tapped on this phone's pain skip (the label shows it)
   var COMMIT_SIG = (function () {
-    try { return JSON.parse(sessionStorage.getItem(SIG_STORE) || '{}') || {}; } catch (e) { return {}; }
+    try { return JSON.parse(sessionStorage.getItem(SIG_STORE) || '{}') || {}; } catch (e) { return {}; } // @machine:save
   })();
   function saveCommitSig() {
     try { sessionStorage.setItem(SIG_STORE, JSON.stringify(COMMIT_SIG)); } catch (e) {}
@@ -7045,14 +7045,14 @@
   // predicate precisely because a sixth copy that drifts counts a swap or a skip RECORD as a kid's
   // logged set, at that record's own coordinates. This is the sixth copy, so it is pinned:
   // `qa/harness/marker-flags.mjs` extracts BOTH lists and reds if they differ by one word.
-  // NOTE `recovered` is deliberately absent — an L131 crumb-recovered row IS a performed set.
-  var MARKER_FLAG_PREFIXES = ['skip:', 'report:', 'climb|', 'swap:', 'default:', 'beat:'];   // F24: the default ask's answer; F39: the timed block's count
-  var MARKER_FLAG_WORDS = ['uncheck', 'history'];
+  // NOTE `recovered` is deliberately absent — an L131 crumb-recovered row IS a performed set. @none
+  var MARKER_FLAG_PREFIXES = ['skip:', 'report:', 'climb|', 'swap:', 'default:', 'beat:'];   // F24: the default ask's answer; F39: the timed block's count @none
+  var MARKER_FLAG_WORDS = ['uncheck', 'history']; // @none
   function isMarkerFlag(f) {
-    var s = String(f == null ? '' : f).trim().toLowerCase();
-    if (!s) return false;
-    for (var i = 0; i < MARKER_FLAG_WORDS.length; i++) if (s === MARKER_FLAG_WORDS[i]) return true;
-    for (var j = 0; j < MARKER_FLAG_PREFIXES.length; j++) if (s.slice(0, MARKER_FLAG_PREFIXES[j].length) === MARKER_FLAG_PREFIXES[j]) return true;
+    var s = String(f == null ? '' : f).trim().toLowerCase(); // @no
+    if (!s) return false;// @machine:save
+    for (var i = 0; i < MARKER_FLAG_WORDS.length; i++) if (s === MARKER_FLAG_WORDS[i]) return true;// @machine:save
+    for (var j = 0; j < MARKER_FLAG_PREFIXES.length; j++) if (s.slice(0, MARKER_FLAG_PREFIXES[j].length) === MARKER_FLAG_PREFIXES[j]) return true;// @machine:save
     return false;
   }
   // R533 SLICE 3 — THE DEVICE'S OWN QUEUE IS THE ONLY MEMORY THAT SURVIVES A RELAUNCH.
@@ -7088,17 +7088,17 @@
   function seedFromQueue() {
     return qAll().then(function (rows) {
       var seeded = 0;
-      (rows || []).forEach(function (r) {
-        if (!r || isMarkerFlag(r.flag)) return;         // a marker RECORDS something; it is not a set
-        var k = [String(r.session_id || ''), String(r.complex_name || ''), String(r.exercise || ''), r.set_no].join('|');
-        LOCAL_DONE[k] = true;   // ":1739 — a queued-but-unconfirmed set is still a set the athlete did"
-        if (COMMIT_SIG[k] == null) {
+      (rows || []).forEach(function (r) {// @no
+        if (!r || isMarkerFlag(r.flag)) return;         // a marker RECORDS something; it is not a set @none
+        var k = [String(r.session_id || ''), String(r.complex_name || ''), String(r.exercise || ''), r.set_no].join('|'); // @no
+        LOCAL_DONE[k] = true;   // ":1739 — a queued-but-unconfirmed set is still a set the athlete did" @none
+        if (COMMIT_SIG[k] == null) {// @machine:save
           COMMIT_SIG[k] = String(r.actual_load) + '|' + String(r.actual_reps) + '|' +
-                          (r.duration_s == null ? '' : String(r.duration_s));
+                          (r.duration_s == null ? '' : String(r.duration_s)); // @machine:save
           seeded += 1;
         }
       });
-      if (seeded) saveCommitSig();
+      if (seeded) saveCommitSig();// @machine:save
       return seeded;
     });
   }
@@ -7108,7 +7108,7 @@
   function isCurrent(t) { return t === SCREEN_SEQ; }
   function profCacheKey() { return 'bp_prof_' + CACHE_V + '_' + athlete; }
   function cachedProfile() {
-    try { var raw = localStorage.getItem(profCacheKey()); return raw ? JSON.parse(raw).data : null; } catch (e) { return null; }
+    try { var raw = localStorage.getItem(profCacheKey()); return raw ? JSON.parse(raw).data : null; } catch (e) { return null; }// @no
   }
   // INSTANT PAINT, same as the workout screen already does. Phil reported the profile as slow three
   // separate times ("the profile takes about five seconds"); j8 measured it at 1.8-2.5s warm and 8.7s
@@ -7120,8 +7120,8 @@
     renderNav('prof');
     var cached = cachedProfile();
     var painted = false;
-    if (cached && cached.exercises) {
-      renderProfile(cached.exercises || [], cached.summary || '', cached.categories || [], cached.clocks || [], cached);
+    if (cached && cached.exercises) {// @no
+      renderProfile(cached.exercises || [], cached.summary || '', cached.categories || [], cached.clocks || [], cached); // @no
       painted = true;
     } else {
       show('Loading your progress…');
@@ -7129,10 +7129,10 @@
     // R1724: the act the live board caught, and the word is the truth about THIS open — with a cached
     // paint already on screen this is a refresh behind the athlete's back; with none they are sitting
     // on 'Loading your progress…' and the wait is theirs.
-    fetch(bpTagRead(readUrl() + '?action=profile&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token), painted ? 'profrefresh' : ''))
+    fetch(bpTagRead(readUrl() + '?action=profile&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token), painted ? 'profrefresh' : '')) // @no
       .then(function (r) { return r.json(); }).then(function (data) {
-        if (!isCurrent(mine)) return;                 // the athlete has moved on; do not yank them back
-        if (!data.ok) { if (!painted) show('Access denied — check your link.', 'err'); return; }
+        if (!isCurrent(mine)) return;                 // the athlete has moved on; do not yank them back @no
+        if (!data.ok) { if (!painted) show('Access denied — check your link.', 'err'); return; } // @machine:signin
         try { localStorage.setItem(profCacheKey(), JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
         // R639 D3 ROOT (reproduced deterministically 2026-08-27, and it is not a retry problem):
         // this repaint used to land unconditionally ~10-20s after the cached paint — exactly when an
@@ -7143,8 +7143,8 @@
         // cache above still updated, so the next profile open paints fresh instantly.
         var engaged = false;
         try { engaged = [].slice.call(document.querySelectorAll('.p-detail')).some(function (d2) { return d2.style.display !== 'none'; }); } catch (eEg) {}
-        if (!engaged) renderProfile(data.exercises || [], data.summary || '', data.categories || [], data.clocks || [], data);
-      }).catch(function () { if (!painted && isCurrent(mine)) show('Offline — reconnect to see your progress.', 'err'); });
+        if (!engaged) renderProfile(data.exercises || [], data.summary || '', data.categories || [], data.clocks || [], data); // @none
+      }).catch(function () { if (!painted && isCurrent(mine)) show('Offline — reconnect to see your progress.', 'err'); }); // @machine:error
   }
   // S21 profile (Phil): the two things that matter per exercise are "is my best one-set up or down"
   // and "is my volume up or down" — 7-day and 30-day. Those are the HEADLINE. Where you sit on the
@@ -7152,7 +7152,7 @@
   // trendChip/statBlock removed: they rendered the 7- and 30-day arrows. Phil 2026-07-18:
   // "no trends need history" — the profile now shows the actual sets, session by session.
 
-  var _est1rm = function (load, reps) { return (load > 0 && reps > 0) ? Math.round(load * (1 + reps / 30)) : null; };
+  var _est1rm = function (load, reps) { return (load > 0 && reps > 0) ? Math.round(load * (1 + reps / 30)) : null; };// @none
   // The tap-to-open history: a VOLUME (tonnage) chart + one card per session. Phil 2026-07-28: "it's
   // best to graph tonnage rather than 1RM, and then bold and star the row where it's a 1RM in the
   // history. The graph should not be a 1RM. It should be the volume." Volume is the honest progress
@@ -7165,62 +7165,62 @@
     // volume" tile printed directly above it. Measured on an athlete's real 2026-08-25 Side Raise: tile
     // 300 lb, day card 150 lb, same sets, same screen. Defaulting to 1 keeps an older cached payload
     // rendering exactly as it always did.
-    var anyW = (sets || []).some(function (s) { return s && s.w != null; });   // R1109: the server flags each set w=true (work) / false (warm-up)
-    var v = 0; (sets || []).forEach(function (s) {
-      if (anyW && !s.w) return;
-      var l = Number(s.load), rp = Number(s.reps), m = Number(s.vmult) > 0 ? Number(s.vmult) : 1;
-      if (l > 0) v += l * (rp || 0) * m; else if (rp > 0) v += rp * m;
+    var anyW = (sets || []).some(function (s) { return s && s.w != null; });   // R1109: the server flags each set w=true (work) / false (warm-up) @none
+    var v = 0; (sets || []).forEach(function (s) {// @no
+      if (anyW && !s.w) return;// @none
+      var l = Number(s.load), rp = Number(s.reps), m = Number(s.vmult) > 0 ? Number(s.vmult) : 1;// @none
+      if (l > 0) v += l * (rp || 0) * m; else if (rp > 0) v += rp * m;// @none
     }); return Math.round(v);
   }
   function _sess1rm(sets) {   // best est-1RM in a session (reps for bodyweight) — used only to flag PRs
-    var best = null; (sets || []).forEach(function (s) {
+    var best = null; (sets || []).forEach(function (s) {// @no
       var l = Number(s.load), rp = Number(s.reps);
-      var e = (l > 0 && rp > 0) ? _est1rm(l, rp) : (rp > 0 ? rp : null);
-      if (e != null && (best == null || e > best)) best = e;
+      var e = (l > 0 && rp > 0) ? _est1rm(l, rp) : (rp > 0 ? rp : null);// @none
+      if (e != null && (best == null || e > best)) best = e;// @none
     }); return best;
   }
   // R639: one session card — date, server-computed volume, optional highlight badges, and the
   // set-by-set table (the breakdown every graph point and Show Progress row opens; the numbers are
   // verifiable against the logged sets because they ARE the logged sets).
   function sessionCard(day, unit, opts) {
-    var sets = day.sets || [];
+    var sets = day.sets || [];// @no
     // TWO MARKS EXIST (C18f): the star on the set row that produced the best e1RM, the shade box on
     // the best-volume session. Nothing else — no badges, no PR text. C18a: the header is the DATE
     // ONLY (the variant lives in the title and its dropdown). C13: a short session renders greyed
     // and visible — history is evidence; only the claim was cleaned.
-    var c = el('div', 'p-sess' + ((opts && opts.shade) ? ' pr' : ''));
+    var c = el('div', 'p-sess' + ((opts && opts.shade) ? ' pr' : '')); // @none
     var head = el('div', 'p-sess-h');
     head.appendChild(el('span', 'p-sess-d', fmtHistDate(day.date)));
     var st = el('span', 'p-sess-s');
     // C26 (withdrawing C23): NO labels — 'short session' was an internal rule name and 'imported'
     // a provenance detail; excluded days no longer render at all, and legacy days carry no marker.
-    var loaded = (day.vol_unit || unit) === 'lb';
+    var loaded = (day.vol_unit || unit) === 'lb'; // @none
     // C5: a computed volume is never labelled with a raw unit it is not; C9: the volume is the
     // TAP-THROUGH into its arithmetic (below) — tap the number, see the math.
     var volEl = null;
-    if (Number(day.vol) > 0) { volEl = el('span', 'p-sess-vol', 'volume ' + day.vol + (loaded ? ' lb' : '')); st.appendChild(volEl); }
+    if (Number(day.vol) > 0) { volEl = el('span', 'p-sess-vol', 'volume ' + day.vol + (loaded ? ' lb' : '')); st.appendChild(volEl); } // @none
     head.appendChild(st);
     c.appendChild(head);
     var tbl = el('table', 'p-sess-tbl');
     var htr = el('tr', 'p-sess-thr');
     htr.appendChild(el('th', '', 'Set'));
-    if (loaded) htr.appendChild(el('th', '', 'lb'));
+    if (loaded) htr.appendChild(el('th', '', 'lb')); // @none
     htr.appendChild(el('th', '', 'reps'));
     tbl.appendChild(htr);
     // C10: on the star day, the row holding the best e1RM wears the star (server-computed set.e1
     // against the day's best_e1 — first matching row on a within-day tie, the earliest set).
     var starRow = -1;
-    if (opts && opts.star && day.best_e1 != null) {
+    if (opts && opts.star && day.best_e1 != null) {// @none
       for (var si = 0; si < sets.length; si++) {
-        if (sets[si].e1 != null && Number(sets[si].e1) === Number(day.best_e1)) { starRow = si; break; }
+        if (sets[si].e1 != null && Number(sets[si].e1) === Number(day.best_e1)) { starRow = si; break; }// @none
       }
     }
     sets.forEach(function (s2, i) {
       var l = Number(s2.load), rp = Number(s2.reps);
-      var tr = el('tr', i === starRow ? 'set-star' : '');
-      tr.appendChild(el('td', '', (i === starRow ? '★ ' : '') + String(s2.set || (i + 1)) + (s2.side ? ' ' + s2.side : '')));
-      if (loaded) tr.appendChild(el('td', '', (s2.load !== '' && s2.load != null && !isNaN(l)) ? String(l) : '—'));
-      tr.appendChild(el('td', '', (s2.reps !== '' && s2.reps != null && !isNaN(rp)) ? String(rp) : '—'));
+      var tr = el('tr', i === starRow ? 'set-star' : ''); // @no
+      tr.appendChild(el('td', '', (i === starRow ? '★ ' : '') + String(s2.set || (i + 1)) + (s2.side ? ' ' + s2.side : ''))); // @no
+      if (loaded) tr.appendChild(el('td', '', (s2.load !== '' && s2.load != null && !isNaN(l)) ? String(l) : '—')); // @no
+      tr.appendChild(el('td', '', (s2.reps !== '' && s2.reps != null && !isNaN(rp)) ? String(rp) : '—')); // @no
       tbl.appendChild(tr);
     });
     c.appendChild(tbl);
@@ -7229,27 +7229,27 @@
     // below-earlier-best run (episode start), with the date the better variant was first reached.
     // One muted line; C18f's no-badges law governs marks/PR text, D11 is the spec's own ordered
     // addition. Placement staged for Phil's look (C29).
-    if (day.regress && day.regress.best) {
+    if (day.regress && day.regress.best) {// @none
       c.appendChild(el('div', 'p-sess-regress',
         '↓ below earlier best: ' + titleName(day.regress.best) + ' · ' + fmtHistDate(day.regress.best_date)));
     }
     // C9 (Phil): the arithmetic comes OFF the card face — no athlete reads sheet column letters.
     // It lives UNCHANGED behind the tap-through: tap the volume, see the math. Decomposable by
     // tapping was always the requirement; printing internals never was.
-    if (day.coeff && Number(day.vol) > 0 && volEl) {
+    if (day.coeff && Number(day.vol) > 0 && volEl) {// @none
       var raw = 0, anyW2 = sets.some(function (s2) { return s2 && s2.w != null; });   // R1109: the Σ reads the same work sets the volume did
       sets.forEach(function (s2) {
-        if (anyW2 && !s2.w) return;
-        var l = Number(s2.load), rp = Number(s2.reps) || 0;
-        raw += loaded ? (l > 0 ? l * rp : 0) : rp;
+        if (anyW2 && !s2.w) return;// @none
+        var l = Number(s2.load), rp = Number(s2.reps) || 0;// @no
+        raw += loaded ? (l > 0 ? l * rp : 0) : rp;// @none
       });
       var mathLine = el('div', 'p-sess-math',
-        (loaded ? 'Σ lb×reps ' : 'Σ reps ') + Math.round(raw * 10) / 10 +
-        ' × O' + day.coeff.o + ' × Q' + day.coeff.q + ' = ' + day.vol + (loaded ? ' lb' : ''));
+        (loaded ? 'Σ lb×reps ' : 'Σ reps ') + Math.round(raw * 10) / 10 + // @no
+        ' × O' + day.coeff.o + ' × Q' + day.coeff.q + ' = ' + day.vol + (loaded ? ' lb' : '')); // @no
       mathLine.style.display = 'none';
       volEl.classList.add('tappable');
       volEl.addEventListener('click', function () {
-        mathLine.style.display = mathLine.style.display === 'none' ? 'block' : 'none';
+        mathLine.style.display = mathLine.style.display === 'none' ? 'block' : 'none'; // @no
       });
       c.appendChild(mathLine);
     }
@@ -7263,26 +7263,26 @@
     // under the athlete). The key carries CACHE_V so client cache bumps invalidate history too.
     var hkey = 'bp_hist_' + CACHE_V + '_' + athlete + '_' + x.exercise;
     var cachedStr = null, cachedAt = 0;
-    try { var rawH = localStorage.getItem(hkey); if (rawH) { var pH = JSON.parse(rawH); cachedStr = JSON.stringify(pH.data); cachedAt = Number(pH.at) || 0; } } catch (eC0) { cachedStr = null; cachedAt = 0; }
+    try { var rawH = localStorage.getItem(hkey); if (rawH) { var pH = JSON.parse(rawH); cachedStr = JSON.stringify(pH.data); cachedAt = Number(pH.at) || 0; } } catch (eC0) { cachedStr = null; cachedAt = 0; }// @no
     var painted = false;
     panel._touched = false;
     panel.addEventListener('click', function () { panel._touched = true; }, true);
     function renderPayload(d) {
         panel.innerHTML = '';
-        var all = (d && d.ok && d.days) || [];   // newest-first; server already dropped flagged outliers
+        var all = (d && d.ok && d.days) || [];   // newest-first; server already dropped flagged outliers @no
         // F-E (Phil 2026-08-12): ZERO-REP rows are not history.
         all = all.map(function (day) {
-          var sets = (day.sets || []).filter(function (s) { return Number(s.reps) > 0; });
+          var sets = (day.sets || []).filter(function (s) { return Number(s.reps) > 0; });// @none
           return Object.assign({}, day, { sets: sets });
-        }).filter(function (day) { return (day.sets || []).length > 0; });
-        if (!all.length) { panel.appendChild(el('div', 'p-detail-note', 'No history yet.')); return; }
+        }).filter(function (day) { return (day.sets || []).length > 0; });// @none
+        if (!all.length) { panel.appendChild(el('div', 'p-detail-note', 'No history yet.')); return; } // @none
         // C19 — THE PAGE, fixed order, nothing else: 1 title (variant + level, with the variant
         // dropdown) · 2 line graph (volume per round, DATES on the axis, tappable) · 3 goal bar ·
         // 4 session history, collapsed by default. C18 deleted everything that restated any of it.
         var variants = [];
         all.forEach(function (day) {
-          var v2 = String(day.variant || '').trim();
-          if (v2 && variants.indexOf(v2) < 0) variants.push(v2);
+          var v2 = String(day.variant || '').trim(); // @no
+          if (v2 && variants.indexOf(v2) < 0) variants.push(v2);// @none
         });
         function renderSeries(series) {
           panel.innerHTML = '';
@@ -7291,55 +7291,55 @@
           // one statement of the variant (the H1 doubled it and wrapped into a column).
           var head = el('div', 'p-dt-head');
           var sel = document.createElement('select'); sel.className = 'p-dt-var';
-          (variants.length ? variants : [series || x.name]).forEach(function (v2) {
+          (variants.length ? variants : [series || x.name]).forEach(function (v2) {// @none
             var o = document.createElement('option'); o.value = v2; o.textContent = titleName(v2);
-            if (String(v2).toLowerCase() === sKey) o.selected = true;
+            if (String(v2).toLowerCase() === sKey) o.selected = true;// @no
             sel.appendChild(o);
           });
           sel.addEventListener('change', function () { renderSeries(sel.value); });
           head.appendChild(sel);
-          if (x.level) head.appendChild(el('span', 'p-dt-lvl', 'L' + x.level));
+          if (x.level) head.appendChild(el('span', 'p-dt-lvl', 'L' + x.level)); // @none
           panel.appendChild(head);
           var days = all.filter(function (day) {
-            var dv = String(day.variant || '').trim().toLowerCase();
-            return !dv || dv === sKey;   // generic/parent-named Blueprint logs count as the series
+            var dv = String(day.variant || '').trim().toLowerCase(); // @no
+            return !dv || dv === sKey;   // generic/parent-named Blueprint logs count as the series @none
           });
-          if (!days.length) days = all;
+          if (!days.length) days = all;// @none
           // C26 (withdrawing C23): an excluded day is BAD DATA, not a short workout — it does not
           // render at all. The soft-delete overlay keeps every row; the restore list is an ADMIN
           // surface (the shortlist diag), never the profile.
-          days = days.filter(function (day) { return !day.short; });
-          if (!days.length) { panel.appendChild(el('div', 'p-detail-note', 'No history yet.')); return; }
+          days = days.filter(function (day) { return !day.short; });// @none
+          if (!days.length) { panel.appendChild(el('div', 'p-detail-note', 'No history yet.')); return; } // @none
           var unit = null;
-          days.forEach(function (day) { if (!unit && day.vol_unit) unit = day.vol_unit; });
-          unit = unit || 'lb';
-          var mk = (d && d.marks && d.marks[sKey]) || {};
-          var live = days.filter(function (day) { return !day.short; });   // C13: shorts hold no records
+          days.forEach(function (day) { if (!unit && day.vol_unit) unit = day.vol_unit; });// @none
+          unit = unit || 'lb'; // @none
+          var mk = (d && d.marks && d.marks[sKey]) || {};// @no
+          var live = days.filter(function (day) { return !day.short; });   // C13: shorts hold no records @none
           // 2. THE GRAPH — ONE POINT PER SESSION at that session's own volume (R661 item 3, Phil
           // 2026-08-28, superseding C19's "volume per round": on his own device Aug 22 (6,600) and
           // Aug 24 (6,200) shared a round and rendered as one 12,800 point — "No summing, ever").
           // Points chronological by date, short sessions excluded, dates on the axis, no caption,
           // no glyphs (marks live in the list), every point tappable to its own session card.
-          var rpts = live.filter(function (day) { return Number(day.vol) > 0; })
+          var rpts = live.filter(function (day) { return Number(day.vol) > 0; })// @none
             .map(function (day) { return { date: day.date, v: Number(day.vol), days: [day] }; })
-            .sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; })
-            .slice(-12);
+            .sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; })// @none
+            .slice(-12);// @none
           var breakdown = el('div', 'p-dt-break');
           function showRound(pp) {
             breakdown.innerHTML = '';
             pp.days.forEach(function (day) { breakdown.appendChild(sessionCard(day, unit, seriesOpts(day))); });
           }
-          if (days.length >= 2 && rpts.length >= 2) {
+          if (days.length >= 2 && rpts.length >= 2) {// @none
             panel.appendChild(bigChart(
               rpts.map(function (pp) { return { date: pp.date, v: pp.v, lbl: fmtHistDate(pp.date) }; }),
-              unit === 'lb' ? 'lb' : '', null, { onTap: function (i2) { showRound(rpts[i2]); } }));
+              unit === 'lb' ? 'lb' : '', null, { onTap: function (i2) { showRound(rpts[i2]); } })); // @no
             panel.appendChild(breakdown);
           }
           // 3. THE GOAL BAR — the one forward-looking thing on the page (from the profile row the
           // athlete tapped; the served rung's own numbers, D1's resolver).
-          if (days.length >= 2 && x.goal && (x.goal.load != null || x.goal.reps != null)) {
+          if (days.length >= 2 && x.goal && (x.goal.load != null || x.goal.reps != null)) {// @none
             var gwrap = el('div', 'p-dt-goal');
-            var gtxt = x.goal.load != null ? ('goal: ' + x.goal.load + ' lb × ' + x.goal.reps)
+            var gtxt = x.goal.load != null ? ('goal: ' + x.goal.load + ' lb × ' + x.goal.reps) // @none
                                            : ('goal: ' + x.goal.reps + ' reps');
             gwrap.appendChild(el('div', 'p-dt-goaltxt', gtxt));
             // C28: the bar reads the athlete's BEST FOR THIS VARIANT against the goal, raw units,
@@ -7347,22 +7347,22 @@
             // R023 variant-jump guard, and a bar reading empty when the athlete has beaten the
             // number is worse than no bar. Goal source: the CURRENT serving rung's pass standard.
             var bestRaw = 0, goalRaw = null;
-            if (x.goal.load != null) {
-              goalRaw = Number(x.goal.load) * (1 + (Number(x.goal.reps) || 0) / 30);
-              days.forEach(function (day) { (day.sets || []).forEach(function (s2) {
-                var l = Number(s2.load), rp = Number(s2.reps) || 0;
-                if (l > 0 && rp > 0) bestRaw = Math.max(bestRaw, l * (1 + rp / 30));
+            if (x.goal.load != null) {// @none
+              goalRaw = Number(x.goal.load) * (1 + (Number(x.goal.reps) || 0) / 30);// @none
+              days.forEach(function (day) { (day.sets || []).forEach(function (s2) {// @no
+                var l = Number(s2.load), rp = Number(s2.reps) || 0;// @no
+                if (l > 0 && rp > 0) bestRaw = Math.max(bestRaw, l * (1 + rp / 30));// @none
               }); });
             } else {
-              goalRaw = Number(x.goal.reps) || null;
-              days.forEach(function (day) { (day.sets || []).forEach(function (s2) {
-                bestRaw = Math.max(bestRaw, Number(s2.reps) || 0);
+              goalRaw = Number(x.goal.reps) || null;// @none
+              days.forEach(function (day) { (day.sets || []).forEach(function (s2) {// @no
+                bestRaw = Math.max(bestRaw, Number(s2.reps) || 0);// @none
               }); });
             }
-            if (goalRaw > 0) {
+            if (goalRaw > 0) {// @none
               var bar = el('div', 'p-dt-bar');
               var fill = el('div', 'p-dt-fill');
-              fill.style.width = Math.round(Math.max(0, Math.min(1, bestRaw / goalRaw)) * 100) + '%';
+              fill.style.width = Math.round(Math.max(0, Math.min(1, bestRaw / goalRaw)) * 100) + '%'; // @none
               bar.appendChild(fill); gwrap.appendChild(bar);
             }
             panel.appendChild(gwrap);
@@ -7371,18 +7371,18 @@
           // short sessions greyed and visible (C13: history is evidence, the graph is a claim).
           function seriesOpts(day) {
             var d10 = String(day.date).slice(0, 10);
-            return { shade: mk.shade_date === d10 && !day.short, star: mk.star_date === d10 && !day.short, short: !!day.short };
+            return { shade: mk.shade_date === d10 && !day.short, star: mk.star_date === d10 && !day.short, short: !!day.short };// @none
           }
-          var hwrap = el('div', 'p-dt-hist'); hwrap.style.display = 'none';
+          var hwrap = el('div', 'p-dt-hist'); hwrap.style.display = 'none'; // @none
           var htog = el('button', 'p-more'); htog.type = 'button';
           htog.textContent = 'Sessions (' + days.length + ') ▾';
           htog.addEventListener('click', function () {
             var open2 = hwrap.style.display !== 'none';
-            hwrap.style.display = open2 ? 'none' : 'block';
-            htog.textContent = 'Sessions (' + days.length + ') ' + (open2 ? '▾' : '▴');
+            hwrap.style.display = open2 ? 'none' : 'block'; // @no
+            htog.textContent = 'Sessions (' + days.length + ') ' + (open2 ? '▾' : '▴'); // @no
           });
           days.forEach(function (day) { hwrap.appendChild(sessionCard(day, unit, seriesOpts(day))); });
-          if (days.length === 1) { hwrap.style.display = 'block'; htog.style.display = 'none'; }   // C20: one session = just that session
+          if (days.length === 1) { hwrap.style.display = 'block'; htog.style.display = 'none'; }   // C20: one session = just that session @none
           panel.appendChild(htog);
           panel.appendChild(hwrap);
           // C8 — OTHER VARIANTS GO AT THE BOTTOM (his spec verbatim; placement is the spec's own:
@@ -7392,51 +7392,51 @@
           // math, no merged line, ever."). Each row is computed ONLY from its own variant's days;
           // shorts hold no records (C13) and excluded days never reached the payload (C26). Volume
           // prints bare per C5. Tap = renderSeries(v), the dropdown's own path — one mechanism.
-          var others = variants.filter(function (v2) { return String(v2).toLowerCase() !== sKey; });
-          if (others.length) {
+          var others = variants.filter(function (v2) { return String(v2).toLowerCase() !== sKey; });// @none
+          if (others.length) {// @none
             var osec = el('div', 'p-dt-others');
             osec.appendChild(el('div', 'p-dt-others-h', 'Other work'));
             var oN = 0;
             others.forEach(function (v2) {
               var vKey = String(v2).toLowerCase();
               var vdays = all.filter(function (day) {
-                return String(day.variant || '').trim().toLowerCase() === vKey && !day.short;
+                return String(day.variant || '').trim().toLowerCase() === vKey && !day.short; // @none
               });
-              if (!vdays.length) return;   // all-short variants stay reachable via the dropdown, never a record row
-              var last = vdays[0].date;    // `all` is newest-first; the filter preserves order
+              if (!vdays.length) return;   // all-short variants stay reachable via the dropdown, never a record row @none
+              var last = vdays[0].date;    // `all` is newest-first; the filter preserves order @none
               var bestSet = null, bestE = 0, bestVol = 0;
               vdays.forEach(function (day) {
-                bestVol = Math.max(bestVol, Number(day.vol) || 0);
-                (day.sets || []).forEach(function (s2) {
-                  var l = Number(s2.load), rp = Number(s2.reps) || 0;
-                  if (rp <= 0) return;
-                  var e9 = l > 0 ? l * (1 + rp / 30) : rp;   // loaded by Epley, reps-only by reps — never mixed
-                  if (e9 > bestE) { bestE = e9; bestSet = s2; }
+                bestVol = Math.max(bestVol, Number(day.vol) || 0);// @none
+                (day.sets || []).forEach(function (s2) {// @no
+                  var l = Number(s2.load), rp = Number(s2.reps) || 0;// @no
+                  if (rp <= 0) return;// @none
+                  var e9 = l > 0 ? l * (1 + rp / 30) : rp;   // loaded by Epley, reps-only by reps — never mixed @none
+                  if (e9 > bestE) { bestE = e9; bestSet = s2; }// @none
                 });
               });
-              var bs = bestSet ? (Number(bestSet.load) > 0 ? (bestSet.load + ' lb × ' + bestSet.reps) : (bestSet.reps + ' reps')) : '—';
+              var bs = bestSet ? (Number(bestSet.load) > 0 ? (bestSet.load + ' lb × ' + bestSet.reps) : (bestSet.reps + ' reps')) : '—'; // @no
               var row = el('button', 'p-dt-other'); row.type = 'button';
               row.appendChild(el('span', 'p-dt-other-n', titleName(v2)));
               row.appendChild(el('span', 'p-dt-other-d',
-                fmtHistDate(last) + ' · best ' + bs + (bestVol > 0 ? ' · vol ' + Math.round(bestVol) : '')));
+                fmtHistDate(last) + ' · best ' + bs + (bestVol > 0 ? ' · vol ' + Math.round(bestVol) : ''))); // @none
               row.addEventListener('click', function () { renderSeries(v2); });
               osec.appendChild(row); oN++;
             });
-            if (oN) panel.appendChild(osec);
+            if (oN) panel.appendChild(osec);// @none
           }
         }
-        renderSeries(String((d && d.series_variant) || x.variant || '').trim());
+        renderSeries(String((d && d.series_variant) || x.variant || '').trim()); // @none
     }
-    if (cachedStr) { try { renderPayload(JSON.parse(cachedStr)); painted = true; } catch (eC1) { painted = false; } }
+    if (cachedStr) { try { renderPayload(JSON.parse(cachedStr)); painted = true; } catch (eC1) { painted = false; } }// @no
     // R1359: the panel is PAINTED and its payload is fresh — there is nothing a round trip can add,
     // so no request is made. Six lifts tapped in the profile cost six cold invocations before this
     // (Phil's own 2026-10-01T18:35Z: six `history` rows in 57 s, server 53-87 ms each); a stale or
     // epoch-superseded payload still refreshes exactly as it did, and an unpainted panel still fetches.
-    if (painted && histCacheFresh(cachedAt)) {
-      try { window.BP_histSkips = (window.BP_histSkips || 0) + 1; } catch (eSk) {}   // j69 seam
+    if (painted && histCacheFresh(cachedAt)) {// @no
+      try { window.BP_histSkips = (window.BP_histSkips || 0) + 1; } catch (eSk) {}   // j69 seam @no
       return;
     }
-    if (!painted) { panel.innerHTML = ''; panel.appendChild(el('div', 'p-detail-note', 'Loading…')); }
+    if (!painted) { panel.innerHTML = ''; panel.appendChild(el('div', 'p-detail-note', 'Loading…')); } // @no
     // HISTORY P0 (Phil 2026-08-14, display lane item 0): this was a RAW single-attempt fetch — one
     // Apps Script hiccup and the panel read "Could not load history" with no retry, which is the
     // failure Phil and an athlete both hit. fetchJson retries twice and classes server vs offline; the
@@ -7446,10 +7446,10 @@
           '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(x.exercise))
       .then(function (d) {
         try { window.BP_lastHistMs = Date.now() - tH0; } catch (eT) {}
-        if (d && (d.error === 'server' || d.error === 'offline')) {
-          if (painted) return;   // the cached render stands; the athlete lost nothing
+        if (d && (d.error === 'server' || d.error === 'offline')) { // @machine:error
+          if (painted) return;   // the cached render stands; the athlete lost nothing @machine:error
           panel.innerHTML = '';
-          panel.appendChild(el('div', 'p-detail-note', d.error === 'server' ? SERVER_HICCUP : 'Offline — reconnect to see history.'));
+          panel.appendChild(el('div', 'p-detail-note', d.error === 'server' ? SERVER_HICCUP : 'Offline — reconnect to see history.')); // @machine:error
           // R674 (L187's profile half, 2026-08-28): the note says "Tap again." but _loaded was set
           // before the fetch and never reset, so no tap ever refetched — one transient hiccup killed
           // this exercise's detail until a full profile reload. Failure-without-paint re-arms the row.
@@ -7457,23 +7457,23 @@
           return;
         }
         var freshStr = null; try { freshStr = JSON.stringify(d); } catch (eS) {}
-        try { if (freshStr) localStorage.setItem(hkey, JSON.stringify({ at: Date.now(), data: d })); }
+        try { if (freshStr) localStorage.setItem(hkey, JSON.stringify({ at: Date.now(), data: d })); }// @no
         catch (eW) {
-          // quota: shed only OUR history entries, then try once more — never touch other keys
+          // quota: shed only OUR history entries, then try once more — never touch other keys @no
           try {
             for (var iH = localStorage.length - 1; iH >= 0; iH--) {
               var kH = localStorage.key(iH);
-              if (kH && kH.indexOf('bp_hist_') === 0) localStorage.removeItem(kH);
+              if (kH && kH.indexOf('bp_hist_') === 0) localStorage.removeItem(kH); // @no
             }
-            if (freshStr) localStorage.setItem(hkey, JSON.stringify({ at: Date.now(), data: d }));
+            if (freshStr) localStorage.setItem(hkey, JSON.stringify({ at: Date.now(), data: d }));// @no
           } catch (eW2) {}
         }
-        if (painted && (panel._touched || (freshStr && freshStr === cachedStr))) return;   // untouched-only repaint; identical payload repaints nothing
+        if (painted && (panel._touched || (freshStr && freshStr === cachedStr))) return;   // untouched-only repaint; identical payload repaints nothing @none
         renderPayload(d);
       })
       .catch(function () {
-        if (painted) return;
-        panel.innerHTML = ''; panel.appendChild(el('div', 'p-detail-note', 'Could not load history.'));
+        if (painted) return;// @machine:error
+        panel.innerHTML = ''; panel.appendChild(el('div', 'p-detail-note', 'Could not load history.')); // @machine:error
         panel._loaded = false;   // R674: same law as the server branch — a failed panel re-arms
       });
   }
@@ -7489,13 +7489,13 @@
     var vs = pts.map(function (p) { return p.v; });
     var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
     // A flat month is real and must not render as a wandering line: give it a band so it draws level.
-    if (hi - lo < 0.0001) { hi = lo + 1; lo = lo - 1; }
+    if (hi - lo < 0.0001) { hi = lo + 1; lo = lo - 1; }// @no
     var n = pts.length;
     var xy = pts.map(function (p, i) {
-      return [PAD + (n === 1 ? 0 : (i * (W - PAD * 2) / (n - 1))),
+      return [PAD + (n === 1 ? 0 : (i * (W - PAD * 2) / (n - 1))),// @no
               H - PAD - ((p.v - lo) / (hi - lo)) * (H - PAD * 2)];
     });
-    var d = xy.map(function (c, i) { return (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1); }).join(' ');
+    var d = xy.map(function (c, i) { return (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1); }).join(' '); // @no
     var NS = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'spark'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
@@ -7510,55 +7510,55 @@
     // Every session is a dot: the repetition IS the message. The last one is emphasised because that
     // is where they are now.
     xy.forEach(function (c, i) {
-      add('circle', { class: i === n - 1 ? 'spark-dot spark-now' : 'spark-dot', cx: c[0].toFixed(1), cy: c[1].toFixed(1), r: i === n - 1 ? 3.6 : 2 });
+      add('circle', { class: i === n - 1 ? 'spark-dot spark-now' : 'spark-dot', cx: c[0].toFixed(1), cy: c[1].toFixed(1), r: i === n - 1 ? 3.6 : 2 }); // @none
     });
     var wrap = el('div', 'spark-wrap');
     wrap.appendChild(svg);
     // NAME THE UNIT. "up 17.5" on a deadlift card is estimated-1RM pounds, and unlabelled it could be
     // pounds, reps or percent - the same class of unlabelled number the goal columns got wrong.
-    var up = Math.round((vs[n - 1] - vs[0]) * 10) / 10;
-    var u = /lb/.test(String(unit || '')) ? ' lb' : (up === 1 ? ' rep' : ' reps');
+    var up = Math.round((vs[n - 1] - vs[0]) * 10) / 10;// @none
+    var u = /lb/.test(String(unit || '')) ? ' lb' : (up === 1 ? ' rep' : ' reps'); // @none
     wrap.appendChild(el('div', 'spark-cap',
-      n + ' session' + (n === 1 ? '' : 's') + ' this month' + (up > 0 ? ' · up ' + up + u : '')));
+      n + ' session' + (n === 1 ? '' : 's') + ' this month' + (up > 0 ? ' · up ' + up + u : ''))); // @none
     return wrap;
   }
 
   // A LARGER, labelled 1RM chart for the tap-open detail (Everfit-style): area fill, dots, the latest
   // value called out, and a date span + total gain caption. The point is progress you can't miss.
   function bigChart(pts, unit, metric, opts) {
-    opts = opts || {};
+    opts = opts || {};// @no
     // C5: '' means a computed volume with no honest raw unit — print the number bare.
-    var u = unit === 'lb' ? ' lb' : (/rep/i.test(String(unit || '')) ? ' reps' : '');
+    var u = unit === 'lb' ? ' lb' : (/rep/i.test(String(unit || '')) ? ' reps' : ''); // @none
     var vs = pts.map(function (p) { return p.v; });
     var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
-    if (hi === lo) hi = lo + 1;
+    if (hi === lo) hi = lo + 1;// @no
     var W = 300, H = 150, PADX = 12, PADT = 24, PADB = 30, n = pts.length, NS = 'http://www.w3.org/2000/svg';
     var xy = pts.map(function (p, i) {
-      return [PADX + (n === 1 ? 0 : (i * (W - PADX * 2) / (n - 1))), (H - PADB) - ((p.v - lo) / (hi - lo)) * (H - PADT - PADB)];
+      return [PADX + (n === 1 ? 0 : (i * (W - PADX * 2) / (n - 1))), (H - PADB) - ((p.v - lo) / (hi - lo)) * (H - PADT - PADB)];// @no
     });
-    var d = xy.map(function (c, i) { return (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1); }).join(' ');
+    var d = xy.map(function (c, i) { return (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1); }).join(' '); // @no
     var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'bigchart'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    function add(tag, attrs, txt) { var e = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; }
+    function add(tag, attrs, txt) { var e = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; }// @no
     add('path', { class: 'bc-area', d: d + ' L' + xy[n - 1][0].toFixed(1) + ' ' + (H - PADB) + ' L' + xy[0][0].toFixed(1) + ' ' + (H - PADB) + ' Z' });
     add('path', { class: 'bc-line', d: d });
     xy.forEach(function (c, i) {
       var p = pts[i];
       // C18f/C21: the graph carries NO record glyphs — the star belongs to a set row and the shade
       // to a session card; the graph is a clean line whose points decompose by tap.
-      add('circle', { class: i === n - 1 ? 'bc-dot bc-now' : 'bc-dot', cx: c[0].toFixed(1), cy: c[1].toFixed(1), r: i === n - 1 ? 4 : 2.6 });
-      if (p.lbl && (n <= 6 || i === 0 || i === n - 1 || i % 2 === (n - 1) % 2)) add('text', { class: 'bc-xlbl', x: c[0].toFixed(1), y: (H - 4).toFixed(1), 'text-anchor': 'middle' }, p.lbl);
+      add('circle', { class: i === n - 1 ? 'bc-dot bc-now' : 'bc-dot', cx: c[0].toFixed(1), cy: c[1].toFixed(1), r: i === n - 1 ? 4 : 2.6 }); // @none
+      if (p.lbl && (n <= 6 || i === 0 || i === n - 1 || i % 2 === (n - 1) % 2)) add('text', { class: 'bc-xlbl', x: c[0].toFixed(1), y: (H - 4).toFixed(1), 'text-anchor': 'middle' }, p.lbl); // @none
       // EVERY point is tappable (spec: no number that can't be decomposed) — a wide invisible hit
       // target over each dot, because a 2.6px circle is not a tap target on a phone.
-      if (opts.onTap) {
+      if (opts.onTap) {// @no
         var hit = add('circle', { class: 'bc-hit', cx: c[0].toFixed(1), cy: c[1].toFixed(1), r: 13, fill: 'transparent' });
         (function (idx) { hit.addEventListener('click', function () { opts.onTap(idx); }); })(i);
       }
     });
-    add('text', { class: 'bc-val', x: (xy[n - 1][0] > W - 46 ? xy[n - 1][0] - 6 : xy[n - 1][0] + 6).toFixed(1),
-      y: Math.max(13, xy[n - 1][1] - 7).toFixed(1), 'text-anchor': xy[n - 1][0] > W - 46 ? 'end' : 'start' }, vs[n - 1] + u);
+    add('text', { class: 'bc-val', x: (xy[n - 1][0] > W - 46 ? xy[n - 1][0] - 6 : xy[n - 1][0] + 6).toFixed(1), // @no
+      y: Math.max(13, xy[n - 1][1] - 7).toFixed(1), 'text-anchor': xy[n - 1][0] > W - 46 ? 'end' : 'start' }, vs[n - 1] + u); // @no
     var wrap = el('div', 'bc-wrap'); wrap.appendChild(svg);
     // C18c/d: NO caption — dates live on the axis; the line shows its own direction.
-    if (metric) wrap.appendChild(el('div', 'bc-cap', metric));
+    if (metric) wrap.appendChild(el('div', 'bc-cap', metric)); // @no
     return wrap;
   }
 
@@ -7575,69 +7575,69 @@
   // seen); the mapping to Workbook tier classes is the server's (_tierCategory_), read not hardcoded.
   // Conditioning qualities slot in later by adding to this list — no layout change.
   var LADDER_ORDER = [
-    { key: 'Upper Body Max',            label: 'Upper body max strength' },
-    { key: 'Lower Body Max',            label: 'Lower body max strength' },
-    { key: 'Upper Body Relative',       label: 'Upper body relative strength' },
-    { key: 'Lower Body Relative',       label: 'Lower body relative strength' },
-    { key: 'Upper Body Str Endurance',  label: 'Upper body strength endurance' },
-    { key: 'Lower Body Str Endurance',  label: 'Lower body strength endurance' }
+    { key: 'Upper Body Max',            label: 'Upper body max strength' }, // @none
+    { key: 'Lower Body Max',            label: 'Lower body max strength' }, // @none
+    { key: 'Upper Body Relative',       label: 'Upper body relative strength' }, // @none
+    { key: 'Lower Body Relative',       label: 'Lower body relative strength' }, // @none
+    { key: 'Upper Body Str Endurance',  label: 'Upper body strength endurance' }, // @none
+    { key: 'Lower Body Str Endurance',  label: 'Lower body strength endurance' } // @none
   ];
   // TAP A BAR -> that quality's lifts (S20 drill-down, Phil 2026-07-28). The bars ARE the navigation:
   // tapping one opens its lifts inline (weakest first, badged "sets your level"), replacing the old flat
   // all-exercises scroll. `byQuality` is { qualityKey: [lift rows, weakest-first] }.
   function ladderCard(cats, byQuality) {
     var byKey = {};
-    (cats || []).forEach(function (c) { byKey[c.category] = c; });
+    (cats || []).forEach(function (c) { byKey[c.category] = c; });// @no
     // The ceiling is DATA (server sends orderMax = the highest rung Level Standards define). Hardcoding 9
     // meant an advanced kid pegged near full and extending the sheet would silently overflow the bar; now
     // the bars rescale the moment Phil adds level-4 rungs. Round to a multiple of 3 so every level is a
     // whole block of three steps.
-    var OM = 9;
-    (cats || []).forEach(function (c) { if (c && c.orderMax) OM = Math.max(OM, Number(c.orderMax)); });
-    OM = Math.max(3, Math.round(OM / 3) * 3);
+    var OM = 9;// @none
+    (cats || []).forEach(function (c) { if (c && c.orderMax) OM = Math.max(OM, Number(c.orderMax)); });// @none
+    OM = Math.max(3, Math.round(OM / 3) * 3);// @none
     var card = el('div', 'ladder');
     // R027/I3 (Phil 2026-08-16): title only — the worst-first explainer is dropped; the bars are
     // already ordered worst-first and the ▾ chevron carries the tap affordance.
-    card.appendChild(el('div', 'ladder-h', 'Where you stand'));
+    card.appendChild(el('div', 'ladder-h', 'Where you stand')); // @none
     var panels = [];
     // WORST FIRST (B7, approved mock): iterate qualities by their level ascending — the weakest
     // quality is the headline. LADDER_ORDER was a fixed display order; it survives only as the
     // tie-break and the no-data tail.
-    var ORD = LADDER_ORDER.slice().sort(function (qa, qb) {
+    var ORD = LADDER_ORDER.slice().sort(function (qa, qb) {// @none
       var ca = byKey[qa.key], cb = byKey[qb.key];
-      var la = ca ? parseFloat(ca.low != null ? ca.low : ca.span) : NaN, lb = cb ? parseFloat(cb.low != null ? cb.low : cb.span) : NaN;
-      if (isNaN(la) && isNaN(lb)) return 0; if (isNaN(la)) return 1; if (isNaN(lb)) return -1;
+      var la = ca ? parseFloat(ca.low != null ? ca.low : ca.span) : NaN, lb = cb ? parseFloat(cb.low != null ? cb.low : cb.span) : NaN;// @none
+      if (isNaN(la) && isNaN(lb)) return 0; if (isNaN(la)) return 1; if (isNaN(lb)) return -1;// @none
       return la - lb;
     });
     ORD.forEach(function (q) {
       var c = byKey[q.key];
-      var lifts = (byQuality && byQuality[q.key]) || [];
-      var tappable = lifts.length > 0;
-      var row = el('div', 'ldr-row' + (c ? '' : ' empty') + (tappable ? ' opens' : ''));
+      var lifts = (byQuality && byQuality[q.key]) || [];// @no
+      var tappable = lifts.length > 0;// @none
+      var row = el('div', 'ldr-row' + (c ? '' : ' empty') + (tappable ? ' opens' : '')); // @none
       // label (two lines: "Upper body" / "max strength" — fits a 390px phone without shrinking type)
       var lab = el('div', 'ldr-lab');
       var m = q.label.match(/^(upper body|lower body)\s+(.*)$/i);
-      if (m) { lab.appendChild(el('span', 'ldr-lab-1', m[1])); lab.appendChild(el('span', 'ldr-lab-2', m[2])); }
+      if (m) { lab.appendChild(el('span', 'ldr-lab-1', m[1])); lab.appendChild(el('span', 'ldr-lab-2', m[2])); } // @no
       else { lab.appendChild(el('span', 'ldr-lab-2', q.label)); }
       row.appendChild(lab);
       // the track: OM rung ticks, continuous fill to the weakest lift's exact rung+fraction
       var track = el('div', 'ldr-track');
       for (var i = 1; i < OM; i++) {
-        var tk = el('div', 'ldr-tick' + (i % 3 === 0 ? ' block' : ''));   // heavier at each level boundary
+        var tk = el('div', 'ldr-tick' + (i % 3 === 0 ? ' block' : ''));   // heavier at each level boundary @none
         tk.style.left = (i / OM * 100) + '%'; track.appendChild(tk);
       }
-      if (c) {
-        var pos = c.maxed && c.n === c.maxed ? OM : Math.min(OM, (Number(c.order) || 0) + (Number(c.frac) || 0));
+      if (c) {// @none
+        var pos = c.maxed && c.n === c.maxed ? OM : Math.min(OM, (Number(c.order) || 0) + (Number(c.frac) || 0));// @none
         var fill = el('div', 'ldr-fill'); fill.style.width = (pos / OM * 100) + '%';
         track.appendChild(fill);
       }
       row.appendChild(track);
       // the level badge (the weakest lift's level) + a chevron when the bar opens lifts
-      var badge = el('div', 'ldr-badge', c ? ('L' + c.low) : '—');
-      if (tappable) badge.appendChild(el('span', 'ldr-chev', '▾'));
+      var badge = el('div', 'ldr-badge', c ? ('L' + c.low) : '—'); // @none
+      if (tappable) badge.appendChild(el('span', 'ldr-chev', '▾')); // @none
       row.appendChild(badge);
       card.appendChild(row);
-      if (tappable) {
+      if (tappable) {// @none
         var panel = el('div', 'ldr-drill'); panel.hidden = true;
         // C31/C40: the drill-down shows the column C parent + level per lift via the ONE row
         // component — same row, same tap, same detail page as Strongest/Needs. The leveling clocks
@@ -7647,7 +7647,7 @@
         var drillWraps = [];
         lifts.forEach(function (lift, i) {
           var pr2 = profileRow(lift, { drill: true });
-          if (i === 0) pr2.insertBefore(el('div', 'pc-sets', 'sets your level'), pr2.firstChild);   // weakest = the floor
+          if (i === 0) pr2.insertBefore(el('div', 'pc-sets', 'sets your level'), pr2.firstChild);   // weakest = the floor @none
           panel.appendChild(pr2); drillWraps.push(pr2);
         });
         card.appendChild(panel);
@@ -7655,16 +7655,16 @@
         row.setAttribute('role', 'button'); row.setAttribute('tabindex', '0'); row.setAttribute('aria-expanded', 'false');
         var toggle = function () {
           var willOpen = panel.hidden;
-          panels.forEach(function (p) { p.panel.hidden = true; p.row.classList.remove('open'); p.row.setAttribute('aria-expanded', 'false'); });
-          if (willOpen) {
+          panels.forEach(function (p) { p.panel.hidden = true; p.row.classList.remove('open'); p.row.setAttribute('aria-expanded', 'false'); }); // @none
+          if (willOpen) {// @none
             panel.hidden = false; row.classList.add('open'); row.setAttribute('aria-expanded', 'true');
             // R661 item 4: exercises open already expanded to their graphs (lazy — only on open)
-            drillWraps.forEach(function (w) { if (w._openDetail) w._openDetail(); });
+            drillWraps.forEach(function (w) { if (w._openDetail) w._openDetail(); });// @none
             
           }
         };
         row.addEventListener('click', toggle);
-        row.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+        row.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }); // @no
       }
     });
     return card;
@@ -7678,8 +7678,8 @@
   // would be worse). A side with no closed round prints its own sentence from the server, so the
   // card never invents a state. Empty payload -> no card at all, not an empty shell.
   function clockCard(clocks) {
-    var rows = (clocks || []).filter(function (c) { return c && c.english; });
-    if (!rows.length) return null;
+    var rows = (clocks || []).filter(function (c) { return c && c.english; });// @none
+    if (!rows.length) return null;// @none
     var card = el('div', 'p-clk');
     card.appendChild(el('div', 'p-clk-h', 'Leveling clock'));
     rows.forEach(function (c) {
@@ -7687,14 +7687,14 @@
       // RULING 3b (Phil 2026-08-14): FULL WORDS on the athlete card — a kid has no glossary for
       // "LE"/"UE". Coach View keeps the shorthand; the payload's `side` code maps here, and the
       // server's english line is the fallback for a payload without one.
-      var side = c.side === 'LE' ? 'Lower body' : c.side === 'UE' ? 'Upper body' : c.side;
+      var side = c.side === 'LE' ? 'Lower body' : c.side === 'UE' ? 'Upper body' : c.side; // @none
       // R360 (Phil 2026-08-18): this rebuild preferred round/of/level over the server's english, so
       // a topped side printed "Round 4 of 3" — the tick lawfully outruns the window when no minus
       // can fire at the ladder top. At a top (or any round>of state) the server's english IS the
       // honest line ("top of the ladder (3.3)"); shorthand still maps to full words per ruling 3b.
-      var line = (!c.at_top && side && c.round != null && c.of != null && c.level != null && Number(c.round) <= Number(c.of))
-        ? side + ': Round ' + c.round + ' of ' + c.of + ' at ' + c.level
-        : (c.english ? String(c.english).replace(/^LE:/, 'Lower body:').replace(/^UE:/, 'Upper body:') : c.english);
+      var line = (!c.at_top && side && c.round != null && c.of != null && c.level != null && Number(c.round) <= Number(c.of))// @C56 @none
+        ? side + ': Round ' + c.round + ' of ' + c.of + ' at ' + c.level // @none
+        : (c.english ? String(c.english).replace(/^LE:/, 'Lower body:').replace(/^UE:/, 'Upper body:') : c.english); // @none
       r.appendChild(el('div', 'p-clk-v', line));
       // THE MINUS COPY WAS FALSE AS OF L172 (Phil 2026-08-15: "the profile's minus tooltip says
       // 'nothing in your program changes' — WRONG since L172: the minus serves the next rung's
@@ -7705,13 +7705,13 @@
       // ("an information icon you click if you want to see it") — same `p-info` control, no new
       // vocabulary. The eye glyph was his earlier pick; REVERSED by Phil 2026-08-17 ("I meant the
       // letter I... just like we have on the weekly volume") — one icon vocabulary, the circled i.
-      if (c.minus) {
+      if (c.minus) {// @none
         var mrow = el('div', 'p-clk-inforow');
         var mb = el('button', 'p-info'); mb.type = 'button'; mb.textContent = 'ⓘ';
         mb.title = 'What the “−” means';
-        var mnote = el('div', 'p-clk-n', 'the “−” means the clock moved you up before you cleared it — ' +
+        var mnote = el('div', 'p-clk-n', 'the “−” means the clock moved you up before you cleared it — ' + // @none
           'your program does move: this region now serves the next sub-level’s schemes and loads.');
-        mnote.hidden = true;
+        mnote.hidden = true;// @none
         mb.addEventListener('click', function () { mnote.hidden = !mnote.hidden; });
         mrow.appendChild(mb);
         r.appendChild(mrow);
@@ -7729,22 +7729,22 @@
     // one round split across two weeks graphed as a collapse — "I have a hard time believing an athlete's
     // went down"). An unfinished round does not plot at all. Weeks remain ONLY as the fail-soft for
     // a stale cached payload without volume_rounds.
-    var byRound = !!(roundsIn && roundsIn.length);
+    var byRound = !!(roundsIn && roundsIn.length);// @none
     var wks;
-    if (byRound) {
-      wks = roundsIn.filter(function (w) { return w && w.lb != null; });
+    if (byRound) {// @none
+      wks = roundsIn.filter(function (w) { return w && w.lb != null; });// @none
     } else {
-      wks = (wksIn || []).filter(function (w) { return w && w.wk; });
+      wks = (wksIn || []).filter(function (w) { return w && w.wk; });// @no
       // AXIS = THE DATA'S OWN SPAN (Phil 2026-08-14): 12 weeks only when 12 weeks exist — a 3-week
       // athlete gets a 3-week axis starting at their first data, not 9 weeks of flatline preamble.
-      var first = -1; wks.forEach(function (w, i) { if (first < 0 && w.lb > 0) first = i; });
-      if (first > 0) wks = wks.slice(first);
+      var first = -1; wks.forEach(function (w, i) { if (first < 0 && w.lb > 0) first = i; });// @none
+      if (first > 0) wks = wks.slice(first);// @none
     }
-    if (!wks.length || !wks.some(function (w) { return w.lb > 0; })) return null;
+    if (!wks.length || !wks.some(function (w) { return w.lb > 0; })) return null;// @none
     var c = el('div', 'p-ai');
     c.appendChild(el('div', 'p-ai-h', byRound
-      ? 'Volume — last ' + wks.length + ' completed round' + (wks.length === 1 ? '' : 's')
-      : 'Weekly volume — last ' + wks.length + ' week' + (wks.length === 1 ? '' : 's')));
+      ? 'Volume — last ' + wks.length + ' completed round' + (wks.length === 1 ? '' : 's') // @none
+      : 'Weekly volume — last ' + wks.length + ' week' + (wks.length === 1 ? '' : 's'))); // @none
     var W = 360, H = 120, PAD = 10;
     // Y AXIS = THE DATA'S OWN SPAN TOO (R021, Phil 08-16: "Y scale is wrong" — extends his own
     // 08-14 X-axis ruling above). Zero-anchored Y left the line floating over a dead zone (his data
@@ -7752,34 +7752,34 @@
     // BOTH ends. A real zero week keeps the floor at 0 — low points are real feedback, never smoothed.
     var dmax = Math.max.apply(null, wks.map(function (w) { return w.lb; }));
     var dmin = Math.min.apply(null, wks.map(function (w) { return w.lb; }));
-    var min = Math.max(0, Math.floor(dmin / 1000) * 1000);
-    var max = Math.ceil(dmax / 1000) * 1000; if (max <= min) max = min + 1000;
-    var bestI = 0; wks.forEach(function (w, i) { if (w.lb > wks[bestI].lb) bestI = i; });
+    var min = Math.max(0, Math.floor(dmin / 1000) * 1000);// @none
+    var max = Math.ceil(dmax / 1000) * 1000; if (max <= min) max = min + 1000;// @none
+    var bestI = 0; wks.forEach(function (w, i) { if (w.lb > wks[bestI].lb) bestI = i; });// @none
     function xy(i, lb) { var x = PAD + i * ((W - 2 * PAD) / Math.max(1, wks.length - 1));
-      var y = H - 14 - (max > min ? ((lb - min) / (max - min)) * (H - 34) : 0); return [Math.round(x), Math.round(y)]; }
+      var y = H - 14 - (max > min ? ((lb - min) / (max - min)) * (H - 34) : 0); return [Math.round(x), Math.round(y)]; }// @no
     var pts = wks.map(function (w, i) { return xy(i, w.lb).join(','); }).join(' ');
     var bp = xy(bestI, wks[bestI].lb);
     var svgNS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(svgNS, 'svg');
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', '100%'); svg.setAttribute('height', H);
-    function sEl(tag, at, txt) { var n = document.createElementNS(svgNS, tag); Object.keys(at).forEach(function (k) { n.setAttribute(k, at[k]); }); if (txt) n.textContent = txt; return n; }
+    function sEl(tag, at, txt) { var n = document.createElementNS(svgNS, tag); Object.keys(at).forEach(function (k) { n.setAttribute(k, at[k]); }); if (txt) n.textContent = txt; return n; }// @no
     svg.appendChild(sEl('polyline', { points: pts, fill: 'none', stroke: '#2e6bd6', 'stroke-width': 2.2 }));
     // R331 (Phil 2026-08-18): a DOT at every point with ITS OWN NUMBER — "I don't need a y-axis
     // listing of the numbers. You can take those off for everybody. Just put what the number is."
     // The best point keeps its green; the axis end-labels are gone.
     wks.forEach(function (w, i) {
       var p2 = xy(i, w.lb);
-      svg.appendChild(sEl('circle', { cx: p2[0], cy: p2[1], r: 3.5, fill: i === bestI ? '#0a7d4f' : '#2e6bd6' }));
-      var anch2 = p2[0] > W - 34 ? 'end' : (p2[0] < 34 ? 'start' : 'middle');
-      var lbl = w.lb >= 1000 ? (Math.round(w.lb / 100) / 10) + 'k' : String(Math.round(w.lb));
+      svg.appendChild(sEl('circle', { cx: p2[0], cy: p2[1], r: 3.5, fill: i === bestI ? '#0a7d4f' : '#2e6bd6' })); // @none
+      var anch2 = p2[0] > W - 34 ? 'end' : (p2[0] < 34 ? 'start' : 'middle'); // @no
+      var lbl = w.lb >= 1000 ? (Math.round(w.lb / 100) / 10) + 'k' : String(Math.round(w.lb)); // @no
       svg.appendChild(sEl('text', { x: p2[0], y: Math.max(10, p2[1] - 8), 'text-anchor': anch2, 'font-size': 9,
-        'font-weight': i === bestI ? 700 : 400, fill: i === bestI ? '#0a7d4f' : '#5b7290' }, lbl + ' lb'));
+        'font-weight': i === bestI ? 700 : 400, fill: i === bestI ? '#0a7d4f' : '#5b7290' }, lbl + ' lb')); // @none
     });
     // R022: a round that closed SHORT says so at its own point — "2 of 3" = sessions logged of
     // planned. Full rounds stay silent (#5); this is why a dip dips, not decoration.
-    if (byRound) wks.forEach(function (w, i) {
-      if (!(w.p > 0 && w.w < w.p)) return;
+    if (byRound) wks.forEach(function (w, i) {// @none
+      if (!(w.p > 0 && w.w < w.p)) return;// @none
       var lp = xy(i, w.lb);
-      var anch = lp[0] > W - 30 ? 'end' : (lp[0] < 30 ? 'start' : 'middle');
+      var anch = lp[0] > W - 30 ? 'end' : (lp[0] < 30 ? 'start' : 'middle'); // @no
       svg.appendChild(sEl('text', { x: lp[0], y: Math.min(H - 4, lp[1] + 16), 'text-anchor': anch, 'font-size': 9, fill: '#b0763a' }, w.w + ' of ' + w.p));
     });
     c.appendChild(svg);
@@ -7787,7 +7787,7 @@
     // icon you click if you want to see it").
     var infoRow = el('div', 'p-vol-inforow');
     var ib = el('button', 'p-info'); ib.type = 'button'; ib.textContent = 'ⓘ'; ib.title = 'How volume is counted';
-    var foot = el('div', 'p-vol-foot', 'Volume = your work sets’ load × reps, summed — warm-up sets never count (R1109, Phil 2026-09-17). Dumbbell (per-hand) lifts count ×2 — both hands work.');
+    var foot = el('div', 'p-vol-foot', 'Volume = your work sets’ load × reps, summed — warm-up sets never count (R1109, Phil 2026-09-17). Dumbbell (per-hand) lifts count ×2 — both hands work.'); // @none
     foot.hidden = true;
     ib.addEventListener('click', function () { foot.hidden = !foot.hidden; });
     infoRow.appendChild(ib);
@@ -7795,7 +7795,7 @@
     c.appendChild(foot);
     // Milo on two lines, Phil's phrasing (2026-08-14).
     var milo = el('div', 'p-milo');
-    milo.appendChild(el('div', '', 'Add a little every week.'));
+    milo.appendChild(el('div', '', 'Add a little every week.')); // @none
     milo.appendChild(el('div', '', 'Milo carried the calf every day — one day it was a bull.'));
     c.appendChild(milo);
     return c;
@@ -7808,30 +7808,30 @@
   // of the ladder beats a higher unfinished rung. `apps-script/LoggerApi.gs` declares this function
   // byte-identically; `qa/harness/bestlift-parity.mjs` extracts BOTH and reds if they ever differ.
   function _bestLiftCmp_(a, b) {
-    if (!!b.maxed !== !!a.maxed) return b.maxed ? 1 : -1;
-    var d = (parseFloat(b.level) || 0) - (parseFloat(a.level) || 0); if (d) return d;
-    return (b.progress || 0) - (a.progress || 0);
+    if (!!b.maxed !== !!a.maxed) return b.maxed ? 1 : -1;// @none
+    var d = (parseFloat(b.level) || 0) - (parseFloat(a.level) || 0); if (d) return d;// @none
+    return (b.progress || 0) - (a.progress || 0);// @none
   }
   function topCards(list) {
-    var lev = list.filter(function (x) { return x.level != null; });
-    if (!lev.length) return [];
-    var best = lev.slice().sort(_bestLiftCmp_).slice(0, 3);
-    var needs = lev.filter(function (x) { return !x.maxed; }).sort(function (a, b) {
-      var d = (parseFloat(a.level) || 9) - (parseFloat(b.level) || 9); if (d) return d;
-      return (a.progress || 0) - (b.progress || 0); }).slice(0, 3);
-    function row(x, right) { var r = el('div', 'p-pt'); r.appendChild(el('span', 'p-pt-k', x.name + (x.variant ? ' · ' + x.variant : '')));
+    var lev = list.filter(function (x) { return x.level != null; });// @none
+    if (!lev.length) return [];// @none
+    var best = lev.slice().sort(_bestLiftCmp_).slice(0, 3);// @none
+    var needs = lev.filter(function (x) { return !x.maxed; }).sort(function (a, b) {// @none
+      var d = (parseFloat(a.level) || 9) - (parseFloat(b.level) || 9); if (d) return d;// @none
+      return (a.progress || 0) - (b.progress || 0); }).slice(0, 3);// @none
+    function row(x, right) { var r = el('div', 'p-pt'); r.appendChild(el('span', 'p-pt-k', x.name + (x.variant ? ' · ' + x.variant : ''))); // @none
       var b = el('span', 'p-pt-b'); b.appendChild(el('span', 'p-pt-v', right)); r.appendChild(b); return r; }
     var out = [];
     var cB = el('div', 'p-ai'); cB.appendChild(el('div', 'p-ai-h', 'Strongest right now'));
     // Levels are new vocabulary — each level carries the REAL set that earned it (Phil 2026-08-14).
     best.forEach(function (x) {
-      var did = x.best_pair ? (x.best_pair.load != null ? ' · ' + x.best_pair.load + ' lb × ' + x.best_pair.reps : ' · ' + x.best_pair.reps + ' reps') : '';
+      var did = x.best_pair ? (x.best_pair.load != null ? ' · ' + x.best_pair.load + ' lb × ' + x.best_pair.reps : ' · ' + x.best_pair.reps + ' reps') : ''; // @none
       // L242: non-hinge rows carry the real set only — the level is hinge vocabulary.
-      cB.appendChild(row(x, x.hinge === false ? (did ? did.slice(3) : '—')
-                                              : (x.maxed ? 'top of its ladder' : 'L' + x.level) + did));
+      cB.appendChild(row(x, x.hinge === false ? (did ? did.slice(3) : '—') // @none
+                                              : (x.maxed ? 'top of its ladder' : 'L' + x.level) + did)); // @none
     });
     out.push(cB);
-    if (needs.length) {
+    if (needs.length) {// @none
       var cN = el('div', 'p-ai'); cN.appendChild(el('div', 'p-ai-h', 'Biggest needs'));
       // THE PASS STANDARD, NEVER AN INVENTED RUNG (Phil 2026-08-14: "Cossack 1 lb to 1.4 — there is
       // no 1.4"). The old text computed next-level by +0.1 arithmetic, which fabricates rungs the
@@ -7843,14 +7843,14 @@
       // reads as the variant the athlete already does. The server only sends goal.variant when it
       // differs from the athlete's current one, so the common case stays one clean line (#5).
       needs.forEach(function (x) {
-        var gv = (x.goal && x.goal.variant) ? ' — ' + x.goal.variant : '';
+        var gv = (x.goal && x.goal.variant) ? ' — ' + x.goal.variant : ''; // @none
         // L242: a non-hinge need states its GOAL without a level label.
-        var lbl = (x.hinge === false) ? 'goal: ' : ('pass ' + x.level + ': ');
-        var gap = (x.goal) ? (lbl + (x.goal.load != null ? x.goal.load + ' lb × ' + x.goal.reps : x.goal.reps + ' reps') + gv)
-                           : (x.hinge === false ? '—' : 'L' + x.level);
+        var lbl = (x.hinge === false) ? 'goal: ' : ('pass ' + x.level + ': '); // @none
+        var gap = (x.goal) ? (lbl + (x.goal.load != null ? x.goal.load + ' lb × ' + x.goal.reps : x.goal.reps + ' reps') + gv) // @none
+                           : (x.hinge === false ? '—' : 'L' + x.level); // @none
         cN.appendChild(row(x, gap)); });
-      var up = lev.filter(function (x) { return !x.maxed && x.to_go > 0; }).sort(function (a, b) { return (b.progress || 0) - (a.progress || 0); })[0];
-      if (up && up.goal) cN.appendChild(row(up, (up.hinge === false ? 'next goal: ' : 'next level up: ') + (up.goal.load != null ? up.goal.load + ' lb × ' + up.goal.reps + ' needed' : up.goal.reps + ' reps needed') + (up.goal.variant ? ' — ' + up.goal.variant : '')));
+      var up = lev.filter(function (x) { return !x.maxed && x.to_go > 0; }).sort(function (a, b) { return (b.progress || 0) - (a.progress || 0); })[0];// @none
+      if (up && up.goal) cN.appendChild(row(up, (up.hinge === false ? 'next goal: ' : 'next level up: ') + (up.goal.load != null ? up.goal.load + ' lb × ' + up.goal.reps + ' needed' : up.goal.reps + ' reps needed') + (up.goal.variant ? ' — ' + up.goal.variant : ''))); // @none
       out.push(cN);
     }
     return out;
@@ -7869,8 +7869,8 @@
   // "2.2" -> rung order 5. The ladder vocabulary is 3 sub-levels per level, so the mapping is
   // arithmetic — the same one the server's _levelOrder_ applies (rule 16: derived, not re-invented).
   function levelOrderOf(lv) {
-    var m = String(lv == null ? '' : lv).match(/^(\d+)\.(\d)/);
-    return m ? (Number(m[1]) - 1) * 3 + Number(m[2]) : null;
+    var m = String(lv == null ? '' : lv).match(/^(\d+)\.(\d)/); // @no
+    return m ? (Number(m[1]) - 1) * 3 + Number(m[2]) : null;// @none
   }
   function profileRow(x, opts) {
     var wrap = el('div', 'p-rowwrap');
@@ -7880,31 +7880,31 @@
     // that string verbatim (the band match is exact and case-sensitive), so a laddered row renders
     // it as-is; the live variant is one tap in (the detail's dropdown title). Non-laddered rows
     // have no column C parent and keep their own display name (C32b dash strip stays there).
-    var ladRow = x.level != null && x.level !== '';
-    l1.appendChild(el('span', 'p-row-n', ladRow ? String(x.exercise || x.name)
-                                                : String(titleName(x.variant || x.name)).replace(/^\s*-\s*/, '')));
+    var ladRow = x.level != null && x.level !== ''; // @none
+    l1.appendChild(el('span', 'p-row-n', ladRow ? String(x.exercise || x.name) // @none
+                                                : String(titleName(x.variant || x.name)).replace(/^\s*-\s*/, ''))); // @none
     // C38: every laddered row carries its OWN ladder bar — the Where You Stand track one level down.
     // Scale = this exercise's full ladder (top_level, never an assumed 9); ticks per rung, heavier at
     // level boundaries; fill = rung + clearance fraction, the same math the category bars use.
     // R661 item 4 (Phil 2026-08-28): "Bars exist at category level only — never inside the drill,
     // so category-bars and exercise-bars can't be confused." A drill row renders NO bar; the C38
     // bars on Strongest/Needs stand (his sentence scopes the drill). Reversing line: drop `!drill`.
-    var drill = !!(opts && opts.drill);
+    var drill = !!(opts && opts.drill);// @none
     var ordR = levelOrderOf(x.level);
-    if (ordR != null && !drill) {
-      var topR = levelOrderOf(x.top_level); if (topR == null || topR < ordR) topR = Math.max(ordR, 9);
+    if (ordR != null && !drill) {// @none
+      var topR = levelOrderOf(x.top_level); if (topR == null || topR < ordR) topR = Math.max(ordR, 9);// @none
       var trk = el('div', 'p-row-track');
       for (var ti = 1; ti < topR; ti++) {
-        var tk2 = el('div', 'p-row-tick' + (ti % 3 === 0 ? ' block' : ''));
+        var tk2 = el('div', 'p-row-tick' + (ti % 3 === 0 ? ' block' : '')); // @none
         tk2.style.left = (ti / topR * 100) + '%'; trk.appendChild(tk2);
       }
-      var posR = x.maxed ? topR : Math.min(topR, ordR + (Number(x.progress) || 0));
+      var posR = x.maxed ? topR : Math.min(topR, ordR + (Number(x.progress) || 0));// @none
       var fl = el('div', 'p-row-fill'); fl.style.width = (posR / topR * 100) + '%';
       trk.appendChild(fl);
       l1.classList.add('bar');
       l1.appendChild(trk);
     }
-    if (x.level != null && x.level !== '') {
+    if (x.level != null && x.level !== '') { // @none
       var bd = el('span', 'p-row-l', 'L' + x.level);
       bd.appendChild(el('span', 'p-row-chev', '▾'));
       l1.appendChild(bd);
@@ -7913,24 +7913,24 @@
     }
     row.appendChild(l1);
     // BIGGEST NEEDS rows carry the target in ONE format, every row — "goal:" and nothing else.
-    if (opts && opts.goal && x.goal && (x.goal.load != null || x.goal.reps != null)) {
+    if (opts && opts.goal && x.goal && (x.goal.load != null || x.goal.reps != null)) {// @none
       row.appendChild(el('div', 'p-row-goal', x.goal.load != null
-        ? 'goal: ' + x.goal.load + ' lb × ' + x.goal.reps
+        ? 'goal: ' + x.goal.load + ' lb × ' + x.goal.reps // @none
         : 'goal: ' + x.goal.reps + ' reps'));
     }
     var det = el('div', 'p-detail'); det.style.display = 'none'; det._loaded = false;
     row.addEventListener('click', function () {
       var open = det.style.display !== 'none';
-      det.style.display = open ? 'none' : 'block';
-      if (!open && !det._loaded) { det._loaded = true; loadProfileDetail(x, det); }
+      det.style.display = open ? 'none' : 'block'; // @none
+      if (!open && !det._loaded) { det._loaded = true; loadProfileDetail(x, det); }// @no
     });
     // R661 item 4: inside the category drill an exercise opens ALREADY EXPANDED to its line graph
     // (session lists stay collapsed — the detail's own default). The drill calls this on category
     // open, so nothing fetches for categories never opened; item 1's cache makes re-opens instant.
     wrap._openDetail = function () {
-      if (det.style.display !== 'none') return;
+      if (det.style.display !== 'none') return; // @no
       det.style.display = 'block';
-      if (!det._loaded) { det._loaded = true; loadProfileDetail(x, det); }
+      if (!det._loaded) { det._loaded = true; loadProfileDetail(x, det); }// @no
     };
     wrap.appendChild(row); wrap.appendChild(det);
     return wrap;
@@ -7938,33 +7938,33 @@
   function renderProfile(list, summary, categories, clocks, payload) {
     SESSION = null; app.innerHTML = '';
     meta.textContent = athlete + ' · your progress';
-    if (!list.length) { app.appendChild(el('p', 'empty', 'No exercises yet.')); return; }
+    if (!list.length) { app.appendChild(el('p', 'empty', 'No exercises yet.')); return; } // @none
 
 
     // ONE dataset, three sorts (+ the quality grouping the ladder bars read).
     var laddered = [], other = [];
     list.forEach(function (x) {
-      if (x.level != null && x.level !== '') laddered.push(x); else other.push(x);
+      if (x.level != null && x.level !== '') laddered.push(x); else other.push(x); // @none
     });
     var lvlAsc = function (a, b) {
       var la = parseFloat(a.level), lb = parseFloat(b.level);
-      if (la !== lb) return la - lb;
-      return (a.progress || 0) - (b.progress || 0);
+      if (la !== lb) return la - lb;// @none
+      return (a.progress || 0) - (b.progress || 0);// @none
     };
-    var QKEYS = ['Upper Body Max', 'Lower Body Max', 'Upper Body Relative', 'Lower Body Relative',
+    var QKEYS = ['Upper Body Max', 'Lower Body Max', 'Upper Body Relative', 'Lower Body Relative', // @none
                  'Upper Body Str Endurance', 'Lower Body Str Endurance'];
     var byQuality = {};
     list.forEach(function (x) {
-      if (x.quality && QKEYS.indexOf(x.quality) >= 0) (byQuality[x.quality] || (byQuality[x.quality] = [])).push(x);
+      if (x.quality && QKEYS.indexOf(x.quality) >= 0) (byQuality[x.quality] || (byQuality[x.quality] = [])).push(x);// @none
     });
-    Object.keys(byQuality).forEach(function (k) { byQuality[k].sort(lvlAsc); });
+    Object.keys(byQuality).forEach(function (k) { byQuality[k].sort(lvlAsc); });// @none
 
     // C32c: the minus renders as words, with the rewritten copy behind the ⓘ (the spec's LEVELING
     // CLOCK language). C42 (superseding C37's in-drill placement): the clock is per-SIDE machinery
     // (two clocks, L137) — inside any one category it reads as missing from the other two, so it is
     // its OWN section, two rows, directly below Tell Coach. The gating lift names itself in the
     // tooltip, never on the row.
-    var MINUS_COPY = 'you moved up without passing yet — pass at this level and it sticks; three rounds without a pass returns you to the previous sub-level.';
+    var MINUS_COPY = 'you moved up without passing yet — pass at this level and it sticks; three rounds without a pass returns you to the previous sub-level.'; // @none
     // R1569 (W-I) — ON. A13 PASS (Phil 2026-10-14 11:48), shots design/a13/r1569-phone-clock-{off,on}.png.
     // The engine half (R1569_HEADER_SERVES_THE_ROUND, deployed @1111) made a Coach View header print the rung the
     // round SERVES, with the clock's rung owed beside it. This is the SAME ruling on the kid's screen: an athlete's card
@@ -7972,22 +7972,22 @@
     // "at 3.1 · not passed yet · 3.2 next round". `header_level`/`owed_level` ride the profile payload
     // (_handleProfile_), and both reads fall back to the CLOCK's rung, so a payload cached before @1111 renders
     // exactly what it renders today (rig arm 4). Rig: qa/harness/r1569-phone-clock-row.mjs (10 arms).
-    var R1569_PHONE_SERVES_THE_ROUND = true;
+    var R1569_PHONE_SERVES_THE_ROUND = true;// @none
     function clockRowFor(c) {
-      if (!c) return null;
-      var sideWord = c.side === 'LE' ? 'Lower body' : c.side === 'UE' ? 'Upper body' : String(c.side || '');
+      if (!c) return null;// @no
+      var sideWord = c.side === 'LE' ? 'Lower body' : c.side === 'UE' ? 'Upper body' : String(c.side || ''); // @none
       // the rung this round serves when the flag is on, else the clock's rung exactly as before
-      var rung = (R1569_PHONE_SERVES_THE_ROUND && c.header_level) ? c.header_level : c.level;
-      var base = (!c.at_top && c.round != null && c.of != null && rung != null && Number(c.round) <= Number(c.of))
-        ? 'Round ' + c.round + ' of ' + c.of + ' at ' + String(rung).replace(/-$/, '')
-        : (c.english ? String(c.english).replace(/^LE:\s*/, '').replace(/^UE:\s*/, '').replace(/-$/, '') : null);
-      if (!base) return null;
-      var owed = (R1569_PHONE_SERVES_THE_ROUND && c.owed_level) ? (' · ' + String(c.owed_level).replace(/-$/, '') + ' next round') : '';
+      var rung = (R1569_PHONE_SERVES_THE_ROUND && c.header_level) ? c.header_level : c.level;// @none
+      var base = (!c.at_top && c.round != null && c.of != null && rung != null && Number(c.round) <= Number(c.of))// @C56
+        ? 'Round ' + c.round + ' of ' + c.of + ' at ' + String(rung).replace(/-$/, '') // @none
+        : (c.english ? String(c.english).replace(/^LE:\s*/, '').replace(/^UE:\s*/, '').replace(/-$/, '') : null); // @none
+      if (!base) return null;// @none
+      var owed = (R1569_PHONE_SERVES_THE_ROUND && c.owed_level) ? (' · ' + String(c.owed_level).replace(/-$/, '') + ' next round') : ''; // @C14
       var row = el('div', 'p-clkrow');
       row.appendChild(el('span', 'p-clkrow-side', sideWord));
-      row.appendChild(el('span', 'p-clkrow-txt', base + (c.minus ? ' · not passed yet' : '') + owed));
-      var tip = (c.gate ? 'Gating lift: ' + c.gate + '.' : '') + (c.minus ? (c.gate ? ' ' : '') + MINUS_COPY : '');
-      if (tip) {
+      row.appendChild(el('span', 'p-clkrow-txt', base + (c.minus ? ' · not passed yet' : '') + owed)); // @none
+      var tip = (c.gate ? 'Gating lift: ' + c.gate + '.' : '') + (c.minus ? (c.gate ? ' ' : '') + MINUS_COPY : ''); // @none
+      if (tip) {// @none
         var mb = el('button', 'p-info'); mb.type = 'button'; mb.textContent = 'ⓘ';
         var note = el('div', 'p-clk-n', tip); note.hidden = true;
         mb.addEventListener('click', function (ev) { ev.stopPropagation(); note.hidden = !note.hidden; });
@@ -7996,20 +7996,20 @@
       return row;
     }
     var ckSec = el('section', 'p-block clocks');
-    (clocks || []).forEach(function (c) { var r = clockRowFor(c); if (r) ckSec.appendChild(r); });
-    if (ckSec.children.length) app.appendChild(ckSec);
+    (clocks || []).forEach(function (c) { var r = clockRowFor(c); if (r) ckSec.appendChild(r); });// @no
+    if (ckSec.children.length) app.appendChild(ckSec);// @none
 
     // ── 2. WHERE YOU STAND — the quality-ladder BARS, restored exactly (C30: they were never on
     // the delete list; unnamed is unbuilt applies to deletions too). The bars are the whole block;
     // the lift lists live one tap down (C31), clocks with them.
-    var laddered2 = categories && categories.length >= 3;
-    if (laddered2) {
+    var laddered2 = categories && categories.length >= 3;// @none
+    if (laddered2) {// @none
       app.appendChild(ladderCard(categories, byQuality));
     }
 
     // ── 3. STRONGEST RIGHT NOW — the top of the same list.
-    var strongest = laddered.slice().sort(lvlAsc).slice(-3).reverse();
-    if (strongest.length) {
+    var strongest = laddered.slice().sort(lvlAsc).slice(-3).reverse();// @none
+    if (strongest.length) {// @none
       var b2 = el('section', 'p-block strong');
       b2.appendChild(el('div', 'p-block-h', 'Strongest right now'));
       strongest.forEach(function (x) { b2.appendChild(profileRow(x)); });
@@ -8017,8 +8017,8 @@
     }
 
     // ── 4. BIGGEST NEEDS — the bottom of the same list, each with its goal.
-    var needs = laddered.slice().sort(lvlAsc).slice(0, 3);
-    if (needs.length) {
+    var needs = laddered.slice().sort(lvlAsc).slice(0, 3);// @none
+    if (needs.length) {// @none
       var b3 = el('section', 'p-block needs');
       b3.appendChild(el('div', 'p-block-h', 'Biggest needs'));
       needs.forEach(function (x) { b3.appendChild(profileRow(x, { goal: true })); });
@@ -8029,15 +8029,15 @@
     // graph and Recent Wins were ever on the delete list). Collapsed, same row, same detail.
     var inQuality = {};
     Object.keys(byQuality).forEach(function (k) { byQuality[k].forEach(function (x) { inQuality[x.exercise] = 1; }); });
-    var rest = list.filter(function (x) { return !inQuality[x.exercise]; }).sort(lvlAsc);
-    if (!laddered2) rest = list.slice().sort(lvlAsc);   // no bars renderable: nothing may strand
-    if (rest.length) {
+    var rest = list.filter(function (x) { return !inQuality[x.exercise]; }).sort(lvlAsc);// @none
+    if (!laddered2) rest = list.slice().sort(lvlAsc);   // no bars renderable: nothing may strand @none
+    if (rest.length) {// @none
       var togg = el('button', 'p-more', 'Other work (' + rest.length + ') ▾'); togg.type = 'button';
-      var wrap2 = el('div', 'p-rest'); wrap2.hidden = true;
+      var wrap2 = el('div', 'p-rest'); wrap2.hidden = true; // @none
       rest.forEach(function (x) { wrap2.appendChild(profileRow(x)); });
       togg.addEventListener('click', function () {
         wrap2.hidden = !wrap2.hidden;
-        togg.textContent = wrap2.hidden ? 'Other work (' + rest.length + ') ▾' : 'Other work (' + rest.length + ') ▴';
+        togg.textContent = wrap2.hidden ? 'Other work (' + rest.length + ') ▾' : 'Other work (' + rest.length + ') ▴'; // @no
       });
       app.appendChild(togg); app.appendChild(wrap2);
     }
@@ -8046,14 +8046,14 @@
     // only when the athlete has a default; Remove blanks the cell on the athlete's own tap, and the lift serves as itself from the
     // next workout opened. A failed remove keeps the row and says so. A104 no (Phil 2026-11-17): "Put Your defaults at the very
     // bottom of Profile, under the levels." — so it sits after Other work, above only the build footer.
-    if (DEFAULT_ALT_ON) {
+    if (DEFAULT_ALT_ON) {// @none
       var dfSec = el('section', 'p-block defaults'); dfSec.hidden = true; app.appendChild(dfSec);
       fetchJson(readUrl() + '?action=defaults&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
-        .then(function (d) { if (d && d.ok && dfSec.parentNode) defaultsBlock(dfSec, d.defaults || []); }).catch(function () {});
+        .then(function (d) { if (d && d.ok && dfSec.parentNode) defaultsBlock(dfSec, d.defaults || []); }).catch(function () {});// @machine:error
     }
 
     // R607: the build this device runs, one muted line — the debug footer survives the rebuild.
-    app.appendChild(el('div', 'build-id', 'build ' + APP_BUILD));
+    app.appendChild(el('div', 'build-id', 'build ' + APP_BUILD)); // @no
   }
 
   // INSTANT OPEN. A cold session build measures 11.2s on the backend — 73% of it just reading ten
@@ -8069,10 +8069,10 @@
   // stepper is touched, the rendered view wins and the fresh payload is only cached for next time.
   function sessCacheKey(sid) { return 'bp_sess_' + CACHE_V + '_' + athlete + '_' + sid; }
   function cacheSession(sid, session) {
-    try { localStorage.setItem(sessCacheKey(sid), JSON.stringify({ at: Date.now(), session: session })); } catch (e) {}
+    try { localStorage.setItem(sessCacheKey(sid), JSON.stringify({ at: Date.now(), session: session })); } catch (e) {}// @no
   }
   function cachedSession(sid) {
-    try { var raw = localStorage.getItem(sessCacheKey(sid)); return raw ? JSON.parse(raw).session : null; } catch (e) { return null; }
+    try { var raw = localStorage.getItem(sessCacheKey(sid)); return raw ? JSON.parse(raw).session : null; } catch (e) { return null; }// @no
   }
   function screenTouched() {
     // "Is there in-progress work the fresh network render must not wipe?" — a logged row, or a stepper
@@ -8081,7 +8081,7 @@
     // whose first round is a warm-up (Curtsy) made this true before the athlete touched anything, and
     // the fresh render carrying the logged/done state was skipped — logged sets never re-showed as done
     // after a reload (#38). `.confirmed` is set only on a real touch.
-    return !!document.querySelector('.ex-row.done') || !!document.querySelector('.stepper.confirmed');
+    return !!document.querySelector('.ex-row.done') || !!document.querySelector('.stepper.confirmed'); // @none
   }
 
   // R631 (an athlete 2026-08-26, defect 1 — "worst defect this system has produced"): calendar → workout
@@ -8100,7 +8100,7 @@
     app.appendChild(el('p', 'slowload', msg));
     var b = el('button', 'retry-open', 'Try again'); b.type = 'button';
     b.addEventListener('click', function () {
-      try { localStorage.removeItem(sessCacheKey(sessionId)); } catch (e) {}
+      try { localStorage.removeItem(sessCacheKey(sessionId)); } catch (e) {}// @machine:error
       // J34A-CORRUPTRETRY (2026-10-21, j34 ARM A red on the build a kid is served since R1636
       // landed on phones 2026-10-17): R1636's read-join is a help on a FIRST tap — it hands the
       // tap the prefetch already in flight — and a TRAP on this one. A corrupt cached session
@@ -8115,7 +8115,7 @@
       // (a write closes the open reads to joiners the same way). It costs at most one duplicated
       // read, and only of a read that was already failing him.
       // Reversing line: delete the `_writeEpochBump_('retry_tap')` call below.
-      _writeEpochBump_('retry_tap');
+      _writeEpochBump_('retry_tap'); // @machine:error
       openSession(sessionId);
     });
     app.appendChild(b);
@@ -8125,8 +8125,8 @@
     var f = { slots: [], rounds: [], ns: 0, nr: 0 };
     try {
       ['slot', 'round'].forEach(function (k) {
-        var all = app.querySelectorAll('.' + k); f[k === 'slot' ? 'ns' : 'nr'] = all.length;
-        Array.prototype.forEach.call(all, function (n, i) { if (n.classList.contains('open')) f[k + 's'].push(i); });
+        var all = app.querySelectorAll('.' + k); f[k === 'slot' ? 'ns' : 'nr'] = all.length; // @no
+        Array.prototype.forEach.call(all, function (n, i) { if (n.classList.contains('open')) f[k + 's'].push(i); }); // @no
       });
     } catch (e) {}
     return f;
@@ -8134,15 +8134,15 @@
   function openFoldsAgain(f) {
     try {
       var ss = app.querySelectorAll('.slot'), rs = app.querySelectorAll('.round');
-      if (ss.length !== f.ns || rs.length !== f.nr) return;
+      if (ss.length !== f.ns || rs.length !== f.nr) return;// @none
       f.slots.forEach(function (i) { ss[i].classList.add('open'); });
       f.rounds.forEach(function (i) { rs[i].classList.add('open'); });
     } catch (e) {}
   }
   function safeRender(s, sessionId) {
-    try { render(s); return true; }
+    try { render(s); return true; }// @machine:error
     catch (e) {
-      reportError('render_crash', (e && e.message) || String(e), 'openSession ' + sessionId, e && e.stack);
+      reportError('render_crash', (e && e.message) || String(e), 'openSession ' + sessionId, e && e.stack); // @machine:error
       showRetryCard(sessionId, 'Something went wrong showing this workout.');
       return false;
     }
@@ -8151,13 +8151,13 @@
   // below) — an 8s watchdog showed the card on every cold open. 20s clears the honest cold path
   // and still bounds the minutes-long hang an athlete hit. The pending fetch stays alive under the card:
   // a late success repaints the workout (screenTouched is false on the card).
-  var OPEN_WATCHDOG_MS = 20000;
+  var OPEN_WATCHDOG_MS = 20000;// @machine:error
   // R996 (Phil 2026-09-12, verbatim: "'Try again': the number is workout open under 8 s warm. The morning report counts
   // opens over 8 s per real athlete, every day."): the phone TIMES the tap-to-first-paint and reports an open that passed
   // 8 s as `workout_open_slow` with the measured seconds — detection only; the budget is Thresholds!workout_open_max_s
   // (8), graded by the report's SLOW OPENS line (the L326 pattern). A cached instant paint is a fast open; the 20 s
   // watchdog above still owns the still-pending case and an open it already reported is not reported twice.
-  var OPEN_SLOW_REPORT_MS = 8000;
+  var OPEN_SLOW_REPORT_MS = 8000;// @none
   // K5-CLOCKUNWRITTEN (2026-10-25) — THE KID'S OWN CLOCK, WRITTEN IN THE BAND K5 IS DECIDED IN.
   // `OPEN_SLOW_REPORT_MS` above is the floor under which this phone wrote NO clock at all, and K5's
   // target is 3.0 s — so across the whole band [3.0, 8.0) the athlete's wall was not merely unread, it
@@ -8207,11 +8207,11 @@
   // THE FLOOR UNDER WHICH THE PHONE WRITES NO CLOCK AT ALL. `kpi.py`'s `phone_clock_floor_s` READS THIS
   // CONSTANT off this file, so K5's blind-band law expires itself against whatever this number is and
   // nothing has to be remembered in two places (R1581's self-expiring shape). 0 = every open is timed.
-  var OPEN_CLOCK_REPORT_MS = 0;
+  var OPEN_CLOCK_REPORT_MS = 0;// @none
   var OPEN_CLOCK_HW = { d: '', ms: 0 }, CARD_CLOCK_HW = { d: '', ms: 0 };
   function openClockDay() {
     var n = new Date();   // the KID's local day, the same day the engine files the row under (`_localDay_`)
-    return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2);
+    return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2); // @no
   }
   function reportOpenClock(sessionId, ms, act) {
     try {
@@ -8220,18 +8220,18 @@
       // first time either changed, which is the fault `_phone_clock_rows` records against two laws in
       // two shapes. The OPEN path is byte-for-byte what shipped on 10-25 for every value of `act` but
       // `card`, so nothing about the population already on phones depends on this branch.
-      var card = (act === 'card'), kind = card ? CARD_CLOCK_KIND : OPEN_CLOCK_KIND,
-          hwKey = card ? 'bp_card_hw' : 'bp_open_hw', hw = card ? CARD_CLOCK_HW : OPEN_CLOCK_HW;
-      ms = Math.round(Number(ms) || 0);
-      if (!(ms > OPEN_CLOCK_REPORT_MS)) return;
-      var day = openClockDay(), prev = (hw.d === day) ? hw.ms : 0;
+      var card = (act === 'card'), kind = card ? CARD_CLOCK_KIND : OPEN_CLOCK_KIND, // @machine:error
+          hwKey = card ? 'bp_card_hw' : 'bp_open_hw', hw = card ? CARD_CLOCK_HW : OPEN_CLOCK_HW; // @machine:error
+      ms = Math.round(Number(ms) || 0);// @no
+      if (!(ms > OPEN_CLOCK_REPORT_MS)) return;// @none
+      var day = openClockDay(), prev = (hw.d === day) ? hw.ms : 0;// @machine:error
       try {
-        var raw = localStorage.getItem(hwKey), o = raw ? JSON.parse(raw) : null;
-        if (o && o.d === day) prev = Math.max(prev, Number(o.ms) || 0);
+        var raw = localStorage.getItem(hwKey), o = raw ? JSON.parse(raw) : null;// @no
+        if (o && o.d === day) prev = Math.max(prev, Number(o.ms) || 0);// @machine:error
       } catch (eR) {}
-      if (ms <= prev) return;            // the day's high-water stands — a MAXIMUM needs no second witness
+      if (ms <= prev) return;            // the day's high-water stands — a MAXIMUM needs no second witness @none
       hw = { d: day, ms: ms };
-      if (card) CARD_CLOCK_HW = hw; else OPEN_CLOCK_HW = hw;
+      if (card) CARD_CLOCK_HW = hw; else OPEN_CLOCK_HW = hw;// @no
       try { localStorage.setItem(hwKey, JSON.stringify(hw)); } catch (eW) {}
       // `ms=` is what carries the row to a reader TODAY: `demo_kpiRead` hands every ErrorLog row bearing
       // that token to `kpi.py` VERBATIM in `errorfelt` (athlete, local day, kind, ms, the instant, and
@@ -8240,10 +8240,10 @@
       // number, two readers, nothing to drift. The MESSAGE carries the exact ms and the session so
       // `reportError`'s one-report-per-distinct-fault key can never swallow a later, slower open.
       var fire = function (tries) {
-        if (bgHeld() && tries < 60) { setTimeout(function () { fire(tries + 1); }, 500); return; }
+        if (bgHeld() && tries < 60) { setTimeout(function () { fire(tries + 1); }, 500); return; }// @machine:error
         reportError(kind, "the day's slowest " + act + ' so far on this phone: '
           + (ms / 1000).toFixed(1) + 's (' + ms + ' ms, session ' + sessionId + ')',
-          sessionId, (card ? 'card_ms=' : 'open_ms=') + ms + ' ms=' + ms + ' act=' + act);
+          sessionId, (card ? 'card_ms=' : 'open_ms=') + ms + ' ms=' + ms + ' act=' + act); // @machine:error
       };
       fire(0);
     } catch (e) {}
@@ -8255,11 +8255,11 @@
     var t0Open = Date.now(), openReported = false;
     REGEN_OPEN_T0 = t0Open; REGEN_OPEN_REPORTED = false; REGEN_LOGS_SINCE_OPEN = 0;   // R1071 §0: the REGEN card is inside the open number; R1078: a card after the first logged set is skipped
     var cached = cachedSession(sessionId);
-    var painted = cached ? safeRender(cached, sessionId) : false;
-    if (painted) PAINTED_SESSION[sessionId] = cached;   // R1490: the board on screen, for the fresh-board compare
-    if (painted) { try { regenCardMaybe(cached); } catch (eRc) {} }   // R1000: the card over the cached paint, once per date
-    if (painted) reportOpenClock(sessionId, Date.now() - t0Open, 'open');   // K5-CLOCKUNWRITTEN: the WARM open was timed by nothing at all — the network branch below is gated on !firstPaintWasCached
-    if (!cached) show('Loading…');
+    var painted = cached ? safeRender(cached, sessionId) : false;// @none
+    if (painted) PAINTED_SESSION[sessionId] = cached;   // R1490: the board on screen, for the fresh-board compare @no
+    if (painted) { try { regenCardMaybe(cached); } catch (eRc) {} }   // R1000: the card over the cached paint, once per date @none
+    if (painted) reportOpenClock(sessionId, Date.now() - t0Open, 'open');   // K5-CLOCKUNWRITTEN: the WARM open was timed by nothing at all — the network branch below is gated on !firstPaintWasCached @machine:error
+    if (!cached) show('Loading…'); // @none
     var settled = false;
     var firstPaintWasCached = painted;
     // R1228 (an athlete 2026-09-21 15:48 his clock, P0 — his calendar open failed three times while the
@@ -8271,32 +8271,32 @@
     // warm-cache open does, and the watchdog never throws a card over a painted board. The poll
     // outlives the card on purpose: a late-landing copy repaints the workout (the same law as the
     // pending fetch under the card).
-    if (!painted) {
-      holdBg(OPEN_WATCHDOG_MS);   // R1245: the tap's own fetch must win the pool — background sends yield until this open paints, settles, or cards
+    if (!painted) {// @no
+      holdBg(OPEN_WATCHDOG_MS);   // R1245: the tap's own fetch must win the pool — background sends yield until this open paints, settles, or cards @machine:save
       var pollT = setInterval(function () {
-        if (settled || painted || !isCurrent(_screen)) { clearInterval(pollT); if (!isCurrent(_screen)) releaseBg(); return; }
-        var late = cachedSession(sessionId);
-        if (!late) return;
+        if (settled || painted || !isCurrent(_screen)) { clearInterval(pollT); if (!isCurrent(_screen)) releaseBg(); return; }// @no
+        var late = cachedSession(sessionId);// @no
+        if (!late) return;// @no
         clearInterval(pollT);
         painted = safeRender(late, sessionId);
         releaseBg();   // R1245: painted (or a failed render the watchdog still owns) — the drain resumes
-        if (!painted) return;
+        if (!painted) return;// @no
         PAINTED_SESSION[sessionId] = late;   // R1490
         firstPaintWasCached = true;   // the athlete's first board came from the cache, not our fetch
         try { regenCardMaybe(late); } catch (eRc3) {}
         var msLate9 = Date.now() - t0Open;
-        if (msLate9 > OPEN_SLOW_REPORT_MS && !openReported) {
+        if (msLate9 > OPEN_SLOW_REPORT_MS && !openReported) {// @none
           openReported = true;
           reportError('workout_open_slow', 'opened from the prefetched copy after ' + (msLate9 / 1000).toFixed(1) + 's (own fetch still pending; over the 8 s cell workout_open_max_s)', sessionId, 'open_ms=' + msLate9);
         }
         reportOpenClock(sessionId, msLate9, 'open');   // K5-CLOCKUNWRITTEN: the clock BESIDE the error row, at every duration
       }, 500);
       setTimeout(function () {
-        if (settled || painted || !isCurrent(_screen)) { releaseBg(); return; }
+        if (settled || painted || !isCurrent(_screen)) { releaseBg(); return; }// @machine:error
         releaseBg();   // R1245: the card is the bound — a hopeless open never starves background sends
         openReported = true;
         reportError('workout_open_slow', 'session fetch still pending after ' + OPEN_WATCHDOG_MS + 'ms', sessionId, '');
-        showRetryCard(sessionId, 'Your workout is taking too long to load.');
+        showRetryCard(sessionId, 'Your workout is taking too long to load.'); // @machine:error
       }, OPEN_WATCHDOG_MS);
     }
     var _ride9 = regenAskParam();
@@ -8308,28 +8308,28 @@
     // the card cannot paint before the board does, the poll's paint and this answer are the SAME promise
     // once the prefetch is joined, and this is exactly the way in that bought an athlete's third trip at
     // 17:02:41Z. The warm path's own `regen_status` is NAMED AND NOT TAKEN.
-    if (_ride9 && !cached) REGEN_RIDE_PENDING = 1;   // R1637: this read carries the card's question — the card must not buy a second one
+    if (_ride9 && !cached) REGEN_RIDE_PENDING = 1;   // R1637: this read carries the card's question — the card must not buy a second one @no
     fetchJson(readUrl() + '?action=session&athlete=' + encodeURIComponent(athlete) + '&session_id=' + encodeURIComponent(sessionId) + '&token=' + encodeURIComponent(token) + _ride9)
       .then(function (data) {
         settled = true;
         REGEN_RIDE_PENDING = 0;   // R1637: released at the HEAD of the answer, on every way out of it — an open that errors must never suppress the card
         releaseBg();   // R1245: the open's own fetch settled — the drain resumes whatever happens below
-        if (data && data.ok && data.session) { cacheSession(sessionId, data.session); adoptFreshFlags(data.session); }   // R904: flags adopted even when the render below is skipped
-        if (!isCurrent(_screen)) return;   // athlete moved on; the cache above still updated
-        if (data && (data.error === 'offline' || data.error === 'server')) {
-          if (!painted) show(data.error === 'server' ? SERVER_HICCUP : 'Offline — reconnect to open this workout.', 'err');
+        if (data && data.ok && data.session) { cacheSession(sessionId, data.session); adoptFreshFlags(data.session); }   // R904: flags adopted even when the render below is skipped @no
+        if (!isCurrent(_screen)) return;   // athlete moved on; the cache above still updated @no
+        if (data && (data.error === 'offline' || data.error === 'server')) { // @machine:error
+          if (!painted) show(data.error === 'server' ? SERVER_HICCUP : 'Offline — reconnect to open this workout.', 'err'); // @machine:error
           return;
         }
         // R1003 (Phil 2026-09-12: "A timeout says 'Try again', never 'no workout'"): this open was tapped from a calendar
         // tile the server itself listed, so an answer without a session is a transient — a Plan mid-write, a refusal — not
         // an empty day. an athlete's DONE 08-31 session read "No workout that day." after a 20 s stall. The card re-fetches.
-        if (!data.ok || !data.session) { if (!painted) showRetryCard(sessionId, 'This workout did not load.' + (data && data.error ? ' (' + data.error + ')' : '')); return; }
+        if (!data.ok || !data.session) { if (!painted) showRetryCard(sessionId, 'This workout did not load.' + (data && data.error ? ' (' + data.error + ')' : '')); return; } // @none
         // Re-render unless the athlete is actively logging over a cached paint. BUT a reopened session
         // the SERVER already has logged sets for must always show its review state — the stale cached
         // paint (from before those sets landed) is why 7/27 opened blank after logging (Phil, 2026-07-27).
         // The render merges LOCAL_DONE, so in-progress local work is not lost by repainting.
-        var srvLogged = (data.session.slots || []).some(function (sl) {
-          return (sl.exercises || []).some(function (e) { return e.logged && Object.keys(e.logged).length; });
+        var srvLogged = (data.session.slots || []).some(function (sl) {// @none
+          return (sl.exercises || []).some(function (e) { return e.logged && Object.keys(e.logged).length; });// @none
         });
         // R1490 (ORDER 10-09 item 2, an athlete 10/8: Dips served 40, the stamp and the Coach View 22.5; Hip Thrust on his phone, not on
         // the Coach View): his phone PREFETCHED the session at 2026-10-06T01:01:57Z, four minutes after the 10/5 mint, and painted
@@ -8340,39 +8340,39 @@
         // j73 is the proof. Reversing line: R1490_FRESH_BOARD = false.
         var boardMoved = false;
         try {
-          if (R1490_FRESH_BOARD && painted && !srvLogged && (!document.querySelector('.ex-row.done') || (STALE_BOARD_REPAINT_ON && doneFitsBoard(data.session)))) {
+          if (R1490_FRESH_BOARD && painted && !srvLogged && (!document.querySelector('.ex-row.done') || (STALE_BOARD_REPAINT_ON && doneFitsBoard(data.session)))) { // @C13 @none
             var paintedFrom = cachedSession(sessionId);   // the copy on screen: the first paint, or the late poll's (the cache was updated above — compare the SESSION rendered)
-            boardMoved = boardSig(PAINTED_SESSION[sessionId] || paintedFrom) !== boardSig(data.session);
+            boardMoved = boardSig(PAINTED_SESSION[sessionId] || paintedFrom) !== boardSig(data.session);// @none
           }
         } catch (eBm) { boardMoved = false; }
-        if (!painted || !screenTouched() || srvLogged || boardMoved) {
+        if (!painted || !screenTouched() || srvLogged || boardMoved) {// @none
           // J33-OPENFOLD (ORDERS TAB 2026-11-26 22:42): a round or slot the athlete tapped open over the cached paint was folded
           // shut by this repaint, 10 taps of 10 on either engine (the answer lands 2 to 4 s after the tile tap; a reopened
           // session with logged sets always repaints). The fold is the athlete's: the same board keeps it. A board the coach
           // moved, or one with a different count of rounds, is a new board and opens as it is built.
           // Reversing line: delete `foldsWere` and its two uses.
-          var foldsWere = (painted && !boardMoved) ? openFolds() : null;
+          var foldsWere = (painted && !boardMoved) ? openFolds() : null;// @none
           var okPaint = safeRender(data.session, sessionId);
-          if (okPaint && foldsWere) openFoldsAgain(foldsWere);
-          if (okPaint && boardMoved) toast('Your coach updated this workout — the board was refreshed.');
-          if (okPaint) { try { regenCardMaybe(data.session, data.regen); } catch (eRc2) {} }   // R1000: the card over the network paint, once per date; R1612: with the status that rode this very answer
+          if (okPaint && foldsWere) openFoldsAgain(foldsWere);// @none
+          if (okPaint && boardMoved) toast('Your coach updated this workout — the board was refreshed.'); // @none
+          if (okPaint) { try { regenCardMaybe(data.session, data.regen); } catch (eRc2) {} }   // R1000: the card over the network paint, once per date; R1612: with the status that rode this very answer @none
           // R996: the first paint of this open came from the network — time it against the 8 s line
-          if (okPaint && !firstPaintWasCached) {
+          if (okPaint && !firstPaintWasCached) {// @machine:error
             var msOpen = Date.now() - t0Open;
             reportOpenClock(sessionId, msOpen, 'open');   // K5-CLOCKUNWRITTEN: written whether or not the slow row below fires, and from the SAME number
-            if (msOpen > OPEN_SLOW_REPORT_MS && !openReported) {
+            if (msOpen > OPEN_SLOW_REPORT_MS && !openReported) {// @none
               openReported = true;
               reportError('workout_open_slow', 'opened after ' + (msOpen / 1000).toFixed(1) + 's (over the 8 s cell workout_open_max_s)', sessionId, 'open_ms=' + msOpen);
             }
           }
         }
-        else if (typeof CHAIN === 'object') {
+        else if (typeof CHAIN === 'object') { // @none
           // R685 (Phil's 2026-08-29 session): when the athlete is already logging over a cached
           // paint, the fresh render is lawfully skipped — but the SCALARS the chain reads must not
           // stay stale. His pre-@626 cached payload had no switch_s, so CHAIN.switchS held 0 for
           // the whole session and every between-complex gap ran trailing-rest-only. Adopting the
           // scalar is safe without a repaint: nothing rendered depends on it.
-          CHAIN.switchS = Number(data.session.switch_s || 0);
+          CHAIN.switchS = Number(data.session.switch_s || 0);// @none
         }
       });
   }
@@ -8381,7 +8381,7 @@
   // interrupted workout SYNCHRONOUSLY from cache, so a seed that lands afterwards would arrive at a
   // row that has already re-rendered at its prescription. `.then(load, load)` runs load on either
   // outcome: a broken or slow IndexedDB delays the paint by one small read and can never block it.
-  seedFromQueue().then(load, load);
+  seedFromQueue().then(load, load);// @machine:save
   updateBadge().then(drain);
-  if (FINISH_CLOSE_DRAIN && navigator.onLine) { try { drainCompletes(); } catch (eFc) {} }   // FINISH-CLOSE (1): a Finish queued by a closed app leaves at launch, not at the 20 s tick
+  if (FINISH_CLOSE_DRAIN && navigator.onLine) { try { drainCompletes(); } catch (eFc) {} }   // FINISH-CLOSE (1): a Finish queued by a closed app leaves at launch, not at the 20 s tick @machine:save
 })();

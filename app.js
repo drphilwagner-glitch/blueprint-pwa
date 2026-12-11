@@ -339,7 +339,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261210-cleanout';   // 12-10: the phone clean-out (row 584 item 3): old screens no phone reaches are deleted; no pixel moves. Reversing line: '20261210-rounddays'
+  var APP_BUILD = '20261210-cleanout';   // 12-10: the phone clean-out (row 584 item 3): old screens no phone reaches are deleted; no pixel moves; the word 'missed' and its readers stay until his word on C41 (row 587). Reversing line: '20261210-rounddays'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;
@@ -660,7 +660,7 @@
     return (sessions || []).map(function (s) {
       var pm = MOVE_PENDING[String(s.session_id)];
       if (!pm || String(s.date) === pm.to) return s;
-      return Object.assign({}, s, { date: pm.to });
+      return Object.assign({}, s, { date: pm.to }, (s.status === 'missed' && pm.to >= todayISO()) ? { status: 'planned' } : {});
     });
   }
   function moveRepaint() { if (HOME_SCREEN && isCurrent(HOME_SCREEN)) loadHome(); }
@@ -6398,7 +6398,7 @@
       if (!(servedAt > 0 && Date.now() - servedAt <= PREFETCH_TRUST_MS)) return;
       if (sessions && sessions.length) { PREFETCH_LAST = sessions; PREFETCH_LAST_AT = servedAt; }   // K4-BGROT: so the wake can re-ask the same question
       var todo = [];
-      (sessions || []).forEach(function (s) { if (s && s.open_round && s.status !== 'done' && s.session_id) todo.push(s.session_id); });
+      (sessions || []).forEach(function (s) { if (s && s.open_round && s.status !== 'done' && s.status !== 'missed' && s.session_id) todo.push(s.session_id); });
       if (!todo.length) return;
       prefetchChain(PREFETCH_ROUND_ON ? todo : todo.slice(0, 1), 0);
     } catch (ePf) {}
@@ -6478,12 +6478,13 @@
       // closed-round unlogged debris renders nowhere: not actionable, not logged (board items 9/11)
     });
     function tile(s) {
-      var b = el('button', 'wo st-' + s.status);
+      var b = el('button', 'wo st-' + (s.status === 'missed' ? 'planned' : s.status));
       b.type = 'button'; b.dataset.session = s.session_id;
       b.appendChild(el('div', 'wo-name', woTitle(s)));
       // R376 (Phil 2026-08-19): the status as a WORD, "a status rather than a color, or both": completed (faint) · started (no
-      // "resume" — his words: "you don't need resume") · not started.
-      var bits = [s.status === 'done' ? 'completed' : s.status === 'started' ? 'started' : 'not started'];
+      // "resume" — his words: "you don't need resume") · missed (still tappable inside the round's window; the word waits on his
+      // word on C41, GRADER 12-11 05:47 row 587) · not started.
+      var bits = [s.status === 'done' ? 'completed' : s.status === 'started' ? 'started' : s.status === 'missed' ? 'missed' : 'not started'];
       // R375: the anchors moved UP into the title; the theme word ("Full Body") lives here.
       if (s.top_ex && s.top_ex.length) bits.push(titlePhrase(s.name || s.theme || ''));
       if (s.est_min) bits.push('~' + s.est_min + ' min');
@@ -6544,8 +6545,9 @@
       var row = rowsByDate[ed] || dayRowFor(ed, grid, rowsByDate);
       if (resumed && !todayRow) { row.classList.add('today'); todayRow = row; }
       var t = tile(s);
-      // R376: the ONE accent marks the next workout UP.
-      if (!nextMarked && s.open_round && s.status !== 'done') { t.classList.add('wo-next'); nextMarked = true; }
+      // R376: the ONE accent marks the next workout UP — a missed session keeps its word and stays
+      // quietly tappable (Phil: still doable inside the round's 7-day window), never the highlight.
+      if (!nextMarked && s.open_round && s.status !== 'done' && s.status !== 'missed') { t.classList.add('wo-next'); nextMarked = true; }
       // R376: no "resume" wording (Phil 2026-08-19: "you don't need resume — just put started");
       // the one-card-on-today placement itself (F2) is unchanged.
       if (s.open_round && s.status !== 'done' && !F54_NO_MOVE) {
@@ -6759,7 +6761,7 @@
   function lifeGrey(picks, ask) {
     fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
       .then(function (d) { if (!d || !d.ok) return;
-        var cur = (d.sessions || []).filter(function (s) { return s && s.session_id && s.cur_round; }).length;
+        var cur = (d.sessions || []).filter(function (s) { return s && s.session_id && s.cur_round && s.status !== 'missed'; }).length;
         if (!cur) return;
         Array.prototype.forEach.call(picks.children, function (x) { if (Number(x.dataset.n) >= cur) { if (x.classList.contains('on')) ask.hidden = true; x.disabled = true; x.classList.remove('on'); } }); })
       .catch(function () {});

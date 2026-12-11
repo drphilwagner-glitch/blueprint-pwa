@@ -339,7 +339,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261211-c41';   // 12-11: A150 pass (Phil 08:40, row 594): C41_NO_MISSED_ON on, nothing on the phone reads 'missed'. Reversing line: '20261211-deletes' @no
+  var APP_BUILD = '20261211-fold';   // 12-11: A150 pass (Phil 08:40, row 594): nothing on the phone reads 'missed'; 20261211-fold: the switch folded away. Reversing line: '20261211-c41' @no
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -654,18 +654,15 @@
   // The switch icon is the only way with this on: hold-and-drag is not attached (Phil 12-10 07:58, row 568: "DRAG IS OUT").
   // A kid screen: off every phone until his pass on the 390px shots (C49; qa/for-phil/PHONE-TRACK2.md). Reversing line: false
   var DAY_MOVE_INSTANT = true;// @A148
-  // C41 NOTHING READS MISSED, THE PHONE (GRADER 12-11 06:19 row 589, Phil: 'FOLLOW CANON (option 1)'). On: no reader of the calendar reads a day's
-  // status 'missed' (a close before 12-11 wrote it on days never begun): such a day is a day not begun, its tile prints what a day not begun prints,
-  // it can take the one highlight and the warm read, and a move leaves its status alone. Off: the tile word 'missed', as today. A kid screen (C49):
-  // on only after his pass of the 390px shots (qa/for-phil/C41-MISSED/), with the engine's SMALL_C41_SERVE_ON. Reversing line: the switch back to false.
-  var C41_NO_MISSED_ON = true;// @C49
+  // C41 NOTHING READS MISSED (A150 pass, Phil 12-11 08:40): no reader of the calendar reads a day's status 'missed' (a close before 12-11 wrote it
+  // on days never begun; the close writes it no more, and the serve sends such a day as 'planned'): it is a day not begun.
   var MOVE_PENDING = {};   // session id -> { from: the day the server has it on, to: the day she picked, sent: the day in flight, name }
   var MOVE_BACK = {};      // session id -> the line that says a move did not land
   function moveOverlay(sessions) {
     return (sessions || []).map(function (s) {// @none
       var pm = MOVE_PENDING[String(s.session_id)];
       if (!pm || String(s.date) === pm.to) return s;// @A148
-      return Object.assign({}, s, { date: pm.to }, (!C41_NO_MISSED_ON && s.status === 'missed' && pm.to >= todayISO()) ? { status: 'planned' } : {}); // @C41 @C49
+      return Object.assign({}, s, { date: pm.to }); // @C41
     });
   }
   function moveRepaint() { if (HOME_SCREEN && isCurrent(HOME_SCREEN)) loadHome(); }// @no
@@ -6125,7 +6122,7 @@
       if (!(servedAt > 0 && Date.now() - servedAt <= PREFETCH_TRUST_MS)) return;// @no
       if (sessions && sessions.length) { PREFETCH_LAST = sessions; PREFETCH_LAST_AT = servedAt; }   // K4-BGROT: so the wake can re-ask the same question @no
       var todo = [];
-      (sessions || []).forEach(function (s) { if (s && s.open_round && s.status !== 'done' && (C41_NO_MISSED_ON || s.status !== 'missed') && s.session_id) todo.push(s.session_id); }); // @C41 @C49
+      (sessions || []).forEach(function (s) { if (s && s.open_round && s.status !== 'done' && s.session_id) todo.push(s.session_id); }); // @C41 @C49
       if (!todo.length) return;// @no
       prefetchChain(PREFETCH_ROUND_ON ? todo : todo.slice(0, 1), 0);// @no
     } catch (ePf) {}
@@ -6205,13 +6202,13 @@
       // closed-round unlogged debris renders nowhere: not actionable, not logged (board items 9/11) @none
     });
     function tile(s) {
-      var b = el('button', 'wo st-' + (C41_NO_MISSED_ON ? (s.status === 'done' || s.status === 'started' ? s.status : 'planned') : s.status === 'missed' ? 'planned' : s.status)); // @C41 @C49
+      var b = el('button', 'wo st-' + (s.status === 'done' || s.status === 'started' ? s.status : 'planned')); // @C41
       b.type = 'button'; b.dataset.session = s.session_id;
       b.appendChild(el('div', 'wo-name', woTitle(s)));
       // R376 (Phil 2026-08-19): the status as a WORD, "a status rather than a color, or both": completed (faint) · started (no
       // "resume" — his words: "you don't need resume") · missed (still tappable inside the round's window; the word waits on his
-      // word on C41, GRADER 12-11 05:47 row 587; his word, row 589: none, with C41_NO_MISSED_ON) · not started.
-      var bits = [s.status === 'done' ? 'completed' : s.status === 'started' ? 'started' : (!C41_NO_MISSED_ON && s.status === 'missed') ? 'missed' : 'not started']; // @C41 @C49
+      // word on C41, GRADER 12-11 05:47 row 587; his word, row 589 and A150: none) · not started.
+      var bits = [s.status === 'done' ? 'completed' : s.status === 'started' ? 'started' : 'not started']; // @C41
       // R375: the anchors moved UP into the title; the theme word ("Full Body") lives here.
       if (s.top_ex && s.top_ex.length) bits.push(titlePhrase(s.name || s.theme || '')); // @C16
       if (s.est_min) bits.push('~' + s.est_min + ' min'); // @none
@@ -6272,8 +6269,8 @@
       var row = rowsByDate[ed] || dayRowFor(ed, grid, rowsByDate);// @none
       var t = tile(s);
       // R376: the ONE accent marks the next workout UP — a missed session keeps its word and stays
-      // quietly tappable (Phil: still doable inside the round's 7-day window), never the highlight (C41_NO_MISSED_ON on: it reads as any day not begun).
-      if (!nextMarked && s.open_round && s.status !== 'done' && (C41_NO_MISSED_ON || s.status !== 'missed')) { t.classList.add('wo-next'); nextMarked = true; } // @C41 @C49
+      // quietly tappable (Phil: still doable inside the round's 7-day window), never the highlight (C41, A150: it reads as any day not begun).
+      if (!nextMarked && s.open_round && s.status !== 'done') { t.classList.add('wo-next'); nextMarked = true; } // @C41
       // R376: no "resume" wording (Phil 2026-08-19: "you don't need resume — just put started");
       // the one-card-on-today placement itself (F2) is unchanged.
       if (s.open_round && s.status !== 'done') { // @C42

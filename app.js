@@ -339,7 +339,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261211-off';   // 12-11: a 'same' alternate opens at her own last load (settle row 214); the two switched-off features and their code are gone (row 614 a)
+  var APP_BUILD = '20261212-regen-c69';   // 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -374,7 +374,7 @@
   // done row never leaves her screen, and the sets themselves are never touched: they sit in the phone's queue exactly as
   // they were tapped and go up as she did them. When a done set's lift is gone from the fresh board the screen is kept, as
   // today. The same "Your coach updated this workout" line as R1490. A KID-SCREEN CHANGE (a board repainted mid-workout):
-  // held off every phone until its 390px shots are approved (qa/for-phil/phone-1208/). Walk: qa/walks/phone-1208.mjs --part c.
+  // held off every phone until its 390px shots are approved (qa/for-phil/phone-1208/).
   // Reversing line: STALE_BOARD_REPAINT_ON = false.
   var STALE_BOARD_REPAINT_ON = true;    // ON 12-08 19:3x (GRADER 19:03 row 522; A140, A141 pass Phil 19:02) @A141
   function doneFitsBoard(fresh) {
@@ -582,8 +582,8 @@
   // copy is written before the repaint, so loadHome paints it and asks the server nothing). The tap's own send (sid ===
   // feltSid) keeps its own path below the Finish button. Double sends: `drainingC` still allows ONE drain in flight per page;
   // a re-sent Finish the server already took answers replay (Save.gs). Nothing new is drawn: the calendar paints the status
-  // the server sent, as every launch already does. Walk: qa/walks/finish-close.mjs --stub (control: BP_FLAGS
-  // FINISH_CLOSE_DRAIN=false reds arm A). Reversing line: set FINISH_CLOSE_DRAIN false (or delete it, completeLandedWeek, its
+  // the server sent, as every launch already does. (Control: BP_FLAGS
+  // FINISH_CLOSE_DRAIN=false.) Reversing line: set FINISH_CLOSE_DRAIN false (or delete it, completeLandedWeek, its
   // call in drainCompletes, and the boot and visibilitychange calls).
   var FINISH_CLOSE_DRAIN = true;    // ON 12-08 20:0x (GRADER 19:17 row 523): live as Coach Test, closes 0.2 s, 1 s (19:47) and 3 s (19:56) green 4/4 each. Reversing line: false @machine:save
   var HOME_SCREEN = 0;   // loadHome's screen ticket: the calendar is on show while isCurrent(HOME_SCREEN)
@@ -793,7 +793,7 @@
   // spelled out in this prose on purpose: FLAGLIT-PROSE, 2026-10-16 — the seam that drives a flag matches
   // a DECLARATION by string, and a declaration quoted in a comment is a silent green. Arm 1 refuses it.)
   var READ_JOIN_ON = true;// @no
-  var READ_JOINABLE = { session: 1, week: 1, plan: 1, profile: 1, exercises: 1, regen_status: 1, history: 1, summary: 1, exscheme: 1, regen_module: 1 };   // R1707: regen_module is a READ — left off this list `fetchJson` calls `_writeEpochBump_` on it and closes every open read to joiners for a read that writes nothing @no
+  var READ_JOINABLE = { session: 1, week: 1, plan: 1, profile: 1, exercises: 1, regen_status: 1, history: 1, summary: 1, exscheme: 1 }; // @no
   // AND A HUNG READ MAY NEVER WEDGE THE READS AFTER IT (R1077's defect class, the one this law could
   // have re-created wholesale). `fetchJson` without a budget rides a bare `fetch`, which has no timeout
   // of its own — an athlete's 2026-09-15 16:36 fetch never settled and wedged her drain for the rest of the
@@ -1123,21 +1123,18 @@
   function qStore(mode) { return idb().then(function (db) { return db.transaction('queue', mode).objectStore('queue'); }); }
   // ══ R1000 — REGEN v1 (Phil's BUILD ORDER 2026-09-12 06:45, ITEM 2 — RECORD-AND-SHOW ONLY; the copy below is his §2 verbatim). ══
   // The card appears once per athlete per date at workout open, before the first set is tapped; the workout renders behind it;
-  // Skip is one tap, always visible; a reopen of the same date shows the strip, never the card. Start-with-taps or Skip queues
-  // ONE row through the existing session-save path (qAdd → drain → the log POST; flag 'regen'); the server scores it from the
-  // Thresholds REGEN_ cells and writes the Regen Log. Nothing here touches the served workout. Behind REGEN_ON until his day.
-  // OFF by default until the day he names; a journey (and a coach on Coach Test) can arm it with `&regen=1` on the link, or
-  // localStorage bp_regen_on = '1' — the served workout is untouched either way (acceptance (a))
-  // ON for every athlete since Phil's 09:47 acceptance ("Card: accepted WITH these changes, then re-shoot once and ship"); `&regen=0` on a
-  // link or localStorage bp_regen_on = '0' turns it off for one phone (a journey, a coach check). The served workout is untouched either way.
+  // Skip is one tap, always visible; a reopen of the same date shows no card. Start-with-taps or Skip queues
+  // ONE row through the existing session-save path (qAdd → drain → the log POST; flag 'regen'); the server writes her pain
+  // answer to the Regen Log (C12). Nothing here touches the served workout. The FUEL card is deleted (Phil 12-12 08:19, row 638). On for every phone (Phil's 09:47 acceptance).
+  // `&regen=0` on a link or localStorage bp_regen_on = '0' keeps the card off one phone (a journey, a coach check; 22 journeys use it).
   var REGEN_ON = (function () { try { if (/[?&]regen=0(&|$)/.test(location.search) || localStorage.getItem('bp_regen_on') === '0') return false; return true; } catch (e) { return true; } })(); // @A65
-  var REGEN_TODAY = {};   // date → {logged, skipped, score} known to this phone (localStorage-backed: 'bp_regen_<athlete>_<date>')
+  var REGEN_TODAY = {};   // date → {logged} known to this phone (localStorage-backed: 'bp_regen_<athlete>_<date>')
   function regenKey(d) { return 'bp_regen_' + athlete + '_' + d; }
   function regenRemember(d, st) { REGEN_TODAY[d] = st; try { localStorage.setItem(regenKey(d), JSON.stringify(st)); } catch (e) {} }
   function regenKnown(d) { if (REGEN_TODAY[d]) return REGEN_TODAY[d]; try { var v = localStorage.getItem(regenKey(d)); if (v) return (REGEN_TODAY[d] = JSON.parse(v)); } catch (e) {} return null; }// @no
   // Phil 2026-09-16 item 16: "A log row is dated the day it was logged, my clock." The regen date is the phone's own calendar date at
   // the tap — never the session's date (a Thursday board opened on Tuesday logged a Thursday row). The server accepts a date within a
-  // day of its own today and otherwise stamps today; the card/strip/pair line all key on this date. j42 arm L1.
+  // day of its own today and otherwise stamps today; the card keys on this date. j42 arm L1.
   function regenToday() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); } // @C68
   // R1612 (K5, 2026-10-15) — THE CARD'S ROUND TRIP RIDES THE OPEN'S OWN REQUEST. an athlete's phone timed her
   // REGEN card at 17.6 s today (`card_ms=17585`) against a board that painted at 8.6 s (`open_ms=8604`):
@@ -1147,19 +1144,12 @@
   // 8400/4310 ms of platform for 89/74 ms. So the status is asked for ON the open (`&regen_date=`) and the
   // card paints off the answer already in hand — the request is REMOVED, not warmed, which R1361 proved is
   // the only thing that helps on this path.
-  // ASKED ONLY WHEN THE CARD COULD COME OF IT, so the engine reads the Regen Log for nobody else: the flag
-  // on, REGEN on, and no remembered logged row for today (that case paints the strip and never the card,
-  // the `known && known.logged` line below). THE DATE IS THIS PHONE'S OWN LOCAL DAY — the Regen row is
+  // ASKED ONLY WHEN THE CARD COULD COME OF IT, so the engine reads the Regen Log for nobody else: no
+  // remembered logged row for today (that case paints no card, the `known && known.logged` line below). THE DATE IS THIS PHONE'S OWN LOCAL DAY — the Regen row is
   // dated the day it is logged (Phil 2026-09-16 item 16) and a server-side guess would hand a kid training
   // at 23:4x the wrong day's card.
-  // GUARD: REGEN_IN_SESSION_ON — held off every phone until Phil answered; A35 reads `pass`
-  // (qa/APPROVALS.tsv, answered 2026-10-16), so it is ON from the 2026-10-16 build. The engine half
-  // (`_regenRideAlong_`) has been live since @1151 on 10-15 and is inert until this param goes up, so the
-  // flip is the whole ship. Reversing line: REGEN_IN_SESSION_ON = false (and arm 1 of
-  // qa/harness/r1612-card-rides-the-open.mjs, which reds the moment the line and A35's answer disagree).
-  var REGEN_IN_SESSION_ON = true;// @no
   function regenAskParam() {
-    if (!REGEN_IN_SESSION_ON || !REGEN_ON) return ''; // @no
+    if (!REGEN_ON) return ''; // @A65
     try { var d = regenToday(), k = regenKnown(d); if (k && k.logged) return ''; return '&regen_date=' + encodeURIComponent(d); } catch (e) { return ''; } // @no
   }
   // R1637: THE CARD BUYS NO TRIP FOR A FACT ALREADY ON THE WIRE. R1612 put the card's status on the
@@ -1214,97 +1204,15 @@
     });
     q.appendChild(r); box.appendChild(q);
   }
-  // ══ F22 (Phil 2026-11-07, his F1 of ORDER 11-07): "Nutrition replaces the Regen opener card. No skip." The daily log at
-  // workout open, about yesterday: Water (bottles), Protein (fists), Fruit & veg (fists). "Steppers start blank; Next locked
-  // until all three are tapped." No defaults: a blank stepper is no answer, and its first tap (− or +) is the answer 0 or 1.
-  // Next hands the three numbers to his F20 pain tap (A65 pass), now with no Skip, and the row is the one-tap row carrying
-  // `water` `protein` `plants` beside `pain` `where` - still a skip to the old scorer, so no REGEN score is invented from it.
-  // GUARD: held off every phone until his A-id answers (REFUSALS row 27). BP_FLAGS=NUTRITION_CARD_ON=true arms it for
-  // qa/journeys/f22-nutrition-shot.mjs. Reversing line: NUTRITION_CARD_ON = false (the F20 one-tap card returns, Skip and all).
-  // A71 no (Phil, Decisions tab 2026-11-08 13:53, verbatim): "milkshake and steppers are new. Keep the old card's nutrition
-  // icon and layout; content only: 3 blank counts, no Skip." So this is the old full card's shape - title, one bordered
-  // question with his FUEL icon, the sticky foot with its one button - and its only content is three rows of count chips,
-  // none lit. Six chips is what one row holds at 390 above the 44 px floor, so the last one is 5+ (his sleep row's 9½h+ is
-  // the precedent) and it logs 5.
-  var NUTRITION_CARD_ON = true;   // A110 pass (Phil, Decisions tab 2026-11-19 13:20); engine half on the kid door @1747. Reversing line: false @C49
-  var NUTRI_COUNTS = [['0', 0], ['1', 1], ['2', 2], ['3', 3], ['4', 4], ['5+', 5]]; // @A110
-  // A106 no (Phil, Decisions tab 2026-11-18 13:31, verbatim): "I said once a week, not once a day. Fruit and veg still lack
-  // "1 fist = 1 serving". Take the ambulance off." ONCE A WEEK: the card leads the pain tap on the first open with no Regen row
-  // today whose phone holds no nutrition answer from the last 7 days ('bp_nutri_<athlete>' = the date of the last answer, written
-  // when Next hands the three numbers on). Every other day the pain tap he passed opens alone, exactly as shipped, Skip and all.
-  // A phone that never answered (or was wiped) asks once. Reversing line: nutriDue returns true.
-  var NUTRI_EVERY_DAYS = 7;// @C49
-  function nutriKey() { return 'bp_nutri_' + athlete; }
-  function nutriDue(d) {
-    var last = null; try { last = localStorage.getItem(nutriKey()); } catch (e) {}
-    if (!last || !/^\d{4}-\d{2}-\d{2}$/.test(last)) return true; // @C49
-    return (Date.parse(d + 'T00:00:00Z') - Date.parse(last + 'T00:00:00Z')) / 86400000 >= NUTRI_EVERY_DAYS; // @C49
-  }
-  // "Take the ambulance off": the pain tap's head is the word PAIN alone. GUARD: held off every phone until his A-id answers
-  // (REFUSALS row 27). BP_FLAGS=PAIN_NO_ICON_ON=true arms it for qa/journeys/f22-nutrition-shot.mjs. Reversing line: false.
-  var PAIN_NO_ICON_ON = true;   // A110 pass (2026-11-19 13:20). Reversing line: false @C49
-  // D388 (Phil 2026-11-17, verbatim): "A103 counts carry no units. Bottle = 24 or 32 oz, 1 fist protein = 25 g, 1 fist fruit or
-  // veg = 1 serving." D424 (2026-11-19, verbatim): "A110 add "1 fist = 25 g" on protein, and the bottle's size in small text. Use
-  // 32 oz unless I say otherwise." So Water and Protein carry the same grey line Fruit & veg already does. 25 is the engine's
-  // REGEN_PROT_G_PER_FIST; the bottle is his cell Thresholds REGEN_BOTTLE_OZ, served as targets.bottle (B18, 11-24); no cell, no line. GUARD: held off every phone until his A-id answers
-  // (REFUSALS row 27). BP_FLAGS=NUTRI_UNITS_ON=true arms it for qa/journeys/f22-nutrition-shot.mjs. Reversing line: false.
-  var NUTRI_UNITS_ON = true;   // A112 pass (2026-11-20 14:24). Reversing line: false @C49
-  // D425 (Phil 2026-11-19, verbatim): "A110 show each goal as the athlete's own number: protein g (1 g per lb), 8 servings, water
-  // oz (half BW)." The engine already serves them off her live BW cell and his Thresholds cells (_regenTargets_: g = BW x
-  // REGEN_PROT_G_PER_LB, oz = BW x REGEN_HYD_OZ_PER_LB, plants = REGEN_PLANT_SERVINGS) as st.targets, so the grey line leads with
-  // "Goal 130 g" etc. No BW cell, no goal printed for water or protein (never an invented number). GUARD: held off every phone
-  // until his A-id answers (REFUSALS row 27). BP_FLAGS=NUTRI_GOALS_ON=true arms it for qa/journeys/f22-nutrition-shot.mjs.
-  // Reversing line: false.
-  var NUTRI_GOALS_ON = true;   // A113 pass (2026-11-20 14:24). Reversing line: false @C49
-  function nutriGoal(t, k) {
-    var v = t && t[k] != null && t[k] !== '' && isFinite(Number(t[k])) && Number(t[k]) > 0 ? Number(t[k]) : null; // @C49
-    if (!NUTRI_GOALS_ON || v == null) return ''; // @C49
-    return 'Goal ' + v + (k === 'oz' ? ' oz' : k === 'g' ? ' g' : ' servings'); // @C49
-  }
-  function nutriLine(goal, unit) { return [goal, unit].filter(Boolean).join(' · '); }
-  function nutritionCard(d, st) {
-    var tg = st && st.targets;
-    var wrap = el('div', 'regen-wrap nutri'), card = el('div', 'regen-card');
-    card.appendChild(el('div', 'regen-title', 'YESTERDAY')); // @A110
-    card.appendChild(el('div', 'regen-sub', 'Coach sees this.'));
-    var s = el('div', 'regen-q'), h = el('div', 'regen-qh');
-    h.appendChild(el('span', 'regen-qi', '🥗')); h.appendChild(el('span', 'regen-qh-t', 'FUEL')); s.appendChild(h);
-    var items = [['water', 'Water (bottles)', nutriLine(nutriGoal(tg, 'oz'), NUTRI_UNITS_ON && tg && Number(tg.bottle) > 0 ? '1 bottle = ' + Number(tg.bottle) + ' oz' : '')], ['protein', 'Protein (fists)', nutriLine(nutriGoal(tg, 'g'), NUTRI_UNITS_ON ? '1 fist = 25 g' : '')], ['plants', 'Fruit & veg (fists)', nutriLine(nutriGoal(tg, 'plants'), '1 fist = 1 serving')]], vals = {}; // @cell:REGEN_HYD_OZ_PER_LB @cell:REGEN_BOTTLE_OZ @cell:REGEN_PROT_G_PER_LB @C49 @cell:REGEN_PLANT_SERVINGS
-    var next = el('button', 'regen-start nutri-next', 'Next'); next.type = 'button'; next.disabled = true;
-    function sync() { var all = items.every(function (it) { return vals[it[0]] != null; }); next.disabled = !all; next.classList.toggle('ready', all); } // @A112
-    items.forEach(function (it) {
-      var r = el('div', 'regen-row nutri-row'), chips = [];
-      s.appendChild(el('div', 'regen-qt nutri-name', it[1]));
-      if (it[2]) s.appendChild(el('div', 'nutri-unit', it[2]));   // A106 no: "Fruit and veg still lack "1 fist = 1 serving"" @C49
-      NUTRI_COUNTS.forEach(function (o) {
-        var b = el('button', 'regen-chip one', o[0]); b.type = 'button';
-        b.addEventListener('click', function () { chips.forEach(function (x) { x.classList.toggle('on', x === b); }); vals[it[0]] = o[1]; sync(); });
-        chips.push(b); r.appendChild(b);
-      });
-      s.appendChild(r);
-    });
-    card.appendChild(s);
-    next.addEventListener('click', function () {
-      if (next.disabled) return;// @C49
-      try { localStorage.setItem(nutriKey(), d); } catch (e) {}   // A106 no: the week runs from this answer @C49
-      var pain =regenOneTapCard(d, st, { water: vals.water, protein: vals.protein, plants: vals.plants });// @A110
-      wrap.parentNode && wrap.parentNode.replaceChild(pain, wrap);
-    });
-    var foot = el('div', 'regen-foot'), btns = el('div', 'regen-btns');
-    btns.appendChild(next); foot.appendChild(btns); card.appendChild(foot); wrap.appendChild(card);
-    return wrap;
-  }
-  function regenOneTapCard(d, st, nutri) {
-    var stage = (st && st.stage) || 1;// @no
+  function regenOneTapCard(d) {
     var wrap = el('div', 'regen-wrap onetap'), card = el('div', 'regen-card');
     var row = el('div', 'regen-row'), s = el('div', 'regen-q'), h = el('div', 'regen-qh');
-    if (!PAIN_NO_ICON_ON) h.appendChild(el('span', 'regen-qi', '🚑')); // @C49
     h.appendChild(el('span', 'regen-qh-t', 'PAIN')); s.appendChild(h);
     s.appendChild(el('div', 'regen-qt', 'Anything hurt right now? 0 = nothing. Coach sees this.')); // @A65
     function done(pain, where) {
       if (pain == null) regenQueue(d, null, true);// @C12
-      else { var t = { skipped: true, pain: pain, where: where || '' }; if (nutri) { t.water = nutri.water; t.protein = nutri.protein; t.plants = nutri.plants; } regenQueue(d, t, false); } // @C12
-      regenRemember(d, { logged: true, skipped: true, score: {}, stage: stage, max: (st && st.max) || '', trend: '', pair: null }); // @no
+      else regenQueue(d, { skipped: true, pain: pain, where: where || '' }, false); // @C12
+      regenRemember(d, { logged: true }); // @no
       wrap.remove();
     }
     var whereBox = null, areas = PAIN_TILES_LR ? painAreas() : (SESSION && SESSION.pain_areas && SESSION.pain_areas.length) ? SESSION.pain_areas : [];// @A65
@@ -1327,18 +1235,11 @@
       row.appendChild(b);
     })(n);
     s.appendChild(row); card.appendChild(s);
-    if (!nutri) {   // F22: "No skip." The nutrition step that leads here has none, so neither does its pain tap @C49
-      var skip = el('button', 'regen-skip', 'Skip'); skip.type = 'button'; // @A65
-      skip.addEventListener('click', function () { done(null); });
-      h.appendChild(skip);   // R1304: on the glass at 390x664 whatever Where adds below, so it rides the card's own head and never its foot
-    }
+    var skip = el('button', 'regen-skip', 'Skip'); skip.type = 'button'; // @A65
+    skip.addEventListener('click', function () { done(null); });
+    h.appendChild(skip);   // R1304: on the glass at 390x664 whatever Where adds below, so it rides the card's own head and never its foot
     wrap.appendChild(card);
     return wrap;
-  }
-  // the card: once a week the nutrition card (A110), which hands on to the pain tap; every other open the pain tap alone (A65)
-  function regenCard(d, st) {
-    if (NUTRITION_CARD_ON && nutriDue(d)) return nutritionCard(d, st);// @A110
-    return regenOneTapCard(d, st);
   }
   // at workout open: once per athlete per date — the server's row wins (another device may have answered); the card only when
   // no row exists; the workout is already painted behind it. The card is INSIDE the open number (R996): a card painted past 8 s
@@ -1395,10 +1296,7 @@
     function settle(st) {
         if (!(SESSION && String(SESSION.session_id || '') === sid0)) return;   // the athlete moved on (to another board) @no
         if (st && st.ok && st.logged) {// @C49
-          var sc = st.score || {};// @no
-          regenRemember(d, { logged: true, skipped: !!st.skipped, score: sc, stage: sc.stage || st.stage, max: sc.max || st.max, trend: sc.trend || '', // @no
-                             server: true,   // R1361: the second server read-back writer — same marker, same reason
-                             pair: sc.pair_text ? { area: sc.pair_area, item: sc.pair_item, mode: sc.pair_mode, text: sc.pair_text } : null });// @no
+          regenRemember(d, { logged: true }); // @no
           return;
         }
         if (app.querySelector('.regen-wrap') || !document.querySelector('.ex-row')) return; // @no
@@ -1412,7 +1310,7 @@
           } catch (eL) {}
           return;
         }
-        app.appendChild(regenCard(d, st));
+        app.appendChild(regenOneTapCard(d));
         try {
           var msCard = REGEN_OPEN_T0 ? (Date.now() - REGEN_OPEN_T0) : 0;// @machine:error
           // R1228: ONE measurement per open, whether it reported or not. The refresh render behind a
@@ -1438,12 +1336,12 @@
     // side of midnight can never paint today's card. PROGRESSIVE, NEVER A SWAP: no field, a wrong date, a
     // cached copy from before this build or a flag that is off all fall through to the fetch below, which
     // is exactly today's behaviour — the slow path is the FALLBACK, so this can make an open no worse.
-    if (REGEN_IN_SESSION_ON && stPre && stPre.ok && String(stPre.for_date || '') === d) { try { settle(stPre); } catch (eRs) {} return; } // @no
+    if (stPre && stPre.ok && String(stPre.for_date || '') === d) { try { settle(stPre); } catch (eRs) {} return; } // @no
     // PHONE-1208 (b2): the card is asked AT ONCE when this phone holds no answer for today, and the server read only
     // WITHDRAWS it (see CHECKIN_AT_ONCE_ON).
     var askedNow = false;
-    if (CHECKIN_AT_ONCE_ON && !REGEN_LOGS_SINCE_OPEN && !(NUTRITION_CARD_ON && nutriDue(d))) {// @A140
-      try { settle({ ok: true, logged: false, for_date: d, stage: 1 }); } catch (eNow) {}
+    if (CHECKIN_AT_ONCE_ON && !REGEN_LOGS_SINCE_OPEN) {// @A140
+      try { settle({ ok: true, logged: false, for_date: d }); } catch (eNow) {}
       askedNow = !!app.querySelector('.regen-wrap');
     }
     if (REGEN_RIDE_PENDING) return;   // R1637: the open's own read is carrying this very question — its answer calls back here @no
@@ -1456,9 +1354,7 @@
       if (!(SESSION && String(SESSION.session_id || '') === sid0)) return; // @no
       var wrap = app.querySelector('.regen-wrap');
       if (wrap && wrap.querySelector('.regen-chip.on')) return;   // she is mid-answer: her answer stands and goes up as well @C49
-      var sc = st.score || {};// @no
-      regenRemember(d, { logged: true, skipped: !!st.skipped, score: sc, stage: sc.stage || st.stage, max: sc.max || st.max, trend: sc.trend || '', // @no
-                         server: true, pair: sc.pair_text ? { area: sc.pair_area, item: sc.pair_item, mode: sc.pair_mode, text: sc.pair_text } : null });// @no
+      regenRemember(d, { logged: true }); // @no
       if (wrap) wrap.remove();// @C49
     }
   }
@@ -1467,10 +1363,9 @@
   // up (PHONE-FELT.md: Linnea 4.5/3.6/2.5 s, June 3.6 s, Phil 4.7 s). The card it paints never needed that answer: the
   // one-tap PAIN card reads nothing from the server but "is there a row for today already". So, flag on, when this phone
   // holds no answer for today the card is painted WITH the board; the server read that used to paint it now only takes it
-  // down, untouched, if another phone already answered today. The once-a-week FUEL card reads her goals off the server
-  // (st.targets), so that day keeps the old wait, unchanged. A KID-SCREEN CHANGE (the card arrives at the tap, not seconds
+  // down, untouched, if another phone already answered today. A KID-SCREEN CHANGE (the card arrives at the tap, not seconds
   // later; on a two-phone day it can arrive and leave): held off every phone until its 390px shots are approved
-  // (qa/for-phil/phone-1208/). Walk: qa/walks/phone-1208.mjs --part b2. Reversing line: CHECKIN_AT_ONCE_ON = false.
+  // (qa/for-phil/phone-1208/). Reversing line: CHECKIN_AT_ONCE_ON = false.
   var CHECKIN_AT_ONCE_ON = true;    // ON 12-08 19:3x (GRADER 19:03 row 522; A140, A141 pass Phil 19:02) @C49
   // R1359 (21:08 slot 2026-10-02, QUEUE b — an athlete's `history round trip 18.7s` of 2026-10-01T22:14:32Z,
   // whose own srvread tail reads `22:14:26 history=0.1s`: the server answered in 100 ms and the athlete
@@ -2096,7 +1991,7 @@
     }
   // ==== P3-TIMERS — THE TIMER PACK, Phil's 12-05 picks 4B, 5A, 6A (GRADER 12-08 07:53 row 492). HELD OFF EVERY PHONE until his
   // 390px shots pass (REFUSALS row 27): one flag per pick, all false. With all three false nothing in this block runs and the
-  // bar's text is what it was. The page: qa/for-phil/P3-TIMERS.md. The walk: qa/walks/p3-timers.mjs.
+  // bar's text is what it was. The page: qa/for-phil/P3-TIMERS.md.
   //   4B  TIMER_CLIPS_ON — a chime when a complex's clock starts; a spoken "three, two, one, go" over the last 3 s of a rest
   //       that leads into another set (and of the between-complex countdown); a buzzer when the complex's clock ends. Recorded
   //       clips through a media element, never speechSynthesis. The chime and the buzzer are WAVs built here (as the rest cue
@@ -3205,7 +3100,7 @@
         // pain_areas, read live from his tab at every session build — then L · R, then an "other" field. One vocabulary in, one
         // vocabulary on the Coach View: the note reads "Knee L", the way the coach already writes it.
         pr.appendChild(el('div', 'pain-h', 'Where?'));
-        var area = null, sideP = null, areas = (SESSION && SESSION.pain_areas && SESSION.pain_areas.length) ? SESSION.pain_areas : [];// @none
+        var area = null, sideP = null, areas = (SESSION && SESSION.pain_areas && SESSION.pain_areas.length) ? SESSION.pain_areas : [];// @C12
         var achips = el('div', 'pain-chips areas');
         areas.forEach(function (nm) { var c = el('button', 'pain-chip area', nm); c.type = 'button'; c.addEventListener('click', function () { area = (area === nm) ? null : nm; [].slice.call(achips.children).forEach(function (x) { x.classList.toggle('on', x.textContent === area); }); }); achips.appendChild(c); }); // @C49
         if (areas.length) pr.appendChild(achips);// @C49
@@ -3332,9 +3227,10 @@
   function swapTarget(a, oEx, oT) {
     if (a.main) return { ex: oEx, t: oT };// @C69
     var same = altIsSame(a);
-    // settle row 214 (GRADER 12-11 15:41): a 'same' alternate opens at her own last load for it (the engine's last_loads, by its own name), else none;
-    // the lift's load is never carried over to it. A warm-up set of it opens empty: her last load is a work set's.
-    var ownL = null; if (same) { try { ownL = ((SESSION && SESSION.last_loads) || {})[String(a.name || '').trim().toLowerCase()]; } catch (eOwn) { ownL = null; } if (!(ownL > 0)) ownL = null; } // @C69 @C60
+    // GRADER 12-12 08:12 row 637 b (C69 C61 C63): a swap's load box shows what her card would serve for that exercise, ONE reader, the card's own:
+    // the engine's swap dose (exscheme: its first work set, else her last load), handed in as a.prefill_load; none until it answers. The lift's
+    // load is never carried over, her heaviest set is never read, and the phone keeps no last-load map of its own. A warm-up set opens empty.
+    var served = (a.prefill_load != null && a.prefill_load !== '') ? a.prefill_load : null; // @C69
     // A "max" alternate (Alternates `reps` = max) must carry 'max' THROUGH the swap. The old code ran
     // isNaN('max') -> numReps null -> target_reps fell back to the ORIGINAL exercise's reps, which is
     // Phil's "single-leg calf raise bodyweight gave me 10 reps instead of max" (#29).
@@ -3375,12 +3271,7 @@
         // would read as a bodyweight lift and show reps where the load stepper belongs.
         wants_load: same ? (oEx.wants_load || (oT.target_load !== '' && oT.target_load != null)) // @C69
                          : (a.wants_load === true),
-        // R1032 (Phil's Friday 09-11, the Athlete Review §4: DB Walking Lunge swapped in for the split squat): the
-        // server stamps `best_load` on every curated alternate (the athlete's own memory of THAT movement — R116,
-        // 2026-07-24) and this read only `prefill_load`, which a numeric-reps alternate never fetches (R686). So the
-        // curated path forgot the athlete every time: his lunge carried best_load 35 and prefilled 0. The exscheme
-        // answer still wins when it exists; the memory is next; blank the first time (R116's second half).
-        load_prefill: same ? oEx.load_prefill : (a.prefill_load != null ? a.prefill_load : (a.best_load != null ? a.best_load : undefined)),// @none
+        load_prefill: served != null ? served : undefined, // @C69
         // D8: the alternate's OWN sidedness wins when the payload states it (the server stamps
         // each_side on searched swaps and, since @625, on slot alternates with an exact Exercise
         // Library row). Inheriting the original's flag split a bilateral swap-in into phantom L/R
@@ -3394,21 +3285,19 @@
         // included. This SUPERSEDES the 2026-07-24 "own best + 5" rule that blanked the load: under the
         // clearing law a same-swap (Back Squat for an SSB rung, Hex Bar for a barbell rung) must carry
         // the rung's exact numbers — the sanctioned path clears with them, the mercy path just doses.
-        target_load: same ? (ownL != null && oT.kind !== 'warmup' ? ownL : '')// @C69 @C60
-                          : (a.prefill_load != null ? a.prefill_load : ''), // @C69
+        target_load: (served != null && !(same && oT.kind === 'warmup')) ? served : '', // @C69 @C60
         // L39 (Phil 2026-08-08, Resisted Drag): a duration-prescribed alternate ('60s') must never
         // fall back to the ORIGINAL exercise's reps — duration is the prescription.
         // R1708: `altDist != null` joins L39's duration clause in the one place that matters — the
         // branch that otherwise reads oT.target_reps, the OUTGOING lift's count.
-        target_reps: altMax ? 'max' : ((a.duration_s != null || altDist != null) ? '' : (numReps == null ? oT.target_reps : numReps)), // @none
+        target_reps: altMax ? 'max' : ((a.duration_s != null || altDist != null) ? '' : (numReps == null ? oT.target_reps : numReps)), // @C69
         duration_s: same ? oT.duration_s : (a.duration_s != null ? a.duration_s : null),// @C69
         work_s: (F32_SAME_DOSE && same) ? oT.work_s : undefined,   // F32: the rung's seconds @C69
         wants_distance: altDist != null ? true : ((F32_SAME_DOSE && same) ? oT.wants_distance : undefined),// @C69
-        distance_goal: altDist != null ? altDist : ((F32_SAME_DOSE && same) ? oT.distance_goal : undefined),// @none
+        distance_goal: altDist != null ? altDist : ((F32_SAME_DOSE && same) ? oT.distance_goal : undefined),// @C69
         distance_unit: altDist != null ? (a.distance_unit || 'yd') : ((F32_SAME_DOSE && same) ? oT.distance_unit : undefined), // @A49
         rest_s: oT.rest_s }// @C55
     };
-    if (same) R.ex.load_prefill = ownL == null ? undefined : ownL;   // row 214: over the line above, whose 'same' half carried the lift's load @C69 @C60
     return R;
   }
   // QA-05: apply the choice to EVERY set of that exercise in the session.
@@ -3728,24 +3617,28 @@
         body.appendChild(again);
       });
   }
-  // The tap on a curated alternate, the swap panel's and D322's pain panel's: every set still to do becomes it, then its own
-  // prescription is fetched where his tab left the reps blank. `opts` is applySwapAll's (fromRow, keepSkipped).
+  // The tap on a curated alternate, the swap panel's and D322's pain panel's: every set still to do becomes it, then the engine's swap dose
+  // (exscheme) is fetched: its load is the box (row 637 b, C69), and its reps where his tab left the reps blank. `opts` is applySwapAll's.
+  // An alternate that came with the engine's own load (her Serve alternate, default_alt) asks nothing more where its reps stand.
   function swapToAlt(origEx, a, opts) {
     applySwapAll(origEx.exercise, a, opts);   // R1489: the tapped row — a logged one stays, and the tap must still read
     // R686: a curated alternate with a blank reps cell applies instantly (above) but must not
     // STAY on the outgoing lift's reps — fetch the incoming lift's own prescription and
     // reconcile untouched rows, the searched path's proven pattern (R633/R634).
-    if (altNeedsScheme(a)) {// @C69
+    var needs = altNeedsScheme(a);// @C69
+    if (a && !a.main && (needs || a.prefill_load == null)) {// @C69
       fetch(bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) +
             '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(a.name) + '&sets=3', 'exscheme'))   // R1724: the swap is ALREADY on the screen (applySwapAll above) and this read reconciles untouched rows behind it — nobody is waiting on it, so it never claims the device word @C49
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          if (!d || !d.ok || d.reps == null) return;          // nothing better than what stands @none
+          if (!d || !d.ok || (needs ? d.reps == null : d.load == null)) return;          // nothing better than what stands @C69
           var ents = ROW_REG[origEx.exercise] || [];// @no
           var touched = ents.some(function (en) {
             return en.row.classList.contains('done') || en.row.querySelector('.stepper.confirmed'); // @C69
           });
           if (touched) return;                                // the athlete's screen wins (R533) @C69
+          if (!needs) { var a3 = {}; Object.keys(a).forEach(function (k) { a3[k] = a[k]; }); a3.prefill_load = d.load; a3.wants_load = (a.wants_load === true) || !!d.wants_load; // @C69 @C64
+            applySwapAll(origEx.exercise, a3, { keepSkipped: !!(opts && opts.keepSkipped) }); return; }   // his reps cell stands; the box is the engine's dose @C69
           applySwapAll(origEx.exercise, {
             name: a.name, video_url: a.video_url || '', note: a.note || '', reason: a.reason, // @C69
             best_reps: (d.best_reps != null ? d.best_reps : a.best_reps),// @C49
@@ -3824,7 +3717,7 @@
       // it and reads as "no more results" — the athlete simply never sees the one they wanted.
       list.slice(0, 12).forEach(function (x) {// @C49
         var hb = el('button', 'swap-opt'); hb.type = 'button';
-        hb.appendChild(el('span', 'swap-name', x.display_name || x.exercise)); // @C69
+        hb.appendChild(el('span', 'swap-name', x.display_name || x.exercise)); // @C49
         hb.addEventListener('click', function () {
           if (onPick) { onPick({ name: x.display_name || x.exercise, video_url: x.video_url || '' }); return; } // @C49
           // INHERIT THE REAL PRESCRIPTION. Phil: "that exercise I choose should inherit the reps...
@@ -3843,15 +3736,9 @@
           // Whether a searched swap gets a weight field is DATA, not a guess: the Alternates 'weighted'
           // (Y/N) column and a variant's loaded root drive x.wants_load from the server (Phil, 2026-07-27:
           // "add a column G under Alternates for weighted exercises").
-          // R1182 (Phil 2026-09-20 item 1, verbatim: "a swap opens at the weight he last did it with"): the session payload carries
-          // every name the athlete has lifted under → the weight they last did it with (last_loads, lowercased: exercise and variant
-          // names); the swap opens at it NOW, by the swapped-in name or its root, and a weight he has lifted means a weight field.
-          // The exscheme answer (the server's own last-load read, the same rule) still reconciles below while rows are untouched.
-          var lastL = null;
-          try { var ll = (SESSION && SESSION.last_loads) || {}; lastL = ll[String(x.exercise || '').trim().toLowerCase()]; } catch (eLL) { lastL = null; } // @C49
+          // Row 637 b (C69): the box waits for the engine's swap dose below (exscheme); the phone reads no last-load map of its own.
           var fallback = { name: x.exercise, root: x.root || '', video_url: x.video_url || '', reps: x.default_reps, // @C49
-                           wants_load: (x.wants_load === true), reason: 'searched', // @C64
-                           prefill_load: (x.wants_load === true && lastL != null && lastL > 0 ? lastL : null) };// @C64
+                           wants_load: (x.wants_load === true), reason: 'searched', prefill_load: null }; // @C64 @C69
           // R633 (an athlete's ~15s dips swap, on a cold just-deployed backend): the swap applies NOW,
           // from the library row the panel already holds — in-workout actions are <2s perceived.
           // The exscheme answer (the athlete's real prescription, 5-13s cold) RECONCILES the rows
@@ -4880,19 +4767,8 @@
       if (l.state === 'alternate') return { cls: 'done', text: name + ' — ' + altPart }; // @C49
       return { cls: 'skip', text: name + ' — not logged' }; // @C49
     }
-    // REGEN v1.1 change 3 (Phil 06:0x): the pairing line renders on THIS screen, directly under the highlight line (highlights paint
-    // first, R928), as a statement-question, no tap — the phone's own record of today's row (regen_status read-back), never a fetch here
-    function regenPairLine() {
-      try {
-        var d9 = regenToday();   // item 16: today's row, the day it was logged
-        var st9 = regenKnown(d9); if (!st9 || !st9.logged || !st9.pair || !st9.pair.text) return;// @C49
-        if (app.querySelector('.sum-regen-pair')) return; // @no
-        app.appendChild(el('p', 'sum-regen-pair', st9.pair.text));
-      } catch (e9) {}
-    }
     function renderLifts(lifts, setsLogged, hl) {
       if (hl && !app.querySelector('.sum-highlight')) app.appendChild(el('p', 'sum-highlight', hl));   // once — the headline above may already carry it (seen on the 09-15 shot: twice) @C49
-      regenPairLine();
       // line 3 — the session in one line; every skipped lift named with its reason (R993), never celebrated
       var doneN = lifts.filter(function (l) { return l.state === 'done' || l.state === 'alternate'; }).length; // @C67
       var skipped = lifts.filter(function (l) { return l.state === 'skipped'; }).map(function (l) { // @C67
@@ -5011,7 +4887,6 @@
     if (!d || !d.ok || !d.logged) {// @C49
       var lh = localHighlights();// @C49
       if (lh.top) app.appendChild(el('p', 'sum-highlight', lh.top)); // @C49
-      regenPairLine();
       if (lh.rows.length) {// @C49
         app.appendChild(el('h3', 'sum-t up', 'Today’s best work'));
         lh.rows.forEach(function (r9) { app.appendChild(el('div', 'sum-row up', r9)); });
@@ -5634,8 +5509,8 @@
   //      server payload carried nothing else TO DRAW. A cache written by an older build has no
   //      `plain` key and is never skipped, so there is no migration and the unsafe direction is
   //      the default.
-  //      WHICH KEYS COUNT WAS READ, NOT GUESSED (2026-10-03 23:0x slot, `scripts/athlete-payload.sh
-  //      <A> week` on the deployed backend @1065). The first cut of this guard also refused on
+  //      WHICH KEYS COUNT WAS READ, NOT GUESSED (2026-10-03 23:0x slot, a week read
+  //      on the deployed backend @1065). The first cut of this guard also refused on
   //      `next_round_preview` and `round_pending`, and the read says ALL FOUR athletes — an athlete,
   //      an athlete, Phil AND QA_Harness — carry a non-empty `next_round_preview`, so that cut could
   //      never skip one request for ANYONE. It was dead code, not a harness artifact.
@@ -5912,7 +5787,7 @@
   // round's other unstarted days, ONE AT A TIME (never more than one warm read in flight, the same footprint as today), each
   // only when the phone has no copy, and it stops the moment a workout is open (her saves own the connection then) or a
   // warm read fails (the wake re-warm below starts it again). Flag off: the list is the next workout alone, so this is
-  // byte-for-byte the old single warm. No pixel moves. Walk: qa/walks/phone-1208.mjs --part b1.
+  // byte-for-byte the old single warm. No pixel moves.
   // Reversing line: PREFETCH_ROUND_ON = false.
   var PREFETCH_ROUND_ON = true;    // ON 12-08 19:3x (GRADER 19:03 row 522; A140, A141 pass Phil 19:02)
   function prefetchChain(list, i) {

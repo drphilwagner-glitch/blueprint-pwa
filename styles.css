@@ -273,58 +273,27 @@ html, body { overflow-x: hidden; }                 /* never scroll sideways */
    behind it; Skip is always visible; the strip is text only. */
 .regen-wrap { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0, 0, 0, 0.35); display: flex; align-items: flex-start; justify-content: center; padding: 12px; z-index: 40; }
 .regen-card { background: var(--bg); color: var(--ink); border-radius: 12px; padding: 14px; width: 100%; max-width: 380px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); margin-top: 8px; }   /* 12px: a structural corner (no card-radius token exists) */
-.regen-title { font-weight: 700; font-size: var(--fs-16); }
-.regen-sub { color: var(--muted); font-size: var(--fs-13); margin: 2px 0 10px; }
 .regen-q { margin: 10px 0; }
 .regen-qh { font-weight: 700; font-size: var(--fs-12); letter-spacing: 0.04em; }
 .regen-qt { font-size: var(--fs-14); margin: 2px 0 6px; }
 .regen-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .regen-chip { border: 1px solid var(--muted-soft); background: transparent; color: inherit; border-radius: 999px; padding: 6px 10px; font-size: var(--fs-13); }
 .regen-chip.on { border-color: var(--ink); background: var(--ink); color: var(--bg); }
-.regen-btns { display: flex; gap: 8px; margin-top: 12px; }
 /* REGEN v1.1 (R1071, Phil 09-15): the overlay sits UNDER the bottom nav (z 30 < 40) so Tell Coach stays tappable from the card;
    Start is disabled until every question present has a tap; the unlock line, the None chip and the three strip lines. */
 /* Phil 06:0x change 1: THE CARD IS THE WHOLE SCREEN — opaque, the workout hidden until Start; three stacked rows with one icon each,
    bigger pills, a filled selected state; the nav stays above it (z 30 < 40) so Tell Coach is reachable. */
 .regen-wrap { z-index: 30; background: var(--bg); align-items: stretch; padding: 0; overflow-y: auto; }
 .regen-card { max-width: none; border-radius: 0; box-shadow: none; padding: 18px 16px 24px; min-height: 100%; }
-.regen-title { font-size: var(--fs-20, 20px); }
 .regen-q { margin: 16px 0; padding: 12px; border: 1px solid var(--muted-soft); border-radius: 12px; }
 .regen-qh { display: flex; align-items: center; gap: 8px; font-size: var(--fs-14); }
-.regen-qi { font-size: 22px; line-height: 1; }
 .regen-row { gap: 8px; margin-top: 8px; }
 .regen-chip { padding: 12px 16px; font-size: var(--fs-16, 16px); border-width: 2px; }
 .regen-chip.on { border-color: var(--bp); background: var(--bp); color: var(--bg); }
-.regen-start { padding: 14px; font-size: var(--fs-17, 17px); }
-.regen-start:disabled { opacity: .45; filter: grayscale(1); }
-.regen-start.ready { opacity: 1; filter: none; }
-.regen-unlock { background: var(--bp); color: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: var(--fs-13); font-weight: 700; margin-bottom: 8px; }
 .regen-chip.none { border-style: dashed; }
-.regen-tell { color: var(--muted); font-size: var(--fs-12); margin-top: 8px; text-align: center; }
-/* R1304 (P0, Phil 2026-09-29 04:57 item 1, verbatim): "A card never blocks Start: if it cannot fit, it scrolls and Start
-   stays reachable." Two changes, both citing DESIGN.md rule 2 (one primary action, in the bottom thumb zone) and rule 7
-   (nothing required is below the fold):
-   (1) THE FOOTER STICKS. Start + the tell line are one .regen-foot pinned to the bottom of the card's own scroller, so
-       however tall the card grows — stage 3 is five questions — the way out of it is on the glass at every scroll
-       position. The 64px of bottom padding is the nav's clearance (the nav is z 40 OVER this z-30 overlay, so Tell Coach
-       stays tappable — j42 arm D); it moved here from .regen-wrap's padding, which the sticky box would have sat under.
-   (2) THE OVERLAY IS THE VISIBLE GLASS. On iOS Safari a fixed `bottom: 0` resolves against the LARGE viewport (URL bar
-       hidden), so the last ~100px of the scroller lived under the browser chrome permanently and scrolling never reached
-       them — that is the 20 minutes Phil lost. 100dvh is the viewport he can actually see.
-   Reversing line: delete this block and restore `padding: 0 0 64px` on .regen-wrap above. Proof: qa/journeys/j62-regen-start-reachable.mjs */
-.regen-foot { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0 64px; border-top: 1px solid var(--line); }
+/* R1304: on iOS Safari a fixed bottom: 0 reads the large viewport; 100dvh is the glass she can see. */
 @supports (height: 100dvh) { .regen-wrap { bottom: auto; height: 100dvh; } }
-/* change 2: the pre-workout strip is ONE line */
-.regen-strip { padding: 6px 0; }
-.regen-l1 { display: block; width: 100%; text-align: left; background: transparent; border: 0; padding: 2px 0; color: inherit; font-size: var(--fs-13); font-weight: 700; }
-/* change 3: the pairing line lives on the completion screen, directly under the highlight line */
-.sum-regen-pair { color: var(--bp); font-size: var(--fs-14); margin: 4px 0 10px; }
-.regen-start { flex: 1; padding: 10px; border-radius: var(--r-pill); border: 0; background: var(--bp); color: var(--bg); font-weight: 700; }
 .regen-skip { padding: 10px 14px; border-radius: var(--r-pill); border: 1px solid var(--muted-soft); background: transparent; color: inherit; }
-.regen-strip { display: block; width: 100%; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--muted-soft); color: var(--muted); font-size: var(--fs-13); padding: 6px 12px; }
-.p-block.regen .regen-hist-row { font-size: var(--fs-13); padding: 3px 0; }
-.p-block.regen .regen-hist-row.low { color: var(--warn); }
-.p-block.regen .regen-hist-mean { color: var(--muted); font-size: var(--fs-13); margin-top: 4px; }
 /* R1111 (behind the client flag until Phil's "accepted"): three lines and one tap — the session line and the collapsed done-list */
 .sum-line3 { text-align: center; color: var(--muted); font-size: var(--fs-14); margin: 0 0 12px; }
 .sum-more { display: block; margin: 4px auto 8px; padding: 6px 14px; min-height: 0; border-radius: var(--r-pill); border: 1px solid var(--muted-soft); background: transparent; color: var(--bp); font-size: var(--fs-14); }
@@ -1363,52 +1332,15 @@ body #app { padding-bottom: 108px; }
 .done-set.skip { background: transparent; border: 1px dashed var(--muted); color: var(--muted); }
 .done-none { color: var(--muted); font-size: var(--fs-sm); }
 
-/* Phil 2026-09-12 09:47 — card change #2: a little more space above the bed/wake toggle; the pain "Where?" chips */
-.regen-row.toggle-row { margin-top: 12px; }
 /* F20: the one-tap card is a panel over the board, not a screen. No new theme value; the veil is the card's first one. Reversing line: delete these four. */
 .regen-wrap.onetap { background: rgba(0, 0, 0, 0.35); }
 .regen-wrap.onetap .regen-card { min-height: 0; height: fit-content; }
 .regen-wrap.onetap .regen-qh { display: flex; align-items: center; }
 .regen-wrap.onetap .regen-skip { margin-left: auto; }
-/* F22 (A71 no: the old card's layout, content only): three count rows inside the FUEL box; Next keeps the 48 px it had. Reversing line: delete these three. */
-.regen-wrap.nutri .nutri-name { margin: 12px 0 0; font-weight: 700; }
-.regen-wrap.nutri .nutri-row { margin-top: 6px; }
-.regen-wrap.nutri .nutri-unit { color: var(--muted); font-size: var(--fs-13); margin: 2px 0 0; }
-.regen-wrap.nutri .nutri-next { min-height: 48px; }
 .pain-chips.areas .pain-chip, .pain-chips.sides .pain-chip { min-width: 0; padding: 6px 10px; }
 .pain-chips.sides { margin-top: 2px; }
 
-/* R1707 (F1 item F) — the fifth icon's screen: his module, read-only. One card, no taps. */
-.rm-wrap { display: grid; gap: var(--sp-7); padding: 2px 0 6px; }
-.rm-h { font-size: var(--fs-15); font-weight: 800; letter-spacing: .2px; }
-.rm-sub { font-size: var(--fs-11); font-weight: 700; color: var(--bp); }
-.rm-why { margin: 0; font-size: var(--fs-13); color: var(--muted); }
-.rm-list { display: grid; gap: var(--sp-7); }
-.rm-row { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-14); padding: 12px 13px;
-  box-shadow: 0 1px 2px var(--sh-card); display: flex; align-items: baseline; gap: var(--sp-8); }
-.rm-ex { flex: 1 1 auto; min-width: 0; font-size: var(--fs-15); font-weight: 700; overflow-wrap: break-word; }
-.rm-min { flex: none; font-size: var(--fs-11); font-weight: 800; color: var(--bp); background: var(--bp-tint);
-  border-radius: var(--r-pill); padding: 3px 9px; letter-spacing: .3px; }
-.rm-rule { margin: 0; font-size: var(--fs-11); color: var(--muted); }
-.rm-tell { margin: 0; font-size: var(--fs-11); color: var(--muted); }
-.rm-none { margin: 0; font-size: var(--fs-13); color: var(--muted); }
-/* R1709 (F1 item F, "Module done credits the card's tissue minutes") — the Done tap and the state it
-   leaves. NO NEW THEME VALUES (UI-gov rule 3): the button is .regen-skip's shape filled with --bp, the
-   same accent .rm-min and .rm-sub already carry on this screen; the done line is .rm-tell in that accent.
-   The button is full width so this screen keeps exactly one primary action (DESIGN.md rule 2) and sits in
-   the thumb zone at the end of the list (rule 7). Reversing line: delete these three rules. */
-.rm-done-b { width: 100%; padding: 14px; border-radius: var(--r-pill); border: 1px solid var(--bp); background: var(--bp); color: var(--bg); font-size: var(--fs-15); font-weight: 800; }
-.rm-done-b:disabled { opacity: .45; filter: grayscale(1); }
-.rm-done { margin: 0; font-size: var(--fs-13); font-weight: 700; color: var(--bp); }
-.regen-credit { color: var(--bp); font-weight: 700; }
 .stepper.secs-bare .step { display: none; }   /* D172: a max tile's seconds, typed; class only exists behind D172_HOLD_TILE */
-/* F23: the three regen tiles; the engine's pick wears the accent border and tint .round.paired already uses. No new theme value. Reversing line: delete these six. */
-.rm-tile { display: grid; gap: var(--sp-7); width: 100%; text-align: left; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-14); padding: 12px 13px; box-shadow: 0 1px 2px var(--sh-card); color: var(--ink); font: inherit; }
-.rm-tile.pick { border: 2px solid var(--bp); background: var(--bp-tint); }
-.rm-tile-h, .rm-tile-ex { display: flex; align-items: baseline; gap: var(--sp-8); }
-.rm-tile-t { flex: 1 1 auto; font-size: var(--fs-15); font-weight: 800; }
-.rm-tile.pick .rm-min { background: var(--white); }
-.rm-wrap > .back { justify-self: start; }
 /* F24: the default-alternate ask — a card in the thumb zone above the nav (the fixed bar's placement at styles.css:815), accent border, one
    filled primary (Yes) and one quiet secondary (Not now), the .rm-done-b / .refused-ok vocabulary. No new theme value.
    The class only exists behind DEFAULT_ALT_ON. Reversing line: delete these six. */

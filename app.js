@@ -339,7 +339,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261211-settle';   // 12-11: the settle's phone fixes 230, 212, 221, 228 (row 610): no rest length, weight box, load or headline of the phone's own. Reversing line: '20261211-bdel' @no
+  var APP_BUILD = '20261211-off';   // 12-11: a 'same' alternate opens at her own last load (settle row 214); the two switched-off features and their code are gone (row 614 a)
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -3332,6 +3332,9 @@
   function swapTarget(a, oEx, oT) {
     if (a.main) return { ex: oEx, t: oT };// @C69
     var same = altIsSame(a);
+    // settle row 214 (GRADER 12-11 15:41): a 'same' alternate opens at her own last load for it (the engine's last_loads, by its own name), else none;
+    // the lift's load is never carried over to it. A warm-up set of it opens empty: her last load is a work set's.
+    var ownL = null; if (same) { try { ownL = ((SESSION && SESSION.last_loads) || {})[String(a.name || '').trim().toLowerCase()]; } catch (eOwn) { ownL = null; } if (!(ownL > 0)) ownL = null; } // @C69 @C60
     // A "max" alternate (Alternates `reps` = max) must carry 'max' THROUGH the swap. The old code ran
     // isNaN('max') -> numReps null -> target_reps fell back to the ORIGINAL exercise's reps, which is
     // Phil's "single-leg calf raise bodyweight gave me 10 reps instead of max" (#29).
@@ -3353,7 +3356,7 @@
     // was offered on; a shown name stamped as the variant is read back by the engine (_stampResolve_, R1267).
     var vRoot = String(a.root || (a.reason === 'rung' ? oEx.exercise : '') || '').trim(); // @machine:save
     var isVariant = !!(vRoot && vRoot.toLowerCase() !== String(a.name || '').trim().toLowerCase()); // @C69
-    return {
+    var R = {
       ex: { exercise: isVariant ? vRoot : a.name, display_name: a.name, athlete_name: a.name,// @C69
         variant_name: isVariant ? a.name : '', // @C69
         video_url: a.video_url || '', note: a.note || '', best_reps: a.best_reps,   // best_reps -> "Max" last+1 (#29) @C49
@@ -3391,7 +3394,7 @@
         // included. This SUPERSEDES the 2026-07-24 "own best + 5" rule that blanked the load: under the
         // clearing law a same-swap (Back Squat for an SSB rung, Hex Bar for a barbell rung) must carry
         // the rung's exact numbers — the sanctioned path clears with them, the mercy path just doses.
-        target_load: same ? oT.target_load// @none
+        target_load: same ? (ownL != null && oT.kind !== 'warmup' ? ownL : '')// @C69 @C60
                           : (a.prefill_load != null ? a.prefill_load : ''), // @C69
         // L39 (Phil 2026-08-08, Resisted Drag): a duration-prescribed alternate ('60s') must never
         // fall back to the ORIGINAL exercise's reps — duration is the prescription.
@@ -3405,6 +3408,8 @@
         distance_unit: altDist != null ? (a.distance_unit || 'yd') : ((F32_SAME_DOSE && same) ? oT.distance_unit : undefined), // @A49
         rest_s: oT.rest_s }// @C55
     };
+    if (same) R.ex.load_prefill = ownL == null ? undefined : ownL;   // row 214: over the line above, whose 'same' half carried the lift's load @C69 @C60
+    return R;
   }
   // QA-05: apply the choice to EVERY set of that exercise in the session.
   // THE SWAP RECORD (R533, Phil 2026-08-24 verbatim): "swaps must leave a server-side event — who,
@@ -3819,7 +3824,7 @@
       // it and reads as "no more results" — the athlete simply never sees the one they wanted.
       list.slice(0, 12).forEach(function (x) {// @C49
         var hb = el('button', 'swap-opt'); hb.type = 'button';
-        hb.appendChild(el('span', 'swap-name', x.display_name || x.exercise)); // @none
+        hb.appendChild(el('span', 'swap-name', x.display_name || x.exercise)); // @C69
         hb.addEventListener('click', function () {
           if (onPick) { onPick({ name: x.display_name || x.exercise, video_url: x.video_url || '' }); return; } // @C49
           // INHERIT THE REAL PRESCRIPTION. Phil: "that exercise I choose should inherit the reps...
@@ -4419,59 +4424,9 @@
     var card = row.closest ? row.closest('.slot') : null; if (!card) return; // @no
     [].slice.call(card.querySelectorAll('.ex-row')).forEach(function (r) { if (r !== row && r._ntKey === exName && r._ntSet > setNo && r._ntTake) r._ntTake(v); }); // @A130
   }
-  // P3-LOGTRUTH 2A (Phil 12-05 pick, GRADER 12-08 07:53 row 492): A HOLD LOGS THE REPS MADE AT THE FULL TIME, zero allowed; the level
-  // passes only when every rep makes the time. A hold is a set served with seconds (duration_s: his Stability Standards "sec" rows, the
-  // carries; or hold_s) or a stability rung whose variant names its seconds (his L-Sit rows: "Tuck L-Sit 10 sec", Reps 3). With the
-  // flag on, the set row's actual is a whole-number stepper "made of N × Ss" (0 to type or step to), the ✓ logs it, and the log row
-  // carries actual_reps = reps made, target_reps = reps asked (1 for a set served with no reps), duration_s = the full time, every other
-  // field as today. Held off every phone until his pass on the 390px shot (REFUSALS row 27). Reversing line: false.
-  var HOLD_REPS_MADE_ON = false;// @none
-  function holdMade(ex, t) {
-    if (!HOLD_REPS_MADE_ON || !t || t.kind === 'warmup') return null; // @none
-    var asked = Number(t.target_reps), secs = Number(t.duration_s) > 0 ? Number(t.duration_s) : Number(t.hold_s) > 0 ? Number(t.hold_s) : 0;// @A137
-    if (!secs && ex && ex.mode === 'stab-rung' && asked > 0) { var m = /(\d+)\s*(?:s|sec|secs|seconds)\b/i.exec(String(ex.variant_name || '')); if (m) secs = Number(m[1]); } // @A137
-    if (!(secs > 0)) return null;// @none
-    return { asked: asked > 0 ? Math.round(asked) : 1, secs: secs };// @A137
-  }
-  function holdMadeLabel(hm) { return 'made of ' + hm.asked + ' × ' + hm.secs + 's'; }
-  function holdMadeLog(log, hm, state) {
-    var n = Number(state.reps); log.actual_reps = (isFinite(n) && n >= 0) ? Math.round(n) : 0;// @none
-    log.target_reps = hm.asked; log.duration_s = hm.secs; return log;// @none
-  }
-  // P3-LOGTRUTH 3A (Phil 12-05 pick): JEFFERSON CURL LOGS THE RUNG REACHED AS ITS VARIANT, zero allowed. His rungs are his Stability
-  // Standards VariantName rows of the lift (Floor, 2" Box, 4" Box), which the session payload already carries: the served rung in
-  // variant_name, every other rung in alternates with reason 'rung' and its level. With the flag on, the set row gets one line of the
-  // rungs in his order, the served one picked; the ✓ logs variant = the rung picked, every other field as today (the reps stepper
-  // already reaches 0). Held off every phone until his pass on the 390px shot (REFUSALS row 27). Reversing line: false.
-  var JCURL_RUNG_ON = false;// @none
-  function jcRungs(ex, t) {
-    if (!JCURL_RUNG_ON || !ex || !t || t.kind === 'warmup' || ex._alt_of || !/^jefferson curl$/i.test(String(ex.exercise || '').trim())) return null; // @none
-    var seen = {}, list = [], add = function (name, level) { var k = String(name || '').trim().toLowerCase(); if (!k || seen[k]) return; seen[k] = 1; list.push({ name: String(name).trim(), level: Number(level) || 0 }); }; // @none
-    add(ex.variant_name, ex.level);
-    (ex.alternates || []).forEach(function (a) { if (a && a.reason === 'rung') add(a.name, a.level); }); // @A138
-    if (list.length < 2 || list.some(function (r) { return !(r.level > 0); })) return null;// @none
-    list.sort(function (a, b) { return a.level - b.level; });// @A138
-    return { rungs: list, picked: String(ex.variant_name || '').trim() }; // @A138
-  }
-  function jcRungLine(jr, onPick) {
-    var line = el('div', 'l3 jc-rungs'), lift = /^jefferson curl\s*/i;
-    line.appendChild(el('span', 'lane-l', 'rung reached'));
-    jr.rungs.forEach(function (r) {
-      var b = el('button', 'jc-rung' + (r.name.toLowerCase() === jr.picked.toLowerCase() ? ' on' : ''), r.name.replace(lift, '') || r.name); b.type = 'button'; // @A138
-      b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false'); // @no
-      b.addEventListener('click', function () {
-        jr.picked = r.name;
-        [].slice.call(line.querySelectorAll('.jc-rung')).forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); // @no
-        if (onPick) onPick(r.name);// @no
-      });
-      line.appendChild(b);
-    });
-    return line;
-  }
   function exerciseRow(slot, ex, t, timer, isASide) {
     if (ex.mode === 'conditioning' || (R1716_SPEED_SERVES && ex.mode === 'speed')) return conditioningRow(slot, ex, t, timer); // @A53
     var isDur = !!t.duration_s, isAcc = ex.mode === 'accessory'; // @A70
-    var hm = holdMade(ex, t), jr = jcRungs(ex, t); if (hm) isDur = false;   // P3-LOGTRUTH 2A / 3A (both null with their flags off) @A137
     var row = el('div', 'ex-row' + (t.kind === 'warmup' ? ' warmup' : '')); // @C49
     if (Number(t.set_no) > 1) row.classList.add('set-n');   // R638-2: lets CSS scope icon labels to set 1 @no
     // swap target. `each_side` rides along because the LOG needs it (splitSides) and because it must
@@ -4542,7 +4497,6 @@
     var isMaxReps = isMaxVal(t.target_reps);
     var maxPrefill = (Number(ex.best_reps) || 0) ? Number(ex.best_reps) + 1 : 0;// @C49
     var state = { load: prefill, reps: isMaxReps ? maxPrefill : t.target_reps };// @C68
-    if (hm) state.reps = hm.asked;   // P3-LOGTRUTH 2A: opens at every rep made @A137
     // Weighted = has a prescribed load, a loaded accessory with a prefill, or a flagged loaded carry.
     var weighted = (t.target_load !== '' && t.target_load != null) || (isAcc && prefill !== '') || !!ex.wants_load; // @C61
     if (weighted && (state.load === '' || state.load == null)) state.load = 0;   // carries/blank start at 0 to bump up @C61
@@ -4571,7 +4525,6 @@
     // still a set the athlete did.
     var wasLogged = !!lgd || !!LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)];// @C43
     if (lgd) {// @C67
-      if (jr && lgd.variant) jr.picked = String(lgd.variant);   // P3-LOGTRUTH 3A: a logged set shows the rung it was logged at @C67
       if (lgd.load !== '' && lgd.load != null) state.load = Number(lgd.load); // @C67
       if (lgd.reps !== '' && lgd.reps != null) state.reps = Number(lgd.reps); // @C67
       if (Number(lgd.dur) > 0) { state.held = Number(lgd.dur); state.heldSet = true; }   // D172 @C67
@@ -4639,7 +4592,6 @@
     //   bodyweight lift -> the REPS    (there is no weight; reps are the whole result)
     // Warm-ups are exempt — they are a ramp, not merit data, and stay one tap.
     var critical = weighted ? 'load' : ((!isDur && t.target_reps !== '' && t.target_reps != null) ? 'reps' : null); // @C49
-    if (hm && !weighted) critical = 'reps';   // P3-LOGTRUTH 2A: the reps made are the actual @A137
     var needsConfirm = !!critical && t.kind !== 'warmup' && !wasLogged; // @C49
     row._confirmed = !needsConfirm;
     // L181 — A WEIGHT FIELD CAN NEVER BLOCK LOGGING (Phil 2026-08-15, mid-workout).
@@ -4663,7 +4615,6 @@
     }
 
     var hasReps = !isDur && (t.target_reps !== '' && t.target_reps != null); // @C49
-    if (hm) hasReps = true;   // P3-LOGTRUTH 2A @A137
     function repsStepper() {
       var s = stepper(state, 'reps', 1, '', '', critical === 'reps' ? confirmActual : null, null, true, true);   // R1297: tap-to-type, whole reps @C49
       if (needsConfirm && critical === 'reps') s.classList.add('unconfirmed'); // @C49
@@ -4716,7 +4667,6 @@
       // is reps — and the seconds ride beside them, so "3 × 20s hold" is readable before she taps.
       if (t.hold_s > 0) { bLabel = 'hold'; bNode = D172_HOLD_TILE ? 'secs' : el('span', 'cv', t.hold_s + 's'); } // @A70
     }
-    if (hm) { if (weighted) bLabel = holdMadeLabel(hm); else { aLabel = holdMadeLabel(hm); bLabel = ''; bNode = null; } }   // P3-LOGTRUTH 2A: no clock field; the time is in the label @A137
     l2.appendChild(aNode === 'secs' ? secsLane('c-actual', aLabel, t.duration_s) : lane('c-actual', aLabel, aNode)); // @C49
     l2.appendChild(bNode === 'secs' ? secsLane('c-second', bLabel, isDur ? t.duration_s : t.hold_s) : lane('c-second', bLabel, bNode)); // @C49
 
@@ -4746,7 +4696,6 @@
       // D172: a clock's or a field's seconds; a tile nobody timed claims none (a max tile logged from the round button).
       var heldV = !D172_HOLD_TILE ? null : (heldS != null ? heldS : (state.heldSet ? Number(state.held) : null));// @A70
       var sig = String(state.load) + '|' + String(state.reps) + '|' + (isDur ? String(heldS == null ? '' : heldS) : (heldV != null ? String(heldV) : '')); // @machine:save
-      if (jr) sig += '|' + jr.picked;   // P3-LOGTRUTH 3A: a new rung on a logged set is a correction @C43
       if (lastSig !== null && sig === lastSig) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; return; } // @machine:save
       var held = (heldAs && cur.exercise === ex.exercise) ? heldAs : null;// @C43
       var log = held
@@ -4760,8 +4709,6 @@
       if (isDur) log.duration_s = (heldS != null && heldS > 0) ? heldS : t.duration_s;// @C49
       if (heldV != null) { log.duration_s = heldV; state.held = heldV; state.heldSet = true; markHeld(); secsTyped = false; }// @C68
       if (isDur && arguments.length > 1 && arguments[1] != null && arguments[1] > 0) log.duration_s2 = arguments[1];// @C68
-      if (hm) holdMadeLog(log, hm, state);   // P3-LOGTRUTH 2A @A137
-      if (jr) log.variant_name = jr.picked;   // P3-LOGTRUTH 3A: the rung reached is the variant @none
       lastLogId = log.log_id;
       lastSig = sig;
       if (LOG_CHECK_ON && !isDur) logCheckNote(cur.exercise, t, state, row, function (n) { state.load = n; try { if (wStep && wStep._draw) wStep._draw(); } catch (eLc) {} commit(); });   // LOG-CHECK @A145
@@ -4826,8 +4773,6 @@
           : (state.reps + (t.hold_s > 0 ? ' × ' + ((D172_HOLD_TILE && state.heldSet) ? state.held : t.hold_s) + 's hold' : ' reps'))); // @C49
       return { name: name.textContent, val: v };   // reads the node, so a swap renames the summary too
     };
-    if (hm) row._sum = function () { return { name: name.textContent, val: (weighted ? state.load + ' lb · ' : '') + state.reps + ' of ' + hm.asked + ' × ' + hm.secs + 's' }; };   // P3-LOGTRUTH 2A @A137
-    if (jr) { var jrSum = row._sum; row._sum = function () { var o = jrSum(); o.name = jr.picked || o.name; return o; }; }   // P3-LOGTRUTH 3A: the line names the rung logged @C49
     // Same-size control in the rightmost lane for every row: ✓ to log, ▶ to start a timed hold (the
     // duration is already shown as "Ns hold" in the goal cell), so it lines up with the checkmarks.
     var check = el('button', 'check' + (isDur ? ' dur' : ''), isDur ? '▶' : '✓'); check.type = 'button'; // @C49
@@ -4879,7 +4824,6 @@
     // value line is down to three lanes.
     l1.appendChild(check);
     row.appendChild(l2);
-    if (jr) row.appendChild(jcRungLine(jr, function () { if (row.classList.contains('done')) { clearTimeout(editT); editT = setTimeout(function () { commit(); }, 1200); } }));   // P3-LOGTRUTH 3A @C43
     // L290: a set with a STANDING skip never renders a checkmark — the skip wins the render even
     // when an older logged state survives locally (LOCAL_DONE); the server's evidence readers
     // already refuse to count it.

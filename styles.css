@@ -1433,12 +1433,6 @@ body #app { padding-bottom: 108px; }
 .ex-row.work4-row .c-goal, .ex-row.work4-row .c-second { display: none; }
 .ex-row.work4-row .l2 { grid-template-columns: minmax(0, 1fr); }
 .ex-row.work4-row.w4-noinput .l2 { display: none; }
-/* P3-LOGTRUTH 3A: Jefferson Curl's rung line, drawn only behind JCURL_RUNG_ON in app.js (off on every phone) */
-.ex-row .jc-rungs { display: flex; align-items: center; gap: var(--sp-6); margin-top: 6px; flex-wrap: wrap; }
-.ex-row .jc-rungs .lane-l { text-align: left; }
-.ex-row .jc-rung { font: inherit; font-size: var(--fs-13); min-height: 32px; padding: 0 10px; border-radius: var(--r-12);
-  border: 1px solid var(--bp-line); background: var(--white); color: var(--ink); }
-.ex-row .jc-rung.on { background: var(--bp); border-color: var(--bp); color: var(--white); font-weight: 700; }
 /* PAIN-WORDS (row 513 item 2, PAIN_TILES_LR): the side row under Where, and Send under it on Tell coach */
 .pain-side-q { margin-top: 12px; }
 .tc-card .tc-pain-go { margin-top: 10px; width: 100%; min-height: 44px; }

@@ -339,7 +339,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261212-regen-c69';   // 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261213-workless';   // 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -4225,7 +4225,7 @@
       };
       di.addEventListener('input', function () { row._confirmed = true; syncRound(row.closest('.round')); });
     }
-    function logIt(dur) {
+    function workOf(dur, dur2) {   // what this row's set would carry: the reps, time and distance logIt writes @C68
       // log the reps the athlete actually did (falling back to the prescription), and a distance ONLY
       // when the prescription was a distance
       var rawReps = (!wantsDist && repsOut.v !== '' && repsOut.v != null) ? repsOut.v : t.target_reps; // @C68
@@ -4236,10 +4236,17 @@
       // Keyed on distance_goal, a key only the R1708 swap path sets, so no existing row moves.
       var doneReps = (t.distance_goal != null && t.distance_goal !== '') ? '' // @C68
         : (isMaxVal(rawReps) ? '' : Number(rawReps)); // @C49
-      var l = mkLog(slot, ex.exercise, t, { load: '', reps: doneReps }, ex.variant_name);
+      return { actual_reps: doneReps, duration_s: dur || '', distance: wantsDist ? (dist.v || (F31_DIST_LOGS ? t.distance_goal : '') || '') : '', // @C68
+        duration_s2: (dur2 != null && dur2 > 0) ? dur2 : '' }; // @C68
+    }
+    row._workless = function () { return !setHasWork(workOf(0)); };   // R665 5a: the round's Log asks this before it ticks @C68
+    function logIt(dur) {
+      var w = workOf(dur, arguments.length > 1 ? arguments[1] : null);// @C68
+      if (!setHasWork(w)) { askForWork(row); return; }   // R665 5a (C68): no ✓, no queue; the row stays open and asks her number @C68
+      var l = mkLog(slot, ex.exercise, t, { load: '', reps: w.actual_reps }, ex.variant_name);
       if (!l) return;                         // athlete left the workout mid-interval; nothing to log @machine:save
-      l.duration_s = dur || ''; l.distance = wantsDist ? (dist.v || (F31_DIST_LOGS ? t.distance_goal : '') || '') : ''; // @C68
-      if (arguments.length > 1 && arguments[1] != null && arguments[1] > 0) l.duration_s2 = arguments[1];// @C68
+      l.duration_s = w.duration_s; l.distance = w.distance; // @C68
+      if (w.duration_s2 !== '') l.duration_s2 = w.duration_s2;// @C68
       LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)] = true;
       if (!row.classList.contains('skipped')) logRows(splitSides(l, freshEachSide(slot, ex.exercise, ex.each_side))); row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';   // a set she skipped is never saved (the round's Log, the ▶ series) @C45
       // COLLAPSE. refocus() is what recomputes a round and folds it away once every row in it is done,
@@ -4557,6 +4564,11 @@
     l2.appendChild(aNode === 'secs' ? secsLane('c-actual', aLabel, t.duration_s) : lane('c-actual', aLabel, aNode)); // @C49
     l2.appendChild(bNode === 'secs' ? secsLane('c-second', bLabel, isDur ? t.duration_s : t.hold_s) : lane('c-second', bLabel, bNode)); // @C49
 
+    // R665 5a (C68): the reps and time commit() writes below, read before it ticks (mkLog takes state.reps; a timed set its seconds).
+    function liftWork(heldS, heldV, s2) {// @C68
+      return { actual_reps: state.reps, duration_s: heldV != null ? heldV : (isDur ? ((heldS != null && heldS > 0) ? heldS : t.duration_s) : ''), // @C68
+        duration_s2: (isDur && s2 != null && s2 > 0) ? s2 : '' }; // @C68
+    }
     var lastLogId = null;
     var lastSig = null;   // L167 writer guard: what this row last appended, so an identical re-fire is a no-op
     function commit(heldS) {   // checking = "already did it" — the timer is its own Start button, not tied to this
@@ -4583,6 +4595,7 @@
       // D172: a clock's or a field's seconds; a tile nobody timed claims none (a max tile logged from the round button).
       var heldV = !D172_HOLD_TILE ? null : (heldS != null ? heldS : (state.heldSet ? Number(state.held) : null));// @A70
       var sig = String(state.load) + '|' + String(state.reps) + '|' + (isDur ? String(heldS == null ? '' : heldS) : (heldV != null ? String(heldV) : '')); // @machine:save
+      if (!setHasWork(liftWork(heldS, heldV, arguments.length > 1 ? arguments[1] : null))) { askForWork(row); return; }   // R665 5a (C68): no ✓, no queue @C68
       if (lastSig !== null && sig === lastSig) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; return; } // @machine:save
       var held = (heldAs && cur.exercise === ex.exercise) ? heldAs : null;// @C43
       var log = held
@@ -4646,6 +4659,7 @@
     // What the collapsed one-line form of this row says (rule 1). Reads live state, so a correction
     // shows the corrected numbers without a re-render.
     row._commit = commit; row._isDur = isDur;   // the round-level Log button drives these (rule 2b)
+    row._workless = function () { return !setHasWork(liftWork(null, !D172_HOLD_TILE ? null : (state.heldSet ? Number(state.held) : null), null)); };   // R665 5a (C68) @C68
     if (noTarget) { row._ntKey = cur.exercise; row._ntSet = Number(t.set_no);// @A130
       row._ntTake = function (v) { if (row.classList.contains('done') || row._touched() || Number(state.load) > 0) return; state.load = v; if (wStep && wStep._draw) wStep._draw(); }; } // @A130
     // R997: a pain skip voids this row when it was committed by a round tap WITHOUT a real touch — the stepper's
@@ -4947,6 +4961,26 @@
   // round is current, so "Log" has exactly one referent. The button names the numbers it is about to
   // record rather than saying "done", and stays disabled until every actual in the round is confirmed
   // (rule 2b) — the athlete cannot record a lift they did not do without passing through the number.
+  // R665 item 5a — A TICK SHOWN IS A SET SAVED (Canon C68: 'A set has reps, time or distance above 0'). Linnea 12-11 21:47Z: her
+  // Pro Agility Cuts row came with RX reps blank, no yards and no work_s, so the round's Log ticked four sets of 0 reps that the
+  // server refused (Save.gs C68, refused_no_work) and the read-back dropped: four ✓ on her phone, nothing saved. Every path that
+  // ticks a set (a row's ✓/Start/▶, the round's Log, the ▶ series, an untouched row logging its prescription) now asks this one
+  // test first, the server's own: a set with no reps, time or distance above 0 is never ticked and never queued. The row stays
+  // open and asks her for the number in the round Log's existing way (toast naming the row, flash, scroll, the reps box focused).
+  // Reversing line: git revert of this commit (no switch is kept, row 618 item 9).
+  function setHasWork(l) {// @C68
+    function pos(v) { return v !== '' && v != null && Number(v) > 0; }// @C68
+    return !!l && (pos(l.actual_reps) || pos(l.duration_s) || pos(l.duration_s2) || pos(l.distance)); // @C68
+  }
+  function askForWork(row) {// @C49
+    var bn = ((row.querySelector('.ex-name') || {}).textContent || '').trim(); // @C49
+    miniToast(bn + ' needs its reps');
+    var bf = row.querySelector('.stepper.editable') || row.querySelector('.stepper') || row.querySelector('input.reps-in, input.dist-in'); // @C49
+    if (bf) { bf.classList.add('flash'); setTimeout(function () { bf.classList.remove('flash'); }, 1200); } // @C49
+    try { row.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eS) {} // @C49
+    var inp = bf && (bf.tagName === 'INPUT' ? bf : bf.querySelector('input')); // @C49
+    if (inp) { try { inp.focus(); } catch (eF) {} } // @C49
+  }
   function syncRound(rb) {
     if (!rb || !rb.classList || !rb.classList.contains('round')) return; // @no
     var btn = rb.querySelector('.roundlog'); if (!btn) return; // @no
@@ -5338,19 +5372,17 @@
                 if (r._blocks === false || (v != null && v !== '' && Number(v) > 0)) { if (r._confirmActual) r._confirmActual(); else r._confirmed = true; } // @C49
                 else blocked = r;
               });
+              // R665 5a (C68): a row whose set would carry no reps, time or distance blocks the round too, touched or not.
+              if (!blocked) blocked = (pending.length ? pending : all).filter(function (r) { return r._workless && r._workless(); })[0] || null; // @C68
               if (blocked) {// @C49
                 // L185 — THE TOAST NAMES THE ROW THAT IS ACTUALLY DEMANDING (Phil 2026-08-15):
                 // "90-90 Switch Weighted needs a weight", not a bare "Enter your weight first" that
                 // the athlete attributes to whichever row they were looking at. Naming the exercise
                 // here does NOT breach the 07-27 button ruling — that governs the control's LABEL;
                 // this is the answer to "why did nothing happen?", and it is useless without the name.
-                var bn = ((blocked.querySelector('.ex-name') || {}).textContent || '').trim(); // @C49
-                miniToast(bn + ' needs its reps');
-                var bf = blocked.querySelector('.stepper.editable') || blocked.querySelector('.stepper'); // @C49
-                if (bf) { bf.classList.add('flash'); setTimeout(function () { bf.classList.remove('flash'); }, 1200); } // @C49
                 // AND SCROLL IT INTO VIEW (his (a) half). A flash on a row below the fold is a flash
-                // nobody sees — which is the same failure as not naming it.
-                try { blocked.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eS) {} // @C49
+                // nobody sees — which is the same failure as not naming it. (askForWork, R665 5a.)
+                askForWork(blocked);// @C49
                 return;
               }
               // UPDATE vs LOG. Skipping rows that are already `.done` made the "Update" button a

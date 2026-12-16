@@ -15,6 +15,7 @@
   // reports `api_slow` with the action and the wall time. The clienterror post itself is never timed (it would report itself).
   // Detection only, one row per distinct action+seconds; nothing an athlete sees changes. Reversing line: delete this block.
   var API_SLOW_MS = 8000, _rawFetch = window.fetch;// @machine:error
+  var SWAP_OWN_TIMER = false;   // ROW 706 item 5: a swap re-prices its slot's rounds from the engine's answer (exscheme swap_rounds); OFF until his C55 sentence and his pass @C55
   var TAP_SLOW_ON = true;   // KPI4-TAPS: a wait she stood in front of over the 1 s line writes a `tap_slow` row (see below) @machine:error
   var TAP_SLOW_MS = 1000;// @machine:error
   // PHONE-TRACK2 (GRADER 12-10 13:36 row 577, FIX-LIST 12-10 04:5x): A CALL SENT BEHIND A SCREEN ALREADY PAINTED IS NOT A TAP SHE WAITED ON.
@@ -187,7 +188,7 @@
           // logack, and complete, whose Finish screen paints at the tap, R635) that took 1-8 s writes one `tap_slow` row; over 8 s the
           // api_slow row above is the record. No pixel moves.
           // Reversing line: TAP_SLOW_ON = false.
-          else if (TAP_SLOW_ON && ms > TAP_SLOW_MS && !bg9 && 2 * hid < ms && !/^(log|logack|complete)$/.test(action)) { // @machine:error
+          else if (TAP_SLOW_ON && ms > TAP_SLOW_MS && !bg9 && 2 * hid < ms && !/^(log|logack|logrefused|complete)$/.test(action)) { // @machine:error ROW 707 item 3: logrefused is the drain's give-up read (refusedLogs, queue only), never a tap
             reportError('tap_slow', (action || 'api') + ' waited ' + (ms / 1000).toFixed(1) + 's (' + ms + ' ms, ' + how + ', over the 1 s line)' + exW, '', 'ms=' + ms + ' action=' + (action || '?') + ' how=' + how + (hid > 0 ? ' hidden=' + hid : '') + exW); } } catch (eR) {} }; // @machine:error
       var p = _rawFetch.apply(window, _args);
       return p.then(function (r) { done('settled'); return r; }, function (err) { done(err && err.name === 'AbortError' ? 'aborted' : 'failed'); throw err; }); // @machine:error
@@ -339,7 +340,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261216-swapback';   // 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261216-swapwarm';   // 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -589,7 +590,7 @@
   var HOME_SCREEN = 0;   // loadHome's screen ticket: the calendar is on show while isCurrent(HOME_SCREEN)
   function completeLandedWeek() {
     if (!FINISH_CLOSE_DRAIN) return;// @no
-    try { localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); weekTouch(); } catch (e) {}   // R1385, as the tap's own send
+    weekDrop('', '');   // R1385, as the tap's own send (ROW 707 item 4, OFF: held, marked stale)
     fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
       .then(function (d) {
         if (!(d && d.ok && d.sessions && d.sessions.length)) return;// @no
@@ -2382,6 +2383,8 @@
     }
     pauseBtn.addEventListener('click', toggle);
     api = {
+      // ROW 706 item 5 (OFF, SWAP_OWN_TIMER): the rounds not yet started take a swap's re-priced seconds; the round running keeps its own @C55
+      reprice: function (arr) { var f = idx + ((st.running || st.paused) ? 1 : 0); for (var i = f; i < seq.length && i < (arr || []).length; i++) if (arr[i] > 0) seq[i] = arr[i]; if (!(st.running || st.paused)) { interval = seq[idx]; st.rem = interval; } }, // @C55
       toggle: toggle,
       skip: skip,
       back: back,
@@ -3224,7 +3227,7 @@
     if (R1708_ALT_DISTANCE && a.distance != null) return false;// @A49
     return a.reps === '' || a.reps == null || isNaN(a.reps); // @C69
   }
-  function swapTarget(a, oEx, oT) {
+  function swapTarget(a, oEx, oT, wi) {
     if (a.main) return { ex: oEx, t: oT };// @C69
     var same = altIsSame(a);
     // GRADER 12-12 08:12 row 637 b (C69 C61 C63): a swap's load box shows what her card would serve for that exercise, ONE reader, the card's own:
@@ -3285,7 +3288,9 @@
         // included. This SUPERSEDES the 2026-07-24 "own best + 5" rule that blanked the load: under the
         // clearing law a same-swap (Back Squat for an SSB rung, Hex Bar for a barbell rung) must carry
         // the rung's exact numbers — the sanctioned path clears with them, the mercy path just doses.
-        target_load: (served != null && !(same && oT.kind === 'warmup')) ? served : '', // @C69 @C60
+        // ROW 707 item 1 (C54 'Warm-up loads from Dose Conventions'): a warm-up row takes the swapped-in exercise's own warm-up step (exscheme warm_loads,
+        // lightest first), never its work load; none until the engine answers (C60). Reversing line: the old `(served != null && !(same && ...)) ? served : ''`.
+        target_load: oT.kind === 'warmup' ? ((a.warm_loads && a.warm_loads[wi] != null) ? a.warm_loads[wi] : '') : (served != null ? served : ''), // @C69 @C54 @C60
         // L39 (Phil 2026-08-08, Resisted Drag): a duration-prescribed alternate ('60s') must never
         // fall back to the ORIGINAL exercise's reps — duration is the prescription.
         // R1708: `altDist != null` joins L39's duration clause in the one place that matters — the
@@ -3418,7 +3423,7 @@
         var lv = String(en.ex.logged_variant || en.ex.logged_as || '').trim().toLowerCase(); if (!lv) return;   // a rung of the lift, or a different exercise (`logged_as`) @C69
         if (!(ROW_REG[k] || []).some(function (x) { return !x.row.classList.contains('done'); })) return;   // every set is logged: each saves under its own variant (heldAs) @C69
         var hit = null; (en.ex.alternates || []).forEach(function (a) { if (!hit && a && !a.main && String(a.name || '').trim().toLowerCase() === lv) hit = a; }); // @C69
-        if (hit) applySwapAll(k, hit, { noEvent: true });// @C69
+        if (hit) swapToAlt(en.ex, hit, { noEvent: true });// @C69 @C54 ROW 707 item 1: through swapToAlt, so its warm-up rows take their own steps
       } catch (e) {}
     });
   }
@@ -3436,7 +3441,7 @@
         var en = (ROW_REG[k] || [])[0], a = m[k]; if (!en || !a) return;// @C69
         if (!(ROW_REG[k] || []).some(function (x) { return !x.row.classList.contains('done'); })) return;   // every set logged: each shows as logged @C43
         if (a.main ? !en.ex._alt_of : (en.ex._alt_of && swapShows(en.ex, a.name))) return;   // it already stands @C69
-        applySwapAll(k, a, { noEvent: true, restoring: true });// @C69
+        if (a.main) applySwapAll(k, a, { noEvent: true, restoring: true }); else swapToAlt(en.ex._alt_of || en.ex, a, { noEvent: true, restoring: true });// @C69 @C54
       } catch (e) {}
     });
   }
@@ -3450,7 +3455,7 @@
         if (!(ROW_REG[k] || []).some(function (x) { return !x.row.classList.contains('done'); })) return;   // nothing left to serve it on @C69
         var kOff = 'bp_f24_off|' + sid + '|' + orig.exercise, kPost = 'bp_f24_served|' + sid + '|' + orig.exercise, posted = false;
         try { if (localStorage.getItem(kOff)) return; posted = !!localStorage.getItem(kPost); localStorage.setItem(kPost, '1'); } catch (eL) {} // @C69
-        applySwapAll(k, a, { noEvent: posted, byDefault: true });// @C69
+        swapToAlt(orig, a, { noEvent: posted, byDefault: true });// @C69 @C54
       } catch (e) {}
     });
   }
@@ -3523,7 +3528,7 @@
     // so #35 holds. qa/harness/d5-alt-note-every-time.mjs reads this source and refuses a condition
     // reappearing on it; REFUSALS row 43 is the rule, and `BP_MUTANT=notesticky` serves the client
     // Phil reported (the note shown once a session, gone every choosing after).
-    var noteFreed = false;
+    var noteFreed = false, warmNos = swapWarmNos(entries);// @C54
     entries.forEach(function (en) {
       // R997 (Phil 2026-09-12, red 3: "a swap … must never write the prescribed sets as logged"): a set the athlete
       // ALREADY LOGGED before the swap stays exactly as logged, under the lift they performed — it is never rebuilt
@@ -3532,7 +3537,7 @@
       // starts at the first set not yet done.
       if (en.row.classList.contains('done') || (keepSk && en.row.classList.contains('skipped')) || (opts && opts.keepTouched && en.row.querySelector('.stepper.confirmed'))) { ROW_REG[key].push(en); return; } // @C43 ROW 704 C2: her own number on a set stands over a later dose (C69)
       var oEx = en.ex._alt_of || en.ex, oT = en.ex._alt_t || en.t;   // each set keeps its own set_no @C69
-      var tgt = swapTarget(a, oEx, oT);// @C69
+      var tgt = swapTarget(a, oEx, oT, warmNos.indexOf(String(oT.set_no)));// @C69 @C54
       if (!noteFreed) { delete SHOWN_NOTE[tgt.ex.exercise]; noteFreed = true; }   // D5: see above @C49
       var newRow = exerciseRow(en.slot, tgt.ex, tgt.t, en.timer, en.isASide);
       if (en.row.parentNode) en.row.replaceWith(newRow);// @C49
@@ -3643,25 +3648,41 @@
   // The tap on a curated alternate, the swap panel's and D322's pain panel's: every set still to do becomes it, then the engine's swap dose
   // (exscheme) is fetched: its load is the box (row 637 b, C69), and its reps where his tab left the reps blank. `opts` is applySwapAll's.
   // An alternate that came with the engine's own load (her Serve alternate, default_alt) asks nothing more where its reps stand.
+  // ROW 706 item 5 (OFF): the slot's rounds re-priced for the exercise now standing; a tap back puts the plan's seconds back @C55
+  function swapTimer(key, toName) {
+    if (!SWAP_OWN_TIMER) return;// @C55
+    var ents = ROW_REG[key] || [], tm = ents[0] && ents[0].timer, sl = ents[0] && ents[0].slot; if (!tm || !tm.reprice || !sl || !SESSION) return;// @no
+    var base = sl._plan_ivs || (sl._plan_ivs = (sl.round_intervals_s || []).slice()); // @C55
+    if (!toName || String(toName).toLowerCase() === String(key).toLowerCase()) { tm.reprice(base); return; }// @C69
+    var from = 0; ents.forEach(function (en, i) { if (i === from && en.row.classList.contains('done')) from++; });// @C69
+    fetch(bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(toName) + '&sets=3' +
+      '&session_id=' + encodeURIComponent(SESSION.session_id || '') + '&slot=' + encodeURIComponent(sl.slot || '') + '&planned=' + encodeURIComponent(key) + '&from=' + from, 'exscheme')) // @no
+      .then(function (r) { return r.json(); })
+      .then(function (d) { var sr = d && d.ok && d.swap_rounds; if (!sr || !sr.round_intervals_s) return; if (!(ROW_REG[key] || []).some(function (en) { return en.ex._alt_of && swapShows(en.ex, toName); })) return; tm.reprice(sr.round_intervals_s); }) // @C55 @C69
+      .catch(function () {});
+  }
+  // ROW 707 item 1: the card's warm-up set numbers, lightest first (C54); the engine doses that many warm-up rows of the incoming exercise (exscheme &warm=)
+  function swapWarmNos(ents) { var o = []; (ents || []).forEach(function (en) { var t = en.ex._alt_t || en.t; if (t && t.kind === 'warmup' && o.indexOf(String(t.set_no)) < 0) o.push(String(t.set_no)); }); return o; } // @C54
   function swapToAlt(origEx, a, opts) {
-    applySwapAll(origEx.exercise, a, opts);   // R1489: the tapped row — a logged one stays, and the tap must still read
+    applySwapAll(origEx.exercise, a, opts);
+    swapTimer(origEx.exercise, a && a.main ? origEx.exercise : (a && (a.name || a.exercise)));   // ROW 706 item 5, OFF @C55   // R1489: the tapped row — a logged one stays, and the tap must still read
     // R686: a curated alternate with a blank reps cell applies instantly (above) but must not
     // STAY on the outgoing lift's reps — fetch the incoming lift's own prescription and
     // reconcile untouched rows, the searched path's proven pattern (R633/R634).
-    var needs = altNeedsScheme(a);// @C69
-    if (a && !a.main && (needs || a.prefill_load == null)) {// @C69
+    var needs = altNeedsScheme(a), nWarm = swapWarmNos(ROW_REG[origEx.exercise]).length;// @C69 @C54
+    if (a && !a.main && (needs || a.prefill_load == null || (nWarm && !a.warm_loads))) {// @C69 @C54
       fetch(bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) +
-            '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(a.name) + '&sets=3', 'exscheme'))   // R1724: the swap is ALREADY on the screen (applySwapAll above) and this read reconciles untouched rows behind it — nobody is waiting on it, so it never claims the device word @C49
+            '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(a.name) + '&sets=3' + (nWarm ? '&warm=' + nWarm : ''), 'exscheme'))   // R1724: the swap is ALREADY on the screen (applySwapAll above) and this read reconciles untouched rows behind it — nobody is waiting on it, so it never claims the device word @C49
         .then(function (r) { return r.json(); })
         .then(function (d) {
           var undosed = d && d.ok && d.mode === 'untested' && d.reps == null && d.duration_s == null;   // ROW 704 C2: C69 'cannot be dosed shows only its last load' @C69
-          if (!d || !d.ok || (needs ? (d.reps == null && !undosed) : d.load == null)) return;          // nothing better than what stands @C69
+          if (!d || !d.ok || (needs ? (d.reps == null && !undosed) : (d.load == null && !d.warm_loads))) return;          // nothing better than what stands @C69 @C54
           var ents = ROW_REG[origEx.exercise] || [];// @no
           // ROW 704 C1/C2: the answer is for THIS alternate: tapped back or on to another, it changes nothing (it used to put the alternate
           // back over the plan). Each set she logged or set her own number on stands (C69 'The athlete's own number on a swapped set stands
           // over a later dose'); every other set takes the dose.
           if (!ents.some(function (en) { return en.ex._alt_of && swapShows(en.ex, a.name); })) return;// @C69
-          if (!needs) { var a3 = {}; Object.keys(a).forEach(function (k) { a3[k] = a[k]; }); a3.prefill_load = d.load; a3.wants_load = (a.wants_load === true) || !!d.wants_load; // @C69 @C64
+          if (!needs) { var a3 = {}; Object.keys(a).forEach(function (k) { a3[k] = a[k]; }); a3.prefill_load = d.load != null ? d.load : a.prefill_load; a3.warm_loads = d.warm_loads || null; a3.wants_load = (a.wants_load === true) || !!d.wants_load; // @C69 @C64
             applySwapAll(origEx.exercise, a3, { keepSkipped: !!(opts && opts.keepSkipped), keepTouched: true }); return; }   // his reps cell stands; the box is the engine's dose @C69
           applySwapAll(origEx.exercise, {
             name: a.name, video_url: a.video_url || '', note: a.note || '', reason: a.reason, // @C69
@@ -3671,6 +3692,7 @@
             prefill_load: (d.load != null ? d.load : (a.prefill_load != null ? a.prefill_load : null)),// @C69
             duration_s: (d.duration_s != null ? d.duration_s : null),// @C69
             undosed: undosed,// @C69
+            warm_loads: d.warm_loads || null,// @C54
             each_side: a.each_side
           }, { keepSkipped: !!(opts && opts.keepSkipped), keepTouched: true });// @C69
         })
@@ -3770,8 +3792,10 @@
           // in the background, and only while they are untouched: once a set is logged or a
           // stepper confirmed, the athlete's screen wins (the R533 mid-set discipline).
           applySwapAll(origEx.exercise, fallback, { fromRow: row });   // R1489 @C69
+          swapTimer(origEx.exercise, x.exercise);   // ROW 706 item 5, OFF @C55
+          var nWarmS = swapWarmNos(ROW_REG[origEx.exercise]).length;// @C54
           fetch(bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) +
-                '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(x.exercise) + '&sets=3', 'exscheme'))   // R1724: same reconcile, searched path — the fallback already serves the screen (R633), so this trip is behind the athlete's back
+                '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(x.exercise) + '&sets=3' + (nWarmS ? '&warm=' + nWarmS : ''), 'exscheme'))   // R1724: same reconcile, searched path — the fallback already serves the screen (R633), so this trip is behind the athlete's back @C54
             .then(function (r) { return r.json(); })
             .then(function (d) {
               if (!d || !d.ok) return;                       // the fallback already serves @no
@@ -3785,6 +3809,7 @@
                 wants_load: (x.wants_load === true) || !!d.wants_load,   // weighted column OR Level Standards @A142
                 prefill_load: (d.load != null ? d.load : null),// @C63
                 level_goal: d.level_goal || null,// @C69
+                warm_loads: d.warm_loads || null,// @C54
                 duration_s: (d.duration_s != null ? d.duration_s : null)// @C69
               }, { keepTouched: true });   // ROW 704 C2: her own number on a set stands (C69) @C69
             })
@@ -4407,7 +4432,7 @@
     }
     noteUnder(row, ex, isMaxVal(t.target_reps));// @C49
 
-    var prefill = isAcc ? ((ex.load_prefill === '' || ex.load_prefill == null) ? '' : ex.load_prefill) : t.target_load; // @C61 @C61
+    var prefill = (isAcc && !(ex._alt_of && t.kind === 'warmup')) ? ((ex.load_prefill === '' || ex.load_prefill == null) ? '' : ex.load_prefill) : t.target_load; // @C61 @C54 ROW 707 item 1: a swapped card's warm-up row is its own step, never the work load
     // MAX reps (#29): the goal is literally "Max"; the input pre-fills with the athlete's best logged
     // reps for THIS movement + 1 (best_reps, keyed by name across sessions), or 0 if never done — a
     // concrete number to beat, not the word "max". Carried through a swap by swapTarget.
@@ -5461,7 +5486,7 @@
       // completion_slow; post-fix neither. Reversing line: this var, and the four uses below.
       var finSid = SESSION ? SESSION.session_id : ''; // @no
       sendComplete(finSid).then(function () {// @machine:save
-        try { localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); weekTouch(); } catch (e) {}   // R1385: a completion is a local change to the week @machine:save
+        weekDrop(finSid, 'done');   // R1385: a completion is a local change to the week; ROW 707 item 4 (OFF) keeps it held @machine:save
         fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
           .then(function (d) {
             if (d && d.ok && d.sessions && d.sessions.length) {// @no
@@ -5585,6 +5610,15 @@
   //      already changed under it.
   // Reversing line: WEEK_FRESH_MS = 0 restores the unconditional refetch (every cache reads stale).
   var WEEK_FRESH_MS = 5 * 60 * 1000;// @C49
+  // ROW 707 item 4 (KPI 4's last second, BUILT OFF, his A-id: it changes when she sees her calendar, C49). A Finish (the tap's own send and a queued
+  // one landing) DROPPED the held calendar, so her next calendar opened on 'Loading your plan…' and waited the whole server trip (1-4 s on Apps Script
+  // whatever the engine does). ON: the held calendar is kept, the finished day patched to done and the copy marked stale (weekTouch), so it paints at
+  // once and the server's answer repaints it behind her; that refresh is tagged a background read (bg=week-held), the truth about who waits.
+  // Reversing line: set WEEK_HELD_PAINT back to false.
+  var WEEK_HELD_PAINT = false;// @C49 OFF until his A-id pass
+  function weekDrop(sid, status) {   // @C49
+    try { if (WEEK_HELD_PAINT && localStorage.getItem('bp_week_' + CACHE_V + '_' + athlete)) { if (sid && status) patchWeekCacheStatus(sid, status); weekTouch(); return; } localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); weekTouch(); } catch (e) {} // @C49
+  }
   var WEEK_BOOTED = false;
   var WEEK_DREW_DATED = false;   // set by renderCalendar: did the paint put at least one DATED row on the grid
   function weekEpoch() { try { return Number(localStorage.getItem('bp_week_epoch')) || 0; } catch (eWE) { return 0; } } // @no
@@ -5592,6 +5626,7 @@
   function weekCacheFresh(at) { var n = Number(at) || 0; return n > 0 && (Date.now() - n) <= WEEK_FRESH_MS && n >= weekEpoch(); }// @C49
   function weekPlain(d) { return !(d && d.bw_missing); }   // see condition 2 above: bw_missing is the only week key that draws anything the sessions repaint does not @C49
   try { window.BP_weekFresh = weekCacheFresh; } catch (eWS) {}   // j70 seam
+  try { window.BP_weekDrop = weekDrop; } catch (eWD) {}   // ROW 707 item 4 rig seam (qa/reports/r707/kpi4/held-week.mjs) @no
   // R564: the server ACK is the truth about a move, so the cached week adopts it immediately.
   // loadHome instant-paints that cache, and its refresh path deliberately keeps the paint on a
   // server hiccup — which, right after a move (the server just wrote the Plan and rebuilt Coach
@@ -5650,7 +5685,9 @@
       return;   // renderCalendar above already set the nav and the screen — this path draws nothing new
     }
     WEEK_BOOTED = true;
-    fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
+    var wkUrl = readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token);// @no
+    if (WEEK_HELD_PAINT && cachedWk && cachedWk.length) wkUrl = bpTagRead(wkUrl, 'week-held');   // ROW 707 item 4 (OFF): she is looking at her painted calendar @C49
+    fetchJson(wkUrl)
       .then(function (data) {
         if (data && data.pwa_ver) versionHandshake(data.pwa_ver);   // stale-client self-heal (P0 2026-08-12) @no
         if (data && (data.error === 'offline' || data.error === 'server')) { // @machine:error

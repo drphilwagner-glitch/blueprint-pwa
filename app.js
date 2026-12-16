@@ -15,7 +15,11 @@
   // reports `api_slow` with the action and the wall time. The clienterror post itself is never timed (it would report itself).
   // Detection only, one row per distinct action+seconds; nothing an athlete sees changes. Reversing line: delete this block.
   var API_SLOW_MS = 8000, _rawFetch = window.fetch;// @machine:error
-  var SWAP_OWN_TIMER = false;   // ROW 706 item 5: a swap re-prices its slot's rounds from the engine's answer (exscheme swap_rounds); OFF until his C55 sentence and his pass @C55
+  // ROW 720 (GRADER 12-16 11:08, Phil 11:04 on C41): one line under the move sheet's date, from the server's own window end (WEEK_WIN_END, the week
+  // read's round_window_end; his round_expiry_days cell sets it, so no 7 is typed here). A new line a kid sees: OFF until his pass of its shot (C49).
+  // Reversing line: false
+  var MOVE_WINDOW_LINE = true;   // @C49 @C41 A152 PASS (Phil 11:27, 'up to then')
+  var SWAP_OWN_TIMER = true;   // ROW 706 item 5: a swap re-prices its slot's rounds from the engine's answer (exscheme swap_rounds); ON by his C55 of 12-16 10:17 and his pass A153 (Phil 11:27). Reversing line: false @C55
   var TAP_SLOW_ON = true;   // KPI4-TAPS: a wait she stood in front of over the 1 s line writes a `tap_slow` row (see below) @machine:error
   var TAP_SLOW_MS = 1000;// @machine:error
   // PHONE-TRACK2 (GRADER 12-10 13:36 row 577, FIX-LIST 12-10 04:5x): A CALL SENT BEHIND A SCREEN ALREADY PAINTED IS NOT A TAP SHE WAITED ON.
@@ -340,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261216-swapwarm';   // 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261216-swapsets';   // 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -1186,7 +1190,7 @@
   // tile only for a Regions word his Library's T1 tags carry on at least one lift (C12: the word names lifts), the serve's
   // pain_words, so Shin and Thoracic leave until he tags a lift. A serve without pain_words = no tiles known = today's free line.
   // KID SCREEN (C49): false until the Phase 3 ship. Reversing line: false.
-  var PAIN_TILES_LR = false;// @C49
+  var PAIN_TILES_LR = true;   // A144 PASS, shipped on GRADER 12-16 11:53 row 724 ('until Phase 2 closes' named no Canon id); reversing line: false// @C49
   function painAreas() {
     var a = (SESSION && SESSION.pain_words && SESSION.pain_words.length) ? SESSION.pain_words : null;// @A144
     if (a) { try { localStorage.setItem('bp_pain_words', JSON.stringify(a)); } catch (e) {} return a; } // @no
@@ -2004,9 +2008,9 @@
   //       "three, two, one" (3 s up). It starts when the round's clock starts and stops at the next set, a skip, a back tap,
   //       a pause or the end.
   // Reversing line: delete this block and every `typeof tclip`/`typeof tbarSetText` call site (grep tclip).
-  var TIMER_CLIPS_ON = false;// @C49
-  var TIMER_BAR_C_SET_ON = false;// @C49
-  var LIMITS_TEMPO_VOICE_ON = false;// @C49
+  var TIMER_CLIPS_ON = true;   // A135 PASS, shipped on GRADER 12-16 11:53 row 724 ('until Phase 2 closes' named no Canon id); reversing line: false// @C49
+  var TIMER_BAR_C_SET_ON = true;   // A134 PASS, shipped on GRADER 12-16 11:53 row 724 ('until Phase 2 closes' named no Canon id); reversing line: false// @C49
+  var LIMITS_TEMPO_VOICE_ON = true;   // A136 PASS, shipped on GRADER 12-16 11:53 row 724 ('until Phase 2 closes' named no Canon id); reversing line: false// @C49
   var TCLIP = { el: {}, hushUntil: 0, plan: {}, tempoT: null };
   var TCLIP_FILE = { 'count-321-go': 'clip-count-321-go.m4a', 'count-321': 'clip-count-321.m4a', 'hold-x3': 'clip-hold-x3.m4a' }; // @A135 @A136
   var TCLIP_COUNT_HUSH_MS = 5600, TCLIP_END_HUSH_MS = 2400, TEMPO_STEP_MS = 3000, TEMPO_AFTER_CHIME_MS = 1000, TEMPO_AFTER_GO_MS = 600;// @A135 @A136
@@ -2384,7 +2388,7 @@
     pauseBtn.addEventListener('click', toggle);
     api = {
       // ROW 706 item 5 (OFF, SWAP_OWN_TIMER): the rounds not yet started take a swap's re-priced seconds; the round running keeps its own @C55
-      reprice: function (arr) { var f = idx + ((st.running || st.paused) ? 1 : 0); for (var i = f; i < seq.length && i < (arr || []).length; i++) if (arr[i] > 0) seq[i] = arr[i]; if (!(st.running || st.paused)) { interval = seq[idx]; st.rem = interval; } }, // @C55
+      reprice: function (arr) { var f = idx + ((st.running || st.paused) ? 1 : 0); arr = arr || []; for (var i = f; i < arr.length; i++) if (arr[i] > 0) seq[i] = arr[i]; if (arr.length >= f + 1) seq.length = arr.length; if (!(st.running || st.paused)) { interval = seq[idx]; st.rem = interval; } }, // @C55 row 721: the rounds a swap no longer fills are gone, a back tap's plan puts them back
       toggle: toggle,
       skip: skip,
       back: back,
@@ -3473,7 +3477,7 @@
     var fromRow = (opts && opts.fromRow) || null;// @no
     var eLive = null;   // R1489: the first set still to do — its lift is what the athlete sees as "current"
     var keepSk = !!(opts && opts.keepSkipped);   // D322: a pain-skipped set stays skipped; the alternate takes the sets after it @C69
-    entries.forEach(function (en) { if (!eLive && !(en.row.classList.contains('done')) && !(keepSk && en.row.classList.contains('skipped'))) eLive = en; }); // @C47
+    entries.forEach(function (en) { if (!eLive && !(en.row.classList.contains('done')) && !(keepSk && en.row.classList.contains('skipped') && !en.row.classList.contains('swap-hole'))) eLive = en; }); // @C47
     var firstNew = null;
     try {
       var e0 = eLive ? eLive : entries[0];// @C47
@@ -3529,20 +3533,34 @@
     // reappearing on it; REFUSALS row 43 is the rule, and `BP_MUTANT=notesticky` serves the client
     // Phil reported (the note shown once a session, gone every choosing after).
     var noteFreed = false, warmNos = swapWarmNos(entries);// @C54
+    // ROW 721 (GRADER 12-16 11:30, his ruling 11:27; C69 'A swapped-in exercise takes its sets, reps, load and rest from the athlete's level for it, never more
+    // sets than are not yet logged'): with the engine's plan for the swapped-in exercise (exscheme sets_plan, at most the sets not yet logged), the sets
+    // not yet logged take it row by row: its own warm-ups first, then its own work sets. A set it does not fill is parked out of sight (a hidden
+    // placeholder kept in the registry), so the card holds only its own sets and a back tap puts every planned set back. Reversing line: drop sets_plan.
+    var sPlan = (a && !a.main && a.sets_plan && a.sets_plan.length) ? a.sets_plan : null, pj = 0, pw = 0;// @C69
     entries.forEach(function (en) {
       // R997 (Phil 2026-09-12, red 3: "a swap … must never write the prescribed sets as logged"): a set the athlete
       // ALREADY LOGGED before the swap stays exactly as logged, under the lift they performed — it is never rebuilt
       // under the new name as a not-done row the round button would then commit at its prefill (his Friday: BSS 55×5
       // real at 21:52, swapped 21:53, the rebuilt set-1 row committed as a second pair at 21:54). The swapped-in lift
       // starts at the first set not yet done.
-      if (en.row.classList.contains('done') || (keepSk && en.row.classList.contains('skipped')) || (opts && opts.keepTouched && en.row.querySelector('.stepper.confirmed'))) { ROW_REG[key].push(en); return; } // @C43 ROW 704 C2: her own number on a set stands over a later dose (C69)
+      if (en.row.classList.contains('done') || (keepSk && en.row.classList.contains('skipped') && !en.row.classList.contains('swap-hole')) || (opts && opts.keepTouched && en.row.querySelector('.stepper.confirmed'))) { ROW_REG[key].push(en); return; } // @C43 ROW 704 C2: her own number on a set stands over a later dose (C69)
       var oEx = en.ex._alt_of || en.ex, oT = en.ex._alt_t || en.t;   // each set keeps its own set_no @C69
-      var tgt = swapTarget(a, oEx, oT, warmNos.indexOf(String(oT.set_no)));// @C69 @C54
+      var tgt;
+      if (sPlan) {// @C69
+        if (pj >= sPlan.length) { pj++; var hole = document.createElement('span'); hole.className = 'swap-hole skipped'; hole.style.display = 'none'; var th = swapTarget(a, oEx, oT, -1); th.ex._alt_t = oT;// @C69
+          if (en.row.parentNode) en.row.replaceWith(hole); regRow({ row: hole, slot: en.slot, ex: th.ex, t: th.t, timer: en.timer, isASide: en.isASide }); return; }// @C69
+        var pr = sPlan[pj++], a2 = {}, oT2 = {}; Object.keys(a).forEach(function (k) { a2[k] = a[k]; }); Object.keys(oT).forEach(function (k) { oT2[k] = oT[k]; }); oT2.kind = pr.kind === 'warmup' ? 'warmup' : 'work';// @C69 @C54
+        var wiP = oT2.kind === 'warmup' ? pw++ : -1; if (oT2.kind === 'work' && pr.load != null) a2.prefill_load = pr.load; if (wiP >= 0) { a2.warm_loads = []; a2.warm_loads[wiP] = pr.load; }// @C69 @C54
+        if (pr.reps != null) a2.reps = pr.reps; if (pr.duration_s != null) a2.duration_s = pr.duration_s;// @C69
+        tgt = swapTarget(a2, oEx, oT2, wiP); tgt.ex._alt_t = oT; tgt.t.rest_s = pr.rest_s != null ? pr.rest_s : null;// @C69 @C55 the back tap restores the planned set
+      } else tgt = swapTarget(a, oEx, oT, warmNos.indexOf(String(oT.set_no)));// @C69 @C54
       if (!noteFreed) { delete SHOWN_NOTE[tgt.ex.exercise]; noteFreed = true; }   // D5: see above @C49
       var newRow = exerciseRow(en.slot, tgt.ex, tgt.t, en.timer, en.isASide);
       if (en.row.parentNode) en.row.replaceWith(newRow);// @C49
       if (!firstNew) firstNew = newRow;// @no
     });
+    try { document.querySelectorAll('.round').forEach(function (rb) { rb.style.display = (rb.querySelector('.ex-row') || !rb.querySelector('.swap-hole')) ? '' : 'none'; }); } catch (eH) {} // @C69 row 721: a round the swap left empty is not on the card
     // R1489: tapped from a logged row, the change landed on a set the athlete is not looking at — say so and show it
     if (firstNew && fromRow && fromRow.classList.contains('done')) { // @C49
       try { var lgE = entries[0] && (entries[0].ex._alt_of || entries[0].ex); toast(exLabel(firstNew._ex || { exercise: (a && a.main) ? (lgE ? lgE.exercise : '') : (a && (a.name || a.exercise)) }) + ' is in for the sets you have left.'); } catch (eT) {} // @C49
@@ -3663,6 +3681,9 @@
   }
   // ROW 707 item 1: the card's warm-up set numbers, lightest first (C54); the engine doses that many warm-up rows of the incoming exercise (exscheme &warm=)
   function swapWarmNos(ents) { var o = []; (ents || []).forEach(function (en) { var t = en.ex._alt_t || en.t; if (t && t.kind === 'warmup' && o.indexOf(String(t.set_no)) < 0) o.push(String(t.set_no)); }); return o; } // @C54
+  // ROW 721: the dose a swap asks: the card's sets not yet logged, and its session and slot so the engine reads the complex's order (C54); own=1 asks the plan rows
+  function swapOwnQ(key) { var ents = ROW_REG[key] || [], left = ents.filter(function (en) { return !en.row.classList.contains('done') && !(en.row.classList.contains('skipped') && !en.row.classList.contains('swap-hole')); }).length, sl = ents[0] && ents[0].slot; // @C69
+    return '&sets=' + Math.max(1, left || 3) + '&own=1' + (SESSION && SESSION.session_id ? '&session_id=' + encodeURIComponent(SESSION.session_id) : '') + (sl && sl.slot ? '&slot=' + encodeURIComponent(sl.slot) : ''); } // @C69
   function swapToAlt(origEx, a, opts) {
     applySwapAll(origEx.exercise, a, opts);
     swapTimer(origEx.exercise, a && a.main ? origEx.exercise : (a && (a.name || a.exercise)));   // ROW 706 item 5, OFF @C55   // R1489: the tapped row — a logged one stays, and the tap must still read
@@ -3670,19 +3691,19 @@
     // STAY on the outgoing lift's reps — fetch the incoming lift's own prescription and
     // reconcile untouched rows, the searched path's proven pattern (R633/R634).
     var needs = altNeedsScheme(a), nWarm = swapWarmNos(ROW_REG[origEx.exercise]).length;// @C69 @C54
-    if (a && !a.main && (needs || a.prefill_load == null || (nWarm && !a.warm_loads))) {// @C69 @C54
+    if (a && !a.main && (needs || a.prefill_load == null || (nWarm && !a.warm_loads) || !altIsSame(a))) {// @C69 @C54 row 721: every swap that is not the rung itself asks its own sets
       fetch(bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) +
-            '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(a.name) + '&sets=3' + (nWarm ? '&warm=' + nWarm : ''), 'exscheme'))   // R1724: the swap is ALREADY on the screen (applySwapAll above) and this read reconciles untouched rows behind it — nobody is waiting on it, so it never claims the device word @C49
+            '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(a.name) + swapOwnQ(origEx.exercise) + (nWarm ? '&warm=' + nWarm : ''), 'exscheme'))   // R1724: the swap is ALREADY on the screen (applySwapAll above) and this read reconciles untouched rows behind it — nobody is waiting on it, so it never claims the device word @C49
         .then(function (r) { return r.json(); })
         .then(function (d) {
           var undosed = d && d.ok && d.mode === 'untested' && d.reps == null && d.duration_s == null;   // ROW 704 C2: C69 'cannot be dosed shows only its last load' @C69
-          if (!d || !d.ok || (needs ? (d.reps == null && !undosed) : (d.load == null && !d.warm_loads))) return;          // nothing better than what stands @C69 @C54
+          if (!d || !d.ok || (!(d.sets_plan && d.sets_plan.length) && (needs ? (d.reps == null && !undosed) : (d.load == null && !d.warm_loads)))) return;          // nothing better than what stands @C69 @C54
           var ents = ROW_REG[origEx.exercise] || [];// @no
           // ROW 704 C1/C2: the answer is for THIS alternate: tapped back or on to another, it changes nothing (it used to put the alternate
           // back over the plan). Each set she logged or set her own number on stands (C69 'The athlete's own number on a swapped set stands
           // over a later dose'); every other set takes the dose.
           if (!ents.some(function (en) { return en.ex._alt_of && swapShows(en.ex, a.name); })) return;// @C69
-          if (!needs) { var a3 = {}; Object.keys(a).forEach(function (k) { a3[k] = a[k]; }); a3.prefill_load = d.load != null ? d.load : a.prefill_load; a3.warm_loads = d.warm_loads || null; a3.wants_load = (a.wants_load === true) || !!d.wants_load; // @C69 @C64
+          if (!needs) { var a3 = {}; Object.keys(a).forEach(function (k) { a3[k] = a[k]; }); a3.prefill_load = d.load != null ? d.load : a.prefill_load; a3.warm_loads = d.warm_loads || null; a3.sets_plan = d.sets_plan || null; a3.wants_load = (a.wants_load === true) || !!d.wants_load; // @C69 @C64
             applySwapAll(origEx.exercise, a3, { keepSkipped: !!(opts && opts.keepSkipped), keepTouched: true }); return; }   // his reps cell stands; the box is the engine's dose @C69
           applySwapAll(origEx.exercise, {
             name: a.name, video_url: a.video_url || '', note: a.note || '', reason: a.reason, // @C69
@@ -3693,6 +3714,7 @@
             duration_s: (d.duration_s != null ? d.duration_s : null),// @C69
             undosed: undosed,// @C69
             warm_loads: d.warm_loads || null,// @C54
+            sets_plan: d.sets_plan || null,// @C69 row 721
             each_side: a.each_side
           }, { keepSkipped: !!(opts && opts.keepSkipped), keepTouched: true });// @C69
         })
@@ -3795,7 +3817,7 @@
           swapTimer(origEx.exercise, x.exercise);   // ROW 706 item 5, OFF @C55
           var nWarmS = swapWarmNos(ROW_REG[origEx.exercise]).length;// @C54
           fetch(bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) +
-                '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(x.exercise) + '&sets=3' + (nWarmS ? '&warm=' + nWarmS : ''), 'exscheme'))   // R1724: same reconcile, searched path — the fallback already serves the screen (R633), so this trip is behind the athlete's back @C54
+                '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(x.exercise) + swapOwnQ(origEx.exercise) + (nWarmS ? '&warm=' + nWarmS : ''), 'exscheme'))   // R1724: same reconcile, searched path — the fallback already serves the screen (R633), so this trip is behind the athlete's back @C54
             .then(function (r) { return r.json(); })
             .then(function (d) {
               if (!d || !d.ok) return;                       // the fallback already serves @no
@@ -3810,6 +3832,7 @@
                 prefill_load: (d.load != null ? d.load : null),// @C63
                 level_goal: d.level_goal || null,// @C69
                 warm_loads: d.warm_loads || null,// @C54
+                sets_plan: d.sets_plan || null,// @C69 row 721
                 duration_s: (d.duration_s != null ? d.duration_s : null)// @C69
               }, { keepTouched: true });   // ROW 704 C2: her own number on a set stands (C69) @C69
             })
@@ -6145,6 +6168,9 @@
     gBtn.addEventListener('click', function () { if (dIn.value) go(dIn.value); }); // @C42
     rowEl.appendChild(todayBtn); rowEl.appendChild(dIn); rowEl.appendChild(gBtn);
     p.appendChild(rowEl);
+    if (MOVE_WINDOW_LINE && WEEK_WIN_END) { var wp = String(WEEK_WIN_END).split('-'), wd = new Date(+wp[0], +wp[1] - 1, +wp[2]); // @C41
+      var wl = el('div', 'move-note', 'This round ends ' + wd.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') + '. Move it to any day up to then. Your next round starts fresh after that.'); // @C49
+      wl.style.cssText = 'font-size:13px;opacity:.75;margin-top:8px;line-height:1.35'; p.appendChild(wl); }
     wrap.appendChild(p);
   }
 

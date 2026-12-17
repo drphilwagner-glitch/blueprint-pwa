@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261216-holdtimer';   // 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261217-painplace';   // 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -3047,6 +3047,7 @@
     // flag as `skip:pain:<score>:<note>` — the reason token stays the second field, so every existing reader is untouched
     var flag = 'skip:' + reason;
     if (reason === 'pain' && pain && pain.score >= 1) flag += ':' + pain.score + ':' + String(pain.note || '').replace(/[:|\r\n]+/g, ' ').trim().slice(0, 120); // @machine:save
+    else if (PAIN_PLACE_ASK && reason === 'pain' && pain && String(pain.note || '').trim()) flag += '::' + String(pain.note).replace(/[:|\r\n]+/g, ' ').trim().slice(0, 120); // her place with no score: the place still rides the mark (C68) @C68
     var marker = { log_id: uuid(), session_id: SESSION ? SESSION.session_id : '', complex_name: slot.complex_name, // @machine:save
       exercise: exName, set_no: (setNo == null ? '' : setNo), side: '', target_load: (reason === 'missed' && tLoad > 0) ? tLoad : '', target_reps: '', // @C68
       actual_load: '', actual_reps: '', flag: flag };
@@ -3079,6 +3080,10 @@
   // Phil answered A56 `pass` 2026-10-31 12:00: ON for every phone. Reversing line: this declaration, back to false.
   var F15_MISSED_WEIGHT = true;   // A56 pass 2026-10-31; reversing line: false @C49
   var D322_PAIN_ALT = true;   // A89 pass 2026-11-15 13:25: ON for every phone. Reversing line: false @C49
+  // C68 'A skip carries its reason: the load missed, or the pain's place and side' (row 748 (4), Grace 12-13 Squat set 5 saved 'skip:pain' with no place): a pain skip
+  // goes only with a place picked (an area chip or her own words); a second Pain tap no longer skips at once. A new line on a kid's screen: OFF until his pass (A-id, C49).
+  // Reversing line: false.
+  var PAIN_PLACE_ASK = true; // @C68 A154 pass 2026-12-17 09:38 (Phil): ON for every phone
   function toggleSkip(row, ex, slot, setNo, tLoad) {
     var old = row.querySelector('.skip-panel');
     if (old) { old.remove(); return; }// @no
@@ -3097,7 +3102,7 @@
         if (o[0] !== 'pain') { p.remove(); postSkip(slot, (ex._alt_of || ex).exercise, o[0], setNo, null, Number(tLoad) || 0); return; } // @C68
         // R1001 — the pain skip asks for a 1–10 score and a note (the Coach View's PAIN flag reads them); "Skip it" posts;
         // a tap on Pain again without a score still posts a plain pain skip (the pre-score shape, never blocked)
-        var old2 = p.querySelector('.pain-row'); if (old2) { p.remove(); postSkip(slot, (ex._alt_of || ex).exercise, 'pain', setNo); return; } // @C68
+        var old2 = p.querySelector('.pain-row'); if (old2) { if (PAIN_PLACE_ASK) return; p.remove(); postSkip(slot, (ex._alt_of || ex).exercise, 'pain', setNo); return; } // a second tap keeps the sheet open: a pain skip carries its place @C68
         var pr = el('div', 'pain-row'), score = null;
         pr.appendChild(el('div', 'pain-h', 'How bad? 1 = a twinge · 10 = can\'t move'));
         var chips = el('div', 'pain-chips');
@@ -3117,8 +3122,10 @@
         var note = el('input', 'pain-note'); note.type = 'text'; note.placeholder = 'other'; note.maxLength = 120; note.setAttribute('enterkeyhint', 'done'); // @C49
         pr.appendChild(note);
         var go = el('button', 'pain-go', 'Skip it'); go.type = 'button';
+        var placeAsk = PAIN_PLACE_ASK ? el('div', 'pain-h pain-place-ask', 'Pick where it hurts to skip') : null; // @C68
         go.addEventListener('click', function () {
           var where = [area, sideP].filter(Boolean).join(' '), other = String(note.value || '').trim(); // @C68
+          if (PAIN_PLACE_ASK && !area && !other) { if (placeAsk && !placeAsk.parentNode) pr.insertBefore(placeAsk, go); try { (areas.length ? achips : note).scrollIntoView({ block: 'nearest' }); } catch (eSI) {} return; } // no place, no skip (C68) @C68
           p.remove(); postSkip(slot, (ex._alt_of || ex).exercise, 'pain', setNo, { score: score, note: where + (other ? (where ? ' · ' : '') + other : '') }); // @C68
         });
         pr.appendChild(go);
@@ -3135,6 +3142,7 @@
             var sw = el('button', 'pain-go pain-alt', 'Skip it — switch to ' + a.name); sw.type = 'button';
             sw.addEventListener('click', function () {
               var where = [area, sideP].filter(Boolean).join(' '), other = String(note.value || '').trim(); // @C68
+              if (PAIN_PLACE_ASK && !area && !other) { if (placeAsk && !placeAsk.parentNode) pr.insertBefore(placeAsk, go); return; } // no place, no skip (C68) @C68
               p.remove(); postSkip(slot, origP.exercise, 'pain', setNo, { score: score, note: where + (other ? (where ? ' · ' : '') + other : '') }); // @C68
               swapToAlt(origP, a, { fromRow: row, keepSkipped: true });// @C47
             });
@@ -3155,6 +3163,12 @@
   // Registry of rendered rows, keyed by the ORIGINAL exercise, so a swap can reach every set of that
   // exercise (QA-05), not just the row it was tapped from. Reset per render(); rebuilt rows re-register.
   var ROW_REG = {};
+  // C67 'The summary counts sets logged and exercises done ... Its sets are every set laid that day, A-side and B-sides' (row 750 (C), his nine of 06:09):
+  // the Finish line reads 'n of m sets logged', m the set rows of the day's cards this phone painted (a singles card's singles and warm-ups, a swapped
+  // card's rows under the exercise laid); a phone that painted none prints 'n sets logged' as before. A new number on a kid's screen: OFF until his pass
+  // (A-id, C49). Reversing line: false.
+  var SUM_N_OF_M = false; // @C67
+  function laidSets() { var m = 0; Object.keys(ROW_REG).forEach(function (k) { m += (ROW_REG[k] || []).filter(function (en) { return en && en.row; }).length; }); return m; } // @C67
   var SHOWN_NOTE = {};   // per-render: the one-line note (#35) shows under an exercise's FIRST row only @C49
   function regRow(entry) {
     var k = (entry.ex._alt_of || entry.ex).exercise;// @no
@@ -4865,7 +4879,8 @@
         return titleName(l.exercise) + ' (' + why + ')';
       });
       var nS = (setsLogged != null) ? setsLogged : n;// @C67
-      var line3 = nS + ' set' + (nS === 1 ? '' : 's') + ' logged · ' + doneN + ' lift' + (doneN === 1 ? '' : 's') + ' done' + (skipped.length ? ' · Skipped: ' + skipped.join(', ') : ''); // @C67
+      var nM = SUM_N_OF_M ? laidSets() : 0;   // C67 'Its sets are every set laid that day, A-side and B-sides': 'n of m sets logged' (his nine, 06:09) @C67
+      var line3 = nS + (nM > 0 ? ' of ' + nM : '') + ' set' + ((nM > 0 ? nM : nS) === 1 ? '' : 's') + ' logged · ' + doneN + ' lift' + (doneN === 1 ? '' : 's') + ' done' + (skipped.length ? ' · Skipped: ' + skipped.join(', ') : ''); // @C67
       var l3 = app.querySelector('.sum-line3');
       if (l3) l3.textContent = line3; else app.appendChild(el('p', 'sum-line3', line3));   // the server's answer upgrades the phone's own line in place @C49
       // the done-list behind one tap (R995's list, unchanged, hidden until asked for)

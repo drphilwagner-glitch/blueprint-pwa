@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261217-painplace';   // 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261217-nofm';   // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -3167,7 +3167,7 @@
   // the Finish line reads 'n of m sets logged', m the set rows of the day's cards this phone painted (a singles card's singles and warm-ups, a swapped
   // card's rows under the exercise laid); a phone that painted none prints 'n sets logged' as before. A new number on a kid's screen: OFF until his pass
   // (A-id, C49). Reversing line: false.
-  var SUM_N_OF_M = false; // @C67
+  var SUM_N_OF_M = true; // @C67 A155 pass 2026-12-17 09:38 (Phil): ON for every phone
   function laidSets() { var m = 0; Object.keys(ROW_REG).forEach(function (k) { m += (ROW_REG[k] || []).filter(function (en) { return en && en.row; }).length; }); return m; } // @C67
   var SHOWN_NOTE = {};   // per-render: the one-line note (#35) shows under an exercise's FIRST row only @C49
   function regRow(entry) {

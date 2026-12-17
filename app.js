@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261216-swapsets';   // 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261216-holdtimer';   // 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -4664,7 +4664,7 @@
       // took 48 rows for 26 sets that way, and a burst inside ONE second wrote 55x10 then 55x0 twice
       // for a set he had performed. A correction still appends — an identical re-commit does not.
       // D172: a clock's or a field's seconds; a tile nobody timed claims none (a max tile logged from the round button).
-      var heldV = !D172_HOLD_TILE ? null : (heldS != null ? heldS : (state.heldSet ? Number(state.held) : null));// @A70
+      var heldV = !D172_HOLD_TILE ? null : (heldS != null ? heldS : (state.heldSet ? Number(state.held) : (Number(t.hold_s) > 0 && !isDur ? Number(t.hold_s) : null))); // C68 'A set logged untouched saves the prescribed numbers': an untouched hold saves its seconds// @A70
       var sig = String(state.load) + '|' + String(state.reps) + '|' + (isDur ? String(heldS == null ? '' : heldS) : (heldV != null ? String(heldV) : '')); // @machine:save
       if (!setHasWork(liftWork(heldS, heldV, arguments.length > 1 ? arguments[1] : null))) { askForWork(row); return; }   // R665 5a (C68): no ✓, no queue @C68
       if (lastSig !== null && sig === lastSig) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; return; } // @machine:save
@@ -4747,7 +4747,10 @@
     };
     // Same-size control in the rightmost lane for every row: ✓ to log, ▶ to start a timed hold (the
     // duration is already shown as "Ns hold" in the goal cell), so it lines up with the checkmarks.
-    var check = el('button', 'check' + (isDur ? ' dur' : ''), isDur ? '▶' : '✓'); check.type = 'button'; // @C49
+    // C68 'A hold's card carries a timer for its seconds' (GRADER 12-16 17:17 row 738 A; D172): a hold rung (hold_s, its Scheme untimed, C70 the seconds in its
+    // name) gets the passed A137 hold tile's ▶, the timer of its seconds, as a timed set does. Reversing line: `var holdT = false;`. @C68 @C49
+    var holdT = D172_HOLD_TILE && !isDur && Number(t.hold_s) > 0; // @C68
+    var check = el('button', 'check' + (isDur || holdT ? ' dur' : ''), isDur || holdT ? '▶' : '✓'); check.type = 'button'; // @C49 @C68
     check.addEventListener('click', function () {
       if (check.disabled) return;// @C49
       // A running hold registers its OWN stop-early listener, but THIS handler was registered first,
@@ -4768,6 +4771,7 @@
       }
       if (check._side2arm) return;                     // armed for side 2: its own listener owns this tap @C49
       if (secsTyped) { commit(Number(state.held)); return; }   // D172: the athlete typed the seconds, no clock runs @C68
+      if (holdT) { holdLeadIn(check, function () { startHold(check, Number(t.hold_s), function (heldS) { if (!(heldS > 0)) { check.textContent = '▶'; return; } commit(heldS); }); }); return; } // C68 'A hold saves the seconds the athlete held' @C68
       if (isDur) {// @C49
         if (cur.each_side) {// @C49
           // TIMER OPTION 1 (Phil 2026-08-05): each side gets its OWN timer — the chime fires, the

@@ -338,13 +338,13 @@
   // reached nobody: the phone instant-paints the OLD session from localStorage and Phil sees the bug
   // he already reported, days after it was fixed. Bump this whenever the payload shape changes —
   // same discipline as sw.js's CACHE and the server's _PAYLOAD_SCHEMA_V.
-  var CACHE_V = 'c8';   // R685: session payloads gained switch_s @626 with NO bump — a cached c7 session read switchS 0 and Phil's whole 08-29 session ran trailing-rest-only. (c7 was R661: merit levels.) @no
+  var CACHE_V = 'c9';   // R765 (12-17, C43): c8 session copies taken before a set landed are swept at this build (attack 2); one cold open each. Reversing line: 'c8'. R685: session payloads gained switch_s @626 with NO bump — a cached c7 session read switchS 0 and Phil's whole 08-29 session ran trailing-rest-only. (c7 was R661: merit levels.) @no
   // CACHE-VERSION HANDSHAKE (Phil P0 2026-08-12, the FOURTH stale-phone bite — permanent fix).
   // APP_BUILD is this bundle's stamp; the week payload carries the server's expected build
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261217-closedday';   // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261217-nopresave';   // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -1496,7 +1496,23 @@
       });
     };
   } catch (e) {}
-  function qDel(ids) { qMirrorDrop(ids); return qStore('readwrite').then(function (s) { ids.forEach(function (id) { s['delete'](id); }); return new Promise(function (res) { s.transaction.oncomplete = res; }); }); }
+  // R765 (C43): a line that leaves the queue (landed, refused or undone) marks its session's cached copy: from here the server holds
+  // it and the queue no longer does, so the copy, taken before it, would paint the set open in a new page life. The mark carries what
+  // seedFromQueue keeps for a queued set (its key and its numbers): online the open does not paint a marked copy (the fetch paints);
+  // offline it paints it with those sets done, so a dropped connection never strands her (attack 3). Reversing line: delete
+  // lineRemember, LINE_SID, the forEach below and the `landed` branch in openSession.
+  var LINE_SID = {}, LOGGED_K = {};
+  function lineRemember(r) {
+    if (!r || !r.log_id || !r.session_id) return;// @machine:save
+    var kq = [String(r.session_id || ''), String(r.complex_name || ''), String(r.exercise || ''), r.set_no].join('|'); // @C43
+    if (r.flag === 'uncheck') { delete LOGGED_K[kq]; try { var ku = sessCacheKey(String(r.session_id)), ru = localStorage.getItem(ku); if (ru) { var eu = JSON.parse(ru); if (eu.landed) { eu.landed = eu.landed.filter(function (x) { return !x || x.k !== kq; }); localStorage.setItem(ku, JSON.stringify(eu)); } } } catch (eUn) {} }   // attack 12: an undo clears the set's mark when it is QUEUED, so a page that dies before it lands never paints the undone set done @C43
+    var isSet = (!r.flag || r.flag === 'recovered') && String(r.set_no == null ? '' : r.set_no) !== '';   // attack 9: a set line has no flag and a set number (a regen, swap, skip or count row is none) // @C43
+    LINE_SID[r.log_id] = { sid: String(r.session_id), set: isSet, undo: r.flag === 'uncheck',
+      k: [String(r.session_id || ''), String(r.complex_name || ''), String(r.exercise || ''), r.set_no].join('|'), // @C43
+      sig: String(r.actual_load) + '|' + String(r.actual_reps) + '|' + (r.duration_s == null ? '' : String(r.duration_s)) };// @machine:save
+  }
+  function lineRefused(id) { var ln = LINE_SID[id]; delete LINE_SID[id]; if (ln && ln.set && COMMIT_SIG[ln.k] === ln.sig) { delete COMMIT_SIG[ln.k]; saveCommitSig(); } }   // attack 6 (C68): a refused set's numbers are not what stands // @C43
+  function qDel(ids) { (ids || []).forEach(function (id) { var ln = LINE_SID[id]; if (!ln) return; delete LINE_SID[id]; if (ln.set) LOGGED_K[ln.k] = ln.sig; else if (ln.undo) delete LOGGED_K[ln.k];   /* attack 10: a copy is judged only against sets that LANDED; a queued one is seedFromQueue's */ try { var key = sessCacheKey(ln.sid), raw = localStorage.getItem(key); if (!raw) return; var e = JSON.parse(raw); e.landed = (e.landed || []).filter(function (x) { return !x || x.k !== ln.k; });   /* attack 5: the newest line of a set stands; an undo that landed clears it */ if (ln.set) e.landed.push({ k: ln.k, sig: ln.sig }); else if (!ln.undo) return; localStorage.setItem(key, JSON.stringify(e)); } catch (eQd) {} }); qMirrorDrop(ids); return qStore('readwrite').then(function (s) { ids.forEach(function (id) { s['delete'](id); }); return new Promise(function (res) { s.transaction.oncomplete = res; }); }); } // @C43
   // L381 AS AMENDED (Phil 2026-09-15 04:4x, answering NEEDS PHIL 14 "yes, report and amend": "A queued row that leaves for any
   // reason but landing: the phone sends one line naming the door, and the athlete sees it — rule 25's shape."). Born from an athlete's
   // Sunday Regen answer, which left the queue without reaching the Workbook and without a record (R1019). Every queued log_id is
@@ -1720,6 +1736,7 @@
       updateBadge();
     };
     return qAll().then(function (rows) {
+      rows.forEach(lineRemember);   // R765 @C43
       qVanishedCheck(rows);   // L381 as amended 09-15: a mirrored id the store no longer holds reports itself before this drain
       var nowD = Date.now();
       rows = rows.filter(function (x) { var t = INFLIGHT[x.log_id]; return !(t && (nowD - t) < INFLIGHT_MS); });   // R1204 (2): sent and awaiting its read-back — not re-sent yet @machine:save
@@ -1762,6 +1779,7 @@
             };
             if (!rIds.length) return fin();// @machine:save
             refused.forEach(function (x) { queueDropped(x.id, 'refused', String(x.reason || 'the server refused it'), x.ex); delete INFLIGHT[x.id]; });   // L381 as amended 09-15: the door is named @machine:save
+            rIds.forEach(lineRefused);   // R765: a refused line did not land; it marks no copy @C43
             return qDel(rIds).then(function () { showRefusedCard(refused); return fin(); });
           });
         }
@@ -1790,6 +1808,7 @@
           own.refused.forEach(function (x) { x.ex = exOf[x.id] || ''; });   // the phone knows the lift; logrefused reads it back off the ErrorLog extra @machine:error
           own.present.forEach(function (id) { delete INFLIGHT[id]; });
           own.refused.forEach(function (x) { queueDropped(x.id, 'refused', String(x.reason || 'the server refused it'), x.ex); delete INFLIGHT[x.id]; });   // L381 as amended 09-15: the door is named @machine:error
+          own.refused.forEach(function (x) { lineRefused(x.id); });   // R765: a refused line did not land; it marks no copy @C43
           var gone = own.present.concat(own.refused.map(function (x) { return x.id; }));
           (gone.length ? qDel(gone) : Promise.resolve()).then(function () {// @machine:save
             if (own.refused.length) showRefusedCard(own.refused);// @machine:error
@@ -1812,7 +1831,7 @@
     }).catch(function () { done(); });
   }
   // mkLog returns null once the athlete has left the workout; a null must never reach the queue.
-  function logRows(rows) { rows = (rows || []).filter(Boolean); if (!rows.length) return; REGEN_LOGS_SINCE_OPEN += rows.length; Promise.all(rows.map(qAdd)).then(updateBadge).then(scheduleDrain); }   // R1204 (1): a burst of checks rides one POST   // R1078: the count the late-card guard reads @machine:save
+  function logRows(rows) { rows = (rows || []).filter(Boolean); if (!rows.length) return; REGEN_LOGS_SINCE_OPEN += rows.length; rows.forEach(lineRemember);   /* R765 @C43 */ Promise.all(rows.map(qAdd)).then(updateBadge).then(scheduleDrain); }   // R1204 (1): a burst of checks rides one POST   // R1078: the count the late-card guard reads @machine:save
   window.addEventListener('online', drain); // @machine:save
   document.addEventListener('visibilitychange', function () { if (!document.hidden) drain(); }); // @machine:save
   setInterval(function () { if (navigator.onLine) drain(); }, 15000);// @machine:save
@@ -4709,7 +4728,7 @@
       defaultAltAfterSet(slot, ex, cur);   // F24: the default ask, after a set of the alternate (off: returns at once) @A73
     }
     function uncheck() {   // undo an accidental check — and the undo must REACH THE SHEET (R016, j30)
-      if (lastLogId) { queueDropped(lastLogId, 'uncheck', 'the athlete undid the check'); qDel([lastLogId]).then(updateBadge).catch(function () {}); }   // L381 as amended 09-15 @machine:save
+      if (lastLogId) { delete LINE_SID[lastLogId]; queueDropped(lastLogId, 'uncheck', 'the athlete undid the check'); qDel([lastLogId]).then(updateBadge).catch(function () {}); }   // L381 as amended 09-15 @machine:save
       // Sessions is append-only (hard rule 1): once the row has drained, pulling it back is
       // impossible — the undo is a CORRECTION APPEND. A marker row (flag 'uncheck', same set, blank
       // actuals) voids the set at every server intake, newest-wins, so a genuine re-log wins the set
@@ -7289,11 +7308,37 @@
   // late refresh only repaints while the screen is still untouched — once a set is logged or a
   // stepper is touched, the rendered view wins and the fresh payload is only cached for next time.
   function sessCacheKey(sid) { return 'bp_sess_' + CACHE_V + '_' + athlete + '_' + sid; }
+  // R765 (GRADER 15:55 row 765, C43 'A logged set is never edited'; C68 'the newest line of a set stands'): Mason 12-15 23:09Z re-opened
+  // his workout in a new page life and the phone painted the copy cached at his 22:53Z open, taken before he logged; two saved sets
+  // showed open at the prescription and his taps on the round's Log saved them again over his 7.5 and 15. A copy of a session that
+  // lacks a set this phone logged is never kept, and a line leaving the queue drops the copy taken before it, so the open paints the server's
+  // copy or the queue's, never a pre-save one. A set is matched by its round, its exercise and its number (a swapped set's copy is not
+  // kept: a cold open, never a wrong one). Reversing line: delete sessLacksLocal and its use below.
+  function sessLacksLocal(sid, session) {
+    var pfx = String(sid) + '|', slots = (session && session.slots) || [];// @machine:save
+    for (var k in LOGGED_K) {   // attack 8, 10: the set lines of this phone that landed, never a skipped row's tick or a line still queued
+      if (!LOGGED_K[k] || k.indexOf(pfx) !== 0) continue;// @machine:save
+      var p = k.slice(pfx.length).split('|');   // a round's name holds ' | ' ('LE | Stab Anti-Rot-Ext'): read from the end
+      var setNo = p.pop(), exN = String(p.pop() || '').toLowerCase(), cx = p.join('|'), setPfx = String(setNo) + '|', found = false; // @C43
+      for (var i = 0; i < slots.length && !found; i++) {
+        if (String(slots[i].complex_name) !== cx) continue;// @machine:save
+        var exs = slots[i].exercises || [];
+        var named = exs.some(function (x) { return String(x.exercise || '').toLowerCase() === exN; });   // attack 7: a swapped-in name is on no row of the round; its set is matched by round and number // @C43
+        for (var j = 0; j < exs.length && !found; j++) { var lg = exs[j].logged; if (lg && (!named || String(exs[j].exercise || '').toLowerCase() === exN)) for (var q in lg) { if (q.indexOf(setPfx) === 0) { found = true; break; } } }// @machine:save
+      }
+      if (!found) return true;// @machine:save
+    }
+    return false;
+  }
   function cacheSession(sid, session) {
+    if (sessLacksLocal(sid, session)) { try { var pf = String(sid) + '|', ld = []; for (var kl in LOGGED_K) if (LOGGED_K[kl] && kl.indexOf(pf) === 0) ld.push({ k: kl, sig: LOGGED_K[kl] }); localStorage.setItem(sessCacheKey(sid), JSON.stringify({ at: Date.now(), session: session, landed: ld })); } catch (eL) {} return; }   // attack 11: kept MARKED with every landed set, never dropped (offline paints it right)   // R765 @C43
     try { localStorage.setItem(sessCacheKey(sid), JSON.stringify({ at: Date.now(), session: session })); } catch (e) {}// @no
   }
-  function cachedSession(sid) {
-    try { var raw = localStorage.getItem(sessCacheKey(sid)); return raw ? JSON.parse(raw).session : null; } catch (e) { return null; }// @no
+  function cachedLanded(sid) {
+    try { var raw = localStorage.getItem(sessCacheKey(sid)); var e = raw ? JSON.parse(raw) : null; return (e && e.landed && e.landed.length) ? e.landed : null; } catch (e2) { return null; }// @no
+  }
+  function cachedSession(sid, marked) {   // marked: the open's fallback when its fetch failed (R765 attack 4: Wi-Fi with no data reads onLine true)
+    try { var raw = localStorage.getItem(sessCacheKey(sid)); var e = raw ? JSON.parse(raw) : null; if (!e) return null; if (e.landed && e.landed.length && navigator.onLine !== false && !marked) return null; return e.session; } catch (e3) { return null; }// @C43
   }
   function screenTouched() {
     // "Is there in-progress work the fresh network render must not wipe?" — a logged row, or a stepper
@@ -7475,7 +7520,13 @@
     try { sessionStorage.setItem('bp_open_session', sessionId); } catch (e) {}
     var t0Open = Date.now(), openReported = false;
     REGEN_OPEN_T0 = t0Open; REGEN_OPEN_REPORTED = false; REGEN_LOGS_SINCE_OPEN = 0;   // R1071 §0: the REGEN card is inside the open number; R1078: a card after the first logged set is skipped
-    var cached = cachedSession(sessionId);
+    var cached = cachedSession(sessionId);   // R765: online, a copy marked by a line that left the queue reads as none (the fetch paints)
+    function seedLanded() { var landed = cachedLanded(sessionId); if (landed) { landed.forEach(function (x) { if (!x || !x.k) return; LOCAL_DONE[x.k] = true; if (COMMIT_SIG[x.k] == null) COMMIT_SIG[x.k] = x.sig; }); saveCommitSig(); } } // @C43
+    // R765 attack 4 (C43): a fetch that failed with nothing painted paints the marked copy, its landed sets done, as offline does
+    function paintMarked() { if (painted) return true; var m = cachedSession(sessionId, true); if (!m) return false; seedLanded(); painted = safeRender(m, sessionId); if (painted) PAINTED_SESSION[sessionId] = m; return painted; } // @C43
+    if (cached) {// @C43
+      { seedLanded(); }   // offline: its sets done, as seedFromQueue does @C43
+    }
     var painted = cached ? safeRender(cached, sessionId) : false;// @C49
     if (painted) PAINTED_SESSION[sessionId] = cached;   // R1490: the board on screen, for the fresh-board compare @no
     if (painted) { try { regenCardMaybe(cached); } catch (eRc) {} }   // R1000: the card over the cached paint, once per date @A140
@@ -7517,6 +7568,7 @@
         releaseBg();   // R1245: the card is the bound — a hopeless open never starves background sends
         openReported = true;
         reportError('workout_open_slow', 'session fetch still pending after ' + OPEN_WATCHDOG_MS + 'ms', sessionId, '');
+        if (paintMarked()) return;   // R765 attack 4 @C43
         showRetryCard(sessionId, 'Your workout is taking too long to load.'); // @C49
       }, OPEN_WATCHDOG_MS);
     }
@@ -7538,13 +7590,13 @@
         if (data && data.ok && data.session) { cacheSession(sessionId, data.session); adoptFreshFlags(data.session); }   // R904: flags adopted even when the render below is skipped @no
         if (!isCurrent(_screen)) return;   // athlete moved on; the cache above still updated @no
         if (data && (data.error === 'offline' || data.error === 'server')) { // @machine:error
-          if (!painted) show(data.error === 'server' ? SERVER_HICCUP : 'Offline — reconnect to open this workout.', 'err'); // @machine:error
+          if (!painted && !paintMarked()) show(data.error === 'server' ? SERVER_HICCUP : 'Offline — reconnect to open this workout.', 'err'); // @machine:error
           return;
         }
         // R1003 (Phil 2026-09-12: "A timeout says 'Try again', never 'no workout'"): this open was tapped from a calendar
         // tile the server itself listed, so an answer without a session is a transient — a Plan mid-write, a refusal — not
         // an empty day. an athlete's DONE 08-31 session read "No workout that day." after a 20 s stall. The card re-fetches.
-        if (!data.ok || !data.session) { if (!painted) showRetryCard(sessionId, 'This workout did not load.' + (data && data.error ? ' (' + data.error + ')' : '')); return; } // @C49
+        if (!data.ok || !data.session) { if (!painted && !paintMarked()) showRetryCard(sessionId, 'This workout did not load.' + (data && data.error ? ' (' + data.error + ')' : '')); return; } // @C49
         // Re-render unless the athlete is actively logging over a cached paint. BUT a reopened session
         // the SERVER already has logged sets for must always show its review state — the stale cached
         // paint (from before those sets landed) is why 7/27 opened blank after logging (Phil, 2026-07-27).

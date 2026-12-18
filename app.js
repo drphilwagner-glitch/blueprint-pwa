@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261217-novoice';   // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261217-closedday';   // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -1391,7 +1391,8 @@
   function histTouch() { try { localStorage.setItem('bp_hist_epoch', String(Date.now())); } catch (eHT) {} }
   function histCacheFresh(at) { var n = Number(at) || 0; return n > 0 && (Date.now() - n) <= HIST_FRESH_MS && n >= histEpoch(); }// @no
   try { window.BP_histFresh = histCacheFresh; } catch (eHS) {}   // j69 seam
-  function qAdd(row) { try { histTouch();   /* R1359: this athlete's own new set makes every cached history stale, whatever its age */
+  var TOUCHED_SID = {};   // a day with any queued line this page life is begun on the phone (C43 'A set saved on the athlete's phone and not yet sent counts as logged') @C43
+  function qAdd(row) { try { histTouch(); if (row && row.session_id) TOUCHED_SID[row.session_id] = 1;   /* R1359: this athlete's own new set makes every cached history stale, whatever its age */ // @C43 @machine:save
     if (row && row._q_at == null) row._q_at = Date.now(); if (row && !row.tapped_at && row._q_at) row.tapped_at = new Date(Number(row._q_at)).toISOString(); if (row && row.log_id) qMirrorAdd(row.log_id); } catch (eQa) {}   // when it was queued — the beacon reports only what has sat unsent (an athlete 09-12 15:0x: four reports of sets that drained seconds later); the mirror (L381 as amended 09-15) records every id that entered. R1215 (Phil 2026-09-21 item 3): the tap time RIDES THE POST as tapped_at — persisted here so every send path (drain, unload delivery) carries it and the server can refuse a replay from a prior day (stale_action; the refused read-back then drops it through the queue_dropped door) @machine:save
     return qStore('readwrite').then(function (s) { return new Promise(function (res) { s.put(row); s.transaction.oncomplete = res; }); }); }
   function qAll() { return qStore('readonly').then(function (s) { return new Promise(function (res) { var rq = s.getAll(); rq.onsuccess = function () { res(rq.result || []); }; }); }); } // @no
@@ -5291,6 +5292,7 @@
     beginWo.addEventListener('click', function () {
       if (!CHAIN.list.length) return;// @C49
       CHAIN.on = true; CHAIN.sid = s.session_id || s.date; requestWake(); chainRemember();// @C49
+      try { localStorage.setItem('bp_begun_' + CHAIN.sid, '1'); } catch (eBg) {} // the day is begun at her Begin tap, in every later page life (C43) @C43
       // RESET 10-13 (REFUSALS.md row 11): the Begin tap is the dynamic freeze's first mark — one fire-and-forget event_begin row, never an error
       try { reportError('event_begin', 'Begin Workout ' + (s.session_id || s.date), 'begin-wo', '', false); } catch (eBegin) {} // @C52
       // start at the first slot with unlogged work, so a resumed workout begins where the athlete is
@@ -5702,6 +5704,15 @@
       if (changed) { localStorage.setItem(k, JSON.stringify(obj)); weekTouch(); }   // R1385: a local status flip supersedes the clock @machine:save
     } catch (e) {}
   }
+  function weekDroppedOpenDay(data) { // the open workout is a day the fresh week does not list, and nothing of it is begun (C42, C43) @C42 @C43
+    var s = SESSION, sid = s && s.session_id, k = NAV && NAV.querySelector('.nav-b.on'); if (!sid || !k || k.dataset.k !== 'wo') return false; // @no
+    if (!data || !data.ok || !data.sessions || !data.sessions.length || data.sessions.some(function (x) { return x && x.session_id === sid; })) return false; // @C42
+    if (TOUCHED_SID[sid] || (CHAIN.on && CHAIN.sid === sid) || isDoneSession(s) || sessionHasLoggedSets(s)) return false; // @C43
+    for (var k in LOCAL_DONE) if (LOCAL_DONE[k] && k.indexOf(sid + '|') === 0) return false; // a set queued in an earlier page life (C43 'not yet sent counts as logged') @C43
+    if (pendingCompletes().some(function (x) { return x.sid === sid; })) return false; // a Finish still in her queue (C43 'Begin or Finish tap') @C43
+    try { if (localStorage.getItem('bp_begun_' + sid)) return false; } catch (eBg) {} // a Begin tap of any page life, however old (C43) @C43
+    return (s.slots || []).every(function (x) { var t = String(x.status || 'planned').toLowerCase(); return t === 'planned' || t === ''; }); // @C43
+  }
   function loadHome() {
     // Takes a screen ticket like every other loader. Without one, a slow week fetch resolving AFTER the
     // athlete opened a workout ran renderCalendar over the top of it — and renderCalendar sets
@@ -5740,6 +5751,11 @@
         if (data.ok && data.sessions && data.sessions.length) {// @no
           try { localStorage.setItem('bp_week_' + CACHE_V + '_' + athlete, JSON.stringify({ at: Date.now(), plain: weekPlain(data), sessions: data.sessions })); } catch (e) {}
         }
+        // 12-17 (June 23:18Z, C41/C42/C51): she tapped a day on the calendar the phone held, 1.8 s before this answer, and began a
+        // closed round's day. The server's week (C42: done and begun days, the open round and the next) no longer lists the day open
+        // on her screen; she has not begun it (C43: 'opening it is not beginning it'): she goes back to this calendar. A Begin, a tap
+        // or any slot not planned keeps her where she is (C43). Reversing line: delete this line.
+        if (!isCurrent(mine) && weekDroppedOpenDay(data)) { loadHome(); return; } // @C42 @C51
         if (!isCurrent(mine)) return;// @C49
         // R601 self-heal: a REVOKED device token gets ok:false here — drop it, fall back to the
         // bookmark's link token, and retry ONCE. A genuinely dead link still shows the denial.

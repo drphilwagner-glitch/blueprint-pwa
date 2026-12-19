@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261219-weekheld';   // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261219-profcopy';   // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -3405,29 +3405,61 @@
     } catch (e) {}
   }
   // F24 THE PROFILE LIST: one row per default, "<lift> → <alt>", the date it was set, and Remove.
+  // P3 ATTACK (12-19, C69 'the athlete's newest answer stands', C49): her Remove is the newest answer. It is recorded in the saved
+  // copy at the tap (pending) and on the server's ok (done); a read that started before a done Remove never brings the lift back
+  // (redraw or copy write), a pending one draws with its Remove still held, and the ok/refusal acts on the row by lift on the live screen.
+  function dfltRmKey() { return profCacheKey() + '_dflt_rm'; }
+  function dfltRm() { try { return JSON.parse(localStorage.getItem(dfltRmKey()) || '{}') || {}; } catch (e) { return {}; } }// @no
+  function dfltRmSet(lift, v) { try { var m = dfltRm(); if (v) m[lift] = v; else delete m[lift]; localStorage.setItem(dfltRmKey(), JSON.stringify(m)); } catch (e) {} }// @no
+  // the list as her answers stand: a done Remove at or after the read's start drops the lift
+  function dfltStand(list, readAt) {
+    var m = dfltRm();
+    return (list || []).filter(function (d) { var r = m[d.lift]; return !(r && r.state === 'done' && r.at >= (readAt || 0)); });// @C69
+  }
+  // ATTACK 2: a mark is never forever. A pending one holds only DFLT_PEND_MS (an app swiped away loses its answer) and any mark
+  // ends when a defaults read that STARTED after it lands: that read is the server's truth (absent = done, present = it did not land
+  // or she chose it again).
+  var DFLT_PEND_MS = 60 * 1000;// @no
+  function dfltRmPrune(readAt) {
+    try { var m = dfltRm(), n = Date.now(), ch = false; Object.keys(m).forEach(function (k) { var r = m[k];// @no
+      if (!r || r.at < readAt || (r.state === 'pending' && n - r.at >= DFLT_PEND_MS)) { delete m[k]; ch = true; } });// @C69
+      if (ch) localStorage.setItem(dfltRmKey(), JSON.stringify(m)); } catch (e) {} // @C69
+  }
+  function dfltLive(lift) { return [].slice.call(document.querySelectorAll('section.p-block.defaults .dflt-row')).filter(function (r) { return r.dataset.lift === lift; }); }// @no
+  // F24 THE PROFILE LIST: one row per default, "<lift> → <alt>", the date it was set, and Remove.
   function defaultsBlock(sec, list) {
     sec.innerHTML = '';
     if (!list.length) { sec.hidden = true; return; }// @C49
     sec.hidden = false;
     sec.appendChild(el('div', 'p-block-h', 'Your defaults'));
+    var pend = dfltRm();
     list.forEach(function (d) {
-      var row = el('div', 'dflt-row');
+      var row = el('div', 'dflt-row'); row.dataset.lift = d.lift;
       var txt = el('div', 'dflt-txt');
       txt.appendChild(el('div', 'dflt-name', d.lift + ' → ' + d.alt));
       var ms = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d.set || '')); // @no
       if (ms) txt.appendChild(el('div', 'dflt-set', 'since ' + Number(ms[2]) + '/' + Number(ms[3]))); // @A107
       var rm = el('button', 'dflt-rm', 'Remove'); rm.type = 'button';
+      if (pend[d.lift] && pend[d.lift].state === 'pending' && Date.now() - pend[d.lift].at < DFLT_PEND_MS) rm.disabled = true;   // her Remove is in flight (60 s at most) @C69
       rm.addEventListener('click', function () {
         if (!window.confirm('Stop serving ' + d.alt + ' for ' + d.lift + '? ' + d.lift + ' comes back from your next workout.')) return; // @C49
         rm.disabled = true;
+        dfltRmSet(d.lift, { at: Date.now(), state: 'pending' });
+        var liveBtns = function (on) { dfltLive(d.lift).forEach(function (r9) { var b9 = r9.querySelector('.dflt-rm'); if (b9) b9.disabled = !on; }); }; // @C69
         fetch(bpTagRead(cfg.WEBAPP_URL + '?action=default_remove&athlete=' + encodeURIComponent(athlete) + // @machine:save
               '&token=' + encodeURIComponent(token) + '&lift=' + encodeURIComponent(d.lift)))
           .then(function (r) { return r.json(); })
           .then(function (j) {
-            if (j && j.ok) { row.remove(); toast(d.lift + ' is back from your next workout.'); if (!sec.querySelector('.dflt-row')) sec.hidden = true; } // @C49
-            else { rm.disabled = false; toast('Could not remove — try again'); }
+            if (j && j.ok) { // @C49
+              dfltRmSet(d.lift, { at: Date.now(), state: 'done' });
+              try { var dk = dfltCacheKey(), dc = JSON.parse(localStorage.getItem(dk) || 'null'); if (dc && Array.isArray(dc.defaults)) { dc.defaults = dc.defaults.filter(function (x9) { return x9.lift !== d.lift; }); localStorage.setItem(dk, JSON.stringify(dc)); } } catch (eDc) {} // @C69
+              dfltLive(d.lift).forEach(function (r9) { r9.remove(); });
+              var sec9 = document.querySelector('section.p-block.defaults'); if (sec9 && !sec9.querySelector('.dflt-row')) sec9.hidden = true;// @C49
+              toast(d.lift + ' is back from your next workout.'); // @C49
+            }
+            else { dfltRmSet(d.lift, null); liveBtns(true); toast('Could not remove — try again'); }
           })
-          .catch(function () { rm.disabled = false; toast('Offline — try again when connected'); });
+          .catch(function () { dfltRmSet(d.lift, null); liveBtns(true); toast('Offline — try again when connected'); });
       });
       row.appendChild(txt); row.appendChild(rm);
       sec.appendChild(row);
@@ -5642,6 +5674,7 @@
     if (!cfg.WEBAPP_URL || cfg.WEBAPP_URL.indexOf('REPLACE_') === 0) return show('App not configured yet (WEBAPP_URL).', 'err'); // @machine:error
     if (!athlete || !token) return show('Missing athlete or token — open your personal link.', 'err'); // @machine:signin
     enrollDevice();   // R601: one-time invisible device enrollment; a no-op once enrolled
+    try { setTimeout(fillProfileCopy, 4000); } catch (eFp) {}   // P3: behind the first paint, never on it
     var open = null; try { open = sessionStorage.getItem('bp_open_session'); } catch (e) {}
     if (open) return openSession(open);   // restore the workout a reload interrupted @C49
     loadHome();// @C49
@@ -6708,9 +6741,54 @@
   // cold, because it was the one screen that always waited for the network before drawing anything.
   // Now the last profile is painted immediately and the fresh one replaces it when it lands — so a
   // cold fetch costs the athlete nothing but a slightly stale number for a second.
+  // P3 (GRADER 12-19 13:04, KPI 4): THE DEFAULTS RIDE THE PROFILE COPY. Lane G found the `defaults` read sent to the READ door, which
+  // refuses it (not_on_read_door), so his passed 'Your defaults' block (F24, A104 -> A107 pass 11-18) drew on no phone; the kid door
+  // answers it (Route.gs registers `defaults` there). The list is kept beside the profile copy (swept with it on a CACHE_V bump) and
+  // painted with it; the read runs behind (bg=defaults) and redraws only the block. Reversing line: point refreshDefaults at readUrl().
+  function dfltCacheKey() { return profCacheKey() + '_dflt'; }
+  function cachedDefaults() {
+    try { var raw = localStorage.getItem(dfltCacheKey()); var o = raw ? JSON.parse(raw) : null; return (o && Array.isArray(o.defaults)) ? dfltStand(o.defaults, o.read_at || o.at) : null; } catch (e) { return null; }// @no
+  }
+  function cachedAt(key) { try { var raw = localStorage.getItem(key); return raw ? (Number(JSON.parse(raw).at) || 0) : 0; } catch (e) { return 0; } }// @no
+  function refreshDefaults(why) {
+    if (!cfg.WEBAPP_URL) return;// @no
+    try {
+      var t0 = Date.now();   // the read's start: a Remove done after it outranks its answer (C69)
+      fetch(bpTagRead(cfg.WEBAPP_URL + '?action=defaults&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token), why || 'defaults'))   // nobody waits on it @no
+        .then(function (r) { return r.json(); }).then(function (d) {
+          if (!d || !d.ok) return;// @no
+          var list = dfltStand(d.defaults || [], t0), held = null; // @C69
+          dfltRmPrune(t0);   // ATTACK 2: this read decides every mark older than its start
+          try { held = JSON.parse(localStorage.getItem(dfltCacheKey()) || 'null'); } catch (eH) {} // @C69
+          if (held && (held.read_at || 0) > t0) return;   // a newer read already wrote the copy @no
+          try { localStorage.setItem(dfltCacheKey(), JSON.stringify({ at: Date.now(), read_at: t0, defaults: list })); } catch (e) {}
+          var sec = document.querySelector('section.p-block.defaults'); if (sec) defaultsBlock(sec, list);// @C49
+        }).catch(function () {});
+    } catch (e) {}
+  }
+  // P3: THE PROFILE COPY IS FILLED BEHIND AT LAUNCH. Her first Profile tap of a day used to sit on 'Loading your progress…' (~3.8 s,
+  // Phil 16:28:56) because the copy is written only by a Profile open. A few seconds after launch the phone fills it (and the defaults)
+  // behind her, bg=profcopy, when it is missing or over PROF_FILL_MS old; the tap then paints at once and refreshes behind as before.
+  // Reversing line: delete the setTimeout in load().
+  var PROF_FILL_MS = 10 * 60 * 1000;// @no
+  function fillProfileCopy() {
+    try {
+      if (!athlete || !token) return;// @machine:signin
+      var t0 = Date.now();
+      if (t0 - cachedAt(dfltCacheKey()) > PROF_FILL_MS) refreshDefaults('profcopy');// @no
+      if (t0 - cachedAt(profCacheKey()) <= PROF_FILL_MS) return;// @no
+      fetch(bpTagRead(readUrl() + '?action=profile&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token), 'profcopy')) // @no
+        .then(function (r) { return r.json(); }).then(function (data) {
+          if (!data || !data.ok || !data.exercises) return;// @no
+          if (cachedAt(profCacheKey()) > t0) return;   // a Profile open wrote a newer copy meanwhile @no
+          try { localStorage.setItem(profCacheKey(), JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
+        }).catch(function () {});
+    } catch (e) {}
+  }
   function loadProfile() {
     var mine = newScreen();
     renderNav('prof');
+    refreshDefaults('defaults');   // P3: one per open, behind the paint
     var cached = cachedProfile();
     var painted = false;
     if (cached && cached.exercises) {// @C49
@@ -7007,7 +7085,7 @@
     // load-time stamp feeds the 2-second budget check (measured, never guessed).
     var tH0 = Date.now();
     fetchJson(readUrl() + '?action=history&athlete=' + encodeURIComponent(athlete) +
-          '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(x.exercise))
+          '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(x.exercise) + (painted ? '&bg=histrefresh' : ''))   // P7: a painted panel's refresh is behind her // @C69
       .then(function (d) {
         try { window.BP_lastHistMs = Date.now() - tH0; } catch (eT) {}
         if (d && (d.error === 'server' || d.error === 'offline')) { // @machine:error
@@ -7381,9 +7459,10 @@
     // only when the athlete has a default; Remove blanks the cell on the athlete's own tap, and the lift serves as itself from the
     // next workout opened. A failed remove keeps the row and says so. A104 no (Phil 2026-11-17): "Put Your defaults at the very
     // bottom of Profile, under the levels." — so it sits after Other work, above only the build footer.
+    // P3 (GRADER 12-19 13:04): the block draws from the phone's own copy with the profile, at the same paint; the read behind it
+    // (refreshDefaults, one per open, the kid door) refills the copy and redraws only this block. Same block, same place (A107).
     var dfSec = el('section', 'p-block defaults'); dfSec.hidden = true; app.appendChild(dfSec);
-    fetchJson(readUrl() + '?action=defaults&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&bg=defaults')   // LANE G (G5): the block draws when it lands; nobody waits on it
-      .then(function (d) { if (d && d.ok && dfSec.parentNode) defaultsBlock(dfSec, d.defaults || []); }).catch(function () {});// @C49
+    var dfHeld = cachedDefaults(); if (dfHeld) defaultsBlock(dfSec, dfHeld);// @C49
 
     // R607: the build this device runs, one muted line — the debug footer survives the rebuild.
     app.appendChild(el('div', 'build-id', 'build ' + APP_BUILD)); // @no

@@ -344,7 +344,8 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261219-profcopy';   // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261219-fullcopy';   // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -355,6 +356,32 @@
       var inWorkout = false;
       try { inWorkout = !!(SESSION || sessionStorage.getItem('bp_open_session')); } catch (eW) {} // @machine:save
       if (inWorkout) { try { sessionStorage.setItem('bp_pending_reload', String(pwaVer)); } catch (eP) {} return; } // @machine:save
+      // P4 (GRADER 12-19 13:04): the worker draws a launch from its saved files (sw.js v103), so a bare reload would draw the build
+      // she already runs. Ask the worker to fetch the new files now; reload only when its saved app.js carries pwaVer, and only if
+      // no workout opened while it fetched (L132). A worker that never answers (v102 and older) takes the old reload below.
+      // Reversing line: HANDSHAKE_ASKS_SW = false.
+      if (HANDSHAKE_ASKS_SW && navigator.serviceWorker && navigator.serviceWorker.controller && window.MessageChannel) {// @no
+        if (HS_ASKED[pwaVer]) return;   // a refresh for this build is in flight or just said 'not on Pages yet' @no
+        HS_ASKED[pwaVer] = 1;
+        var ch = new MessageChannel(), acked = false, fin = false, ver = String(pwaVer);
+        var giveUp = function () { if (fin) return; fin = true; if (!acked) { HS_ASKED[ver] = 0; HANDSHAKE_ASKS_SW = false; versionHandshake(ver); } };// @no
+        setTimeout(function () { if (!acked) giveUp(); }, 2000);   // no ack: an old worker; the old reload @no
+        setTimeout(function () { fin = true; HS_ASKED[ver] = 0; }, 60000);   // a refresh that never ended: the next payload asks again
+        ch.port1.onmessage = function (m) {// @no
+          var d = m.data || {}; // @no
+          if (d.ack) { acked = true; return; } // @no
+          if (fin) return; fin = true; // @no
+          setTimeout(function () { HS_ASKED[ver] = 0; }, d.has ? 0 : 5 * 60000);   // not on Pages yet: ask again on a payload 5 min on, or the next launch @no
+          if (!d.has) return; // @no
+          var busy = false; try { busy = !!(SESSION || sessionStorage.getItem('bp_open_session')); } catch (eB) {}// @machine:save
+          if (busy) { try { sessionStorage.setItem('bp_pending_reload', ver); } catch (eP2) {} return; } // @machine:save
+          var mk = 'bp_reloaded_' + ver;
+          try { if (sessionStorage.getItem(mk)) return; sessionStorage.setItem(mk, '1'); } catch (eM) {}// @no
+          location.reload();
+        };
+        navigator.serviceWorker.controller.postMessage({ type: 'bp-refresh', want: ver }, [ch.port2]);
+        return;
+      }
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {// @no
         navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});// @no
       }
@@ -509,7 +536,7 @@
   function savePendingCompletes(list) {
     var put = function () { localStorage.setItem('bp_pending_completes', JSON.stringify(list)); };
     try { put(); return true; } catch (e) {}
-    try { for (var iS = localStorage.length - 1; iS >= 0; iS--) { var kS = localStorage.key(iS); if (kS && kS.indexOf('bp_hist_') === 0) localStorage.removeItem(kS); } put(); return true; } catch (e2) {} // @machine:save
+    try { for (var iS = localStorage.length - 1; iS >= 0; iS--) { var kS = localStorage.key(iS); if (kS && kS.indexOf('bp_hist_') === 0 && !/_epoch$/.test(kS)) localStorage.removeItem(kS); } put(); return true; } catch (e2) {} // @machine:save
     return false;
   }
   function sendComplete(sessionId) {
@@ -1505,14 +1532,14 @@
   function lineRemember(r) {
     if (!r || !r.log_id || !r.session_id) return;// @machine:save
     var kq = [String(r.session_id || ''), String(r.complex_name || ''), String(r.exercise || ''), r.set_no].join('|'); // @C43
-    if (r.flag === 'uncheck') { delete LOGGED_K[kq]; try { var ku = sessCacheKey(String(r.session_id)), ru = localStorage.getItem(ku); if (ru) { var eu = JSON.parse(ru); if (eu.landed) { eu.landed = eu.landed.filter(function (x) { return !x || x.k !== kq; }); localStorage.setItem(ku, JSON.stringify(eu)); } } } catch (eUn) {} }   // attack 12: an undo clears the set's mark when it is QUEUED, so a page that dies before it lands never paints the undone set done @C43
+    if (r.flag === 'uncheck') { delete LOGGED_K[kq]; try { var ku = sessCacheKey(String(r.session_id)), ru = localStorage.getItem(ku); if (ru) { var eu = JSON.parse(ru); if (eu.landed) { eu.landed = eu.landed.filter(function (x) { return !x || x.k !== kq; }); localStorage.setItem(ku, JSON.stringify(eu)); } } } catch (eUn) { try { if (ku) localStorage.removeItem(ku); } catch (eUr) {} } }   /* P4 attack 3: a mark that cannot be written drops the copy (a remove never hits the quota): a cold open, never a wrong one */   // attack 12: an undo clears the set's mark when it is QUEUED, so a page that dies before it lands never paints the undone set done @C43
     var isSet = (!r.flag || r.flag === 'recovered') && String(r.set_no == null ? '' : r.set_no) !== '';   // attack 9: a set line has no flag and a set number (a regen, swap, skip or count row is none) // @C43
     LINE_SID[r.log_id] = { sid: String(r.session_id), set: isSet, undo: r.flag === 'uncheck',
       k: [String(r.session_id || ''), String(r.complex_name || ''), String(r.exercise || ''), r.set_no].join('|'), // @C43
       sig: String(r.actual_load) + '|' + String(r.actual_reps) + '|' + (r.duration_s == null ? '' : String(r.duration_s)) };// @machine:save
   }
   function lineRefused(id) { var ln = LINE_SID[id]; delete LINE_SID[id]; if (ln && ln.set && COMMIT_SIG[ln.k] === ln.sig) { delete COMMIT_SIG[ln.k]; saveCommitSig(); } }   // attack 6 (C68): a refused set's numbers are not what stands // @C43
-  function qDel(ids) { (ids || []).forEach(function (id) { var ln = LINE_SID[id]; if (!ln) return; delete LINE_SID[id]; if (ln.set) LOGGED_K[ln.k] = ln.sig; else if (ln.undo) delete LOGGED_K[ln.k];   /* attack 10: a copy is judged only against sets that LANDED; a queued one is seedFromQueue's */ try { var key = sessCacheKey(ln.sid), raw = localStorage.getItem(key); if (!raw) return; var e = JSON.parse(raw); e.landed = (e.landed || []).filter(function (x) { return !x || x.k !== ln.k; });   /* attack 5: the newest line of a set stands; an undo that landed clears it */ if (ln.set) e.landed.push({ k: ln.k, sig: ln.sig }); else if (!ln.undo) return; localStorage.setItem(key, JSON.stringify(e)); } catch (eQd) {} }); qMirrorDrop(ids); return qStore('readwrite').then(function (s) { ids.forEach(function (id) { s['delete'](id); }); return new Promise(function (res) { s.transaction.oncomplete = res; }); }); } // @C43
+  function qDel(ids) { (ids || []).forEach(function (id) { var ln = LINE_SID[id]; if (!ln) return; delete LINE_SID[id]; if (ln.set) LOGGED_K[ln.k] = ln.sig; else if (ln.undo) delete LOGGED_K[ln.k];   /* attack 10: a copy is judged only against sets that LANDED; a queued one is seedFromQueue's */ try { var key = sessCacheKey(ln.sid), raw = localStorage.getItem(key); if (!raw) return; var e = JSON.parse(raw); e.landed = (e.landed || []).filter(function (x) { return !x || x.k !== ln.k; });   /* attack 5: the newest line of a set stands; an undo that landed clears it */ if (ln.set) e.landed.push({ k: ln.k, sig: ln.sig }); else if (!ln.undo) return; localStorage.setItem(key, JSON.stringify(e)); } catch (eQd) { try { if (key) localStorage.removeItem(key); } catch (eQr) {} } });   /* P4 attack 3: a mark that cannot be written drops the copy, so a full phone never paints a landed set open */ qMirrorDrop(ids); return qStore('readwrite').then(function (s) { ids.forEach(function (id) { s['delete'](id); }); return new Promise(function (res) { s.transaction.oncomplete = res; }); }); } // @C43
   // L381 AS AMENDED (Phil 2026-09-15 04:4x, answering NEEDS PHIL 14 "yes, report and amend": "A queued row that leaves for any
   // reason but landing: the phone sends one line naming the door, and the athlete sees it — rule 25's shape."). Born from an athlete's
   // Sunday Regen answer, which left the queue without reaching the Workbook and without a record (R1019). Every queued log_id is
@@ -3410,7 +3437,7 @@
   // (redraw or copy write), a pending one draws with its Remove still held, and the ok/refusal acts on the row by lift on the live screen.
   function dfltRmKey() { return profCacheKey() + '_dflt_rm'; }
   function dfltRm() { try { return JSON.parse(localStorage.getItem(dfltRmKey()) || '{}') || {}; } catch (e) { return {}; } }// @no
-  function dfltRmSet(lift, v) { try { var m = dfltRm(); if (v) m[lift] = v; else delete m[lift]; localStorage.setItem(dfltRmKey(), JSON.stringify(m)); } catch (e) {} }// @no
+  function dfltRmSet(lift, v) { try { var m = dfltRm(); if (v) m[lift] = v; else delete m[lift]; try { localStorage.setItem(dfltRmKey(), JSON.stringify(m)); } catch (eQ) { if (typeof copySweep === 'function') { copySweep(true); localStorage.setItem(dfltRmKey(), JSON.stringify(m)); } } } catch (e) {} }   // P4 attack 5: a full phone sheds old copies once and retries the mark, as copyPut does @C69
   // the list as her answers stand: a done Remove at or after the read's start drops the lift
   function dfltStand(list, readAt) {
     var m = dfltRm();
@@ -3968,7 +3995,7 @@
       .then(function (r) { return r.json(); }).then(function (d) {
         if (!d.ok || !d.exercises) { if (!EXLIST) cb([], 'bad'); return; } // @machine:error
         EXLIST = d.exercises;
-        try { localStorage.setItem('bp_exlist_' + CACHE_V + '_' + athlete, JSON.stringify({ at: Date.now(), list: EXLIST })); } catch (e) {}
+        try { copyPut('bp_exlist_' + CACHE_V + '_' + athlete, JSON.stringify({ at: Date.now(), list: EXLIST })); } catch (e) {}   // P6: a full phone sheds old copies, never this one
         cb(EXLIST, null);
       }).catch(function () { if (!EXLIST) cb([], 'offline'); }); // @machine:error
   }
@@ -5661,14 +5688,48 @@
 
   // Sweep payloads written by an older build. localStorage is small on iOS and a stale session that
   // can never be read again is pure cost.
-  try {
-    var kill = [];
+  // P6 (GRADER 12-19 13:04): WHY A COPY WAS MISSING. (1) `hist` was not in this list, so every history copy of c7 and c8 stayed on her
+  // phone for good (Phil's 12-19 16:28Z boot_stall: 35 copies, the first four listed bp_hist_c7/c8). (2) A CACHE_V bump swept the
+  // exercise list too, whose shape no bump has changed: her first search after a build waited the whole read (Phil 16:29:01Z 4.1 s,
+  // Grace 18:37:25Z 3.2 s, both with no copy). (3) A session copy was never dropped while CACHE_V stood (c8 stood 08-29..12-17), and
+  // every copy write swallowed iOS's quota error, so a full phone stopped keeping ANY new copy, in silence. Now: every old-build copy
+  // family is swept, the exercise list is carried to the new key, a session copy older than COPY_KEEP_MS goes (the calendar re-warms
+  // what she still needs), and a copy write that hits the quota sheds old copies once and retries (copyPut). ONLY copies of what the
+  // server holds: bp_(sess|week|prof|exlist|hist)_. Never her saves (the IndexedDB queue, bp_qmirror, bp_pending_completes,
+  // bp_orphan_sets, bp_commit_sig, bp_f24_owed/served/off, bp_swaps|, bp_f37_beat, bp_begun_, bp_chain_on, bp_regen_) nor her sign-in.
+  // Reversing line: COPY_CARRY = ''; COPY_KEEP_MS = 0; and drop `|hist` below.
+  var COPY_CARRY = 'exlist';   // families whose payload the last CACHE_V bump did not change: carried, never re-fetched cold
+  var COPY_KEEP_MS = 14 * 24 * 3600 * 1000;   // a session copy older than this is a day she is not going back to offline
+  function copySweep(deep, keep) {   // deep: the quota path: also every history copy and session copies over a day old
+    var kill = [], carry = [], now = Date.now(), cr = COPY_CARRY ? new RegExp('^bp_(' + COPY_CARRY + ')_') : null; // @no
+    var openK = '', onK = ''; try { var oS = sessionStorage.getItem('bp_open_session') || ''; if (oS) openK = sessCacheKey(oS); } catch (eO) {} try { if (SESSION && SESSION.session_id) onK = sessCacheKey(SESSION.session_id); } catch (eN) {}   // P4 attack 7: the workout on her screen keeps its copy too, however it was opened (the Workout tab sets no bp_open_session)   // P4 attack 6: the workout she has open keeps its copy through any sweep, so an offline reload still opens it // @C43 @C68
+    var rdN = 0; try { rdN = Number(localStorage.getItem('bp_round_days')) || 0; } catch (eR) {} // @C41 the server's round_days, never a typed count
+    var wkOpen = null; try { var wkc = JSON.parse(localStorage.getItem('bp_week_' + CACHE_V + '_' + athlete) || 'null'); if (wkc && Array.isArray(wkc.sessions)) { wkOpen = {}; wkc.sessions.forEach(function (x) { if (x && x.session_id && String(x.status || '') !== 'done') wkOpen[String(x.session_id)] = true; }); } } catch (eW) { wkOpen = null; } // @C41 the days her calendar still offers
     for (var ki = 0; ki < localStorage.length; ki++) {
-      var k = localStorage.key(ki);
-      if (/^bp_(sess|week|prof|exlist)_/.test(k) && k.indexOf('_' + CACHE_V + '_') < 0) kill.push(k); // @no
+      var k = localStorage.key(ki); if (!k || k === keep || k === openK || k === onK) continue; // @C43
+      if (!/^bp_(sess|week|prof|exlist|hist)_/.test(k) || /_epoch$/.test(k)) continue;   // nothing else is a copy; bp_hist_epoch is R1359's stamp that marks older history copies stale, never a copy (P4 attack 1, C43) @machine:save
+      if (k.indexOf('_' + CACHE_V + '_') < 0) { (cr && cr.test(k) ? carry : kill).push(k); continue; } // @no
+      if (deep && k.indexOf('bp_hist_') === 0) { kill.push(k); continue; } // @no
+      if (k.indexOf('bp_sess_') === 0 && (COPY_KEEP_MS > 0 || deep)) { // @no
+        var at = 0, cd = '', cj = null, pre = 'bp_sess_' + CACHE_V + '_' + athlete + '_', sk = k.indexOf(pre) === 0 ? k.slice(pre.length) : ''; try { cj = JSON.parse(localStorage.getItem(k)); at = Number(cj.at) || 0; cd = String((cj.session && cj.session.date) || ''); } catch (eA) { at = 0; } // @no
+        var held = (cd && cd >= todayISO()) || (sk && !isDoneSession(cj && cj.session) && (wkOpen ? wkOpen[sk] : (rdN > 0 && cd && cd >= new Date(now - rdN * 864e5).toLocaleDateString('en-CA') && (localStorage.getItem('bp_begun_' + sk) || localStorage.getItem('bp_trained_' + sk)))) ) || (sk && pendingCompletes().some(function (x) { return x.sid === sk; })); // P4 attacks 8-10: a day not yet past keeps its copy; a past day keeps it while not done and still on her calendar (the server's week lists it not done; a day with a started row stays listed after its round closes, as main keeps every copy; never a typed count), or, with no week copy, while begun or logged here inside the server's round_days (bp_round_days); a Finish still queued keeps it @C43 @C68 @C41
+        if (!held && now - at > (deep ? 24 * 3600 * 1000 : COPY_KEEP_MS)) kill.push(k); // @C43
+      }
     }
     kill.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
-  } catch (e) {}
+    carry.forEach(function (k) {   // bp_exlist_c8_<athlete> -> bp_exlist_c9_<athlete>, unless the new key already holds one
+      try { var nk = k.replace(/^(bp_[a-z]+_)[^_]+_/, '$1' + CACHE_V + '_'), v = localStorage.getItem(k); localStorage.removeItem(k); if (v && !localStorage.getItem(nk)) localStorage.setItem(nk, v); } catch (e) {} // @no
+    });
+    return kill.length + carry.length;
+  }
+  var COPY_QUOTA_SAID = false;
+  function copyPut(k, v) {   // a copy write: on the quota, shed old copies once and try again; say so once a page life (machine)
+    try { localStorage.setItem(k, v); return true; } catch (e) {}
+    try { copySweep(true, k); localStorage.setItem(k, v); return true; } catch (e2) {}
+    if (!COPY_QUOTA_SAID) { COPY_QUOTA_SAID = true; try { reportError('copy_quota', 'the phone could not keep a copy (' + String(k).split('_').slice(0, 3).join('_') + ', ' + String(v).length + ' chars): storage full after shedding old copies', '', ''); } catch (e3) {} } // @machine:error
+    return false;
+  }
+  try { copySweep(false); } catch (e) {}
 
   function load() {
     if (!cfg.WEBAPP_URL || cfg.WEBAPP_URL.indexOf('REPLACE_') === 0) return show('App not configured yet (WEBAPP_URL).', 'err'); // @machine:error
@@ -5733,14 +5794,16 @@
   function weekDrop(sid, status, force) {   // @C49
     try { var wk = 'bp_week_' + CACHE_V + '_' + athlete, raw = WEEK_HELD_PAINT && localStorage.getItem(wk); // @C49
       var td = ''; if (sid && status === 'done') { td = localStorage.getItem('bp_trained_' + sid) || ''; localStorage.removeItem('bp_trained_' + sid); } // @C67
-      if (raw) { if (sid && status) { var o = JSON.parse(raw); (o.sessions || []).forEach(function (s) { if (String(s.session_id) !== String(sid) || (s.status === 'done' && !force)) return; s.status = status; if (td) s.date = td; }); localStorage.setItem(wk, JSON.stringify(o)); } weekTouch(); return; } // @C67
-      localStorage.removeItem(wk); weekTouch(); } catch (e) {} // @C49
+      if (raw) { if (sid && status) { var o = JSON.parse(raw), lost = false; (o.sessions || []).forEach(function (s) { if (String(s.session_id) !== String(sid) || (s.status === 'done' && !force)) return; if (status === 'done' && !td) { lost = true; return; } s.status = status; if (td) s.date = td; }); // @C68
+        if (lost) { localStorage.removeItem(wk); weekTouch(); return; }   // P4 attack 5: a Finish with no trained stamp (a full phone lost it) cannot know the day the server lands it on; the copy is dropped and the week marked stale, never painted on a guessed date @C68 @C67
+        localStorage.setItem(wk, JSON.stringify(o)); } weekTouch(); return; } // @C67
+      localStorage.removeItem(wk); weekTouch(); } catch (e) { try { localStorage.removeItem(wk); } catch (e2) {} weekTouch(); }   // P4 attack 4: a held copy that cannot be patched (a full phone) is dropped and the week marked stale, never painted as the day it was @C67 @C43
   }
   // ATTACK-P1 (REAL): the server lands a finished day on the day she trained (Save.gs finish landOn: her newest set's day), not on the day she tapped
   // Finish. The phone's half: each line she queues stamps its session with the phone's calendar day of the tap (C68 'The athlete's day is the phone's
   // calendar day'), newest wins; weekDrop moves the day there on the Finish's real ok, and with no stamp leaves the date where it is. Records only: no
   // save reads it. Reversing line: delete trainedStamp's call in qAdd.
-  function trainedStamp(row) { try { if (!row || !row.session_id) return; var k = 'bp_trained_' + row.session_id, d = ymd(new Date(Number(row._q_at) || Date.now())); if ((localStorage.getItem(k) || '') < d) localStorage.setItem(k, d); } catch (e) {} } // @C67 @C68
+  function trainedStamp(row) { try { if (!row || !row.session_id) return; var k = 'bp_trained_' + row.session_id, d = ymd(new Date(Number(row._q_at) || Date.now())); if ((localStorage.getItem(k) || '') < d) { try { localStorage.setItem(k, d); } catch (eQ) { if (typeof copySweep === 'function') { copySweep(true); localStorage.setItem(k, d); } } } } catch (e) {} }   // P4 attack 5: a full phone sheds old copies once and retries, as copyPut does; still full, weekDrop drops the held copy @C68
   var WEEK_BOOTED = false;
   var WEEK_DREW_DATED = false;   // set by renderCalendar: did the paint put at least one DATED row on the grid
   function weekEpoch() { try { return Number(localStorage.getItem('bp_week_epoch')) || 0; } catch (eWE) { return 0; } } // @no
@@ -5764,7 +5827,7 @@
       });
       localStorage.setItem(k, JSON.stringify(obj));
       weekTouch();   // R1385: the phone changed the week itself — the next loadHome reads the server, not this guess
-    } catch (e) {}
+    } catch (e) { try { if (k) localStorage.removeItem(k); } catch (e2) {} }   // P4 attack 3: a patch that cannot be written drops the week copy @C43
   }
   // R929 (Phil 2026-09-06, "the lagging checkmark"): the phone's cached week adopts the status the
   // server will report the instant a commit changes it — planned -> started on the first set, -> done
@@ -5780,7 +5843,7 @@
         if (String(s.session_id) === String(sessionId) && s.status !== 'done' && s.status !== status) { s.status = status; changed = true; } // @C49
       });
       if (changed) { localStorage.setItem(k, JSON.stringify(obj)); weekTouch(); }   // R1385: a local status flip supersedes the clock @machine:save
-    } catch (e) {}
+    } catch (e) { try { if (k) localStorage.removeItem(k); } catch (e2) {} }   // P4 attack 3: a flip that cannot be written drops the week copy (the throw also skipped weekTouch) @C67 @C43
   }
   function weekDroppedOpenDay(data) { // the open workout is a day the fresh week does not list, and nothing of it is begun (C42, C43) @C42 @C43
     var s = SESSION, sid = s && s.session_id, k = NAV && NAV.querySelector('.nav-b.on'); if (!sid || !k || k.dataset.k !== 'wo') return false; // @no
@@ -5827,7 +5890,7 @@
         }
         // Cache the week regardless — it is good data. Only DRAW if the athlete is still here.
         if (data.ok && data.sessions && data.sessions.length) {// @no
-          try { localStorage.setItem('bp_week_' + CACHE_V + '_' + athlete, JSON.stringify({ at: Date.now(), plain: weekPlain(data), sessions: data.sessions })); } catch (e) {}
+          try { if (!copyPut('bp_week_' + CACHE_V + '_' + athlete, JSON.stringify({ at: Date.now(), plain: weekPlain(data), sessions: data.sessions }))) localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); } catch (e) {}   // P6; P4 attack 3: never leave the older week in its place @C43
         }
         // 12-17 (June 23:18Z, C41/C42/C51): she tapped a day on the calendar the phone held, 1.8 s before this answer, and began a
         // closed round's day. The server's week (C42: done and begun days, the open round and the next) no longer lists the day open
@@ -7105,7 +7168,7 @@
           try {
             for (var iH = localStorage.length - 1; iH >= 0; iH--) {
               var kH = localStorage.key(iH);
-              if (kH && kH.indexOf('bp_hist_') === 0) localStorage.removeItem(kH); // @no
+              if (kH && kH.indexOf('bp_hist_') === 0 && !/_epoch$/.test(kH)) localStorage.removeItem(kH); // @no
             }
             if (freshStr) localStorage.setItem(hkey, JSON.stringify({ at: Date.now(), data: d }));// @no
           } catch (eW2) {}
@@ -7503,8 +7566,8 @@
     return false;
   }
   function cacheSession(sid, session) {
-    if (sessLacksLocal(sid, session)) { try { var pf = String(sid) + '|', ld = []; for (var kl in LOGGED_K) if (LOGGED_K[kl] && kl.indexOf(pf) === 0) ld.push({ k: kl, sig: LOGGED_K[kl] }); localStorage.setItem(sessCacheKey(sid), JSON.stringify({ at: Date.now(), session: session, landed: ld })); } catch (eL) {} return; }   // attack 11: kept MARKED with every landed set, never dropped (offline paints it right)   // R765 @C43
-    try { localStorage.setItem(sessCacheKey(sid), JSON.stringify({ at: Date.now(), session: session })); } catch (e) {}// @no
+    if (sessLacksLocal(sid, session)) { try { var pf = String(sid) + '|', ld = []; for (var kl in LOGGED_K) if (LOGGED_K[kl] && kl.indexOf(pf) === 0) ld.push({ k: kl, sig: LOGGED_K[kl] }); if (!copyPut(sessCacheKey(sid), JSON.stringify({ at: Date.now(), session: session, landed: ld }))) localStorage.removeItem(sessCacheKey(sid)); } catch (eL) {} return; }   // attack 11: kept MARKED with every landed set, never dropped (offline paints it right)   // R765 @C43
+    try { if (!copyPut(sessCacheKey(sid), JSON.stringify({ at: Date.now(), session: session }))) localStorage.removeItem(sessCacheKey(sid)); } catch (e) {}   // P4 attack 3: a copy that cannot be replaced is dropped, never left older than the answer @no
   }
   function cachedLanded(sid) {
     try { var raw = localStorage.getItem(sessCacheKey(sid)); var e = raw ? JSON.parse(raw) : null; return (e && e.landed && e.landed.length) ? e.landed : null; } catch (e2) { return null; }// @no

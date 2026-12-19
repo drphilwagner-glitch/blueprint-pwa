@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261219-wkicon';   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261219-weekheld';   // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -543,7 +543,7 @@
     };
     return fetchJson(url).then(function (d) {
       drainingC = false;
-      if (d && d.ok) { forget(); if (sid !== feltSid) completeLandedWeek(); return drainCompletes(feltSid); }   // clear any others waiting @machine:save
+      if (d && d.ok) { forget(); if (sid !== feltSid) completeLandedWeek(sid); return drainCompletes(feltSid); }   // clear any others waiting @machine:save
       if (d && d.error === 'stale_complete') {   // R1208: a set was logged after this Finish — the workout is still open; the Finish is dropped, never replayed @C67
         forget(); reportError('complete_stale_dropped', 'a Finish from ' + at + ' was refused: a set landed after it (' + String(d.newer_set_at || '') + ') — dropped, the workout stays open (R1208)', sid, ''); // @machine:error
         // R1248 (an athlete 2026-09-23 18:02 her clock): the drop was SILENT — she believed she finished and the workout
@@ -567,7 +567,7 @@
     savePendingCompletes(pendingCompletes().filter(function (x) { return x.sid !== sid; }));   // a Finish still queued for it must not land on the reopened workout @C67
     return fetchJson(url).then(function (d) {
       if (d && d.ok) {// @C49
-        try { localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); } catch (e) {} // @no
+        weekDrop(sid, 'started', true);   // r811 P1: the held calendar reads the day started, as the server's week will @C67
         try { localStorage.removeItem('bp_sess_' + CACHE_V + '_' + athlete + '_' + sid); } catch (e2) {}
         try { (window.__bpReopened = window.__bpReopened || []).push(sid); } catch (e3) {}   // j51 seam @no
         openSession(sid); return true;
@@ -592,9 +592,9 @@
   // call in drainCompletes, and the boot and visibilitychange calls).
   var FINISH_CLOSE_DRAIN = true;    // ON 12-08 20:0x (GRADER 19:17 row 523): live as Coach Test, closes 0.2 s, 1 s (19:47) and 3 s (19:56) green 4/4 each. Reversing line: false @machine:save
   var HOME_SCREEN = 0;   // loadHome's screen ticket: the calendar is on show while isCurrent(HOME_SCREEN)
-  function completeLandedWeek() {
+  function completeLandedWeek(sid) {
     if (!FINISH_CLOSE_DRAIN) return;// @no
-    weekDrop('', '');   // R1385, as the tap's own send (ROW 707 item 4, OFF: held, marked stale)
+    weekDrop(sid || '', sid ? 'done' : '');   // r811 P1: the queued Finish's day is patched done on her trained day, as the tap's own ok does   // R1385, as the tap's own send (ROW 707 item 4, OFF: held, marked stale) // @C67 the landed Finish patches its own day
     fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&bg=landed')   // LANE G (G5): a refill behind her; a tap that joins it is still timed as hers (R1637)
       .then(function (d) {
         if (!(d && d.ok && d.sessions && d.sessions.length)) return;// @no
@@ -1393,7 +1393,7 @@
   try { window.BP_histFresh = histCacheFresh; } catch (eHS) {}   // j69 seam
   var TOUCHED_SID = {};   // a day with any queued line this page life is begun on the phone (C43 'A set saved on the athlete's phone and not yet sent counts as logged') @C43
   function qAdd(row) { try { histTouch(); if (row && row.session_id) TOUCHED_SID[row.session_id] = 1;   /* R1359: this athlete's own new set makes every cached history stale, whatever its age */ // @C43 @machine:save
-    if (row && row._q_at == null) row._q_at = Date.now(); if (row && !row.tapped_at && row._q_at) row.tapped_at = new Date(Number(row._q_at)).toISOString(); if (row && row.log_id) qMirrorAdd(row.log_id); } catch (eQa) {}   // when it was queued — the beacon reports only what has sat unsent (an athlete 09-12 15:0x: four reports of sets that drained seconds later); the mirror (L381 as amended 09-15) records every id that entered. R1215 (Phil 2026-09-21 item 3): the tap time RIDES THE POST as tapped_at — persisted here so every send path (drain, unload delivery) carries it and the server can refuse a replay from a prior day (stale_action; the refused read-back then drops it through the queue_dropped door) @machine:save
+    if (row && row._q_at == null) row._q_at = Date.now(); if (row && !row.tapped_at && row._q_at) row.tapped_at = new Date(Number(row._q_at)).toISOString(); if (row && row.log_id) qMirrorAdd(row.log_id); trainedStamp(row); } catch (eQa) {}   // when it was queued — the beacon reports only what has sat unsent (an athlete 09-12 15:0x: four reports of sets that drained seconds later); the mirror (L381 as amended 09-15) records every id that entered. R1215 (Phil 2026-09-21 item 3): the tap time RIDES THE POST as tapped_at — persisted here so every send path (drain, unload delivery) carries it and the server can refuse a replay from a prior day (stale_action; the refused read-back then drops it through the queue_dropped door) @machine:save
     return qStore('readwrite').then(function (s) { return new Promise(function (res) { s.put(row); s.transaction.oncomplete = res; }); }); }
   function qAll() { return qStore('readonly').then(function (s) { return new Promise(function (res) { var rq = s.getAll(); rq.onsuccess = function () { res(rq.result || []); }; }); }); } // @no
   try { window.BP_qCount = function () { return qAll().then(function (r) { return r.length; }); }; } catch (e) {}   // j20 asserts a tap really queued
@@ -5562,7 +5562,7 @@
       // completion_slow; post-fix neither. Reversing line: this var, and the four uses below.
       var finSid = SESSION ? SESSION.session_id : ''; // @no
       sendComplete(finSid).then(function () {// @machine:save
-        weekDrop(finSid, 'done');   // R1385: a completion is a local change to the week; ROW 707 item 4 (OFF) keeps it held @machine:save
+        if (COMPLETE_ACKED[finSid]) weekDrop(finSid, 'done');   // ATTACK-P1: only on the server's real ok; a Finish still queued (offline, a busy drain) keeps the FINISH-CLOSE overlay and its date. R1385: a completion is a local change to the week; ROW 707 item 4 (OFF) keeps it held @machine:save
         fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&bg=finish')   // LANE G (G5): she is on her summary; a calendar tap that joins it is timed as hers (R1637)
           .then(function (d) {
             if (d && d.ok && d.sessions && d.sessions.length) {// @no
@@ -5690,11 +5690,24 @@
   // one landing) DROPPED the held calendar, so her next calendar opened on 'Loading your plan…' and waited the whole server trip (1-4 s on Apps Script
   // whatever the engine does). ON: the held calendar is kept, the finished day patched to done and the copy marked stale (weekTouch), so it paints at
   // once and the server's answer repaints it behind her; that refresh is tagged a background read (bg=week-held), the truth about who waits.
+  // ON 12-19 (r811 P1, GRADER 12-19 13:04 'the primary goal'): only WHEN the calendar paints changes. The done day it paints is the one FINISH-CLOSE's queued
+  // Finish already paints live (renderCalendar's pendingCompletes overlay); the screen and its words are the server's own once its answer lands.
+  // P1 adds the server's two other moves to the copy so the refresh behind her changes nothing on screen: a Finish, on its real ok, lands the day on the
+  // day she trained (Save.gs finish landOn; trainedStamp below) and a reopen puts it back to started (Save.gs _smallReopen_; `force`: a done day never
+  // downgrades otherwise).
   // Reversing line: set WEEK_HELD_PAINT back to false.
-  var WEEK_HELD_PAINT = false;// @C49 OFF until his A-id pass
-  function weekDrop(sid, status) {   // @C49
-    try { if (WEEK_HELD_PAINT && localStorage.getItem('bp_week_' + CACHE_V + '_' + athlete)) { if (sid && status) patchWeekCacheStatus(sid, status); weekTouch(); return; } localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); weekTouch(); } catch (e) {} // @C49
+  var WEEK_HELD_PAINT = true;// @C49
+  function weekDrop(sid, status, force) {   // @C49
+    try { var wk = 'bp_week_' + CACHE_V + '_' + athlete, raw = WEEK_HELD_PAINT && localStorage.getItem(wk); // @C49
+      var td = ''; if (sid && status === 'done') { td = localStorage.getItem('bp_trained_' + sid) || ''; localStorage.removeItem('bp_trained_' + sid); } // @C67
+      if (raw) { if (sid && status) { var o = JSON.parse(raw); (o.sessions || []).forEach(function (s) { if (String(s.session_id) !== String(sid) || (s.status === 'done' && !force)) return; s.status = status; if (td) s.date = td; }); localStorage.setItem(wk, JSON.stringify(o)); } weekTouch(); return; } // @C67
+      localStorage.removeItem(wk); weekTouch(); } catch (e) {} // @C49
   }
+  // ATTACK-P1 (REAL): the server lands a finished day on the day she trained (Save.gs finish landOn: her newest set's day), not on the day she tapped
+  // Finish. The phone's half: each line she queues stamps its session with the phone's calendar day of the tap (C68 'The athlete's day is the phone's
+  // calendar day'), newest wins; weekDrop moves the day there on the Finish's real ok, and with no stamp leaves the date where it is. Records only: no
+  // save reads it. Reversing line: delete trainedStamp's call in qAdd.
+  function trainedStamp(row) { try { if (!row || !row.session_id) return; var k = 'bp_trained_' + row.session_id, d = ymd(new Date(Number(row._q_at) || Date.now())); if ((localStorage.getItem(k) || '') < d) localStorage.setItem(k, d); } catch (e) {} } // @C67 @C68
   var WEEK_BOOTED = false;
   var WEEK_DREW_DATED = false;   // set by renderCalendar: did the paint put at least one DATED row on the grid
   function weekEpoch() { try { return Number(localStorage.getItem('bp_week_epoch')) || 0; } catch (eWE) { return 0; } } // @no

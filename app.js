@@ -308,7 +308,7 @@
             // READER FIRST (Phil 2026-10-22, item 2: "Print the build each phone runs"): the boot enrol names this
             // bundle's stamp, so the engine's device_enrolled row carries it and `phonebuilds` can print, per athlete,
             // the build his phone last booted on. One query parameter on a fire-and-forget request; no pixel.
-            '&bld=' + encodeURIComponent(APP_BUILD))
+            '&bld=' + encodeURIComponent(APP_BUILD) + '&bg=enroll')   // LANE G (G5): fire-and-forget, nobody waits on it: a timing tag, no pixel
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (d && d.ok && d.device_token) {// @machine:signin
@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261219-defonset';   // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261219-bgtags';   // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -595,7 +595,7 @@
   function completeLandedWeek() {
     if (!FINISH_CLOSE_DRAIN) return;// @no
     weekDrop('', '');   // R1385, as the tap's own send (ROW 707 item 4, OFF: held, marked stale)
-    fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
+    fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&bg=landed')   // LANE G (G5): a refill behind her; a tap that joins it is still timed as hers (R1637)
       .then(function (d) {
         if (!(d && d.ok && d.sessions && d.sessions.length)) return;// @no
         try { localStorage.setItem('bp_week_' + CACHE_V + '_' + athlete, JSON.stringify({ at: Date.now(), plain: weekPlain(d), sessions: d.sessions })); } catch (e) {}
@@ -3923,7 +3923,7 @@
   // The library, fetched once and cached. ~95 rows, so it costs one request per athlete per device and
   // then nothing — and a cached copy means search still works in a gym with no signal.
   var EXLIST = null;
-  function exerciseList(cb) {
+  function exerciseList(cb, bgWhy) {   // LANE G (G5): bgWhy names a caller nobody waits on (the render prefetch)
     if (EXLIST) return cb(EXLIST, null);// @no
     try {
       var raw = localStorage.getItem('bp_exlist_' + CACHE_V + '_' + athlete);
@@ -3932,7 +3932,7 @@
     // R1724: THE WORD THIS LEG EARNS DEPENDS ON ITS OWN RUN. If the cache above already called back,
     // the search panel is up and this trip is a refresh nobody waits on; with no cache it IS the wait.
     var served = !!(EXLIST && EXLIST.length);
-    fetch(bpTagRead(readUrl() + '?action=exercises&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token), served ? 'exlist' : '')) // @no
+    fetch(bpTagRead(readUrl() + '?action=exercises&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token), served ? 'exlist' : (bgWhy || ''))) // @no
       .then(function (r) { return r.json(); }).then(function (d) {
         if (!d.ok || !d.exercises) { if (!EXLIST) cb([], 'bad'); return; } // @machine:error
         EXLIST = d.exercises;
@@ -5278,7 +5278,7 @@
     // PREFETCH the swap search library (and warm the backend) the instant a workout opens, so tapping
     // Swap and searching is immediate instead of the ~10s cold wait an athlete hit mid-set (Phil, 2026-07-27).
     // exerciseList() caches in memory + localStorage, so this fetches once and every later call is free.
-    try { setTimeout(function () { exerciseList(function () {}); }, 0); } catch (e) {}// @no
+    try { setTimeout(function () { exerciseList(function () {}, 'prefetch'); }, 0); } catch (e) {}// @no
     // S19 AC2: the athlete sees what they're signing up for before they start.
     // Duration gets its OWN LINE. Phil: "the title's cut off. The number of time for the workout is a
     // really key thing for the athlete, so that 34 minutes should be on a new line in the header, its
@@ -5563,7 +5563,7 @@
       var finSid = SESSION ? SESSION.session_id : ''; // @no
       sendComplete(finSid).then(function () {// @machine:save
         weekDrop(finSid, 'done');   // R1385: a completion is a local change to the week; ROW 707 item 4 (OFF) keeps it held @machine:save
-        fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
+        fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&bg=finish')   // LANE G (G5): she is on her summary; a calendar tap that joins it is timed as hers (R1637)
           .then(function (d) {
             if (d && d.ok && d.sessions && d.sessions.length) {// @no
               try { localStorage.setItem('bp_week_' + CACHE_V + '_' + athlete, JSON.stringify({ at: Date.now(), plain: weekPlain(d), sessions: d.sessions })); } catch (e) {}
@@ -5771,7 +5771,7 @@
     }
     WEEK_BOOTED = true;
     var wkUrl = readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token);// @no
-    if (WEEK_HELD_PAINT && cachedWk && cachedWk.length) wkUrl = bpTagRead(wkUrl, 'week-held');   // ROW 707 item 4 (OFF): she is looking at her painted calendar @C49
+    if (cachedWk && cachedWk.length) wkUrl = bpTagRead(wkUrl, WEEK_HELD_PAINT ? 'week-held' : 'painted');   // LANE G (G5): her calendar is painted from her copy above, so this read is behind her   // ROW 707 item 4 (OFF): she is looking at her painted calendar @C49
     fetchJson(wkUrl)
       .then(function (data) {
         if (data && data.pwa_ver) versionHandshake(data.pwa_ver);   // stale-client self-heal (P0 2026-08-12) @no
@@ -7302,7 +7302,7 @@
     // next workout opened. A failed remove keeps the row and says so. A104 no (Phil 2026-11-17): "Put Your defaults at the very
     // bottom of Profile, under the levels." — so it sits after Other work, above only the build footer.
     var dfSec = el('section', 'p-block defaults'); dfSec.hidden = true; app.appendChild(dfSec);
-    fetchJson(readUrl() + '?action=defaults&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
+    fetchJson(readUrl() + '?action=defaults&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&bg=defaults')   // LANE G (G5): the block draws when it lands; nobody waits on it
       .then(function (d) { if (d && d.ok && dfSec.parentNode) defaultsBlock(dfSec, d.defaults || []); }).catch(function () {});// @C49
 
     // R607: the build this device runs, one muted line — the debug footer survives the rebuild.

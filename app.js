@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261217-nopresave';   // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261219-defonset';   // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -1831,7 +1831,7 @@
     }).catch(function () { done(); });
   }
   // mkLog returns null once the athlete has left the workout; a null must never reach the queue.
-  function logRows(rows) { rows = (rows || []).filter(Boolean); if (!rows.length) return; REGEN_LOGS_SINCE_OPEN += rows.length; rows.forEach(lineRemember);   /* R765 @C43 */ Promise.all(rows.map(qAdd)).then(updateBadge).then(scheduleDrain); }   // R1204 (1): a burst of checks rides one POST   // R1078: the count the late-card guard reads @machine:save
+  function logRows(rows, lift) { rows = (rows || []).filter(Boolean); if (!rows.length) return; REGEN_LOGS_SINCE_OPEN += rows.length; rows.forEach(lineRemember);   /* R765 @C43 */ rows.forEach(function (r) { if (r.session_id && !/^(uncheck|history|regen|skip:|report:|climb\||swap:|default:|beat:)/i.test(String(r.flag || ''))) defaultOwedPay(r.session_id, r.complex_name, function (o) { var x = String(o.alt).toLowerCase(); return (!lift || o.lift === lift) && (String(r.exercise || '').toLowerCase() === x || String(r.variant_name || '').toLowerCase() === x); }); });   /* any set pays, a recovered one too; a mark never does; only the debt of the card it was logged on @C68 */   /* the default's swap record queues in this same step as her set, never after it: a page that dies between them keeps both or neither @C67 @C69 */ Promise.all(rows.map(qAdd)).then(updateBadge).then(scheduleDrain); }   // R1204 (1): a burst of checks rides one POST   // R1078: the count the late-card guard reads @machine:save
   window.addEventListener('online', drain); // @machine:save
   document.addEventListener('visibilitychange', function () { if (!document.hidden) drain(); }); // @machine:save
   setInterval(function () { if (navigator.onLine) drain(); }, 15000);// @machine:save
@@ -3351,7 +3351,7 @@
   // memory of watching her. This rides the same durable IndexedDB queue as sets and skips, so it
   // survives offline exactly as a logged set does, and it is a MARKER row (blank actuals, flag
   // `swap:<from> -> <to>`) so `_isMarkerFlag_` keeps it out of evidence at every reader.
-  function postSwapEvent(slot, fromEx, toEx) {
+  function postSwapEvent(slot, fromEx, toEx, at) {
     if (!fromEx || !toEx || fromEx === toEx) return;          // a no-op swap is not an event @C69
     var sid = SESSION ? SESSION.session_id : ''; // @no
     if (!sid) { try { sid = sessionStorage.getItem('bp_open_session') || ''; } catch (eS) {} } // @machine:save
@@ -3359,7 +3359,7 @@
     try {
       qAdd({ log_id: uuid(), session_id: sid, complex_name: (slot && slot.complex_name) || '', // @machine:save
         exercise: fromEx, set_no: '', side: '', target_load: '', target_reps: '',
-        actual_load: '', actual_reps: '', flag: 'swap:' + fromEx + ' -> ' + toEx, variant_name: '' }) // @machine:save
+        actual_load: '', actual_reps: '', flag: 'swap:' + fromEx + ' -> ' + toEx, variant_name: '', _q_at: at || null }) // @machine:save
         .then(function () { drain(); }).catch(function () {});
     } catch (eQ) {}
   }
@@ -3483,6 +3483,12 @@
       } catch (e) {}
     });
   }
+  // bp_f24_owed|<sid>|<lift> = <alt>: the default's swap record not yet written, kept on the phone beside the swap it served (bp_swaps), so a relaunch keeps both @C69
+  function defaultOwedPay(sid, cx, test) {
+    var pre = 'bp_f24_owed|' + sid + '|', ks = []; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(pre) === 0) ks.push(k); } } catch (eK) {} // @C69
+    ks.forEach(function (k) { var o = { lift: k.slice(pre.length), alt: '' }; try { o.alt = localStorage.getItem(k) || ''; } catch (eG) {} if (!o.alt || !test(o)) return; // @C69
+      try { localStorage.removeItem(k); localStorage.setItem('bp_f24_served|' + sid + '|' + o.lift, '1'); } catch (eL) {} postSwapEvent({ complex_name: cx || '' }, o.lift, o.alt, Date.now() - 1); }); // @C69 @C68 a millisecond before what paid it: Sessions keeps her order (C68)
+  }
   function serveDefaultAlts(s) {
     var sid = (s && (s.session_id || s.date)) || ''; // @no
     Object.keys(ROW_REG).forEach(function (k) {
@@ -3492,8 +3498,12 @@
         if (en.ex._alt_of) return;   // already on an alternate this render @C69
         if (!(ROW_REG[k] || []).some(function (x) { return !x.row.classList.contains('done'); })) return;   // nothing left to serve it on @C69
         var kOff = 'bp_f24_off|' + sid + '|' + orig.exercise, kPost = 'bp_f24_served|' + sid + '|' + orig.exercise, posted = false;
-        try { if (localStorage.getItem(kOff)) return; posted = !!localStorage.getItem(kPost); localStorage.setItem(kPost, '1'); } catch (eL) {} // @C69
-        swapToAlt(orig, a, { noEvent: posted, byDefault: true });// @C69 @C54
+        try { if (localStorage.getItem(kOff)) return; posted = !!localStorage.getItem(kPost); } catch (eL) {} // @C69
+        swapToAlt(orig, a, { noEvent: true, byDefault: true });// @C69 @C54
+        // GRADER 12-19 04:45: opening a day is not a tap (C43, C68), so the open writes no mark; the swap record that joins her sets on the
+        // alternate to the lift (Save net, the summary, C67 C69) is owed, and paid by her first set on it or her swap onward (defaultOwedPay)
+        if (!posted) try { localStorage.setItem('bp_f24_owed|' + sid + '|' + orig.exercise, a.name || a.exercise || ''); } catch (eO) {} // @C69 @C68
+
       } catch (e) {}
     });
   }
@@ -3532,7 +3542,10 @@
         // tap (fromRow) returns here: the exscheme reconcile (R686/R633) re-applies the same name with its real reps and
         // must still rebuild, and writes no second mark.
         if (fromRow && inPlace) return;// @C47
-        if (!(opts && opts.noEvent) && !inPlace) postSwapEvent(e0.slot, fromN, toN || ''); // @C47
+        var sidO = (SESSION && (SESSION.session_id || SESSION.date)) || '', liftO = (e0.ex._alt_of || e0.ex).exercise, owed = false; try { owed = !(opts && opts.noEvent) && !inPlace && !!localStorage.getItem('bp_f24_owed|' + sidO + '|' + liftO); } catch (eO) {} // @C69
+        if (owed && a && a.main) { try { localStorage.removeItem('bp_f24_owed|' + sidO + '|' + liftO); } catch (eR) {} }   // back to the lift before any set on its default: nothing was recorded, nothing to undo @C69
+        else if (owed) defaultOwedPay(sidO, e0.slot && e0.slot.complex_name, function (o) { return o.lift === liftO; });   // on to another alternate: the default's record first @C69
+        if (!(opts && opts.noEvent) && !inPlace && !(owed && a && a.main)) postSwapEvent(e0.slot, fromN, toN || ''); // @C47
         // F24: the athlete tapping back to the lift itself holds the default off for this workout
         if (a && a.main && !(opts && opts.byDefault)) { try { var o24 = e0.ex._alt_of || e0.ex; if (o24.default_alt) localStorage.setItem('bp_f24_off|' + ((SESSION && (SESSION.session_id || SESSION.date)) || '') + '|' + o24.exercise, '1'); } catch (eO24) {} } // @C69
       }
@@ -4353,7 +4366,7 @@
       l.duration_s = w.duration_s; l.distance = w.distance; // @C68
       if (w.duration_s2 !== '') l.duration_s2 = w.duration_s2;// @C68
       LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)] = true;
-      if (!row.classList.contains('skipped')) logRows(splitSides(l, freshEachSide(slot, ex.exercise, ex.each_side))); row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';   // a set she skipped is never saved (the round's Log, the ▶ series) @C45
+      if (!row.classList.contains('skipped')) logRows(splitSides(l, freshEachSide(slot, ex.exercise, ex.each_side)), (ex._alt_of || ex).exercise); row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';   // a set she skipped is never saved (the round's Log, the ▶ series) @C45
       // COLLAPSE. refocus() is what recomputes a round and folds it away once every row in it is done,
       // and the lifting commit() has always called it — this one never did. So a complex collapsed and
       // a warm-up containing a carry or a Depth Jump did not, which is exactly the split Phil saw:
@@ -4721,7 +4734,7 @@
       LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, t.set_no)] = true;
       // R904: the FRESH payload's flag wins over the render-time `cur` (a swapped alternate has no fresh
       // entry under its own name and keeps the swap's flag)
-      if (!row.classList.contains('skipped')) logRows(splitSides(log, held ? heldEach : freshEachSide(slot, cur.exercise, cur.each_side)));   // a set she skipped is never saved (the round's Log, a hold): the row looks as before @C45
+      if (!row.classList.contains('skipped')) logRows(splitSides(log, held ? heldEach : freshEachSide(slot, cur.exercise, cur.each_side)), (cur._alt_of || ex._alt_of || ex).exercise);   // a set she skipped is never saved (the round's Log, a hold): the row looks as before @C45
       row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';
       if (noTarget && Number(state.load) > 0) ntCarry(row, cur.exercise, Number(t.set_no), Number(state.load));   // F61 (b) @A130
       refocus();   // rule 1: finishing a set advances what's in focus @C49

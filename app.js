@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261219-bgtags';   // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261219-wkicon';   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   function versionHandshake(pwaVer) {
     try {
       if (!pwaVer || String(pwaVer) === APP_BUILD) return;// @no
@@ -6443,6 +6443,72 @@
     }
     Array.prototype.forEach.call(NAV.querySelectorAll('.nav-b'), function (b) { b.classList.toggle('on', b.dataset.k === active); });
   }
+  // P2 (GRADER 12-19 13:04; TAP-REVIEW row 5): THE WORKOUT ICON PICKS THE DAY FROM HER WEEK COPY. The icon with no session open waited
+  // on `plan` every tap (~2.3 s) for an answer the phone already holds: the week copy lists every day's id, date and status, and her
+  // saved session copy (bp_sess_) is the card her round stamped (C14). pickFromWeek is the server's own rule (Route.gs _smallPlanDay_,
+  // C42 'today's unfinished day first, then the earliest not begun') read off the copy: (1) today's day, unless done; (2) in the top
+  // round (the next round when the copy lists one, else the open round) the earliest earlier day neither done nor begun; (3) else the
+  // earliest later day still planned. Where the copy cannot decide it answers null and the icon asks the server as before: no copy, a
+  // copy the calendar's own rule calls stale (weekCacheFresh: over 5 min, or older than a change the phone made), a line or a Finish
+  // still in her queue (the copy may read a day done the server still serves), a date it cannot read, two days on one date, a begun day the rule would have to look
+  // inside (its rows may still hold a planned one), nothing open or a top round whose first day is after today (an older round's
+  // unbegun day, which the copy does not list, may hold today's date: the server's step 1 reads it, 18 of 114 dates on Coach Test), or no session copy for
+  // the day picked (or one whose date is not the copy's: a moved day). The same screen paints (render, as the plan answer paints it);
+  // the plan request runs behind her tagged bg=pick, and an answer that differs redraws her screen only while the day painted is not
+  // begun on this phone (dayHeldHere: weekDroppedOpenDay's test, C43 'A day is begun at the athlete's first logged set or Begin or
+  // Finish tap'; a running workout or timer is never stopped by it). Reversing line: WORKOUT_FROM_COPY = false.
+  var WORKOUT_FROM_COPY = true; // @C42
+  function pickFromWeek(ss, date) { // -> session_id, or null when the copy cannot decide @C42
+    if (!ss || !ss.length || !/^\d{4}-\d\d-\d\d$/.test(date)) return null; // @C42
+    var d = function (s) { return String((s && s.date) || ''); }; // @no
+    if (ss.some(function (s) { return !s || !s.session_id || !/^\d{4}-\d\d-\d\d$/.test(d(s)); })) return null; // @C42
+    var same = function (x, L) { return L.filter(function (s) { return d(s) === d(x); }).length > 1; }; // @C42 two days on one date: the server's row order decides
+    var top = ss.some(function (s) { return s.next_round; }) ? ss.filter(function (s) { return s.next_round; }) : ss.filter(function (s) { return s.open_round; }); // @C42 the highest round her Plan holds
+    if (!top.length) return null; // @C42 nothing open on the copy: the server may hold a day the copy does not list
+    top = top.slice().sort(function (a, b) { return d(a) < d(b) ? -1 : d(a) > d(b) ? 1 : 0; }); // @C42
+    if (d(top[0]) > date) return null; // @C42 her top round has not begun by the calendar: an older round's unbegun day (the copy lists none) may hold today's date
+    var ex = ss.filter(function (s) { return d(s) === date; }); // @C42 (1) today's day, of any round, unless every row is done
+    if (ex.length > 1) return null; // @C42
+    if (ex.length === 1 && ex[0].status !== 'done') return String(ex[0].session_id); // @C42
+    for (var i = 0; i < top.length; i++) { var s = top[i]; if (d(s) >= date) break; if (s.status === 'done') continue; if (s.status === 'started' || same(s, top)) return null; return String(s.session_id); } // @C42 (2)
+    for (var j = 0; j < top.length; j++) { var t = top[j]; if (d(t) <= date) continue; if (t.status === 'started' || same(t, top)) return null; if (t.status === 'planned') return String(t.session_id); } // @C42 (3)
+    return null; // @C42 nothing to pick: the server says so (it may still hold a day the copy does not)
+  }
+  try { window.BP_pickFromWeek = pickFromWeek; } catch (ePk) {} // P2 rig seam (qa/reports/r811/p2/pick.mjs) @no
+  function dayHeldHere(sid) { // true = the day on screen may not be swapped: weekDroppedOpenDay's test (C43), and nothing running @C43
+    if (screenTouched() || TOUCHED_SID[sid] || CHAIN.on || (ACTIVE_TIMER && ACTIVE_TIMER.running()) || (SESSION && sessionHasLoggedSets(SESSION))) return true; // @C43
+    for (var k in LOCAL_DONE) if (LOCAL_DONE[k] && k.indexOf(sid + '|') === 0) return true; // @C43 a set queued in any page life
+    if (pendingCompletes().some(function (x) { return x.sid === sid; }) || qMirror().length) return true; // @C43 a Finish or a line still in her queue
+    try { if (localStorage.getItem('bp_begun_' + sid)) return true; } catch (eBg) { return true; } // @C43 a Begin tap of any page life
+    return false;
+  }
+  function openPickedFromCopy() { // true = the picked day is painted and the plan request is behind her @C42 @C14
+    var wk = null, sid = null, cached = null, day = null;
+    try { wk = JSON.parse(localStorage.getItem('bp_week_' + CACHE_V + '_' + athlete) || 'null'); } catch (eW) { wk = null; } // @no
+    if (!wk || !weekCacheFresh(wk.at) || new Date(Number(wk.at)).toLocaleDateString('en-CA') !== todayISO()) return false; // @C42 a copy the calendar's own rule calls stale asks the server (a re-lay, his edit, the mint)
+    if (qMirror().length || pendingCompletes().length) return false; // @C43 a set or a Finish not yet sent: the copy may read a day done that the server still serves
+    sid = pickFromWeek(wk.sessions, todayISO()); if (!sid) return false; // @C42
+    (wk.sessions || []).forEach(function (s) { if (String(s.session_id) === sid) day = String(s.date); }); // @no
+    cached = cachedSession(sid); // @C14 her stamped card (a copy a queued line left reads as none: R765)
+    if (!cached || String(cached.session_id) !== sid || String(cached.date || '').slice(0, 10) !== day) return false; // @C42 a moved day asks the server
+    var mine = newScreen();
+    show('Loading…'); renderNav('wo'); try { window.scrollTo(0, 0); } catch (eS) {} // @C49 the plan path's own first frame: its short 'Loading…' page drops her to the top; here no layout runs between, so the scroll is set as it lands there
+    try { render(cached); } catch (eR) { return false; } // @machine:error the plan path below paints it instead
+    fetch(bpTagRead(planUrl(), 'pick')).then(function (r) { return r.json(); }).then(function (data) {// @no
+      if (data && data.ok && data.session && data.session.session_id) { cacheSession(String(data.session.session_id), data.session); adoptFreshFlags(data.session); } // @C14
+      if (!isCurrent(mine)) return; // @C49
+      var calm = !dayHeldHere(sid); // @C43 the day painted is not begun on this phone and nothing of hers is running
+      if (!data || data.error === 'offline' || data.error === 'server') return; // @machine:error her day stays painted
+      if (!data.ok && data.error === 'small_serve_stopped') { if (calm) { app.innerHTML = ''; app.appendChild(el('p', 'slowload', 'This workout did not load. (small_serve_stopped)')); var rb = el('button', 'retry-open', 'Try again'); rb.type = 'button'; rb.addEventListener('click', function () { openToday(); }); app.appendChild(rb); } return; } // @A123
+      if (!data.ok) { if (calm) show('Access denied — check your link.', 'err'); return; } // @machine:signin
+      if (!data.session) { if (calm) show('All caught up — no upcoming session.'); return; } // @C49
+      var s = data.session; try { window.BP_pickAgreed = (window.BP_pickAgreed || []).concat([[sid, String(s.session_id)]]); } catch (eA) {} // rig seam @no
+      if (String(s.session_id) !== sid) { if (calm) render(s); return; } // @C42 the server picked another day: redraw while she has touched nothing
+      var moved = boardSig(cached) !== boardSig(s) && !document.querySelector('.ex-row.done'); // @C13
+      if (calm ? JSON.stringify(cached) !== JSON.stringify(s) : (sessionHasLoggedSets(s) || moved)) render(s); // @C14 @C43
+    }).catch(function () {}); // @machine:error offline: her day stays painted
+    return true;
+  }
   // "Workout" = today's session, else the next planned one (the legacy advance endpoint does this).
   function openToday() {
     // RETURN TO THE SESSION THE ATHLETE IS IN — not "advance to today". an athlete, day 1: he opened Monday
@@ -6453,6 +6519,7 @@
     // no session open. (Phil, 2026-07-27 — worst bug of the launch.)
     var open = null; try { open = sessionStorage.getItem('bp_open_session'); } catch (e) {}
     if (open) return openSession(open);// @C49
+    if (WORKOUT_FROM_COPY && openPickedFromCopy()) return; // P2: painted from her copies; the plan request runs behind her @C42 @C14
     var mine = newScreen();
     show('Loading…'); renderNav('wo');
     fetch(planUrl()).then(function (r) { return r.json(); }).then(function (data) {// @no

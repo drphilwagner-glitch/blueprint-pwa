@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261219-fullcopy';   // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261219-reopencopy';   // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -541,6 +541,7 @@
   }
   function sendComplete(sessionId) {
     delete COMPLETE_ACKED[sessionId];// @machine:save
+    dropReopen(sessionId);   // r811 P5: a Finish tapped after a reopen not yet sent supersedes it @C67
     var pend = pendingCompletes();
     if (!pend.some(function (x) { return x.sid === sessionId; })) { pend.push({ sid: sessionId, at: new Date().toISOString() }); savePendingCompletes(pend); }// @machine:save
     return drainCompletes(sessionId);
@@ -557,6 +558,7 @@
   // Rig: qa/harness/k4felt-forgetloop.mjs arms 6-6d (mutants feltdrain, eventfelt).
   function drainCompletes(feltSid) {
     if (drainingC || !navigator.onLine) return Promise.resolve();// @machine:save
+    if (REOPEN_INFLIGHT) return Promise.resolve();   // r811 P5: a Finish waits for the reopen in flight (its answer drains it), so the server takes them as she tapped @C67
     if (bgHeld()) return Promise.resolve();   // R1245: yield the pool to an unpainted open (the 20 s tick and releaseBg retry) @machine:save
     var pend = pendingCompletes();
     if (!pend.length) return Promise.resolve();// @machine:save
@@ -589,7 +591,71 @@
   // R1208: "A finished session can be reopened from the completion screen for the rest of that day. No confirm step; the reopen is the
   // guard." One tap → the server puts the day's DONE rows back to started (its own guard: own session, today) → the workout opens with
   // every logged set restored and the rest to log. Refused on another day, with one line.
+  // r811 P5 (GRADER 12-19 13:04 P5; TAP-REVIEW reopen row: the tap waited ~2.3 s + the write on the kid door): REOPEN OPENS FROM THE COPY AND
+  // TELLS THE SERVER BEHIND. The phone judges 'only that day' itself (C67 'The athlete can reopen it only that day'; C68 the day is the phone's
+  // calendar day): the day the workout was done is the day the held week shows it landed (P1 patches it on the Finish's ok), else the card's date;
+  // on another day the tap asks the server as before (GRADER 15:57). That day: the copy she was looking at (the card in memory, or the saved card)
+  // opens with every done round put back to started, exactly the server's move (Save.gs _smallReopen_: done -> started, nothing else), and the
+  // reopen leaves behind her, queued if offline (C43) and re-sent on reconnect, at launch and on the 20 s tick. A Finish tapped while a reopen is
+  // still unsent supersedes it (reopen then Finish is the server's state already; C67 'A Finish or reopen with nothing to change changes
+  // nothing'), and a Finish waits while a reopen is in flight, so the server takes them in the order she tapped. A session read asked before
+  // the server answered her reopen cannot repaint the done screen over her workout: its done answer reads as the copy (REOPEN_HOLD). Once the server answered, its state is the truth for every read asked after (C67): a later done answer (every exercise done, autocomplete, the window end, another device) opens done; a read asked under the hold keeps the copy, ok or refused, until she leaves.
+  // A refusal that still arrives behind (the server's day differs from the phone's, or a reopen queued offline lands after midnight) puts her
+  // back on the done screen, painted from the copy, with the line a refused tap shows (GRADER 12-19 15:57). Another day than the one the
+  // phone holds it done asks the server exactly as before, so she sees the same screen and words (GRADER 15:57).
+  // Reversing line: REOPEN_FROM_COPY = false (the tap waits on the server as before).
+  function reopenAsk(sid) { var h = REOPEN_HOLD[sid]; if (!h && pendingReopens().some(function (x) { return x.sid === sid; })) h = REOPEN_HOLD[sid] = {}; return (h && !h.answered) ? h : null; } // @C67 the read's own ticket: the hold it was asked under, only while her reopen is queued or in flight
+  var REOPEN_FROM_COPY = true;// @C67 @C43
+  var REOPEN_HOLD = {}, REOPEN_INFLIGHT = '';   // sid -> { copy, answered }: the current hold; a Finish or a new reopen replaces it, and every older read's ticket dies with it @C67
+  function pendingReopens() { try { return JSON.parse(localStorage.getItem('bp_pending_reopens') || '[]'); } catch (e) { return []; } } function savePendingReopens(l) { try { localStorage.setItem('bp_pending_reopens', JSON.stringify(l)); } catch (e) {} } // @C43
+  function reopenHeld(sid, tk) { var h = REOPEN_HOLD[sid]; return !!h && (!h.answered || h === tk); } // @C67 a done answer reads as the copy while her reopen is unanswered, or for a read whose own ticket is the hold still current
+  function dropReopen(sid) { delete REOPEN_HOLD[sid]; savePendingReopens(pendingReopens().filter(function (x) { return x.sid !== sid; })); } // @C67 a Finish after the reopen supersedes it
+  function reopenDayOf(sid, s) {   // the day this workout was done, as the phone holds it @C67 @C68
+    try { var o = JSON.parse(localStorage.getItem('bp_week_' + CACHE_V + '_' + athlete) || 'null'); var w = ((o && o.sessions) || []).filter(function (x) { return String(x.session_id) === String(sid) && x.status === 'done'; })[0]; if (w && w.date) return String(w.date); } catch (e) {} // @C67
+    return String((s && s.date) || ''); // @C67
+  }
+  function reopenCopy(sid) { return reopenFlip((SESSION && String(SESSION.session_id) === String(sid)) ? SESSION : cachedSession(sid, true)); } // @C67
+  function reopenFlip(s) {   // a card, its done rounds put back to started, as the server's reopen does @C67
+    if (!s) return null; try { s = JSON.parse(JSON.stringify(s)); } catch (e) { return null; } delete s.readonly; // @C67
+    (s.slots || []).forEach(function (sl) { if (String(sl.status || '').toLowerCase() === 'done') sl.status = 'started'; }); // @C67
+    return s;
+  }
+  function drainReopens() {   // the reopen behind her; offline it waits (C43) @C43 @C67
+    if (REOPEN_INFLIGHT || !navigator.onLine) return Promise.resolve();// @C43
+    var q = pendingReopens(); if (!q.length) return Promise.resolve();// @no
+    var sid = q[0].sid; REOPEN_INFLIGHT = sid;   // in flight: a Finish waits behind it @C67
+    return fetchJson(cfg.WEBAPP_URL + '?action=reopen&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&session_id=' + encodeURIComponent(sid)).then(function (d) {// @C67
+      REOPEN_INFLIGHT = '';
+      if (d && !d.ok && (d.error === 'offline' || d.error === 'server' || d.timeout)) return;   // stays queued: reconnect, launch and the 20 s tick re-send it @C43
+      savePendingReopens(pendingReopens().filter(function (x) { return x.sid !== sid; })); var h = REOPEN_HOLD[sid]; if (h && d && d.ok) h.answered = 1; else delete REOPEN_HOLD[sid];   // the server answered: its state stands for reads asked from here (C67); a read holding an ok's ticket still reads the copy, a refusal's reads the server @C67
+      if (d && !d.ok) {   // refused behind: back to what the server holds, the day done, as a refused tap leaves her (GRADER 15:57) @C67
+        weekDrop(sid, 'done', true); var on = !!(h && h.scr && isCurrent(h.scr)), src = (h && h.copy) || (on ? SESSION : null); // @C67 redrawn only while the screen her reopen painted is current: another tab (Tell coach, Profile, the calendar) is hers, as on main
+        var fin = pendingCompletes().some(function (x) { return x.sid === sid; });   // her own Finish since the tap: the screen is hers, as on main a refusal moves no screen @C67
+        var dn = src ? JSON.parse(JSON.stringify(src)) : null; if (dn) { (dn.slots || []).forEach(function (sl) { sl.status = 'done'; }); dn.readonly = true; } // @C67
+        var was = null; try { was = JSON.parse(localStorage.getItem(sessCacheKey(sid)) || 'null'); } catch (e) {}   // the open copy's landed marks: a set she logged since the tap stays marked, so the next open reads it (R765) @C43
+        if (!dn || !copyPut(sessCacheKey(sid), JSON.stringify({ at: Date.now(), session: dn, landed: (was && was.landed && was.landed.length) ? was.landed : undefined }))) { try { localStorage.removeItem(sessCacheKey(sid)); } catch (e) {} } // a full phone drops the copy, never keeps a stale card (P4) @C67 @C43
+        if (on && !fin && h && h.sum) { clearTimerBar(); newScreen(); renderSummary(h.sum[0], h.sum[1]); h.sum[2] = SUM_AT[2]; SUM_AT = h.sum; } else if (on && !fin) openSession(sid); // the screen a refused tap leaves her on; her summary keeps its record, so the server's summary still paints in place @C67
+        reopenNo(d);   // main's line wherever she is, as main's refusal shows it @C67
+      }
+      return drainReopens();
+    }).then(function () { try { drainCompletes(); } catch (e) {} }, function () { REOPEN_INFLIGHT = ''; try { drainCompletes(); } catch (e) {} }); // @machine:save a Finish behind a failed reopen leaves now, not on the 20 s tick
+  }
+  function reopenNo(d) { toast(d && d.error === 'reopen_window' ? 'A finished workout can be reopened only on the day it was done.' : 'Could not reopen this workout — try again.'); } // the line a refused reopen shows @C67
   function reopenSession(sid) {
+    var queuedFinish = pendingCompletes().some(function (x) { return x.sid === sid; });   // a Finish the server never had: nothing there to refuse @C67
+    if (REOPEN_FROM_COPY) {// @C67
+      var copy = reopenCopy(sid);
+      if (copy && (queuedFinish || reopenDayOf(sid, copy) === regenToday())) {// another day asks the server as before (GRADER 15:57) @C68 @C67
+        savePendingCompletes(pendingCompletes().filter(function (x) { return x.sid !== sid; }));   // a Finish still queued for it must not land on the reopened workout @C67
+        REOPEN_HOLD[sid] = { copy: copy, sum: (SUM_AT && isCurrent(SUM_AT[2])) ? SUM_AT : null };// the screen she tapped from: her summary, else the done screen @C67
+        if (!pendingReopens().some(function (x) { return x.sid === sid; })) savePendingReopens(pendingReopens().concat([{ sid: sid, at: new Date().toISOString() }])); // @C43
+        var had = null; try { had = JSON.parse(localStorage.getItem(sessCacheKey(sid)) || 'null'); } catch (e0) {}   // the stored copy's landed marks ride on, so a relaunch reads her landed sets done (R765) @C43
+        if (!copyPut(sessCacheKey(sid), JSON.stringify({ at: Date.now(), session: copy, landed: (had && had.landed && had.landed.length) ? had.landed : undefined }))) { try { localStorage.removeItem(sessCacheKey(sid)); } catch (e1) {} } // @C67 @C43 a full phone drops the done card, never keeps it stale (P4)
+        weekDrop(sid, 'started', true);   // r811 P1: the held calendar reads the day started, as the server's week will @C67
+        try { (window.__bpReopened = window.__bpReopened || []).push(sid); } catch (e3) {}   // j51 seam @no
+        var hd = REOPEN_HOLD[sid]; openSession(sid, JSON.parse(JSON.stringify(copy))); hd.scr = SCREEN_SEQ; drainReopens(); return Promise.resolve(true);   // the screen the reopen painted: a refusal behind redraws only while it is current @C67
+      }
+    }
     var url = cfg.WEBAPP_URL + '?action=reopen&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&session_id=' + encodeURIComponent(sid);
     savePendingCompletes(pendingCompletes().filter(function (x) { return x.sid !== sid; }));   // a Finish still queued for it must not land on the reopened workout @C67
     return fetchJson(url).then(function (d) {
@@ -599,12 +665,13 @@
         try { (window.__bpReopened = window.__bpReopened || []).push(sid); } catch (e3) {}   // j51 seam @no
         openSession(sid); return true;
       }
-      toast(d && d.error === 'reopen_window' ? 'A finished workout can be reopened only on the day it was done.' : 'Could not reopen this workout — try again.'); // @C67
+      reopenNo(d); // @C67
       return false;
     }).catch(function () { toast('No connection — reconnect and try again.'); return false; }); // @machine:error
   }
   window.addEventListener('online', drainCompletes);
-  setInterval(function () { if (navigator.onLine) drainCompletes(); }, 20000);// @machine:save
+  window.addEventListener('online', function () { drainReopens(); }); // r811 P5: a reopen queued offline leaves on reconnect @C43
+  setInterval(function () { if (navigator.onLine) { drainReopens(); drainCompletes(); } }, 20000);// @machine:save
   // FINISH-CLOSE (GRADER 12-08 04:48 item 9; qa/for-phil/FINISH-CLOSE.md holes 1 and 2): a Finish tapped and then the app closed
   // inside seconds sat in the queue until the 20 s tick — open, look, close inside 20 s and it never left — and when the queue
   // did deliver it, the calendar on screen still read the day "started" (only the tap's own send dropped the week cache).
@@ -729,8 +796,9 @@
     try {
       if (PREFETCH_INFLIGHT[sid]) return;// @no
       PREFETCH_INFLIGHT[sid] = 1;
+      var _pk = reopenAsk(sid);   // her reopen's hold, taken as the open's read takes it @C67
       fetchJson(readUrl() + '?action=session&athlete=' + encodeURIComponent(athlete) + '&session_id=' + encodeURIComponent(sid) + '&token=' + encodeURIComponent(token) + '&bg=prefetch' + regenAskParam(), 0) // @no
-        .then(function (data) { delete PREFETCH_INFLIGHT[sid]; if (data && data.ok && data.session && !cachedSession(sid)) cacheSession(sid, data.session); })// @no
+        .then(function (data) { delete PREFETCH_INFLIGHT[sid]; if (data && data.ok && data.session && !cachedSession(sid) && !(reopenHeld(sid, _pk) && isDoneSession(data.session))) cacheSession(sid, data.session); })   // r811 P5: a done answer under her unanswered reopen never replaces the reopened copy @C67
         .catch(function () { delete PREFETCH_INFLIGHT[sid]; });
     } catch (eWm) {}
   }
@@ -4914,7 +4982,9 @@
     return row;
   }
 
+  var SUM_AT = null;   // r811 P5: the summary on screen (n, d, its screen), so a reopen refused behind puts her back on it @C67
   function renderSummary(n, d) {
+    SUM_AT = [n, d, SCREEN_SEQ];// @C67
     // D-P1 (measured 2026-08-14: profile warm 2.1s, cold 13.2s — and finishing is what makes it
     // cold, because the Finish bumps the plan version that keys the profile cache). Pre-warm it in
     // the background while the athlete reads this screen: by the time they tap Profile, the server
@@ -5635,6 +5705,7 @@
       // cold-build seconds and FOREVER on a failed fetch (the R631 stall class on the exit door).
       var sumScreen = newScreen();
       renderSummary(n, null);// @C49
+      var sumRec = SUM_AT;   // r811 P5: this summary's record; a refusal behind that redraws it carries it to the new screen @C67
       if (FINISH_SUMMARY_BEHIND && finSid) BEHIND_CALL['summary|' + finSid] = 1;   // PHONE-TRACK2: the screen is up; the read below is behind her @machine:error
       var url = cfg.WEBAPP_URL + '?action=summary&athlete=' + encodeURIComponent(athlete) +
         '&session_id=' + encodeURIComponent(finSid) + '&token=' + encodeURIComponent(token);
@@ -5677,7 +5748,8 @@
             var ck2 = _sumClock_();
             reportError('completion_slow', 'summary landed after ' + (Math.round(sumMs / 100) / 10) + 's' + ck2.said, finSid, ck2.extra);   // R1330: finSid, never SESSION
           }
-          if (!isCurrent(sumScreen)) return;             // the athlete moved on; leave their screen alone @C49
+          if (d && d.ok && SUM_AT === sumRec) SUM_AT[1] = d;   // r811 P5: the summary a reopen refused behind puts her back on @C67
+          if (!isCurrent(sumScreen) && !(SUM_AT === sumRec && isCurrent(sumRec[2]))) return;   // the athlete moved on (her summary redrawn by a refusal behind is still hers); leave their screen alone @C49 @C67
           if (d && d.ok) renderSummary(n, d);            // any failure: the local completion stands @C49
         });
       }, 1200);// @no
@@ -6096,13 +6168,14 @@
       if (i > 0) { var openNow = ''; try { openNow = sessionStorage.getItem('bp_open_session') || ''; } catch (eO2) {} if (openNow) return; } // @no
       var next = function () { if (PREFETCH_ROUND_ON) setTimeout(function () { prefetchChain(list, i + 1); }, 0); };// @no
       PREFETCH_INFLIGHT[sid] = 1;
+      var _pk = reopenAsk(sid);   // her reopen's hold, taken as the open's read takes it @C67
       // R1637: ... AND IT ASKS THE RIDE-ALONG QUESTION TOO (`regenAskParam`, R1612/A35 `pass`). Until
       // tonight this read was the ONE copy of the open's own question that did not carry `&regen_date=`,
       // which is why a tap could never join it and a cold open cost two builds of the same workout. With
       // the param on both, the pair differs by `&bg=prefetch` alone — the one thing the join key ignores
       // — so the tap joins this trip and is handed the status the card paints from, with no second read.
       fetchJson(readUrl() + '?action=session&athlete=' + encodeURIComponent(athlete) + '&session_id=' + encodeURIComponent(sid) + '&token=' + encodeURIComponent(token) + '&bg=prefetch' + regenAskParam(), 0)   // K4-BGROT: `0` tries. A prefetch is a cache warm and its retry is the kid's own tap, and the default two would re-enter `fetchJson` 1200 ms after the hide abort — on a page that is already freezing, which is the very call this row ends. bg=prefetch: a background call — its slowness reports as such, never as a wait (Phil 09-18 item 2) @no
-        .then(function (data) { delete PREFETCH_INFLIGHT[sid]; if (data && data.ok && data.session && !cachedSession(sid)) cacheSession(sid, data.session); if (data && data.ok) next(); })// @no
+        .then(function (data) { delete PREFETCH_INFLIGHT[sid]; if (data && data.ok && data.session && !cachedSession(sid) && !(reopenHeld(sid, _pk) && isDoneSession(data.session))) cacheSession(sid, data.session); if (data && data.ok) next(); })   // r811 P5: a done answer under her unanswered reopen never replaces the reopened copy @C67
         .catch(function () { delete PREFETCH_INFLIGHT[sid]; });
     } catch (ePc) {}
   }
@@ -7749,13 +7822,14 @@
       fire(0);
     } catch (e) {}
   }
-  function openSession(sessionId) {
+  function openSession(sessionId, reopened) {   // reopened: the copy her reopen just wrote, painted at once; its stored copy keeps the marks, so a relaunch still reads it as none (R765)
     var _screen = newScreen();   // claims the screen: a pending calendar/profile draw must not win
     primeAudio();                // the session-start TAP is the gesture iOS unlocks audio on (L124)
     try { sessionStorage.setItem('bp_open_session', sessionId); } catch (e) {}
     var t0Open = Date.now(), openReported = false;
     REGEN_OPEN_T0 = t0Open; REGEN_OPEN_REPORTED = false; REGEN_LOGS_SINCE_OPEN = 0;   // R1071 §0: the REGEN card is inside the open number; R1078: a card after the first logged set is skipped
-    var cached = cachedSession(sessionId);   // R765: online, a copy marked by a line that left the queue reads as none (the fetch paints)
+    var cached = reopened || cachedSession(sessionId);   // R765: online, a copy marked by a line that left the queue reads as none (the fetch paints); the reopen opens at once from the copy it just wrote @C67
+    var hR = REOPEN_HOLD[sessionId]; if (hR && hR.scr && !hR.answered && !(cached && isDoneSession(cached))) hR.scr = _screen;   // she is back on the workout her reopen opened, never a done screen: a refusal behind redraws this screen @C67
     function seedLanded() { var landed = cachedLanded(sessionId); if (landed) { landed.forEach(function (x) { if (!x || !x.k) return; LOCAL_DONE[x.k] = true; if (COMMIT_SIG[x.k] == null) COMMIT_SIG[x.k] = x.sig; }); saveCommitSig(); } } // @C43
     // R765 attack 4 (C43): a fetch that failed with nothing painted paints the marked copy, its landed sets done, as offline does
     function paintMarked() { if (painted) return true; var m = cachedSession(sessionId, true); if (!m) return false; seedLanded(); painted = safeRender(m, sessionId); if (painted) PAINTED_SESSION[sessionId] = m; return painted; } // @C43
@@ -7817,11 +7891,12 @@
     // once the prefetch is joined, and this is exactly the way in that bought an athlete's third trip at
     // 17:02:41Z. The warm path's own `regen_status` is NAMED AND NOT TAKEN.
     if (_ride9 && !cached) REGEN_RIDE_PENDING = 1;   // R1637: this read carries the card's question — the card must not buy a second one @no
-    fetchJson(readUrl() + '?action=session&athlete=' + encodeURIComponent(athlete) + '&session_id=' + encodeURIComponent(sessionId) + '&token=' + encodeURIComponent(token) + _ride9)
+    var _rtk = reopenAsk(sessionId); fetchJson(readUrl() + '?action=session&athlete=' + encodeURIComponent(athlete) + '&session_id=' + encodeURIComponent(sessionId) + '&token=' + encodeURIComponent(token) + _ride9)
       .then(function (data) {
         settled = true;
         REGEN_RIDE_PENDING = 0;   // R1637: released at the HEAD of the answer, on every way out of it — an open that errors must never suppress the card
         releaseBg();   // R1245: the open's own fetch settled — the drain resumes whatever happens below
+        if (reopenHeld(sessionId, _rtk) && data && data.ok && data.session && isDoneSession(data.session)) data = { ok: true, session: reopenFlip(data.session), regen: data.regen };   // r811 P5: a done answer read before her reopen landed is the reopened card, as the server will serve it; once it answered, ok or refused, only this read's own ticket (asked under the hold still current) reads the copy @C67
         if (data && data.ok && data.session) { cacheSession(sessionId, data.session); adoptFreshFlags(data.session); }   // R904: flags adopted even when the render below is skipped @no
         if (!isCurrent(_screen)) return;   // athlete moved on; the cache above still updated @no
         if (data && (data.error === 'offline' || data.error === 'server')) { // @machine:error
@@ -7889,5 +7964,6 @@
   // outcome: a broken or slow IndexedDB delays the paint by one small read and can never block it.
   seedFromQueue().then(load, load);// @machine:save
   updateBadge().then(drain);
+  if (navigator.onLine) { try { drainReopens(); } catch (eRo) {} }   // r811 P5: a reopen queued by a closed app leaves at launch @C43
   if (FINISH_CLOSE_DRAIN && navigator.onLine) { try { drainCompletes(); } catch (eFc) {} }   // FINISH-CLOSE (1): a Finish queued by a closed app leaves at launch, not at the 20 s tick @machine:save
 })();

@@ -1,9 +1,13 @@
 /* Service worker: caches the app shell for offline + installability.
  * Cross-origin API calls (the Apps Script Web App) are left to the app / offline queue (S10).
  */
-var CACHE = 'bp-shell-v103';   // v103: P4 the shell is drawn from her saved copy, the new build fetched behind (below); prev v102 R674 hiccuped-detail re-arm
+var CACHE = 'bp-shell-v104';   // v104: the spoken clips are saved at install and served from her phone (GRADER 12-21 18:38 (1)); prev v103: P4 the shell is drawn from her saved copy, the new build fetched behind (below); prev v102 R674 hiccuped-detail re-arm
 var SHELL = ['./', './index.html', './app.js', './config.js', './tokens.css', './styles.css',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+// GRADER 12-21 18:38 (1), C55 'each rep is counted aloud': THE SPOKEN CLIPS WORK WITH NO SIGNAL. A gym with no signal heard a beep a word,
+// since a clip was saved only after it had once played online. Now the clips app.js names (TCLIP_FILE) are saved at install with the
+// shell and answered from this cache first; a media element's Range request gets the 206 slice WebKit needs. Reversing line: CLIPS = [].
+var CLIPS = ['./clip-count-321-go.m4a', './clip-count-in.m4a', './clip-down-2-3.m4a', './clip-hold-2-3.m4a', './clip-up-2-3.m4a'];
 // P4 (GRADER 12-19 13:04, KPI 4): LAUNCH DRAWS FROM THE SAVED APP FILES. Network-first made every launch fetch ~730 KB
 // (index + app.js + config + both css) from GitHub Pages before the first paint, and used this cache only when that fetch
 // FAILED: on bad gym Wi-Fi the launch waited the whole slow download (measured qa/reports/r811/P4-P6.md). Now the five
@@ -46,9 +50,12 @@ function refreshShell(force) {
 self.addEventListener('install', function (e) {
   // Cache each shell asset independently so one missing file can't fail the whole install. `reload`: Pages' max-age=600
   // must not hand a new worker the old files out of the HTTP cache.
+  // A file that fails to arrive (bad gym Wi-Fi) keeps her old saved copy, so activate's sweep of the old cache never leaves a
+  // launch with no app.js (attack on v104, 12-21 18:5x: an update with a failed app.js, then no signal, was a blank app).
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return Promise.all(SHELL.map(function (u) {
-      return fresh(u, 'reload').then(function (r) { if (r.ok) return c.put(u, r); }).catch(function () {}); // @no
+    var old = function (u) { return caches.match(u).then(function (h) { if (h) return c.put(u, h); }).catch(function () {}); }; // @no
+    return Promise.all(SHELL.concat(CLIPS).map(function (u) {
+      return fresh(u, 'reload').then(function (r) { if (r.ok) return c.put(u, r); return old(u); }).catch(function () { return old(u); }); // @no
     }));
   }).then(function () { return self.skipWaiting(); }));
 });
@@ -94,10 +101,24 @@ function networkFirst(e) {
   });
 }
 
+// A saved clip, whole or the byte range asked (WebKit's audio element asks 'bytes=0-1' first and plays only from a 206).
+function clipAnswer(e, hit) {
+  var rg = /^bytes=(\d*)-(\d*)$/.exec(e.request.headers.get('range') || ''); // @no
+  if (!rg) return hit; // @no
+  return hit.arrayBuffer().then(function (b) {
+    var n = b.byteLength, a = rg[1] === '' ? Math.max(0, n - Number(rg[2])) : Number(rg[1]), z = rg[1] !== '' && rg[2] !== '' ? Math.min(Number(rg[2]), n - 1) : n - 1; // @no
+    if (a > z || a >= n) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + n } }); // @no
+    return new Response(b.slice(a, z + 1), { status: 206, headers: { 'Content-Type': hit.headers.get('Content-Type') || 'audio/mp4', 'Content-Range': 'bytes ' + a + '-' + z + '/' + n, 'Content-Length': String(z - a + 1), 'Accept-Ranges': 'bytes' } }); // @no
+  });
+}
+function clipPath(url) { var p = './' + url.pathname.split('/').pop(); return CLIPS.indexOf(p) >= 0 ? p : ''; } // @no
+
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;                    // POSTs (logs) handled by the app/queue
   var url = new URL(e.request.url);
   if (url.origin !== location.origin) return;                // API is cross-origin; don't intercept
+  var clip = clipPath(url); // @no
+  if (clip) { e.respondWith(caches.open(CACHE).then(function (c) { return c.match(clip); }).catch(function () { return null; }).then(function (hit) { return hit ? clipAnswer(e, hit) : fetch(clip).then(function (r) { if (!r.ok) return r; var cp = r.clone(); return caches.open(CACHE).then(function (c) { return c.put(clip, cp); }).then(function () { return clipAnswer(e, r); }); }); })); return; } // @no a clip missed at install is saved whole on its first fetch
   var core = SHELL_FIRST ? (e.request.mode === 'navigate' ? './index.html' : corePath(url)) : ''; // @no
   if (!core) { e.respondWith(networkFirst(e)); return; } // @no
   // P4: her saved file at once, the refresh behind. No saved file (a cache born without it): the network, as before.

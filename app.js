@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261221-life';   // 12-21 (A161 pass, Phil 17:46; C51, his words of 15:54 and 16:03): Life Happens on: she picks the workouts still to do, the days not begun are re-laid to it and the rest come off the round; a pick that cannot be honoured is kept and tried again. Reversing line: '20261221-explainer'. // 12-21 (A160 pass, Phil 18:44, GRADER 18:46, C49): an ⓘ beside 'Where you stand' opens two lines on what a level means. Reversing line: '20261221-tempo'. // 12-21 (A163 pass, Phil 17:46, GRADER 17:47, C49 C55): his six Limits cards carry the Tempo button; a tap counts her reps aloud in the order his note says, 9 s a rep. Reversing line: '20261221-clips'. // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261221-stabgoal';   // 12-21 (A164 pass 19:18, C55 C49: the Tempo button reads '▶ Tempo' lit until played, the count 'Rep 2 of 8' with the beat lit over the note, 'Play the tempo first?' on every set logged without it) (GRADER 18:43 row 873 (1), Phil's pass 19:18; C40; STAB_NO_GOAL_ON): a stability card shows no level goal; strength keeps it. Reversing line: '20261221-life'. // 12-21 (A161 pass, Phil 17:46; C51, his words of 15:54 and 16:03): Life Happens on: she picks the workouts still to do, the days not begun are re-laid to it and the rest come off the round; a pick that cannot be honoured is kept and tried again. Reversing line: '20261221-explainer'. // 12-21 (A160 pass, Phil 18:44, GRADER 18:46, C49): an ⓘ beside 'Where you stand' opens two lines on what a level means. Reversing line: '20261221-tempo'. // 12-21 (A163 pass, Phil 17:46, GRADER 17:47, C49 C55): his six Limits cards carry the Tempo button; a tap counts her reps aloud in the order his note says, 9 s a rep. Reversing line: '20261221-clips'. // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -2219,7 +2219,19 @@
   // (macOS say, Samantha), 3.0 s each, one word a second. HELD OFF EVERY PHONE until his 390px yes (C49). Reversing line: false.
   var LIMITS_TEMPO_BUTTON_ON = true;   // A163 PASS (Phil 17:46, GRADER 17:47: his six Limits only); row 856; reversing line: false// @C49 @C55
   var TEMPO_COUNT_IN_MS = 3000, TEMPO_CLIP_MS = 3000, TEMPO_REP_CLIPS = ['down-2-3', 'hold-2-3', 'up-2-3']; // row 856: 9 s a rep, fixed (C55 'counted aloud for 9 seconds') @C49 @C55
-  var TEMPO = { btn: null, key: '', seq: [], k: 0, t0: 0, t: null, side: 1, sides: {} };   // sides: each-side progress by card key, kept across a redraw
+  var TEMPO = { btn: null, key: '', seq: [], k: 0, t0: 0, t: null, side: 1, sides: {}, show: null, played: {} };   // sides: each-side progress by card key, kept across a redraw; played: a set whose count-in ended (TEMPO_SHOW_ON)
+  // ==== ROW 874 / 875 (2) — TEMPO, SECOND SHOT (GRADER 12-21 18:43, 18:46). Three changes, one flag, held off every phone until his
+  // 390px yes (C49); the live row 856 button stays as it is with the flag off (today's screens byte for byte).
+  // (1) THE COUNT ON THE SCREEN, for a phone with no sound: while the tempo plays, the card's note line (or, on a set row that carries
+  //     no note, its reps line) shows 'Rep 2 of 5' and the three words with the beat lit (DOWN 2 3 · HOLD 2 3 · UP 2 3; up first when
+  //     his note says so). Drawn from the tempo's own start (Date.now() - t0), the clock the voice steps on, never a counted interval:
+  //     the sound off, offline or a frozen timer cannot put it out of step. A page hide stops the tempo (row 856) and the count with it.
+  //     It lies over the row (no new row of height) and the note comes back when it stops.
+  // (2) THE BUTTON READS '▶ Tempo' and is lit until a tempo has played for that set (its count-in ended).
+  // (3) THE ASK, every set: a Log tap whose round holds a Limits set with no tempo played asks 'Play the tempo first?': Play tempo
+  //     starts it and logs nothing; Log anyway logs exactly what Log Set logs. Never a lost set: the ask holds no set, the queue is
+  //     untouched. Reversing line: false.
+  var TEMPO_SHOW_ON = true;   // A164 PASS (Phil 19:18, GRADER 19:18), row 874/875 (2); reversing line: false// @C49 @C55
   // GRADER 16:54: THE WORDS FOLLOW HIS NOTE. The rep's order is read from the card's note (payload ex.note = his Exercise Videos
   // "note in app" cell), never a list of names. The direction is read only from the phrases that time the motion ("3 sec to raise",
   // "3sec lower", "3 seconds to slowly lower"), never from a stray word ("set up on a step", "lower back", "face down"): the first
@@ -2247,7 +2259,71 @@
   // Raise, Windmill, Jefferson Curl; LimUE: Ab Wheel, DB Pullover, Seated External Rotation). Exactly LimLE or LimUE: no name list,
   // no prefix match, and a swapped-in alternate carries its own class (blank), never the seat's. Reversing line: /^Lim/ on ex.tier_class.
   function tempoIsLimits(ex) { return /^(LimLE|LimUE)$/.test(String((ex && ex.tier_class) || '').trim()); } // @C49 @C55
-  function tempoLabel(btn) { btn.textContent = btn._tempoEach && btn._tempoSide === 2 ? 'Side 2' : 'Tempo'; btn.classList.remove('tempo-on'); btn.setAttribute('aria-pressed', 'false'); } // @C55
+  function tempoLabel(btn) { btn.textContent = btn._tempoEach && btn._tempoSide === 2 ? 'Side 2' : 'Tempo'; btn.classList.remove('tempo-on'); btn.setAttribute('aria-pressed', 'false'); // @C55
+    if (TEMPO_SHOW_ON) { btn.textContent = '▶ ' + btn.textContent; btn.classList.add('tempo-v2'); btn.classList.toggle('tempo-lit', !TEMPO.played[btn.getAttribute('data-tempo-key') || '']); } } // row 874 (2): lit until played @C49 @C55
+  // row 874 (1): the count, read off the tempo's own clock. Count-in: 'Get ready' 3 2 1; then 'Rep r of n' and the three words, the
+  // second's part lit (the word, then 2, then 3). Each side: 'Side 2 · Rep r of n'.
+  function tempoNow(e, seq) {
+    var reps = (seq.length - 1) / 3, o = seq.slice(1, 4).map(function (x) { return x.clip; }), sec;// @C55
+    if (e < TEMPO_COUNT_IN_MS) return { rep: 0, reps: reps, order: o, part: -1, beat: Math.min(2, Math.floor(Math.max(0, e) / 1000)) };// @C55
+    var i = Math.floor((e - TEMPO_COUNT_IN_MS) / TEMPO_CLIP_MS); if (i >= reps * 3) return null;// @C55
+    sec = Math.min(2, Math.floor(((e - TEMPO_COUNT_IN_MS) % TEMPO_CLIP_MS) / 1000));
+    return { rep: Math.floor(i / 3) + 1, reps: reps, order: o, part: i % 3, beat: sec };
+  }
+  function tempoShowOff() {
+    if (TEMPO.show) { clearInterval(TEMPO.show); TEMPO.show = null; }// @no
+    [].slice.call(document.querySelectorAll('.tempo-count')).forEach(function (c) { var r = c.parentNode; c.remove(); if (r && r.classList) r.classList.remove('tempo-showing'); });// @no
+  }
+  function tempoShowTick() {
+    if (!TEMPO_SHOW_ON || !TEMPO.seq.length) { tempoShowOff(); return; }// @C49
+    var e = Date.now() - TEMPO.t0, n = tempoNow(e, TEMPO.seq), b = tempoBtnLive(), row = b && b.closest('.ex-row');
+    if (e >= TEMPO_COUNT_IN_MS) TEMPO.played[TEMPO.key] = true;   // the count-in ended: this set has had its tempo (the ask stands down) @C55
+    if (!n || !row) { tempoShowOff(); return; }// @no
+    var c = row.querySelector(':scope > .tempo-count');
+    if (!c) {// @C55
+      tempoShowOff(); TEMPO.show = setInterval(tempoShowTick, 100);
+      c = el('div', 'tempo-count'); c.setAttribute('role', 'status'); c.setAttribute('aria-live', 'off');
+      row.classList.add('tempo-showing');   // positioned first: line 1's offsetTop is then read inside the row
+      var l1 = row.querySelector('.l1'); c.style.top = (l1 ? l1.offsetTop + l1.offsetHeight : 0) + 'px';   // from under line 1 (the note's place) to the row's foot// @C55
+      row.appendChild(c);
+    }
+    var head = (b._tempoEach ? 'Side ' + TEMPO.side + ' · ' : '') + (n.rep ? 'Rep ' + n.rep + ' of ' + n.reps : 'Get ready');// @C55
+    var sig = head + '|' + n.part + '|' + n.beat + '|' + n.order.join(','); if (c._sig === sig) return; c._sig = sig;// @no
+    c.innerHTML = ''; c.appendChild(el('span', 'tq-rep', head));
+    var w = el('span', 'tq-words');
+    if (!n.rep) [3, 2, 1].forEach(function (d, j) { w.appendChild(el('b', 'tq-beat' + (j === n.beat ? ' lit' : ''), String(d))); });// @C55
+    else n.order.forEach(function (clip, p) {
+      var part = el('span', 'tq-part' + (p === n.part ? ' on' : ''));// @C55
+      [clip.split('-')[0].toUpperCase(), '2', '3'].forEach(function (t, j) { part.appendChild(el('b', 'tq-beat' + (p === n.part && j === n.beat ? ' lit' : ''), t)); });// @C55
+      w.appendChild(part);
+    });
+    c.appendChild(w);
+  }
+  // row 874 (3) + 875 (2): the ask. Owed = a Limits set about to be logged whose tempo has not played (its count-in never ended).
+  function tempoOwed(rows) {
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i], b = r.querySelector('.tempo-btn'); if (!b || r.classList.contains('skipped') || r.classList.contains('done')) continue;// @C49
+      if (!TEMPO.played[b.getAttribute('data-tempo-key') || '']) return b;// @C55
+    }
+    return null;
+  }
+  function tempoAsk(b, logAnyway) {
+    var old = document.querySelector('.tq-ov'); if (old) old.remove();   // one ask on the screen, never two @no
+    var ov = el('div', 'lc-ov tq-ov'), card = el('div', 'lc-card tq-card'), done = false, nm = b.closest('.ex-row') && b.closest('.ex-row').querySelector('.ex-name');
+    card.appendChild(el('div', 'lc-h', 'Play the tempo first?'));
+    card.appendChild(el('div', 'lc-p', (nm ? nm.textContent + ': ' : '') + 'each rep counted, 9 seconds.'));// @C55
+    var go = el('button', 'finish tq-play', '▶ Play tempo'), skip = el('button', 'tq-skip', 'Log anyway'); go.type = skip.type = 'button';
+    go.addEventListener('click', function () {   // starts the tempo inside this tap (iOS plays only in a gesture); logs nothing @C55
+      if (done) return; done = true; ov.remove();// @no
+      var live = b.isConnected ? b : tempoFind(b.getAttribute('data-tempo-key'));// @C55
+      if (!live) return;// @no
+      if (TEMPO.key !== live.getAttribute('data-tempo-key')) live.click();   // already counting: leave it running @C55
+      try { live.closest('.ex-row').scrollIntoView({ block: 'center' }); } catch (e) {}
+    });
+    skip.addEventListener('click', function () { if (done) return; done = true; ov.remove(); logAnyway(); }); // the set, exactly as Log Set logs it @C43
+    card.appendChild(go); card.appendChild(skip); ov.appendChild(card); document.body.appendChild(ov);
+  }
+  function tempoFind(key) { return key ? document.querySelector('.tempo-btn[data-tempo-key="' + key.replace(/["\\]/g, '') + '"]') : null; }// @no
   function tempoBtnLive() {                    // a redraw (a swap, a log) replaces the row: follow the card by its key, or stop
     if (TEMPO.btn && TEMPO.btn.isConnected) return TEMPO.btn; // @C55
     var nb = TEMPO.key ? document.querySelector('.tempo-btn[data-tempo-key="' + TEMPO.key.replace(/["\\]/g, '') + '"]') : null;// @no
@@ -2258,10 +2334,12 @@
     if (TEMPO.t) { clearTimeout(TEMPO.t); TEMPO.t = null; }// @no
     ['count-in'].concat(TEMPO_REP_CLIPS).forEach(function (n) { var a = TCLIP.el[n]; if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} } }); // @no
     var b = TEMPO.btn;
+    if (TEMPO_SHOW_ON && TEMPO.seq.length && Date.now() - TEMPO.t0 >= TEMPO_COUNT_IN_MS) TEMPO.played[TEMPO.key] = true; // @C55
     // each side: a side played, or stopped by her own tap, re-arms the OTHER side (stopping side 1 by hand moves her on to "Side 2";
     // a tap on Side 2 then plays side 2). The side is kept by the card's key, so a redraw between sides still reads "Side 2". @C49 @C55
     if (b && TEMPO.seq.length) { if (done && b._tempoEach) { b._tempoSide = TEMPO.side === 1 ? 2 : 1; TEMPO.sides[TEMPO.key] = b._tempoSide; } if (b.isConnected) tempoLabel(b); } // @C55
     TEMPO.btn = null; TEMPO.key = ''; TEMPO.seq = []; TEMPO.k = 0;
+    if (TEMPO_SHOW_ON) tempoShowOff();   // row 874 (1): the count stops with the voice @C55
   }
   function tempoPlay(name) {                   // its own clip element; a clip that will not play is a beep, never silence
     var a = _tclipEl(name);
@@ -2281,10 +2359,12 @@
     TEMPO.btn = btn; TEMPO.key = btn.getAttribute('data-tempo-key') || ''; TEMPO.side = btn._tempoSide || 1; // @C55
     TEMPO.seq = tempoSeq(reps, btn._tempoOrder); TEMPO.k = 0; TEMPO.t0 = Date.now();
     btn.textContent = 'Stop'; btn.classList.add('tempo-on'); btn.setAttribute('aria-pressed', 'true');
+    if (TEMPO_SHOW_ON) tempoShowTick();   // row 874 (1): the count on the card from this tap's t0 @C55
     (function step() {
       TEMPO.t = null;
       if (!TEMPO.seq.length) return;// @no
       if (!tempoBtnLive()) { tempoHalt(); return; }   // left the workout: the voice stops with the card // @C55
+      if (TEMPO_SHOW_ON) tempoShowTick(); // @C55
       var now = Date.now() - TEMPO.t0;
       while (TEMPO.k < TEMPO.seq.length && TEMPO.seq[TEMPO.k].at <= now) {
         var late = now - TEMPO.seq[TEMPO.k].at;
@@ -2307,6 +2387,7 @@
     b.setAttribute('data-tempo-key', [slot.complex_name || slot.slot || '', (ex._alt_of || ex).exercise, t.set_no].join('|').replace(/["\\]/g, ''));// @no
     b._tempoEach = !!ex.each_side; b._tempoSide = (b._tempoEach && TEMPO.sides[b.getAttribute('data-tempo-key')]) || 1; if (b._tempoSide === 2) tempoLabel(b); b._tempoOrder = tempoOrder(ex.note || (ex._alt_of && ex._alt_of.note)); // his note's cell orders the words @C49 @C55
     b.setAttribute('data-tempo-first', b._tempoOrder[0]);
+    if (TEMPO_SHOW_ON) tempoLabel(b);   // row 874 (2): '▶ Tempo', lit until played @C49
     if (TEMPO.seq.length && TEMPO.key === b.getAttribute('data-tempo-key')) { b._tempoSide = TEMPO.side; b.textContent = 'Stop'; b.classList.add('tempo-on'); TEMPO.btn = b; } // @no
     b.addEventListener('click', function (ev) {
       ev.stopPropagation();
@@ -2836,6 +2917,11 @@
   // LEVEL GOAL (rung pass standard), muted, on line 1 next to the name. ONE value only — the weight, or
   // the reps for bodyweight. Returns null (nothing shown) for warm-up sets and for non-leveled exercises
   // (accessories/stability not in Level Standards) so they never show a bogus goal.
+  // STAB-NO-GOAL (GRADER 12-21 18:43 row 873 (1), Phil's pass 19:18): C40 'A stability exercise's card shows no level goal: the athlete logs what the athlete can do'.
+  // A stability card (served mode 'stab-rung', a swap of one, or a searched swap the engine doses as one) draws no level goal; a strength card keeps it; the load and
+  // reps stay as laid. Reversing line: false.
+  var STAB_NO_GOAL_ON = true;// @C40
+  function isStabCard(ex) { var b = ex && (ex._alt_of || ex); return !!ex && (ex.mode === 'stab-rung' || ex._stab === true || (!!b && b.mode === 'stab-rung')); } // @C40
   function goalValue(ex, t) {
     if (t.kind === 'warmup') return null; // @C49
     var lg = ex.level_goal;
@@ -3502,6 +3588,7 @@
         // Bulgarian Split Squat / 1-leg Step Down were showing BSS's / Step Down's goal, which is wrong.
         // A SEARCHED swap still carries its OWN prescription (a.level_goal from exscheme) when there is one.
         level_goal: (a.level_goal || null),// @C49
+        _stab: STAB_NO_GOAL_ON && a.stab === true,   // STAB-NO-GOAL: a searched stability exercise (C40) @C40
         mode: same ? oEx.mode : (altDist != null ? 'conditioning' : 'accessory'),   // R1708 @C69
         // A SEARCHED swap carries its own answer: Level Standards says whether that exercise is
         // loaded. Forcing false gave a reps-only Bent Row with nowhere to record the weight — a set
@@ -4123,6 +4210,7 @@
                 wants_load: (x.wants_load === true) || !!d.wants_load,   // weighted column OR Level Standards @A142
                 prefill_load: (d.load != null ? d.load : null),// @C63
                 level_goal: d.level_goal || null,// @C69
+                stab: d.mode === 'stab-rung',   // STAB-NO-GOAL: the engine doses it as a stability exercise: its card shows no level goal (C40) @C40
                 warm_loads: d.warm_loads || null,// @C54
                 sets_plan: d.sets_plan || null,// @C69 row 721
                 duration_s: (d.duration_s != null ? d.duration_s : null)// @C69
@@ -4885,6 +4973,7 @@
     // number bolded?" — it is coach-facing context, so it is NOT bold and never competes with the
     // actual (rule 8).
     var gv = goalValue(ex, t) || (noTarget ? goalValue(ex, {}) : null);   // F61 (a): the goal is the only number on a no-target card, warm-up sets included @C61
+    if (STAB_NO_GOAL_ON && isStabCard(ex)) gv = null;   // STAB-NO-GOAL: no level goal on a stability card (C40) @C40
     if (!gv && !isMaxReps) row.classList.add('no-goal');   // "collapse set to be shorter if no goal" @C49
     // D172: THE SECONDS ARE A FIELD LIKE REPS. It opens at the prescription and reads `held` once the clock or
     // the athlete has spoken. A number typed on a set not yet logged turns the ▶ into a ✓ that logs it with no
@@ -5732,7 +5821,7 @@
           // log it" on a button that was visibly blue and enabled.
           // Capture THIS button explicitly, and read state off the event target as well.
           act.addEventListener('click', (function (rb, btn) {
-            return function () {
+            return function logTap(asked) {
               if (btn.disabled) return;// @C49
               var all = [].slice.call(rb.querySelectorAll('.ex-row')).filter(function (r) { return r._commit && !r._isDur; }); // @C49
               var pending = all.filter(function (r) { return !r.classList.contains('done'); });
@@ -5760,6 +5849,8 @@
                 askForWork(blocked);// @C49
                 return;
               }
+              // ROW 874 (3) / 875 (2): every set logged without its tempo asks first; Log anyway re-runs this tap past the ask (C55).
+              if (TEMPO_SHOW_ON && asked !== true && pending.length) { var owedT = tempoOwed(pending); if (owedT) { tempoAsk(owedT, function () { if (!rb.isConnected) { miniToast('Tap Log again'); return; } logTap(true); }); return; } } // a redraw under the sheet: her tap re-reads the new round, never a detached one @C43 @C55
               // UPDATE vs LOG. Skipping rows that are already `.done` made the "Update" button a
               // no-op: an already-logged round has no pending rows, so nothing was committed and the
               // correction never reached the server. Since the per-row checkmark is gone, that button

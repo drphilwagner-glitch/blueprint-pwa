@@ -1385,3 +1385,6 @@ body #app { padding-bottom: 108px; }
   background: var(--bp); color: var(--white); border: 0; font-weight: 700; font-size: var(--fs-15); }
 .l1 .tempo-btn + .check { margin-left: 10px; }
 .l1 .tempo-btn.tempo-on { background: var(--warn); }
+/* A160 (pass 18:44): the level explainer lines breathe; nothing else reads this class */
+.level-explainer { margin: 4px 0 12px; }
+.level-explainer > div { margin-bottom: 6px; }

@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261222-pauseline';   // 12-22 (GRADER row 912, his pass 07:03, C51 C49; PAUSE_LINE_ON): a paused athlete's calendar reads 'Your program is paused until <weekday>, <Mon> <d>. See you then!'. The engine half (PAUSE_ON, the week's paused_until) went first, build 20261222T170627Z. Reversing line: '20261222-bwmonthly'. // 12-22 (A159 pass, Phil 12-21 17:46, GRADER row 895, C49; BW_MONTHLY_ON): once a month the app asks her bodyweight and Save overwrites it. The engine half (bw_month, bw_set_month, the setbw door) went first, build 20261222T164143Z. Reversing line: '20261222-painround'. // 12-22 (GRADER row 899, C12 C70; PAIN_EACH_ROUND_ON): the pain question is asked again at her first open of each round, the same card, never twice in a round on this phone. The week's `round` field has been on the door since 08:02. Reversing line: '20261222-holdans'. // 12-22 (A166 pass, Phil 05:03, C68 C40; STAB_SIMPLE_ON): a hold's card asks one answer, a green check or a red X (or 0 to the count); a 0 is saved as a miss, never a last load. The engine half (MISS_SAVE_ON) went first, build 20261222T162217Z. Reversing line: '20261222-beat'. // 12-22 (the monthly bodyweight card is in the file, off: BW_MONTHLY_ON false until its last clause is on the engine, GRADER 06:12 (b)) (A167 pass, Phil 12-21 18:44, row 875 (3), C48 C68; BEAT_BLANK_ON): the buzzer count opens blank ('- of N'), no verdict and no Save until she sets a number. Reversing line: '20261221-stabgoal'. // 12-21 (A164 pass 19:18, C55 C49: the Tempo button reads '▶ Tempo' lit until played, the count 'Rep 2 of 8' with the beat lit over the note, 'Play the tempo first?' on every set logged without it) (GRADER 18:43 row 873 (1), Phil's pass 19:18; C40; STAB_NO_GOAL_ON): a stability card shows no level goal; strength keeps it. Reversing line: '20261221-life'. // 12-21 (A161 pass, Phil 17:46; C51, his words of 15:54 and 16:03): Life Happens on: she picks the workouts still to do, the days not begun are re-laid to it and the rest come off the round; a pick that cannot be honoured is kept and tried again. Reversing line: '20261221-explainer'. // 12-21 (A160 pass, Phil 18:44, GRADER 18:46, C49): an ⓘ beside 'Where you stand' opens two lines on what a level means. Reversing line: '20261221-tempo'. // 12-21 (A163 pass, Phil 17:46, GRADER 17:47, C49 C55): his six Limits cards carry the Tempo button; a tap counts her reps aloud in the order his note says, 9 s a rep. Reversing line: '20261221-clips'. // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261222-zeromiss';   // 12-22 (A169, his pass 09:48, GRADER rows 918 (3) 920 921 (1), C68: ZERO_MISS_ON, a strength set logged 0 is a miss; reversing line: APP_BUILD '20261222-pauseline' and ZERO_MISS_ON = false) · 12-22 (GRADER row 912, his pass 07:03, C51 C49; PAUSE_LINE_ON): a paused athlete's calendar reads 'Your program is paused until <weekday>, <Mon> <d>. See you then!'. The engine half (PAUSE_ON, the week's paused_until) went first, build 20261222T170627Z. Reversing line: '20261222-bwmonthly'. // 12-22 (A159 pass, Phil 12-21 17:46, GRADER row 895, C49; BW_MONTHLY_ON): once a month the app asks her bodyweight and Save overwrites it. The engine half (bw_month, bw_set_month, the setbw door) went first, build 20261222T164143Z. Reversing line: '20261222-painround'. // 12-22 (GRADER row 899, C12 C70; PAIN_EACH_ROUND_ON): the pain question is asked again at her first open of each round, the same card, never twice in a round on this phone. The week's `round` field has been on the door since 08:02. Reversing line: '20261222-holdans'. // 12-22 (A166 pass, Phil 05:03, C68 C40; STAB_SIMPLE_ON): a hold's card asks one answer, a green check or a red X (or 0 to the count); a 0 is saved as a miss, never a last load. The engine half (MISS_SAVE_ON) went first, build 20261222T162217Z. Reversing line: '20261222-beat'. // 12-22 (the monthly bodyweight card is in the file, off: BW_MONTHLY_ON false until its last clause is on the engine, GRADER 06:12 (b)) (A167 pass, Phil 12-21 18:44, row 875 (3), C48 C68; BEAT_BLANK_ON): the buzzer count opens blank ('- of N'), no verdict and no Save until she sets a number. Reversing line: '20261221-stabgoal'. // 12-21 (A164 pass 19:18, C55 C49: the Tempo button reads '▶ Tempo' lit until played, the count 'Rep 2 of 8' with the beat lit over the note, 'Play the tempo first?' on every set logged without it) (GRADER 18:43 row 873 (1), Phil's pass 19:18; C40; STAB_NO_GOAL_ON): a stability card shows no level goal; strength keeps it. Reversing line: '20261221-life'. // 12-21 (A161 pass, Phil 17:46; C51, his words of 15:54 and 16:03): Life Happens on: she picks the workouts still to do, the days not begun are re-laid to it and the rest come off the round; a pick that cannot be honoured is kept and tried again. Reversing line: '20261221-explainer'. // 12-21 (A160 pass, Phil 18:44, GRADER 18:46, C49): an ⓘ beside 'Where you stand' opens two lines on what a level means. Reversing line: '20261221-tempo'. // 12-21 (A163 pass, Phil 17:46, GRADER 17:47, C49 C55): his six Limits cards carry the Tempo button; a tap counts her reps aloud in the order his note says, 9 s a rep. Reversing line: '20261221-clips'. // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -3168,7 +3168,7 @@
       f.classList.toggle('is-max', isMaxVal(v));
       if (editable) {// @no
         // Leave the field alone while it is focused (typing), or the redraw fights the keystroke.
-        if (document.activeElement !== val) val.value = (v == null || v === '' || Number(v) === 0) ? '' : v; // @A130
+        if (document.activeElement !== val) val.value = (v == null || v === '' || (Number(v) === 0 && !(f._zeroSaid && f._zeroSaid()))) ? '' : v; // @A130 @C68 ZERO-MISS: the 0 she logged reads 0 (f._zeroSaid is set by a strength row only: with ZERO_MISS_ON, or one served on its miss line)
       } else {
         val.textContent = (v === '' || v == null) ? '—' : v; // @C49
       }
@@ -3187,7 +3187,7 @@
         // last time" rather than "1".
         var c = isMaxVal(state[key]) ? (Number(maxBase) > 0 ? Number(maxBase) : 0) : Number(state[key] || 0);// @C49
         var nv = Math.round((c + sign * delta) * 10) / 10; if (nv < 0) nv = 0;// @C49
-        state[key] = nv; draw(); touched();
+        state[key] = nv; f._set = nv !== c; draw(); touched();   // f._set: her last touch CHANGED this number (a tap on the box alone, or a minus at 0 that leaves 0, changes nothing), read by ZERO-MISS only @C68 'A set the athlete logs as 0'
       });
       return b;
     }
@@ -3207,7 +3207,7 @@
           raw = raw.replace(/(\..*)\./g, '$1');   // keep only the first dot @C49
         }
         state[key] = raw === '' ? '' : (intOnly ? Number(raw) : Math.round(Number(raw) * 10) / 10); // @C66
-        touched();
+        f._set = true; touched(); // @C68
       });
       // TAP-TO-TYPE MUST REPLACE, NOT INSERT (Phil: he corrected a set to 185, the field showed 811,
       // and nothing was written). `select()` on focus is not enough on a phone: the tap that focused
@@ -4957,6 +4957,14 @@
   // seconds held and waits for her answer (no set logs itself). Made it saves the seconds held (the clock's, else the card's); a 0 is a miss (no second).
   // KID SCREEN (C49): shots under qa/for-phil/P3-1222/. Reversing line: false.
   var STAB_SIMPLE_ON = true;// @C40 @C68
+  // ZERO IS A MISS ON A STRENGTH CARD (GRADER 12-22 09:06 row 918 (3); C68 'A set the athlete logs as 0 means the athlete could not do it: it is saved as a miss, never a
+  // last load, a best or a proof of a level'). On: a work set of a reps card (no hold, no timed set, no warm-up) whose reps box SHE set to 0 (typed 0, or stepped down to
+  // it) is saved by the round's Log through commit()'s one miss door, the hold's (isMiss: reps 0, the engine flags it 'miss', small/Save.gs miss); its box reads 0, its
+  // done mark is the hold's red ✗ in the row's own check, its summary line says missed. A BLANK box, or a 0 she never set herself (a max card opening at 0, a minus tap
+  // there that leaves 0), is still no set: the row asks her number as today (R665 5a). Only the WRITING of a miss rides this flag (GRADER 12-22 10:08 row 921): a miss
+  // line the engine serves reads as a miss with it off too (red ✗, 0, 'missed'; its round's Update never refused, nothing written for it). Off: no strength miss is
+  // written, and every screen with no strength miss line saved is the screen before. KID SCREEN (C49): qa/for-phil/A169-zero-miss-390.png. Reversing line: set it false.
+  var ZERO_MISS_ON = true;// @C68 A169 pass (Phil 12-22 09:48, GRADER row 920): ON. Reversing line: this var set false.
   // the hold's answer buttons: one line per side ('' for a one-side hold), each its own pick; picked[i] null = none picked @C68
   // THE ONE READER OF 'this logged line is a miss' (C68 'A set the athlete logs as 0 ... is saved as a miss, never a last load'; attack 12-22 find 1): the server's
   // line of a reopened card ({ reps: 0, miss: true }) and this phone's own record of the set (reps 0) are read here, by both readers of 'the weight just logged'.
@@ -5185,8 +5193,17 @@
     }
 
     var hasReps = !isDur && (t.target_reps !== '' && t.target_reps != null); // @C49
+    // ZERO-MISS (C68): zr = this row READS a 0 as a miss (a strength work set; whatever the flag: a miss line the engine serves is a miss, C67 'A logged set always shows what the athlete logged');
+    // zm = it can WRITE one (the flag); zeroSaid = the 0 in its box is hers (she typed it or stepped down to it from above 0, or the set was logged as 0); blank ('') is never 0.
+    var zr = !sh && hasReps && t.kind !== 'warmup'; // @C68
+    var zm = ZERO_MISS_ON && zr; // @C68
+    var zeroSaid = zr && wasLogged && state.reps === 0; // @C68 a set reopened on its miss line (the server's { reps: 0, miss: true }, or this phone's own record)
+    var zs = zm || zeroSaid; // @C68 the reps box of this row carries a 0: every flag-on row, and with the flag off only a row served on its miss line
+    function zeroMiss() { return zr && zeroSaid && state.reps === 0; } // @C68
+    function zeroMark() { var z = zeroMiss() && row.classList.contains('done'); check.classList.toggle('no', z); if (z) { check.textContent = '✗'; check.setAttribute('aria-label', 'missed'); } else if (check.getAttribute('aria-label') === 'missed') check.removeAttribute('aria-label'); } // @C68 the hold's missed mark, in the row's own check
     function repsStepper() {
-      var s = stepper(state, 'reps', 1, '', '', critical === 'reps' ? confirmActual : null, null, true, true);   // R1297: tap-to-type, whole reps @C49
+      var s = stepper(state, 'reps', 1, '', '', zs ? function () { if (state.reps !== 0) zeroSaid = false; else if (zm && s._set) zeroSaid = true; if (critical === 'reps') confirmActual(); s._draw(); } : (critical === 'reps' ? confirmActual : null), null, true, true);   // R1297: tap-to-type, whole reps @C49 @C68 ZERO-MISS: a 0 her hand changed the box to is hers (typed, or minus down from above 0); a tap on the box alone, or a minus that leaves a 0 the card opened at, is not; a number other than 0 ends it
+      if (zs) { s._zeroSaid = zeroMiss; s._draw(); } // @C68 a reopened miss shows its 0
       if (needsConfirm && critical === 'reps') s.classList.add('unconfirmed'); // @C49
       return s;
     }
@@ -5286,8 +5303,10 @@
         if (!row.classList.contains('skipped') && sh.pick.some(function (v) { return v == null; })) { row._askAnswer(); return; } // @C68 a skipped row is never saved (below) and never asks
         isMiss = sh.pick.every(function (v) { return v === 0; }); sig += '|a' + sh.pick.join(',') + '|c' + sh.clk.map(function (v) { return v == null ? '' : v; }).join(','); // @C68 her answer and the clock's seconds are part of the set
       }
+      if (zeroMiss() && !zm) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; zeroMark(); return; } // @C68 the flag off: the miss line the engine served stands as served; Update writes no new miss and is never refused for it
+      if (zeroMiss()) isMiss = true; // @C68 ZERO-MISS: a strength set she logs as 0 is a miss, through the hold's door below (reps 0; no second writer)
       if (!isMiss && !setHasWork(liftWork(heldS, heldV, arguments.length > 1 ? arguments[1] : null))) { askForWork(row); return; }   // R665 5a (C68): no ✓, no queue @C68
-      if (lastSig !== null && sig === lastSig) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; return; } // @machine:save
+      if (lastSig !== null && sig === lastSig) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; if (zr) zeroMark(); return; } // @machine:save @C68
       var held = (heldAs && cur.exercise === ex.exercise) ? heldAs : null;// @C43
       var log = held
         ? mkLog(slot, held.exercise, { set_no: t.set_no, target_load: '', target_reps: '' }, state, held.variant)   // SWAP-SAVE: the planned card's target is not this set's @C43
@@ -5315,6 +5334,7 @@
       // entry under its own name and keeps the swap's flag)
       if (!row.classList.contains('skipped')) logRows(splitSides(log, held ? heldEach : freshEachSide(slot, cur.exercise, cur.each_side)), (cur._alt_of || ex._alt_of || ex).exercise);   // a set she skipped is never saved (the round's Log, a hold): the row looks as before @C45
       row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';
+      if (zr) zeroMark(); // @C68 ZERO-MISS: the row says plainly it was saved as a miss
       if (noTarget && Number(state.load) > 0 && !isMiss) ntCarry(row, cur.exercise, Number(t.set_no), Number(state.load));   // F61 (b) @A130
       refocus();   // rule 1: finishing a set advances what's in focus @C49
       defaultAltAfterSet(slot, ex, cur);   // F24: the default ask, after a set of the alternate (off: returns at once) @A73
@@ -5351,13 +5371,15 @@
       row.classList.remove('done'); check.classList.remove('done');
       check.textContent = isDur ? '▶' : '✓';   // an undone timed tile is a ▶ again @A70
       if (sh) check.textContent = '▶';   // STAB-SIMPLE: a hold's button is its clock only @C68
+      if (!zm) zeroSaid = false; // @C68 'An undo erases the set': with the flag off the served miss line is gone and no new one is written; the row asks her number
+      if (zr) zeroMark(); // @C68 an undone miss wears no mark
       secsTyped = false;
       refocus();
     }
     // What the collapsed one-line form of this row says (rule 1). Reads live state, so a correction
     // shows the corrected numbers without a re-render.
     row._commit = commit; row._isDur = isDur && !sh;   // the round-level Log button drives these (rule 2b); STAB-SIMPLE: a hold logs by Log Set, never by its buzzer (C68)
-    row._workless = function () { return !setHasWork(liftWork(null, !D172_HOLD_TILE ? null : (state.heldSet ? Number(state.held) : null), null)); };   // R665 5a (C68) @C68
+    row._workless = function () { return !zeroMiss() && !setHasWork(liftWork(null, !D172_HOLD_TILE ? null : (state.heldSet ? Number(state.held) : null), null)); };   // R665 5a (C68) @C68 ZERO-MISS: her 0 is a set to save (a miss), a blank is not
     if (sh) {   // STAB-SIMPLE: the round's Log Set asks each hold for its answer; a row with none saves nothing and is marked (C68) @C68
       row._blocks = false; row._workless = function () { return !row.classList.contains('skipped') && sh.pick.some(function (v) { return v == null; }); }; // @C68 a skipped hold never holds its round's Log Set
       row._askAnswer = function () { row.classList.add('ans-need'); miniToast(((name.textContent || '').trim()) + ': ' + (hm.asked > 1 ? 'tap how many you made' : 'tap ✓ or ✗')); // @C49
@@ -5376,6 +5398,8 @@
       var v = isDur ? (t.duration_s + 's') // @C49
         : (weighted ? ((noTarget && !(Number(state.load) > 0) ? '—' : state.load) + ' lb × ' + state.reps) // @A130
           : (state.reps + (t.hold_s > 0 ? ' × ' + ((D172_HOLD_TILE && state.heldSet) ? state.held : t.hold_s) + 's hold' : ' reps'))); // @C49
+      if (zeroMiss() && row.classList.contains('done')) v = (weighted && Number(state.load) > 0 ? state.load + ' lb · ' : '') + 'missed'; // @C68 ZERO-MISS: the summary says missed, the hold's word
+      if (zeroMiss() && row.classList.contains('done')) return { name: name.textContent, val: v, miss: true }; // @C68
       return { name: name.textContent, val: v };   // reads the node, so a swap renames the summary too
     };
     if (sh) row._sum = function () { var v = sh.pick[0]; // @C67
@@ -5453,7 +5477,7 @@
     // L290: a set with a STANDING skip never renders a checkmark — the skip wins the render even
     // when an older logged state survives locally (LOCAL_DONE); the server's evidence readers
     // already refuse to count it.
-    if (wasLogged && !skReason) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; }   // show as logged; tap to edit @C49
+    if (wasLogged && !skReason) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; if (zr) zeroMark(); }   // show as logged; tap to edit @C49 @C68
     regRow({ row: row, slot: slot, ex: ex, t: t, timer: timer, isASide: isASide });   // so a swap can reach every set (QA-05)
     return row;
   }
@@ -5534,10 +5558,12 @@
     }
     function localLifts() {
       var out = [], sid = SESSION && SESSION.session_id; if (!sid) return { lifts: out, sets: 0 };// @no
-      var pref = sid + '|', setsBy = {};
+      var pref = sid + '|', setsBy = {}, missBy = {};
       Object.keys(COMMIT_SIG).forEach(function (k) {
         if (k.indexOf(pref) !== 0) return; var kp = k.split('|'); if (kp.length < 4) return; // @no
         var ex = kp[kp.length - 2], setNo = Number(kp[kp.length - 1]), sv = String(COMMIT_SIG[k]).split('|');
+        var ans = /\|a([0-9,]+)\|c[0-9,.]*$/.exec(String(COMMIT_SIG[k]));   // a hold's answer (commit()'s sig); a miss is every side answered 0, else reps saved as 0 with no seconds
+        if (ans ? ans[1].split(',').every(function (v) { return Number(v) === 0; }) : (sv[1] === '0' && !(Number(sv[2]) > 0))) missBy[ex] = (missBy[ex] || 0) + 1; // @C68 'A set has reps, time or distance above 0': a miss is a line saved and no set logged, as the engine's summary counts it (small/Serve.gs)
         (setsBy[ex] = setsBy[ex] || []).push({ set_no: setNo, load: Number(sv[0]) || null, reps: Number(sv[1]) || null });// @no
       });
       var altOf = {};
@@ -5546,7 +5572,7 @@
       ((SESSION && SESSION.slots) || []).forEach(function (sl) { (sl.exercises || []).forEach(function (e2) {// @no
         var ex = e2.exercise, own = (setsBy[ex] || []).sort(function (a, b) { return a.set_no - b.set_no; }), alt = altOf[ex] || '', altSets = alt ? (setsBy[alt] || []) : []; // @C49
         var state = SKIPPED_LOCAL[ex] ? 'skipped' : (own.length ? 'done' : (alt ? 'alternate' : 'open')); // @C49
-        total += own.length + altSets.length;
+        total += own.length + altSets.length - (missBy[ex] || 0) - (alt ? (missBy[alt] || 0) : 0); // @C67 'The summary counts sets logged' @C68 a miss is none
         out.push({ exercise: ex, state: state, reason: SKIPPED_LOCAL[ex] || '', sets: own, target: null, met: false, alt_name: alt, alt_sets: altSets }); // @C67
       }); });
       return { lifts: out, sets: total };
@@ -5660,8 +5686,8 @@
     if (rb.classList.contains('is-done')) { // @C49
       rows.forEach(function (r) {
         var s = r._sum && r._sum(); if (!s) return;// @C49
-        var line = el('div', 'done-line');
-        line.appendChild(el('span', 'dl-t', '✓ ' + title + ' · ' + s.name));
+        var line = el('div', 'done-line' + (s.miss ? ' miss' : '')); // @C68 ZERO-MISS: a set she logged as 0 reads as a miss on its one line (s.miss comes from a strength row only: with ZERO_MISS_ON, or one served on its miss line)
+        line.appendChild(el('span', 'dl-t', (s.miss ? '✗ ' : '✓ ') + title + ' · ' + s.name)); // @C68
         line.appendChild(el('span', 'dl-v', s.val));
         sum.appendChild(line);
       });

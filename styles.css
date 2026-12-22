@@ -245,6 +245,8 @@ html, body { overflow-x: hidden; }                 /* never scroll sideways */
 /* lighter, calmer check (repeating) — the dark accent is reserved for the unique slot timer */
 .l2 .check { width: 40px; min-height: 34px; border: 1px solid var(--bp-line); border-radius: var(--r-9); background: var(--bp-tint); color: var(--bp); font-weight: 700; font-size: var(--fs-15); }
 .l2 .check.done { background: var(--ok); border-color: var(--ok); color: var(--white); }
+/* ZERO-MISS (C68, ZERO_MISS_ON): a strength set she logged as 0 wears the hold's missed mark, the red ✗, in the row's own check (no new element, no height) */
+.l2 .check.done.no, .check.done.no { background: var(--danger); border-color: var(--danger); color: var(--white); }
 .l2 .check.holding { background: var(--warn-chip); border-color: var(--warn-line); color: var(--warn); }
 
 /* in-app video overlay (tap an exercise name → plays here, dismiss with ✕; no leaving the app) */
@@ -736,6 +738,7 @@ span.ex-name { display: block; }
 .round.is-done:not(.open) { border-color: var(--ok-line); background: var(--ok-bg-2); padding: 6px 8px; }
 .done-line { display: flex; align-items: baseline; gap: var(--sp-8); font-size: var(--fs-13); }
 .done-line .dl-t { color: var(--ok); font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.done-line.miss .dl-t { color: var(--danger); }   /* ZERO-MISS (C68): the one line of a set she logged as 0, the hold's red */
 .done-line .dl-v { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* what's coming: grey, one line, no controls to mistap */

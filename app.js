@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261222-beat';   // 12-22 (the monthly bodyweight card is in the file, off: BW_MONTHLY_ON false until its last clause is on the engine, GRADER 06:12 (b)) (A167 pass, Phil 12-21 18:44, row 875 (3), C48 C68; BEAT_BLANK_ON): the buzzer count opens blank ('- of N'), no verdict and no Save until she sets a number. Reversing line: '20261221-stabgoal'. // 12-21 (A164 pass 19:18, C55 C49: the Tempo button reads '▶ Tempo' lit until played, the count 'Rep 2 of 8' with the beat lit over the note, 'Play the tempo first?' on every set logged without it) (GRADER 18:43 row 873 (1), Phil's pass 19:18; C40; STAB_NO_GOAL_ON): a stability card shows no level goal; strength keeps it. Reversing line: '20261221-life'. // 12-21 (A161 pass, Phil 17:46; C51, his words of 15:54 and 16:03): Life Happens on: she picks the workouts still to do, the days not begun are re-laid to it and the rest come off the round; a pick that cannot be honoured is kept and tried again. Reversing line: '20261221-explainer'. // 12-21 (A160 pass, Phil 18:44, GRADER 18:46, C49): an ⓘ beside 'Where you stand' opens two lines on what a level means. Reversing line: '20261221-tempo'. // 12-21 (A163 pass, Phil 17:46, GRADER 17:47, C49 C55): his six Limits cards carry the Tempo button; a tap counts her reps aloud in the order his note says, 9 s a rep. Reversing line: '20261221-clips'. // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261222-holdans';   // 12-22 (A166 pass, Phil 05:03, C68 C40; STAB_SIMPLE_ON): a hold's card asks one answer, a green check or a red X (or 0 to the count); a 0 is saved as a miss, never a last load. The engine half (MISS_SAVE_ON) went first, build 20261222T162217Z. Reversing line: '20261222-beat'. // 12-22 (the monthly bodyweight card is in the file, off: BW_MONTHLY_ON false until its last clause is on the engine, GRADER 06:12 (b)) (A167 pass, Phil 12-21 18:44, row 875 (3), C48 C68; BEAT_BLANK_ON): the buzzer count opens blank ('- of N'), no verdict and no Save until she sets a number. Reversing line: '20261221-stabgoal'. // 12-21 (A164 pass 19:18, C55 C49: the Tempo button reads '▶ Tempo' lit until played, the count 'Rep 2 of 8' with the beat lit over the note, 'Play the tempo first?' on every set logged without it) (GRADER 18:43 row 873 (1), Phil's pass 19:18; C40; STAB_NO_GOAL_ON): a stability card shows no level goal; strength keeps it. Reversing line: '20261221-life'. // 12-21 (A161 pass, Phil 17:46; C51, his words of 15:54 and 16:03): Life Happens on: she picks the workouts still to do, the days not begun are re-laid to it and the rest come off the round; a pick that cannot be honoured is kept and tried again. Reversing line: '20261221-explainer'. // 12-21 (A160 pass, Phil 18:44, GRADER 18:46, C49): an ⓘ beside 'Where you stand' opens two lines on what a level means. Reversing line: '20261221-tempo'. // 12-21 (A163 pass, Phil 17:46, GRADER 17:47, C49 C55): his six Limits cards carry the Tempo button; a tap counts her reps aloud in the order his note says, 9 s a rep. Reversing line: '20261221-clips'. // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -1236,6 +1236,47 @@
   // the tap — never the session's date (a Thursday board opened on Tuesday logged a Thursday row). The server accepts a date within a
   // day of its own today and otherwise stamps today; the card keys on this date. j42 arm L1.
   function regenToday() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); } // @C68
+  // PAIN-ROUND (GRADER 12-22 row 899, BUILD (a), C12 'Pain is asked again at the first open of each round'): the card was asked once a DAY
+  // (the key above is athlete + date). Flag on: it is asked at her first open of each ROUND on this phone, keyed athlete + the round's
+  // number (C70 'A round is known by the number in its name'; the week answer's `round` on each day, Serve.gs week, kept in this phone's
+  // week copy, so the key needs no fetch), and never again in that round on this phone once she answered or tapped Skip (C12 'Skipping it
+  // saves no number': a skip is her answer to that round's ask, no number goes up). A re-lay keeps the round's number, so it asks nothing;
+  // a round built mid-day asks again the same day; a finished day (the week copy reads it done) asks nothing. Another phone's answer of
+  // today still takes the card down (the Regen Log's row for today), unless this phone itself answered today, for the round before.
+  // THE CARD IS THE SAME CARD: only when it shows changes. No round number known (an engine before the field, no week copy) = once a day,
+  // as before. Reversing line: PAIN_EACH_ROUND_ON = false.
+  var PAIN_EACH_ROUND_ON = false;   // @C12 false until the main session ships it (the week's `round` field must be on the door first)
+  function painRoundKey(n) { return 'bp_painround_' + athlete + '_' + n; }
+  // The key's value is the day she answered. A round number that comes round again (a re-onboard restarts at 1) cannot wear an old key: a
+  // key answered more than one round's length (his round_expiry_days, as the week read serves it) before this round's first day was another
+  // round of that number (C41 'A round runs round_expiry_days ... from the day it is built'), and asks again.
+  function painWeek() {   // this phone's week copy, its days that carry a round number; none (flag off, no copy, an engine before the field) = once a day, as before
+    if (!PAIN_EACH_ROUND_ON) return []; // @C12
+    try { var wk = JSON.parse(localStorage.getItem('bp_week_' + CACHE_V + '_' + athlete) || 'null'); return ((wk && wk.sessions) || []).filter(function (q) { return q && Number(q.round) > 0; }); } catch (e) { return []; } // @C70
+  }
+  function painFirsts(ss) { var f = {}; ss.forEach(function (q) { var n = Number(q.round), d = String(q.date || '').slice(0, 10); if (d && (!f[n] || d < f[n])) f[n] = d; }); return f; } // @C41 each round's first day
+  function painRoundOn(ss, day) {   // the round running on a day: the one whose first day is the latest not after it (C41 'from the day after the last round ended'); null = none
+    var f = painFirsts(ss), best = null; Object.keys(f).forEach(function (k) { var n = Number(k); if (f[n] <= day && (best == null || f[n] > f[best] || (f[n] === f[best] && n > best))) best = n; }); return best; // @C41
+  }
+  function painRoundOf(ss, sid) {   // { n: this day's round number, done: the week copy reads the day done, first: the round's first day } or null (none known)
+    var x = ss.filter(function (q) { return String(q.session_id) === String(sid); })[0]; // @no
+    return x ? { n: Number(x.round), done: x.status === 'done', first: painFirsts(ss)[Number(x.round)] || '' } : null; // @C70
+  }
+  function painRoundAsked(n, first) {
+    try { var v = localStorage.getItem(painRoundKey(n)); if (!v) return false; // @no
+      if (first && WEEK_ROUND_DAYS > 0 && /^\d{4}-\d\d-\d\d$/.test(v) && v < new Date(Date.parse(first + 'T12:00:00Z') - WEEK_ROUND_DAYS * 864e5).toISOString().slice(0, 10)) return false; // @C41 @cell:round_expiry_days an older round of this number
+      return true; } catch (e) { return false; } // @no
+  }
+  function painRoundRemember(n, day) { if (n == null) return; try { localStorage.setItem(painRoundKey(n), day || regenToday()); } catch (e) {} } // @no
+  // One time per athlete, the first open that knows her rounds: the old once-a-day keys (`bp_regen_<athlete>_<date>` = {logged}, no round on
+  // them) become the round's key of the round that ran that day, so a round she already answered is not asked again the day this ships, nor
+  // the day the week's `round` first reaches a phone that answered without it.
+  function painSeed(ss) {
+    try { var sk = 'bp_painround_seed_' + athlete, pre = 'bp_regen_' + athlete + '_', ks = []; if (!ss.length || localStorage.getItem(sk)) return; // @no
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(pre) === 0 && /^\d{4}-\d\d-\d\d$/.test(k.slice(pre.length))) ks.push(k); } // @no
+      ks.sort().forEach(function (k) { var v = JSON.parse(localStorage.getItem(k) || 'null'), day = k.slice(pre.length); if (v && v.logged && v.rn == null && !v.unk) painRoundRemember(painRoundOn(ss, day), day); }); // @C12 @C41
+      localStorage.setItem(sk, regenToday()); } catch (e) {} // @no
+  }
   // R1612 (K5, 2026-10-15) — THE CARD'S ROUND TRIP RIDES THE OPEN'S OWN REQUEST. an athlete's phone timed her
   // REGEN card at 17.6 s today (`card_ms=17585`) against a board that painted at 8.6 s (`open_ms=8604`):
   // `regenCardMaybe` is called FROM the paint, so its `action=regen_status` is a SECOND cold platform hop,
@@ -1304,7 +1345,7 @@
     });
     q.appendChild(r); box.appendChild(q);
   }
-  function regenOneTapCard(d) {
+  function regenOneTapCard(d, rn) {
     var wrap = el('div', 'regen-wrap onetap'), card = el('div', 'regen-card');
     var row = el('div', 'regen-row'), s = el('div', 'regen-q'), h = el('div', 'regen-qh');
     h.appendChild(el('span', 'regen-qh-t', 'PAIN')); s.appendChild(h);
@@ -1312,7 +1353,8 @@
     function done(pain, where) {
       if (pain == null) regenQueue(d, null, true);// @C12
       else regenQueue(d, { skipped: true, pain: pain, where: where || '' }, false); // @C12
-      regenRemember(d, { logged: true }); // @no
+      regenRemember(d, rn != null ? { logged: true, rn: rn } : { logged: true }); // @C12 the day's answer carries its round
+      painRoundRemember(rn, d);   // @C12 her answer or her skip is this round's ask, answered: not asked again until the next round
       wrap.remove();
     }
     var whereBox = null, areas = PAIN_TILES_LR ? painAreas() : (SESSION && SESSION.pain_areas && SESSION.pain_areas.length) ? SESSION.pain_areas : [];// @A65
@@ -1387,16 +1429,36 @@
     // Reversing line: the two `sessionHasLoggedSets` guards in this function.
     if (sessionHasLoggedSets(s)) return;// @C49
     var d = regenToday(), sid0 = String(s.session_id || '');   // item 16 (Phil 2026-09-16): the row is dated the day it is logged, not the board's date @C68
-    var known = regenKnown(d);
-    if (known && known.logged) return;   // today's row is already on this phone: nothing to ask, nothing to read back @C49
+    var known = regenKnown(d), ss = painWeek(), pr = painRoundOf(ss, sid0), rn = pr ? pr.n : null, mineToday = false;   // mineToday: this phone answered today, for another round @C12
+    if (pr) {   // @C12 'asked again at the first open of each round'
+      painSeed(ss);
+      if (pr.done || painRoundAsked(rn, pr.first)) return;   // @C12 a finished day, or a round already asked on this phone, asks nothing
+      if (known && known.logged) {   // @C12 this phone holds an answer of today
+        if (known.unk) return;   // @C12 another phone's answer of today, its round not known: nothing more today, the round's ask stays open
+        if (known.rn === rn || (known.rn == null && painRoundOn(ss, d) === rn)) { regenRemember(d, { logged: true, rn: rn }); painRoundRemember(rn, d); return; }   // @C12 @C41 answered today before the round's number reached this phone: it was this round's answer
+        mineToday = true;   // @C12 answered for the round before; this round was built since
+      }
+    }
+    else if (known && known.logged) return;   // today's row is already on this phone: nothing to ask, nothing to read back @C49
     if (app.querySelector('.regen-wrap')) return; // @no
     // R1612: ONE settle body, two ways in — the answer that rode the open's own request (`stPre`) and the
     // answer its own fetch brings. Hoisted and not copied: a card built by a second copy of this would
     // drift from the fetched one the first time either changed, and it is the card a kid answers.
+    // The door's row(s) of today, read against this round (PAIN-ROUND): 'day' = no round known (once a day, as before); 'this' = an answer to this
+    // round (the row's session is a day of it); 'other' = answered for another round, this round still asks; 'unknown' = the door named no
+    // session or one this phone's week copy does not hold: no card today, and the round's key is NOT written (a row of the round before must
+    // never close a round built since, on a second phone).
+    function painSays(st) {
+      if (rn == null) return 'day'; // @C12
+      var hit = false, unk = !(st.sessions && st.sessions.length); // @C12
+      (st.sessions || []).forEach(function (x) { var q = painRoundOf(ss, x); if (!q) unk = true; else if (q.n === rn) hit = true; }); // @C12 @C70
+      return hit ? 'this' : (unk && !mineToday) ? 'unknown' : 'other'; // @C12
+    }
+    function painTake(how) { regenRemember(d, how === 'this' ? { logged: true, rn: rn } : how === 'unknown' ? { logged: true, unk: true } : { logged: true }); if (how === 'this') painRoundRemember(rn, d); } // @C12
     function settle(st) {
         if (!(SESSION && String(SESSION.session_id || '') === sid0)) return;   // the athlete moved on (to another board) @no
-        if (st && st.ok && st.logged) {// @C49
-          regenRemember(d, { logged: true }); // @no
+        if (st && st.ok && st.logged && painSays(st) !== 'other') {// @C49 @C12 (other: today's row answers the round before; a round built since asks again)
+          painTake(painSays(st)); // @no
           return;
         }
         if (app.querySelector('.regen-wrap') || !document.querySelector('.ex-row')) return; // @no
@@ -1410,7 +1472,7 @@
           } catch (eL) {}
           return;
         }
-        app.appendChild(regenOneTapCard(d));
+        app.appendChild(regenOneTapCard(d, rn));
         try {
           var msCard = REGEN_OPEN_T0 ? (Date.now() - REGEN_OPEN_T0) : 0;// @machine:error
           // R1228: ONE measurement per open, whether it reported or not. The refresh render behind a
@@ -1450,11 +1512,11 @@
     // the server's answer to a card painted at once: another phone (or the coach) already has today's row -> take the card
     // down if she has not touched it, and remember the row exactly as settle does; otherwise the card stands as painted
     function checkinWithdraw(st) {
-      if (!(st && st.ok && st.logged)) return;// @C49
+      if (!(st && st.ok && st.logged) || painSays(st) === 'other') return;// @C49 @C12
       if (!(SESSION && String(SESSION.session_id || '') === sid0)) return; // @no
       var wrap = app.querySelector('.regen-wrap');
       if (wrap && wrap.querySelector('.regen-chip.on')) return;   // she is mid-answer: her answer stands and goes up as well @C49
-      regenRemember(d, { logged: true }); // @no
+      painTake(painSays(st)); // @no
       if (wrap) wrap.remove();// @C49
     }
   }
@@ -2940,6 +3002,7 @@
     var R = {}; for (var k in row) if (Object.prototype.hasOwnProperty.call(row, k)) R[k] = row[k];// @machine:save
     row.side = 'L'; R.side = 'R';
     if (row.duration_s2 != null) { R.duration_s = row.duration_s2; delete row.duration_s2; delete R.duration_s2; }// @C68
+    if (row.actual_reps2 !== undefined) { R.actual_reps = row.actual_reps2; delete row.actual_reps2; delete R.actual_reps2; }// @C68 an each-side hold's right side made its own count
     // A SEPARATE log_id. Idempotency is keyed on log_id (HARD rule 4), so sharing one would make the
     // server ack the R row as a duplicate and drop it — a silent half-log with no error anywhere.
     R.log_id = uuid();// @machine:save
@@ -4854,9 +4917,53 @@
     var card = row.closest ? row.closest('.slot') : null; if (!card) return; // @no
     [].slice.call(card.querySelectorAll('.ex-row')).forEach(function (r) { if (r !== row && r._ntKey === exName && r._ntSet > setNo && r._ntTake) r._ntTake(v); }); // @A130
   }
+  // A HOLD (C68): a set served with seconds: a timed set (duration_s: his Stability Standards "sec" rows, the carries) or a hold rung (hold_s: the seconds in his
+  // variant names, C70). asked: the reps its card asks (a carry asks none: 1); reps: whether the card asks reps. Read only behind STAB_SIMPLE_ON (below): off, no row is a hold.
+  function holdMade(ex, t) {
+    if (!STAB_SIMPLE_ON || !t || t.kind === 'warmup') return null; // @C68
+    var asked = Number(t.target_reps), secs = Number(t.duration_s) > 0 ? Number(t.duration_s) : (Number(t.hold_s) > 0 ? Number(t.hold_s) : 0);// @C68
+    if (!(secs > 0)) return null;// @C68
+    return { asked: asked > 0 ? Math.round(asked) : 1, secs: secs, reps: asked > 0 };// @C68
+  }
+  // STAB-SIMPLE (GRADER 12-21 18:43 row 873, Phil 18:41; replaces A162's made box). (1) C40 'A stability exercise's card shows no level goal: the athlete logs
+  // what the athlete can do': a stability card (served mode 'stab-rung', a swap of one, or a searched swap the engine doses as one) draws no level goal; a
+  // strength card keeps it; the load and reps stay as laid. (2) C68 'A hold's card ... asks how many reps were held for the full time; the answer is blank until
+  // the athlete gives it, and the set does not log without it': a hold's row carries, beside its lb (or its seconds), ONE answer, none picked (GRADER 19:18, Phil:
+  // 'can't we just say made both sides, check mark in green that you click, or X in red?'): one rep asks 'HELD 30 SEC (ON BOTH SIDES)?' with a green ✓ and a red ✗,
+  // a miss on either side is the ✗; more reps ask 'HOW MANY 10-SEC HOLDS DID YOU MAKE (PER SIDE)?' with 0 to the card's count. The seconds named are the card's own.
+  // An each-side hold's answer is both sides' (no L and R rows). Log Set with no answer saves nothing of that hold and marks its row (its partners' sets save). The timer's buzzer records the
+  // seconds held and waits for her answer (no set logs itself). Made it saves the seconds held (the clock's, else the card's); a 0 is a miss (no second).
+  // KID SCREEN (C49): shots under qa/for-phil/P3-1222/. Reversing line: false.
+  var STAB_SIMPLE_ON = true;// @C40 @C68
+  // the hold's answer buttons: one line per side ('' for a one-side hold), each its own pick; picked[i] null = none picked @C68
+  // THE ONE READER OF 'this logged line is a miss' (C68 'A set the athlete logs as 0 ... is saved as a miss, never a last load'; attack 12-22 find 1): the server's
+  // line of a reopened card ({ reps: 0, miss: true }) and this phone's own record of the set (reps 0) are read here, by both readers of 'the weight just logged'.
+  function missLine(reps, flagged) { return STAB_SIMPLE_ON && (flagged === true || (reps !== '' && reps != null && Number(reps) === 0)); } // @C68
+  function holdAskLabel(hm, each) { return hm.asked > 1 ? 'how many ' + hm.secs + '-sec holds did you make' + (each ? ' per side' : '') + '?' : 'held ' + hm.secs + ' sec' + (each ? ' on both sides' : '') + '?'; } // @C68
+  function holdAnswer(hm, sides, picked, onPick) {
+    var box = el('div', 'hold-ans' + (hm.asked > 1 ? ' count' : ' yn')); // @C68
+    var opts = []; if (hm.asked > 1) { for (var k = 0; k <= hm.asked; k++) opts.push([k, String(k)]); } else opts = [[1, '✓'], [0, '✗']]; // @C68
+    sides.forEach(function (sd, i) {
+      var line = el('div', 'ha-line'); if (sd) line.appendChild(el('span', 'ha-side', sd)); // @C68
+      opts.forEach(function (o) {
+        var b = el('button', 'ha-b' + (hm.asked === 1 ? (o[0] === 0 ? ' no' : ' yes') : '') + (picked[i] === o[0] ? ' on' : ''), o[1]); b.type = 'button'; b._v = o[0]; // @C68
+        if (hm.asked === 1) b.setAttribute('aria-label', o[0] ? 'held' : 'missed'); // @no
+        b.setAttribute('aria-pressed', picked[i] === o[0] ? 'true' : 'false'); // @no
+        b.addEventListener('click', function () {
+          picked[i] = o[0];
+          [].slice.call(line.querySelectorAll('.ha-b')).forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); // @no
+          if (onPick) onPick(i, o[0]);// @no
+        });
+        line.appendChild(b);
+      });
+      box.appendChild(line);
+    });
+    return box;
+  }
   function exerciseRow(slot, ex, t, timer, isASide) {
     if (ex.mode === 'conditioning' || (R1716_SPEED_SERVES && ex.mode === 'speed')) return conditioningRow(slot, ex, t, timer); // @A53
     var isDur = !!t.duration_s, isAcc = ex.mode === 'accessory'; // @A70
+    var hm = holdMade(ex, t);   // STAB-SIMPLE: a hold (null with the flag off) @C68
     var row = el('div', 'ex-row' + (t.kind === 'warmup' ? ' warmup' : '')); // @C49
     if (Number(t.set_no) > 1) row.classList.add('set-n');   // R638-2: lets CSS scope icon labels to set 1 @no
     // swap target. `each_side` rides along because the LOG needs it (splitSides) and because it must
@@ -4864,6 +4971,7 @@
     // L/R rows, and the swap handler already carries the flag onto the new `ex` (see the alternates
     // branch above). Rebuilt from `ex` on every render, so there is nothing to keep in sync by hand.
     var cur = { exercise: ex.exercise, video: ex.video_url, each_side: ex.each_side, per_hand: ex.per_hand };
+    var sh = STAB_SIMPLE_ON && hm ? { sides: [''], each: !!ex.each_side, pick: [null], clk: [null, null] } : null;   // STAB-SIMPLE (2): her one answer (both sides'), none picked; the clock's seconds per side @C68
 
     // --- line 1: name · level goal .......... ⇄ Swap ---
     var l1 = el('div', 'l1');
@@ -4927,6 +5035,7 @@
     var isMaxReps = isMaxVal(t.target_reps);
     var maxPrefill = (Number(ex.best_reps) || 0) ? Number(ex.best_reps) + 1 : 0;// @C49
     var state = { load: prefill, reps: isMaxReps ? maxPrefill : t.target_reps };// @C68
+    if (sh) state.reps = '';   // STAB-SIMPLE: the answer is blank until she gives it (C68) @C68
     // Weighted = has a prescribed load, a loaded accessory with a prefill, or a flagged loaded carry.
     var weighted = (t.target_load !== '' && t.target_load != null) || (isAcc && prefill !== '') || !!ex.wants_load; // @C61
     if (weighted && (state.load === '' || state.load == null)) state.load = 0;   // carries/blank start at 0 to bump up @C61
@@ -4991,11 +5100,20 @@
       }
     }
 
+    if (sh && wasLogged) {   // STAB-SIMPLE: a logged hold opens on the answer it was logged with: this phone's own record, else the server's line per side (C67) @C67
+      var _ssg = COMMIT_SIG[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, t.set_no)], _sam = _ssg != null ? /\|a([0-9,]+)\|c([0-9,.]*)$/.exec(String(_ssg)) : null; // @C67
+      var _sln = function (ln) { if (!ln) return null; if (ln.reps !== '' && ln.reps != null) return Math.max(0, Math.min(hm.asked, Number(ln.reps))); return (Number(ln.dur) > 0 || !hm.reps) ? hm.asked : null; }; // @C67
+      if (_sam) { _sam[1].split(',').forEach(function (v, i) { if (i < sh.pick.length) sh.pick[i] = Number(v); }); _sam[2].split(',').forEach(function (v, i) { if (i < 2) sh.clk[i] = v === '' ? null : Number(v); }); } // @C67 the clock's seconds too: an Update re-commit never saves seconds she did not hold
+      else { var _lns = sh.each ? ['L', 'R'].map(function (sd) { return (ex.logged && ex.logged[String(t.set_no) + '|' + sd]) || null; }) : [lgd]; if (!_lns[0] && !(_lns[1])) _lns = [lgd]; // @C67
+        var _ps = _lns.map(_sln).filter(function (v) { return v != null; }); sh.pick[0] = !_ps.length ? null : Math.min.apply(null, _ps); // @C67 a miss on either side is the ✗
+        _lns.forEach(function (ln, i) { if (i < 2) sh.clk[i] = ln && Number(ln.dur) > 0 ? Number(ln.dur) : null; }); } // @C67
+      state.reps = sh.pick[0] == null ? '' : sh.pick[0]; // @C68
+    }
     // F61 (b), at a re-render: a set not yet logged starts at the weight of the newest earlier set of this lift, off the server's map or this device's own record
     if (noTarget && !wasLogged && !(Number(state.load) > 0)) {// @C61
       var _nb = 0, _nl = null, _nk, _nn;
-      if (ex.logged) for (_nk in ex.logged) { var _ns = parseInt(_nk, 10), _nv = Number(ex.logged[_nk] && ex.logged[_nk].load); if (_ns < Number(t.set_no) && _ns >= _nb && _nv > 0) { _nb = _ns; _nl = _nv; } }// @C61
-      for (_nn = Number(t.set_no) - 1; _nn > _nb; _nn--) { var _nc = COMMIT_SIG[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, _nn)], _nw = _nc == null ? 0 : Number(String(_nc).split('|')[0]); if (_nw > 0) { _nl = _nw; break; } } // @C61
+      if (ex.logged) for (_nk in ex.logged) { var _ns = parseInt(_nk, 10), _nv = Number(ex.logged[_nk] && ex.logged[_nk].load); if (_ns < Number(t.set_no) && _ns >= _nb && _nv > 0 && !missLine('', ex.logged[_nk].miss)) { _nb = _ns; _nl = _nv; } }// @C61 @C68 a set she missed is never the weight just logged
+      for (_nn = Number(t.set_no) - 1; _nn > _nb; _nn--) { var _nc = COMMIT_SIG[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, _nn)], _nr = _nc == null ? '' : String(_nc).split('|')[1], _nw = (_nc == null || missLine(_nr, false)) ? 0 : Number(String(_nc).split('|')[0]); if (_nw > 0) { _nl = _nw; break; } } // @C61 @C68 a set logged as 0 (a miss) is never the weight just logged
       if (_nl != null) state.load = _nl;// @C61
     }
 
@@ -5066,7 +5184,8 @@
       if (row.classList.contains('done')) { // @C43
         clearTimeout(editT);
         editT = setTimeout(function () { if (Number(state.held) > 0) commit(Number(state.held)); }, 1200);// @C43
-      } else { secsTyped = Number(state.held) > 0; check.textContent = secsTyped ? '✓' : '▶'; } // @C49
+      } else { secsTyped = Number(state.held) > 0; check.textContent = (secsTyped && !sh) ? '✓' : '▶'; } // @C49
+      if (sh) sh.clk = [null, null];   // STAB-SIMPLE: seconds she typed stand over the clock's @C68
     }
     function secsLane(cls, label, secs) {
       if (state.held == null) state.held = secs;// @A70
@@ -5098,8 +5217,16 @@
       // is reps — and the seconds ride beside them, so "3 × 20s hold" is readable before she taps.
       if (t.hold_s > 0) { bLabel = 'hold'; bNode = D172_HOLD_TILE ? 'secs' : el('span', 'cv', t.hold_s + 's'); } // @A70
     }
-    l2.appendChild(aNode === 'secs' ? secsLane('c-actual', aLabel, t.duration_s) : lane('c-actual', aLabel, aNode)); // @C49
-    l2.appendChild(bNode === 'secs' ? secsLane('c-second', bLabel, isDur ? t.duration_s : t.hold_s) : lane('c-second', bLabel, bNode)); // @C49
+    var laneA, laneB;
+    if (sh) {   // STAB-SIMPLE (2): [her lb, or the hold's seconds] [her answer], the goal lane gone (C40 C68) @C68
+      laneA = weighted ? lane('c-actual', aLabel, aNode) : secsLane('c-actual', isDur ? 'time' : 'hold', isDur ? t.duration_s : t.hold_s); // @C68
+      laneB = lane('c-second', holdAskLabel(hm, sh.each), holdAnswer(hm, sh.sides, sh.pick, shPicked)); row.classList.add('stab-hold'); // @C68
+    } else { laneA = aNode === 'secs' ? secsLane('c-actual', aLabel, t.duration_s) : lane('c-actual', aLabel, aNode); laneB = bNode === 'secs' ? secsLane('c-second', bLabel, isDur ? t.duration_s : t.hold_s) : lane('c-second', bLabel, bNode); } // @C49
+    function shPicked(i, v) {   // an answer: the row stops asking; on a logged set it is a correction (C43), after a pause @C68
+      if (i === 0) state.reps = v; row.classList.remove('ans-need'); // @C68
+      if (row.classList.contains('done')) { clearTimeout(editT); editT = setTimeout(function () { commit(); }, 1200); } // @C43
+    }
+    l2.appendChild(laneA); l2.appendChild(laneB); // @C49
 
     // R665 5a (C68): the reps and time commit() writes below, read before it ticks (mkLog takes state.reps; a timed set its seconds).
     function liftWork(heldS, heldV, s2) {// @C68
@@ -5132,7 +5259,12 @@
       // D172: a clock's or a field's seconds; a tile nobody timed claims none (a max tile logged from the round button).
       var heldV = !D172_HOLD_TILE ? null : (heldS != null ? heldS : (state.heldSet ? Number(state.held) : (Number(t.hold_s) > 0 && !isDur ? Number(t.hold_s) : null))); // C68 'A set logged untouched saves the prescribed numbers': an untouched hold saves its seconds// @A70
       var sig = String(state.load) + '|' + String(state.reps) + '|' + (isDur ? String(heldS == null ? '' : heldS) : (heldV != null ? String(heldV) : '')); // @machine:save
-      if (!setHasWork(liftWork(heldS, heldV, arguments.length > 1 ? arguments[1] : null))) { askForWork(row); return; }   // R665 5a (C68): no ✓, no queue @C68
+      var isMiss = false;   // STAB-SIMPLE: a hold answered 0 is a miss (C68), set below; no other row sends one @C68
+      if (sh) {   // STAB-SIMPLE: no answer, no set (C68 'the set does not log without it'); the answer is part of the set @C68
+        if (!row.classList.contains('skipped') && sh.pick.some(function (v) { return v == null; })) { row._askAnswer(); return; } // @C68 a skipped row is never saved (below) and never asks
+        isMiss = sh.pick.every(function (v) { return v === 0; }); sig += '|a' + sh.pick.join(',') + '|c' + sh.clk.map(function (v) { return v == null ? '' : v; }).join(','); // @C68 her answer and the clock's seconds are part of the set
+      }
+      if (!isMiss && !setHasWork(liftWork(heldS, heldV, arguments.length > 1 ? arguments[1] : null))) { askForWork(row); return; }   // R665 5a (C68): no ✓, no queue @C68
       if (lastSig !== null && sig === lastSig) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; return; } // @machine:save
       var held = (heldAs && cur.exercise === ex.exercise) ? heldAs : null;// @C43
       var log = held
@@ -5144,18 +5276,24 @@
       if (!log) return;// @machine:save
       // Log what was actually HELD, not what was prescribed — a carry stopped at 40s is a 40s carry.
       if (isDur) log.duration_s = (heldS != null && heldS > 0) ? heldS : t.duration_s;// @C49
-      if (heldV != null) { log.duration_s = heldV; state.held = heldV; state.heldSet = true; markHeld(); secsTyped = false; }// @C68
-      if (isDur && arguments.length > 1 && arguments[1] != null && arguments[1] > 0) log.duration_s2 = arguments[1];// @C68
+      if (heldV != null && !isMiss) { log.duration_s = heldV; state.held = heldV; state.heldSet = true; markHeld(); secsTyped = false; }// @C68
+      if (isDur && !isMiss && arguments.length > 1 && arguments[1] != null && arguments[1] > 0) log.duration_s2 = arguments[1];// @C68
+      if (sh) {   // STAB-SIMPLE: each side its answer; made: the seconds held (the clock's, else her field's, else the card's); a 0 is a miss with no second (C68) @C68
+        var shSec = function (i, v) { if (!(v > 0)) return ''; var c = sh.clk[i] != null ? sh.clk[i] : (isDur ? null : sh.clk[0]); return c > 0 ? c : ((state.heldSet && Number(state.held) > 0) ? Number(state.held) : hm.secs); }; // @C68
+        var shRep = function (v) { return v === 0 ? 0 : (hm.reps ? v : ''); }; // @C68 a carry asked no reps keeps today's line, its reps blank
+        log.actual_reps = shRep(sh.pick[0]); log.duration_s = shSec(0, sh.pick[0]); delete log.duration_s2; delete log.actual_reps2; // @C68
+        if (sh.each) { log.actual_reps2 = shRep(sh.pick[0]); log.duration_s2 = shSec(1, sh.pick[0]); } // @C68 C68 'An each-side set saves a left line and a right line': her one answer is both sides'
+      }
       lastLogId = log.log_id;
       lastSig = sig;
-      if (LOG_CHECK_ON && !isDur) logCheckNote(cur.exercise, t, state, row, function (n) { state.load = n; try { if (wStep && wStep._draw) wStep._draw(); } catch (eLc) {} commit(); });   // LOG-CHECK @A145
+      if (LOG_CHECK_ON && !isDur && !isMiss) logCheckNote(cur.exercise, t, state, row, function (n) { state.load = n; try { if (wStep && wStep._draw) wStep._draw(); } catch (eLc) {} commit(); });   // LOG-CHECK @A145
       COMMIT_SIG[sigK] = sig; saveCommitSig();   // R381: outlives this render
       LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, t.set_no)] = true;
       // R904: the FRESH payload's flag wins over the render-time `cur` (a swapped alternate has no fresh
       // entry under its own name and keeps the swap's flag)
       if (!row.classList.contains('skipped')) logRows(splitSides(log, held ? heldEach : freshEachSide(slot, cur.exercise, cur.each_side)), (cur._alt_of || ex._alt_of || ex).exercise);   // a set she skipped is never saved (the round's Log, a hold): the row looks as before @C45
       row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';
-      if (noTarget && Number(state.load) > 0) ntCarry(row, cur.exercise, Number(t.set_no), Number(state.load));   // F61 (b) @A130
+      if (noTarget && Number(state.load) > 0 && !isMiss) ntCarry(row, cur.exercise, Number(t.set_no), Number(state.load));   // F61 (b) @A130
       refocus();   // rule 1: finishing a set advances what's in focus @C49
       defaultAltAfterSet(slot, ex, cur);   // F24: the default ask, after a set of the alternate (off: returns at once) @A73
     }
@@ -5190,19 +5328,26 @@
       delete COMMIT_SIG[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, t.set_no)]; saveCommitSig();
       row.classList.remove('done'); check.classList.remove('done');
       check.textContent = isDur ? '▶' : '✓';   // an undone timed tile is a ▶ again @A70
+      if (sh) check.textContent = '▶';   // STAB-SIMPLE: a hold's button is its clock only @C68
       secsTyped = false;
       refocus();
     }
     // What the collapsed one-line form of this row says (rule 1). Reads live state, so a correction
     // shows the corrected numbers without a re-render.
-    row._commit = commit; row._isDur = isDur;   // the round-level Log button drives these (rule 2b)
+    row._commit = commit; row._isDur = isDur && !sh;   // the round-level Log button drives these (rule 2b); STAB-SIMPLE: a hold logs by Log Set, never by its buzzer (C68)
     row._workless = function () { return !setHasWork(liftWork(null, !D172_HOLD_TILE ? null : (state.heldSet ? Number(state.held) : null), null)); };   // R665 5a (C68) @C68
+    if (sh) {   // STAB-SIMPLE: the round's Log Set asks each hold for its answer; a row with none saves nothing and is marked (C68) @C68
+      row._blocks = false; row._workless = function () { return !row.classList.contains('skipped') && sh.pick.some(function (v) { return v == null; }); }; // @C68 a skipped hold never holds its round's Log Set
+      row._askAnswer = function () { row.classList.add('ans-need'); miniToast(((name.textContent || '').trim()) + ': ' + (hm.asked > 1 ? 'tap how many you made' : 'tap ✓ or ✗')); // @C49
+        try { row.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eS) {} }; // @C49
+    }
     if (noTarget) { row._ntKey = cur.exercise; row._ntSet = Number(t.set_no);// @A130
       row._ntTake = function (v) { if (row.classList.contains('done') || row._touched() || Number(state.load) > 0) return; state.load = v; if (wStep && wStep._draw) wStep._draw(); }; } // @A130
     // R997: a pain skip voids this row when it was committed by a round tap WITHOUT a real touch — the stepper's
     // `.confirmed` class is set only by the athlete's own tap (touched()), never by the round button's accept-on-tap.
     row._uncheck = uncheck;
     row._touched = function () { return !!row.querySelector('.stepper.confirmed'); }; // @C49
+    if (sh) row._touched = function () { return !sh.pick.some(function (v) { return v == null; }) || !!row.querySelector('.stepper.confirmed'); };   // STAB-SIMPLE: her answer is her touch: a pain skip never undoes a hold she answered (C68) @C68
     row._critVal = function () { return critical === 'reps' ? state.reps : (critical === 'load' ? state.load : 1); }; // @C49
     row._confirmActual = confirmActual;         // round-level accept-on-tap (2026-08-06)
     row._sum = function () {
@@ -5211,6 +5356,8 @@
           : (state.reps + (t.hold_s > 0 ? ' × ' + ((D172_HOLD_TILE && state.heldSet) ? state.held : t.hold_s) + 's hold' : ' reps'))); // @C49
       return { name: name.textContent, val: v };   // reads the node, so a swap renames the summary too
     };
+    if (sh) row._sum = function () { var v = sh.pick[0]; // @C67
+      return { name: name.textContent, val: (weighted ? state.load + ' lb · ' : '') + (v == null ? '—' : (hm.asked > 1 ? v + ' of ' + hm.asked : (v > 0 ? 'held' : 'missed'))) + ' × ' + hm.secs + 's' + (sh.each ? ' each side' : '') }; };   // STAB-SIMPLE: what she answered (C67) @C67
     // Same-size control in the rightmost lane for every row: ✓ to log, ▶ to start a timed hold (the
     // duration is already shown as "Ns hold" in the goal cell), so it lines up with the checkmarks.
     // C68 'A hold's card carries a timer for its seconds' (GRADER 12-16 17:17 row 738 A; D172): a hold rung (hold_s, its Scheme untimed, C70 the seconds in its
@@ -5236,6 +5383,7 @@
         confirmActual();
       }
       if (check._side2arm) return;                     // armed for side 2: its own listener owns this tap @C49
+      if (sh) { shClock(); return; }   // STAB-SIMPLE: the ▶ runs the hold's clock and logs nothing (C68) @C68
       if (secsTyped) { commit(Number(state.held)); return; }   // D172: the athlete typed the seconds, no clock runs @C68
       if (holdT) { holdLeadIn(check, function () { startHold(check, Number(t.hold_s), function (heldS) { if (!(heldS > 0)) { check.textContent = '▶'; return; } commit(heldS); }); }); return; } // C68 'A hold saves the seconds the athlete held' @C68
       if (isDur) {// @C49
@@ -5261,6 +5409,19 @@
       } else commit();
     });
     if (needsConfirm && isDur) { check.classList.add('locked'); }   // visual lock only — a tap now answers instead of dying @C49
+    // STAB-SIMPLE (C68 'A hold's card carries a timer for its seconds'): the clock, side by side for an each-side timed hold; its buzzer records the seconds
+    // held and asks for her answer, never a set. Stopped on the go beep: nothing held, nothing kept. @C68
+    function shClock() {
+      var secs = isDur ? Number(t.duration_s) : Number(t.hold_s), two = isDur && sh.each, i = two ? (sh.next || 0) : 0; // @C68
+      holdLeadIn(check, function () { startHold(check, secs, function (h) {
+        if (h > 0) { sh.clk[i] = h; if (!two) { state.held = h; state.heldSet = true; markHeld(); } } // @C68
+        if (two && i === 0 && h > 0) { sh.next = 1; check.textContent = '▶2'; miniToast('Side 1 done — ▶ other side'); return; } // @C68
+        sh.next = 0; check.textContent = row.classList.contains('done') ? '✓' : '▶'; // @C68
+        if (h > 0 && row.classList.contains('done')) { commit(); return; }   // Log Set tapped while the clock ran: the seconds held correct the line (C43 C68) @C68
+        if (h > 0) { var need = sh.pick.some(function (v) { return v == null; }); if (need) row.classList.add('ans-need'); // @C68
+          miniToast(need ? (hm.asked > 1 ? 'How many did you make? Then Log Set' : '✓ or ✗? Then Log Set') : 'Now Log Set'); } // @C68
+      }); });
+    }
     // Phil: "4 tiles is too much per row (goal, actual, reps, and checkmark) so maybe move checkmark
     // to be same row as exercise name and swap icon". So line 1 carries name + swap + ✓, and the
     // value line is down to three lanes.
@@ -5518,6 +5679,7 @@
     return !!l && (pos(l.actual_reps) || pos(l.duration_s) || pos(l.duration_s2) || pos(l.distance)); // @C68
   }
   function askForWork(row) {// @C49
+    if (row._askAnswer) { row._askAnswer(); return; }   // STAB-SIMPLE: a hold asks for its answer, not its reps (C68) @C68
     var bn = ((row.querySelector('.ex-name') || {}).textContent || '').trim(); // @C49
     miniToast(bn + ' needs its reps');
     var bf = row.querySelector('.stepper.editable') || row.querySelector('.stepper') || row.querySelector('input.reps-in, input.dist-in'); // @C49
@@ -5918,7 +6080,8 @@
                 else blocked = r;
               });
               // R665 5a (C68): a row whose set would carry no reps, time or distance blocks the round too, touched or not.
-              if (!blocked) blocked = (pending.length ? pending : all).filter(function (r) { return r._workless && r._workless(); })[0] || null; // @C68
+              if (!blocked) blocked = (pending.length ? pending : all).filter(function (r) { return !r._askAnswer && r._workless && r._workless(); })[0] || null; // @C68
+              // STAB-SIMPLE: a hold with no answer never holds its partners' sets back: its own commit saves nothing and marks it (C68 'the set does not log without it') @C68
               if (blocked) {// @C49
                 // L185 — THE TOAST NAMES THE ROW THAT IS ACTUALLY DEMANDING (Phil 2026-08-15):
                 // "90-90 Switch Weighted needs a weight", not a bare "Enter your weight first" that

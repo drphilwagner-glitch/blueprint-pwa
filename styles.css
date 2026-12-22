@@ -135,6 +135,8 @@ body {
 .beat-verdict.nopass { color: var(--muted); }
 .beat-save { display: block; width: 100%; font-size: var(--fs-16); font-weight: 700;
   padding: 12px 8px; border-radius: var(--r-8); border: 1px solid var(--line); background: var(--ok); color: var(--white); }
+/* row 875 (3), C48: the count opens blank; Save reads off until she gives a number (BEAT_BLANK_ON). */
+.beat-save:disabled { opacity: .4; }
 .refused-ok { display: block; width: 100%; font-size: var(--fs-13); font-weight: 700;
   padding: 8px; border-radius: var(--r-8); border: 1px solid var(--line);
   background: var(--bp-faint); color: var(--bp); }
@@ -1402,3 +1404,4 @@ body #app { padding-bottom: 108px; }
 .tempo-count .tq-beat.lit { background: var(--warn, #f5a623); color: var(--ink, #111); font-weight: 900; }
 .tq-card .finish { width: 100%; margin: 0 0 10px; }
 .tq-card .tq-skip { width: 100%; min-height: 44px; background: transparent; border: 1px solid var(--line, #ccc); border-radius: var(--r-9, 9px); font-weight: 700; font-size: 16px; color: var(--ink, #111); }
+.bw-monthly-btns { display: grid; gap: 8px; }

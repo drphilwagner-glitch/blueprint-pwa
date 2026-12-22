@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261221-stabgoal';   // 12-21 (A164 pass 19:18, C55 C49: the Tempo button reads '▶ Tempo' lit until played, the count 'Rep 2 of 8' with the beat lit over the note, 'Play the tempo first?' on every set logged without it) (GRADER 18:43 row 873 (1), Phil's pass 19:18; C40; STAB_NO_GOAL_ON): a stability card shows no level goal; strength keeps it. Reversing line: '20261221-life'. // 12-21 (A161 pass, Phil 17:46; C51, his words of 15:54 and 16:03): Life Happens on: she picks the workouts still to do, the days not begun are re-laid to it and the rest come off the round; a pick that cannot be honoured is kept and tried again. Reversing line: '20261221-explainer'. // 12-21 (A160 pass, Phil 18:44, GRADER 18:46, C49): an ⓘ beside 'Where you stand' opens two lines on what a level means. Reversing line: '20261221-tempo'. // 12-21 (A163 pass, Phil 17:46, GRADER 17:47, C49 C55): his six Limits cards carry the Tempo button; a tap counts her reps aloud in the order his note says, 9 s a rep. Reversing line: '20261221-clips'. // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261222-beat';   // 12-22 (the monthly bodyweight card is in the file, off: BW_MONTHLY_ON false until its last clause is on the engine, GRADER 06:12 (b)) (A167 pass, Phil 12-21 18:44, row 875 (3), C48 C68; BEAT_BLANK_ON): the buzzer count opens blank ('- of N'), no verdict and no Save until she sets a number. Reversing line: '20261221-stabgoal'. // 12-21 (A164 pass 19:18, C55 C49: the Tempo button reads '▶ Tempo' lit until played, the count 'Rep 2 of 8' with the beat lit over the note, 'Play the tempo first?' on every set logged without it) (GRADER 18:43 row 873 (1), Phil's pass 19:18; C40; STAB_NO_GOAL_ON): a stability card shows no level goal; strength keeps it. Reversing line: '20261221-life'. // 12-21 (A161 pass, Phil 17:46; C51, his words of 15:54 and 16:03): Life Happens on: she picks the workouts still to do, the days not begun are re-laid to it and the rest come off the round; a pick that cannot be honoured is kept and tried again. Reversing line: '20261221-explainer'. // 12-21 (A160 pass, Phil 18:44, GRADER 18:46, C49): an ⓘ beside 'Where you stand' opens two lines on what a level means. Reversing line: '20261221-tempo'. // 12-21 (A163 pass, Phil 17:46, GRADER 17:47, C49 C55): his six Limits cards carry the Tempo button; a tap counts her reps aloud in the order his note says, 9 s a rep. Reversing line: '20261221-clips'. // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -1955,6 +1955,37 @@
     // The clip is generated here as a WAV rather than shipped as a file: no second upload to forget
     // (rule 11), and nothing to 404 on a phone that cached an older build.
     var _ac = null, _cueEl = null, _cueUrl = null, _cuePrimed = false;
+    // MUSIC HAND-BACK (GRADER row 899; Phil 12-21 18:49 'the beep interrupts, the music plays on after'), ONE PHONE ONLY: a phone
+    // opened once with ?music=1 keeps localStorage bp_music_handback (no name in code, no cell serves the phone a per-athlete
+    // switch; ?music=0 clears it). On that phone the page's audio session rests at a mixing type ('ambient') so her music app
+    // plays, every cue sets it to 'playback' at its one door (cueDoor) so the cue sounds with the silent switch on, and one second
+    // after the last cue ends it is handed back. Every other phone: the door is `a.play()` and nothing else, as before. A phone
+    // with no navigator.audioSession, or one whose setter throws, plays the cue exactly as before (C55: no cue is lost).
+    // Reversing line: MUSIC_HAND_ON = false (or, on the one phone, open it once with ?music=0).
+    var MUSIC_HAND_ON = true;   // row 899: built for his one test; sounds only, no pixel @C55
+    var MUSIC = { to: '', t: null, live: [], until: 0 }, MUSIC_QUIET_MS = 1000, MUSIC_CAP_MS = 8000, MUSIC_CAP_MARGIN_MS = 2000;   // the cap: no cue holds the session past its own length (8 s when the clip gives none) plus the margin @C55
+    try { (function () { var k = 'bp_music_handback', m = /[?&]music=([a-z0-9-]+)(&|$)/.exec(location.search); if (m) { if (m[1] === '0') localStorage.removeItem(k); else localStorage.setItem(k, m[1]); try { var u = new URL(location.href); u.searchParams.delete('music'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (eU) {} } var v = localStorage.getItem(k) || ''; MUSIC.to = v === '1' ? 'ambient' : (['ambient', 'auto', 'transient'].indexOf(v) >= 0 ? v : ''); })(); } catch (eM) {} // @no
+    function musicBack() {                     // the hand-back: only once no cue is sounding and none has for MUSIC_QUIET_MS (three beep pulses, a tempo count: one hold, no flapping)
+      MUSIC.t = null;
+      // a clip whose load failed rejects play() and never reads paused; a stalled one never ends: neither may hold his music (the error, then the cap)
+      MUSIC.live = MUSIC.live.filter(function (a) { return !a.paused && !a.ended && !a.muted && !a.error && Date.now() - a._mhAt < (a.duration > 0 && isFinite(a.duration) ? a.duration * 1000 : MUSIC_CAP_MS) + MUSIC_CAP_MARGIN_MS; });// @C55
+      if (MUSIC.live.length) MUSIC.until = Date.now() + MUSIC_QUIET_MS;// @C55
+      if (Date.now() < MUSIC.until) { MUSIC.t = setTimeout(musicBack, 250); return; }// @C55
+      try { navigator.audioSession.type = MUSIC.to; } catch (e) {}
+    }
+    function cueDoor(a, ms) {                  // EVERY cue's one door: a media element `a`, or an oscillator of `ms` (a null)
+      if (MUSIC_HAND_ON && MUSIC.to) {// @C55
+        try {
+          if (navigator.audioSession) {// @no
+            navigator.audioSession.type = 'playback';
+            if (a) { a._mhAt = Date.now(); if (MUSIC.live.indexOf(a) < 0) MUSIC.live.push(a); }// @no
+            MUSIC.until = Math.max(MUSIC.until, Date.now() + (a ? 0 : (ms || 0)) + MUSIC_QUIET_MS); // @C55 the cue is held to its end, then his music is handed back
+            if (!MUSIC.t) MUSIC.t = setTimeout(musicBack, 250);// @no
+          }
+        } catch (e) {}
+      }
+      return a ? a.play() : undefined;// @no
+    }
     function _cueWavUrl() {
       // three rising notes, ~0.48s total — under the 700ms repeat below, so pulses never overlap
       var sr = 22050, notes = [[880, 0.13], [1174.7, 0.13], [1568, 0.22]], total = 0, i;// @no
@@ -1980,7 +2011,7 @@
     // iOS only unlocks audio inside a gesture, and the interval that needs the cue expires minutes
     // later with no gesture anywhere near it.
     function primeAudio() {
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // @no
+      try { if (navigator.audioSession) navigator.audioSession.type = (MUSIC_HAND_ON && MUSIC.to && !MUSIC.t) ? MUSIC.to : 'playback'; } catch (e) {} // the one phone rests at its mixing type unless a cue is sounding @C55
       // an athlete 2026-09-12 10:48, mid-session: iOS refused the audio device ("Failed to start the audio device") and the
       // unhandled promise landed in her ErrorLog as a rule-25 P0. It is a phone capability limit, not an app fault: the
       // chime cannot play on that open; nothing else is affected. Caught here, reported once as `audio_unavailable` (a
@@ -2016,7 +2047,7 @@
         if (_cueEl) {// @no
           try { _cueEl.currentTime = 0; } catch (eT) {}
           _cueEl.muted = false;
-          var pr = _cueEl.play();
+          var pr = cueDoor(_cueEl);
           fired = true;
           if (pr && pr.catch) pr.catch(function () { _waBeep(); });   // blocked -> synth, never silence @no
         }
@@ -2039,7 +2070,7 @@
         g.gain.setValueAtTime(0.0001, _ac.currentTime);
         g.gain.exponentialRampToValueAtTime(0.35, _ac.currentTime + 0.02);
         g.gain.exponentialRampToValueAtTime(0.0001, _ac.currentTime + 0.45);
-        o.start(); o.stop(_ac.currentTime + 0.45);
+        cueDoor(null, 450); o.start(); o.stop(_ac.currentTime + 0.45);
       } catch (e) {}
     }
     function tickCue() {                       // F37: a short tick, not the buzzer (higher, 60 ms, one short buzz)
@@ -2052,7 +2083,7 @@
           g.gain.setValueAtTime(0.0001, _ac.currentTime);
           g.gain.exponentialRampToValueAtTime(0.2, _ac.currentTime + 0.005);
           g.gain.exponentialRampToValueAtTime(0.0001, _ac.currentTime + 0.06);
-          o.start(); o.stop(_ac.currentTime + 0.06);
+          cueDoor(null, 60); o.start(); o.stop(_ac.currentTime + 0.06);
         }
       } catch (e) {}
       if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }// @C49
@@ -2173,7 +2204,7 @@
     if (hushMs) TCLIP.hushUntil = Date.now() + hushMs;// @A135 @A136
     try { a.currentTime = 0; } catch (e) {}
     a.muted = false;
-    try { var p = a.play(); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }// @machine:error
+    try { var p = cueDoor(a); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }// @machine:error
   }
   function tclipCut() {                        // the athlete moved the clock: a countdown in mid-word stops, the beep is hers again
     TCLIP.hushUntil = 0;
@@ -2345,7 +2376,7 @@
     var a = _tclipEl(name);
     try { a.currentTime = 0; } catch (e) {}
     a.muted = false;
-    try { var p = a.play(); if (p && p.catch) p.catch(function () { beep(); }); } catch (e) { beep(); }// @machine:error
+    try { var p = cueDoor(a); if (p && p.catch) p.catch(function () { beep(); }); } catch (e) { beep(); }// @machine:error
   }
   function tempoTap(btn, reps) {
     if (TEMPO.btn === btn || (TEMPO.key && TEMPO.key === btn.getAttribute('data-tempo-key'))) { tempoHalt(true); return; } // a second tap stops it @C49 @C55
@@ -2946,6 +2977,41 @@
     'Reach your goal and the exercise can move up when your next round starts.'
   ];
   var COND_LEAD_IN_ON = false;   // laneC attack 3: a conditioning row's lead-in (a screen change: waits for his 390px pass, C49); reversing line: false @C49
+  // A159 PASS (Phil; row 895; lane E 646e3ab43): F59 'Say bodyweight is asked again monthly' (Phil 11-21). A card on the calendar, at most once a calendar
+  // month on this phone: asked the first time her calendar opens in a month (the month is marked at that moment, in localStorage
+  // bp_bw_month_<athlete>), never while her one-time setup card is up; it stays until she taps Save or Not now. Save sends her number
+  // on the setbw door (C49 'Setup overwrites bodyweight') and nothing else. Reversing line: BW_MONTHLY_ON = false.
+  var BW_MONTHLY_ON = false;   // A159 pass; reversing line: false @C49
+  function bwMonthKey() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  function renderBwMonthly(data) {
+    if (!BW_MONTHLY_ON || (data && data.bw_missing) || document.querySelector('.bw-intake, .bw-monthly')) return;// @C49
+    var k = 'bp_bw_month_' + athlete, m = bwMonthKey();
+    try { if (localStorage.getItem(k) === m) return; localStorage.setItem(k, m); } catch (eM) { return; }   // asked once a calendar month; no storage = never asked @C49
+    var card = el('section', 'slot open bw-intake bw-monthly');
+    card.appendChild(el('h2', 'slot-title', 'Monthly check-in'));
+    var body = el('div', 'sets');
+    body.appendChild(el('div', 'ex-note', 'What do you weigh today (lb)? Your levels and loads use it.')); // @C49
+    var inp = document.createElement('input');
+    inp.type = 'number'; inp.inputMode = 'decimal'; inp.className = 'bw-in'; inp.min = 60; inp.max = 400; inp.placeholder = 'lb'; // @C49
+    body.appendChild(inp);
+    var row = el('div', 'bw-monthly-btns');
+    var save = el('button', 'roundlog', 'Save'); save.type = 'button';
+    var later = el('button', 'p-more', 'Not now'); later.type = 'button';
+    var note = el('div', 'ex-note', '');
+    later.addEventListener('click', function () { card.remove(); });
+    save.addEventListener('click', function () {
+      var v2 = Number(inp.value);
+      if (!v2 || v2 < 60 || v2 > 400) { note.textContent = 'Enter your weight in pounds (60–400).'; return; } // @C49
+      save.disabled = true; note.textContent = 'Saving…';
+      fetchJson(cfg.WEBAPP_URL + '?action=setbw&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&bw=' + encodeURIComponent(v2)) // @machine:save
+        .then(function (r2) { if (r2 && r2.ok) { card.remove(); } else { save.disabled = false; note.textContent = 'Could not save — try again.'; } }) // @machine:save
+        .catch(function () { save.disabled = false; note.textContent = 'Could not save — try again.'; });
+    });
+    row.appendChild(save); row.appendChild(later);
+    body.appendChild(row); body.appendChild(note);
+    card.appendChild(body);
+    app.insertBefore(card, app.firstChild);// @C49
+  }
   var F14_TIMER_INFO = true;   // A63 pass 2026-11-04; reversing line: false @C49
   // F45 (A102 pass, Phil 2026-11-17) opened the lesson by itself on Complex 1 until a first Start Complex tap. RETIRED by
   // D426 (Phil 2026-11-19, verbatim: "the timer text shows only when the athlete taps the info icon. It never opens by
@@ -4465,24 +4531,39 @@
     var b = owed.shift(); if (!b) { then(); return; }// @A147
     beatCount(b.f.ex, b.of, b.f.work, b.f.cx, b.f.mark, b.f.nomark, function () { beatAskOwed(owed, then); });
   }
+  // BEAT-BLANK (Grader row 875 (3), PHIL 18:44 12-21; his Canon C48 'The count of reps finished before the buzzer starts blank, and
+  // does not save until the athlete gives it', C68 'a beat is a mark too'). The card opened at n = of, so one tap on Save read
+  // 'Level pass: every rep beat the buzzer' and saved beat:N/N pass for a kid who entered nothing: a false pass. On: the count
+  // opens blank ('- of 8'), no verdict prints and Save is disabled (and refuses with a plain line) until she sets a number; −
+  // from blank sets all of them, + from blank sets 0; 0 is an answer (saved, no pass). The mark rows (F41 'How many reached ..')
+  // the same. A blank-K block (F42 nomark) asks no number and is unchanged. The timed set itself is unchanged.
+  // Reversing line: BEAT_BLANK_ON = false (today's card, byte for byte).
+  var BEAT_BLANK_ON = true;   // row 875 (3); reversing line: false @C48 @C68
   function beatCount(exName, of, workS, cx, mark, nomark, then) {
     var old = document.querySelector('.beat-card'); if (old) old.remove(); // @no
-    var n = of, card = el('div', 'beat-card'), bz = C48_BLOCK_END;   // row 574: the buzzer's words, no seconds @A147
+    var askedSid = SESSION ? SESSION.session_id : null;   // the session this card is asked for @C48
+    var blank = BEAT_BLANK_ON && !nomark;   // the count starts blank until she gives it @C48 @C68
+    var n = blank ? null : of, card = el('div', 'beat-card'), bz = C48_BLOCK_END;   // row 574: the buzzer's words, no seconds @A147
     card.appendChild(el('div', 'beat-line', nomark ? ('All ' + of + ' done') : mark ? ('How many reached ' + mark + '?') : bz ? 'How many reps did you finish before the buzzer?' : ('How many beat ' + workS + ' s?')));   // F41: a mark row asks for the mark; F42: a blank K asks nothing @A147
-    var st = el('div', 'stepper beat-step'), minus = el('button', 'step', '−'), val = el('span', 'val', String(n) + ' of ' + of), plus = el('button', 'step', '+');
+    var st = el('div', 'stepper beat-step'), minus = el('button', 'step', '−'), val = el('span', 'val', (n == null ? '-' : String(n)) + ' of ' + of), plus = el('button', 'step', '+'); // @C48
     minus.type = plus.type = 'button';
     var verdict = F38_LEVEL_PASS ? el('div', 'beat-verdict') : null; // @C48
-    function show() { val.textContent = n + ' of ' + of; minus.disabled = n <= 0; plus.disabled = n >= of; // @A147
+    var save = el('button', 'beat-save', 'Save'); save.type = 'button';
+    function show() { if (n == null) { val.textContent = '- of ' + of; minus.disabled = plus.disabled = !(of > 0); save.disabled = true; // blank: no number, no verdict, no Save @C48 @C68
+        if (verdict) { verdict.className = 'beat-verdict'; verdict.textContent = ''; } return; } // @C48
+      save.disabled = false; // @C48
+      val.textContent = n + ' of ' + of; minus.disabled = n <= 0; plus.disabled = n >= of; // @A147
       if (verdict && !nomark) { var ok = n >= of && of > 0; verdict.className = 'beat-verdict ' + (ok ? 'pass' : 'nopass'); // @C48
         verdict.textContent = mark ? (ok ? 'Level pass: every rep reached ' + mark : 'No pass: all ' + of + ' must reach ' + mark) // @C49
           : (ok ? 'Level pass: every rep beat the buzzer' : 'No pass: all ' + of + ' must beat the buzzer'); } } // @A147
-    minus.addEventListener('click', function () { if (n > 0) { n--; show(); } }); // @C49
-    plus.addEventListener('click', function () { if (n < of) { n++; show(); } }); // @C49
+    minus.addEventListener('click', function () { if (n == null) { n = of; show(); } else if (n > 0) { n--; show(); } }); // from blank: all of them @C48
+    plus.addEventListener('click', function () { if (n == null) { n = 0; show(); } else if (n < of) { n++; show(); } }); // from blank: 0, an answer @C48
     st.appendChild(minus); st.appendChild(val); st.appendChild(plus); if (!nomark) card.appendChild(st);// @C49
     if (nomark) verdict = el('div', 'beat-verdict nopass', 'No pass: no mark is set for this level');   // F42: done, no pass @C49
     if (verdict) card.appendChild(verdict);// @no
-    var save = el('button', 'beat-save', 'Save'); save.type = 'button';
     save.addEventListener('click', function () {
+      if (n == null) { if (verdict) { verdict.className = 'beat-verdict nopass'; verdict.textContent = 'Set how many first: tap − or +'; } return; } // nothing saves until she gives it @C48 @C68
+      if (!SESSION || SESSION.session_id !== askedSid) { card.remove(); return; }   // the session it was asked for is no longer open: nothing saves, nothing is said, no Finish is tapped @C48
       try {
         var all = JSON.parse(localStorage.getItem('bp_f37_beat') || '{}'); // @machine:save
         all[String(SESSION && SESSION.session_id) + '|' + exName] = { made: n, of: of, work_s: workS, at: new Date().toISOString() }; // @machine:save
@@ -5884,6 +5965,7 @@
         if (lcOdd.length) { logCheckScreen(lcOdd, function () { finish.click(); }); return; } }// @A145
       if (C48_BLOCK_END && !finish._beatAsked) { finish._beatAsked = true; var owedF = beatOwed();   // C48-WORK-TIME: asked once, before the day is sent as done @C48
         if (owedF.length) { beatAskOwed(owedF, function () { finish.click(); }); return; } }// @C48
+      beatCardDown();   // she goes on with a count still owed: the card comes down before the day is sent, that block is not judged @C48
       drain();   // flush the queue so the summary sees this session's sets @machine:save
       // Phil, after a full session: "i logged the workout, but complex 1 timer still going so that
       // should end if workout is ended". A rest timer counting down for a workout that is over is
@@ -6220,6 +6302,7 @@
         // card above the calendar; it disappears on success and never returns (planver bump drops
         // the flag from the next week payload).
         if (data.bw_missing) renderBwIntake(data);// @A120
+        else if (BW_MONTHLY_ON) renderBwMonthly(data);   // A159: the monthly check-in (BW_MONTHLY_ON) @C49
       });
   }
   // R796 HALF 2 (2026-09-02): the THREE-FIELD intake screen — Phil's spec verbatim: BW (required,
@@ -7082,7 +7165,8 @@
   }
   try { window.BP_seedFromQueue = seedFromQueue; } catch (e) {}   // observable from a journey/console
   var SCREEN_SEQ = 0;
-  function newScreen() { return ++SCREEN_SEQ; }
+  function beatCardDown() { var k = document.querySelector('.beat-card'); if (k) k.remove(); }   // a count never given: that block is not judged, the card asks nothing more @C48
+  function newScreen() { beatCardDown(); return ++SCREEN_SEQ; }   // the one place a screen changes: a count card never outlives the workout screen it was asked on @C48
   function isCurrent(t) { return t === SCREEN_SEQ; }
   function profCacheKey() { return 'bp_prof_' + CACHE_V + '_' + athlete; }
   function cachedProfile() {
@@ -7854,7 +7938,7 @@
       var setNo = p.pop(), exN = String(p.pop() || '').toLowerCase(), cx = p.join('|'), setPfx = String(setNo) + '|', found = false; // @C43
       for (var i = 0; i < slots.length && !found; i++) {
         if (String(slots[i].complex_name) !== cx) continue;// @machine:save
-        var exs = slots[i].exercises || [];
+        var exs = slots[i].exercises || [];// @machine:save
         var named = exs.some(function (x) { return String(x.exercise || '').toLowerCase() === exN; });   // attack 7: a swapped-in name is on no row of the round; its set is matched by round and number // @C43
         for (var j = 0; j < exs.length && !found; j++) { var lg = exs[j].logged; if (lg && (!named || String(exs[j].exercise || '').toLowerCase() === exN)) for (var q in lg) { if (q.indexOf(setPfx) === 0) { found = true; break; } } }// @machine:save
       }

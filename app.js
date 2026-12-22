@@ -344,7 +344,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261221-clips';   // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261221-tempo';   // 12-21 (A163 pass, Phil 17:46, GRADER 17:47, C49 C55): his six Limits cards carry the Tempo button; a tap counts her reps aloud in the order his note says, 9 s a rep. Reversing line: '20261221-clips'. // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -2119,17 +2119,15 @@
   //       is); the voice is pwa/clip-*.m4a, PLACEHOLDERS made with macOS `say` that a person's recording replaces. While a clip
   //       says a cue, beep() only vibrates. A clip that will not play (missing file, refused) falls back to the beep.
   //   5A  TIMER_BAR_C_SET_ON — the pinned bar reads "C1 · Set 2" and the clock; a "/N" count never reaches it.
-  //   6A  LIMITS_TEMPO_VOICE_ON — a Limits lift (payload tier_class LimUE or LimLE, the Exercise Library's Tier Class) that
-  //       opens its round speaks its tempo for each target rep: "three, two, one" (3 s down), "hold, hold, hold" (3 s),
-  //       "three, two, one" (3 s up). It starts when the round's clock starts and stops at the next set, a skip, a back tap,
-  //       a pause or the end.
+  //   6A  RETIRED 12-21 (GRADER row 856 and its 16:04 correction): the automatic Limits voice tied to the complex's clock spoke
+  //       only for a Limits lift that LEADS its round (13 of 17 seats are B-sides) and one side of an each-side lift. One path
+  //       now: the Tempo button below (LIMITS_TEMPO_BUTTON_ON); nothing speaks without her tap. Reversing line: git revert of row 856.
   // Reversing line: delete this block and every `typeof tclip`/`typeof tbarSetText` call site (grep tclip).
   var TIMER_CLIPS_ON = true;   // GRADER 12-21 15:51 LANE C: on again with the clips split (C55: chime at a complex's start, buzzer at its end, 3-2-1 only before a timed card); sounds only, the screen is unchanged. Was: A135 PASS, shipped on GRADER 12-16 11:53 row 724; OFF 12-17 (GRADER 15:55 row 765, Phil 15:54 'timer says 3-2-1 now before complex starts. That's new and never asked for that': his pass was guarded until a person records the clips; they are placeholders); reversing line: false// @C55
   var TIMER_BAR_C_SET_ON = true;   // A134 PASS, shipped on GRADER 12-16 11:53 row 724 ('until Phase 2 closes' named no Canon id); reversing line: false// @C49
-  var LIMITS_TEMPO_VOICE_ON = false;   // A136 PASS, shipped on GRADER 12-16 11:53 row 724; OFF 12-17 (GRADER 15:55 row 765, with the clips); reversing line: true// @C49
-  var TCLIP = { el: {}, hushUntil: 0, plan: {}, tempoT: null };
-  var TCLIP_FILE = { 'count-321-go': 'clip-count-321-go.m4a', 'count-321': 'clip-count-321.m4a', 'hold-x3': 'clip-hold-x3.m4a' }; // @A135 @A136
-  var TCLIP_COUNT_HUSH_MS = 5600, TCLIP_END_HUSH_MS = 2400, TEMPO_STEP_MS = 3000, TEMPO_AFTER_CHIME_MS = 1000, TEMPO_AFTER_GO_MS = 600;// @A135 @A136
+  var TCLIP = { el: {}, hushUntil: 0 };
+  var TCLIP_FILE = { 'count-321-go': 'clip-count-321-go.m4a', 'count-in': 'clip-count-in.m4a', 'down-2-3': 'clip-down-2-3.m4a', 'hold-2-3': 'clip-hold-2-3.m4a', 'up-2-3': 'clip-up-2-3.m4a' }; // @A135 row 856
+  var TCLIP_COUNT_HUSH_MS = 5600, TCLIP_END_HUSH_MS = 2400;// @A135
   function _tclipSynth(kind) {                 // the chime (two bright notes) or the buzzer (two low squares beating), as a WAV
     var sr = 22050, buzz = kind === 'buzzer', notes = buzz ? [[196, 0.8]] : [[1046.5, 0.16], [1568, 0.6]], total = 0, i, j; // @A135 @A136
     for (i = 0; i < notes.length; i++) total += Math.round(notes[i][1] * sr);
@@ -2160,7 +2158,6 @@
   function tclipPrime() {                      // under the tap that starts the clock (iOS unlocks media only in a gesture); muted, never heard (L194)
     var want = [];
     if (TIMER_CLIPS_ON) want.push('chime', 'count-321-go', 'buzzer'); // @C49
-    if (LIMITS_TEMPO_VOICE_ON) want.push('count-321', 'hold-x3'); // @C49
     want.forEach(function (n) {
       var a = _tclipEl(n); if (a._primed) return; a._primed = true;// @no
       try {
@@ -2200,44 +2197,123 @@
     if (btn && btn._tclipVoice) { if (navigator.vibrate) { try { navigator.vibrate(200); } catch (eV) {} } return; }// @C55
     beep();
   }
-  function tclipEnd(key) {                     // 4B: the complex's clock ran out
-    tempoStop();
+  function tclipEnd(key) {                     // 4B: the complex's clock ran out (the Tempo button is not the clock's: row 856)
     if (TIMER_CLIPS_ON && tclipIsComplex(key)) tclipPlay('buzzer', TCLIP_END_HUSH_MS); // @C55
-  }
-  function tempoStop() {
-    if (TCLIP.tempoT) { clearTimeout(TCLIP.tempoT); TCLIP.tempoT = null; }// @no
-    ['count-321', 'hold-x3'].forEach(function (n) { var a = TCLIP.el[n]; if (a) { try { a.pause(); } catch (e) {} } }); // @no
-  }
-  function tempoStart(key, idx, delayMs) {     // 6A: per rep, down 3-2-1 / hold x3 / up 3-2-1, every step on the wall clock
-    var reps = (TCLIP.plan[key] || [])[idx] || 0; if (!(reps > 0)) return;// @A135 @A136
-    var t0 = Date.now() + (delayMs || 0), steps = ['count-321', 'hold-x3', 'count-321'], k = 0, n = reps * steps.length; // @A135 @A136
-    (function next() {
-      if (k >= n) { TCLIP.tempoT = null; return; }// @no
-      TCLIP.tempoT = setTimeout(function () { tclipPlay(steps[k % steps.length]); k++; next(); }, Math.max(0, t0 + k * TEMPO_STEP_MS - Date.now()));
-    })();
   }
   // how: 'start' (the clock starts) · 'roll' (the next set's clock took over) · 'tap' (skip or back) · 'stop' (pause, stop, skipped out)
   function tclipRound(key, idx, how) {
-    if (!TIMER_CLIPS_ON && !LIMITS_TEMPO_VOICE_ON) return;// @A135 @A136
-    tempoStop();
-    if (how === 'stop' || how === 'tap') tclipCut(); // @A135 @A136
-    if (how === 'stop') return; // @A135 @A136
-    if (how === 'start') { tclipPrime(); if (TIMER_CLIPS_ON && tclipIsComplex(key)) tclipPlay('chime'); } // @C55
-    if (LIMITS_TEMPO_VOICE_ON) tempoStart(key, idx, !TIMER_CLIPS_ON ? 0 : how === 'start' ? TEMPO_AFTER_CHIME_MS : how === 'roll' ? TEMPO_AFTER_GO_MS : 0); // @A135 @A136
+    if (!TIMER_CLIPS_ON) return;// @A135
+    if (how === 'stop' || how === 'tap') tclipCut(); // @A135
+    if (how === 'stop') return; // @A135
+    if (how === 'start') { tclipPrime(); if (tclipIsComplex(key)) tclipPlay('chime'); } // @C55
   }
-  // 6A's rule, read off the payload: round q's opening lift is the first exercise (payload order: A, B1, B2) holding a set in
-  // round q; it speaks when its tier_class starts "Lim", the set asks for reps (not a hold or a duration) and it is not skipped.
-  function tclipPlanSlot(key, slot) {
-    if (!LIMITS_TEMPO_VOICE_ON) return;// @A135 @A136
-    var ex = (slot && slot.exercises) || [], rounds = [], maxX = 0, q, i;// @no
-    ex.forEach(function (e) { var m = (e.round_offset || 0) + ((e.sets || []).length); if (m > maxX) maxX = m; });// @C49
-    for (q = 0; q < maxX; q++) {
-      var first = null, set = null;
-      for (i = 0; i < ex.length && !first; i++) { var off = ex[i].round_offset || 0, st0 = q >= off ? (ex[i].sets || [])[q - off] : null; if (st0) { first = ex[i]; set = st0; } }// @A135 @A136
-      var lim = first && /^Lim/.test(String(first.tier_class || '')) && !first.skipped && !(first.skipped_sets && first.skipped_sets[String(set.set_no)]); // @A135 @A136
-      rounds.push(lim && !(set.hold_s > 0) && !(set.duration_s > 0) && Number(set.target_reps) > 0 ? Number(set.target_reps) : 0);// @A135 @A136
+  // ==== ROW 856 — THE LIMITS TEMPO BUTTON (GRADER 12-21 15:57, its correction 16:04 binds). One path: nothing speaks without her tap.
+  // Every Limits card (payload tier_class LimUE or LimLE, the Exercise Library's Tier Class), leading its round or a B-side, carries a
+  // Tempo button on its line 1 beside the ✓, where a hold's ▶ sits (C68). She starts the complex as today, then taps Tempo: "three, two,
+  // one", then each rep "down 2 3", "hold 2 3", "up 2 3" (or up first when his note says so: tempoOrder), one word a second, 9 s a rep, fixed (5 reps = 45 s after the count-in). It
+  // counts that card's own reps (her reps box, else the target); a second tap stops it. Each side: one tap plays one side, the button
+  // re-arms "Side 2". The complex's clock (chime, buzzer, roll, pause, skip, back) never cuts it off or restarts it: this block owns its
+  // own timer and its own clip elements, and no tclip* function touches them. It stops on its own tap, another card's Tempo tap, the
+  // card leaving the screen (back to the calendar) or the page going to the background (a locked screen freezes the timers, so a
+  // resumed count would be out of step; a tap restarts it). Clips: pwa/clip-count-in|down-2-3|hold-2-3|up-2-3.m4a, computer voice
+  // (macOS say, Samantha), 3.0 s each, one word a second. HELD OFF EVERY PHONE until his 390px yes (C49). Reversing line: false.
+  var LIMITS_TEMPO_BUTTON_ON = true;   // A163 PASS (Phil 17:46, GRADER 17:47: his six Limits only); row 856; reversing line: false// @C49 @C55
+  var TEMPO_COUNT_IN_MS = 3000, TEMPO_CLIP_MS = 3000, TEMPO_REP_CLIPS = ['down-2-3', 'hold-2-3', 'up-2-3']; // row 856: 9 s a rep, fixed (C55 'counted aloud for 9 seconds') @C49 @C55
+  var TEMPO = { btn: null, key: '', seq: [], k: 0, t0: 0, t: null, side: 1, sides: {} };   // sides: each-side progress by card key, kept across a redraw
+  // GRADER 16:54: THE WORDS FOLLOW HIS NOTE. The rep's order is read from the card's note (payload ex.note = his Exercise Videos
+  // "note in app" cell), never a list of names. The direction is read only from the phrases that time the motion ("3 sec to raise",
+  // "3sec lower", "3 seconds to slowly lower"), never from a stray word ("set up on a step", "lower back", "face down"): the first
+  // timed phrase whose verb goes up (raise, rise, lift, press, climb, up, upward) makes the rep "up 2 3, hold 2 3, down 2 3"
+  // (SingleLeg Calf Raise: "3 sec to raise, 3 sec hold at top, 3 sec to lower"); one that goes down (lower, descend, drop, sink,
+  // down, downward) or a note that times neither ("3 sec to go as far as you can"), or no note, goes down first. He changes the
+  // cell, the order follows at the next serve. Reversing line: return TEMPO_REP_CLIPS.
+  var TEMPO_UP_RE = /^(rais|rise|rising|lift|press|climb|up$|upward)/, TEMPO_DOWN_RE = /^(lower|descend|drop|sink|down$|downward)/;// @cell:Exercise_Videos_note @C55
+  function tempoOrder(note) {
+    var re = /\d+\s*(?:s|secs?|seconds?)\b\s*(?:to\s+)?([a-z]+)(?:\s+([a-z]+))?/g, m, n = String(note || '').toLowerCase();// @cell:Exercise_Videos_note @C55
+    while ((m = re.exec(n))) {
+      var v = /ly$/.test(m[1]) && m[2] ? m[2] : m[1];   // "3 sec to slowly lower": the verb after the adverb // @C55
+      if (TEMPO_UP_RE.test(v)) return ['up-2-3', 'hold-2-3', 'down-2-3'];// @cell:Exercise_Videos_note @C55
+      if (TEMPO_DOWN_RE.test(v)) return TEMPO_REP_CLIPS;// @cell:Exercise_Videos_note @C55
     }
-    TCLIP.plan[key] = rounds;
+    return TEMPO_REP_CLIPS;                       // neither timed: down first
+  }
+  function tempoSeq(reps, order) {             // [{at ms after the tap, clip}]: the count-in, then the note's three words per rep
+    var s = [{ at: 0, clip: 'count-in' }], o = order || TEMPO_REP_CLIPS, r, j; // @C55
+    for (r = 0; r < reps; r++) for (j = 0; j < o.length; j++) s.push({ at: TEMPO_COUNT_IN_MS + (r * o.length + j) * TEMPO_CLIP_MS, clip: o[j] });
+    return s;
+  }
+  // GRADER 12-21 17:47 (A163): the button shows ONLY on his six Limits exercises, read from the card's own Library class, which the
+  // engine already serves on every card (Serve.gs: tier_class = his Exercise Library 'Tier Class' cell; today LimLE: SingleLeg Calf
+  // Raise, Windmill, Jefferson Curl; LimUE: Ab Wheel, DB Pullover, Seated External Rotation). Exactly LimLE or LimUE: no name list,
+  // no prefix match, and a swapped-in alternate carries its own class (blank), never the seat's. Reversing line: /^Lim/ on ex.tier_class.
+  function tempoIsLimits(ex) { return /^(LimLE|LimUE)$/.test(String((ex && ex.tier_class) || '').trim()); } // @C49 @C55
+  function tempoLabel(btn) { btn.textContent = btn._tempoEach && btn._tempoSide === 2 ? 'Side 2' : 'Tempo'; btn.classList.remove('tempo-on'); btn.setAttribute('aria-pressed', 'false'); } // @C55
+  function tempoBtnLive() {                    // a redraw (a swap, a log) replaces the row: follow the card by its key, or stop
+    if (TEMPO.btn && TEMPO.btn.isConnected) return TEMPO.btn; // @C55
+    var nb = TEMPO.key ? document.querySelector('.tempo-btn[data-tempo-key="' + TEMPO.key.replace(/["\\]/g, '') + '"]') : null;// @no
+    if (nb) { nb._tempoSide = TEMPO.side; nb.textContent = 'Stop'; nb.classList.add('tempo-on'); nb.setAttribute('aria-pressed', 'true'); TEMPO.btn = nb; } // @C55
+    return nb;
+  }
+  function tempoHalt(done) {                   // her second tap, another card's tap, the card gone, the page hidden; never the complex's clock
+    if (TEMPO.t) { clearTimeout(TEMPO.t); TEMPO.t = null; }// @no
+    ['count-in'].concat(TEMPO_REP_CLIPS).forEach(function (n) { var a = TCLIP.el[n]; if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} } }); // @no
+    var b = TEMPO.btn;
+    // each side: a side played, or stopped by her own tap, re-arms the OTHER side (stopping side 1 by hand moves her on to "Side 2";
+    // a tap on Side 2 then plays side 2). The side is kept by the card's key, so a redraw between sides still reads "Side 2". @C49 @C55
+    if (b && TEMPO.seq.length) { if (done && b._tempoEach) { b._tempoSide = TEMPO.side === 1 ? 2 : 1; TEMPO.sides[TEMPO.key] = b._tempoSide; } if (b.isConnected) tempoLabel(b); } // @C55
+    TEMPO.btn = null; TEMPO.key = ''; TEMPO.seq = []; TEMPO.k = 0;
+  }
+  function tempoPlay(name) {                   // its own clip element; a clip that will not play is a beep, never silence
+    var a = _tclipEl(name);
+    try { a.currentTime = 0; } catch (e) {}
+    a.muted = false;
+    try { var p = a.play(); if (p && p.catch) p.catch(function () { beep(); }); } catch (e) { beep(); }// @machine:error
+  }
+  function tempoTap(btn, reps) {
+    if (TEMPO.btn === btn || (TEMPO.key && TEMPO.key === btn.getAttribute('data-tempo-key'))) { tempoHalt(true); return; } // a second tap stops it @C49 @C55
+    if (TEMPO.seq.length) tempoHalt();         // one voice at a time: another card's Tempo stops // @C55
+    if (!(reps > 0)) { miniToast('Set your reps first'); return; }// @C49 @C55
+    // iOS unlocks a media element only inside a gesture: this tap plays the count-in and primes the rep clips, muted, unheard
+    TEMPO_REP_CLIPS.forEach(function (n) {
+      var a = _tclipEl(n); if (a._primed) return; a._primed = true;// @no
+      try { a.muted = true; var p = a.play(), settle = function () { try { if (a.muted) { a.pause(); a.currentTime = 0; } } catch (e) {} }; if (p && p.then) p.then(settle, function () {}); else settle(); } catch (e) {}// @no
+    });
+    TEMPO.btn = btn; TEMPO.key = btn.getAttribute('data-tempo-key') || ''; TEMPO.side = btn._tempoSide || 1; // @C55
+    TEMPO.seq = tempoSeq(reps, btn._tempoOrder); TEMPO.k = 0; TEMPO.t0 = Date.now();
+    btn.textContent = 'Stop'; btn.classList.add('tempo-on'); btn.setAttribute('aria-pressed', 'true');
+    (function step() {
+      TEMPO.t = null;
+      if (!TEMPO.seq.length) return;// @no
+      if (!tempoBtnLive()) { tempoHalt(); return; }   // left the workout: the voice stops with the card // @C55
+      var now = Date.now() - TEMPO.t0;
+      while (TEMPO.k < TEMPO.seq.length && TEMPO.seq[TEMPO.k].at <= now) {
+        var late = now - TEMPO.seq[TEMPO.k].at;
+        if (late < 1500 || TEMPO.k === TEMPO.seq.length - 1) tempoPlay(TEMPO.seq[TEMPO.k].clip);   // a step the phone woke too late for is skipped, never stacked // @C55
+        TEMPO.k++;
+        if (late < 1500) break; // @C55
+      }
+      if (TEMPO.k >= TEMPO.seq.length) {       // the last word ends 3 s after it starts: then the button re-arms // @C55
+        TEMPO.t = setTimeout(function () { TEMPO.t = null; if (TEMPO.seq.length) tempoHalt(true); }, Math.max(0, TEMPO.t0 + TEMPO.seq[TEMPO.seq.length - 1].at + TEMPO_CLIP_MS - Date.now())); // @C55
+        return;
+      }
+      TEMPO.t = setTimeout(step, Math.max(0, TEMPO.t0 + TEMPO.seq[TEMPO.k].at - Date.now()));
+    })();
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden && TEMPO.seq.length) tempoHalt(); }); // a locked screen freezes the timers @C49 @C55
+  function tempoButton(slot, ex, t, row, state) { // the card's Tempo button, or null (flag off, not Limits, a hold or a time, no reps)
+    if (!LIMITS_TEMPO_BUTTON_ON || !tempoIsLimits(ex)) return null;// @C49 @C55
+    if (t.duration_s > 0 || t.hold_s > 0 || !(Number(t.target_reps) > 0)) return null;// @C49 @C55
+    var b = el('button', 'tempo-btn', 'Tempo'); b.type = 'button';
+    b.setAttribute('data-tempo-key', [slot.complex_name || slot.slot || '', (ex._alt_of || ex).exercise, t.set_no].join('|').replace(/["\\]/g, ''));// @no
+    b._tempoEach = !!ex.each_side; b._tempoSide = (b._tempoEach && TEMPO.sides[b.getAttribute('data-tempo-key')]) || 1; if (b._tempoSide === 2) tempoLabel(b); b._tempoOrder = tempoOrder(ex.note || (ex._alt_of && ex._alt_of.note)); // his note's cell orders the words @C49 @C55
+    b.setAttribute('data-tempo-first', b._tempoOrder[0]);
+    if (TEMPO.seq.length && TEMPO.key === b.getAttribute('data-tempo-key')) { b._tempoSide = TEMPO.side; b.textContent = 'Stop'; b.classList.add('tempo-on'); TEMPO.btn = b; } // @no
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (row.classList.contains('skipped') && TEMPO.btn !== b) { miniToast('Skipped — tap the skip label to undo'); return; } // @C49 @C55
+      var r = Number(state && state.reps); tempoTap(b, r > 0 ? r : Number(t.target_reps)); // @C55
+    });
+    return b;
   }
   function tbarSetText(label, roundLabel) {    // 5A: "C1 · Set 2"; flag off: "Complex 1 · Set 2", as before
     var l = label || 'Complex', r = roundLabel || ''; // @C49
@@ -5011,6 +5087,7 @@
     // Phil: "4 tiles is too much per row (goal, actual, reps, and checkmark) so maybe move checkmark
     // to be same row as exercise name and swap icon". So line 1 carries name + swap + ✓, and the
     // value line is down to three lanes.
+    var tempoB = tempoButton(slot, ex, t, row, state); if (tempoB) { l1.appendChild(tempoB); row.classList.add('has-tempo'); }   // row 856: every Limits card, A or B-side @C49 @C55
     l1.appendChild(check);
     row.appendChild(l2);
     // L290: a set with a STANDING skip never renders a checkmark — the skip wins the render even
@@ -5560,7 +5637,6 @@
       var timer = live ? live.adopt(timerNode, pauseBtn)// @C49
                        : makeTimer(timerNode, pauseBtn, ivs, sLabel, roundTitles, slotKey);
       if (live) startBtn.hidden = true;// @C49
-      if (typeof tclipPlanSlot === 'function') tclipPlanSlot(slotKey, slot);   // P3-TIMERS 6A: which rounds speak a tempo @C49
       startBtn.addEventListener('click', function () {
         if (timerLesson) timerLesson.hidden = true;// @C49
         timer.start(); startBtn.hidden = true;

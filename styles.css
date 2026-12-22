@@ -1380,3 +1380,8 @@ body #app { padding-bottom: 108px; }
 .lc-in { width: 96px; font-size: 20px; font-weight: 600; text-align: center; padding: 8px 6px; border: 1px solid rgba(128,128,128,.5); border-radius: 10px; background: transparent; color: inherit; }
 .lc-u { font-size: 15px; opacity: .8; }
 .lc-ok { margin-top: 16px; width: 100%; }
+/* ROW 856: the Limits Tempo button sits on line 1 at the right, where a hold's ▶ sits (C68); a rep set's ✓ stays hidden as before. */
+.l1 .tempo-btn { flex: 0 0 auto; margin-left: auto; min-width: 72px; height: 38px; padding: 0 10px; border-radius: var(--r-9);
+  background: var(--bp); color: var(--white); border: 0; font-weight: 700; font-size: var(--fs-15); }
+.l1 .tempo-btn + .check { margin-left: 10px; }
+.l1 .tempo-btn.tempo-on { background: var(--warn); }

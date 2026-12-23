@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261222-musicoff';   // 12-22 (row 936 (1): MUSIC_HAND_ON and MUSIC_SWITCH_ON false; reversing line: APP_BUILD '20261222-livemark' and both true) · 12-22 (reversing line: APP_BUILD '20261222-pauseplaces') · 12-22 (reversing line: APP_BUILD '20261222-music') · 12-22 (reversing line: APP_BUILD '20261222-sendfix') · 12-22 (reversing line: APP_BUILD '20261222-zeropair') · 12-22 (GRADER row 925 (2), C43 C68: a served each-side pair, an untouched Update writes nothing; PAIR_LINES_ON false, no pixel; reversing line: APP_BUILD '20261222-zeromiss') · 12-22 (A169, his pass 09:48, GRADER rows 918 (3) 920 921 (1), C68: ZERO_MISS_ON, a strength set logged 0 is a miss; reversing line: APP_BUILD '20261222-pauseline' and ZERO_MISS_ON = false) · 12-22 (GRADER row 912, his pass 07:03, C51 C49; PAUSE_LINE_ON): a paused athlete's calendar reads 'Your program is paused until <weekday>, <Mon> <d>. See you then!'. The engine half (PAUSE_ON, the week's paused_until) went first, build 20261222T170627Z. Reversing line: '20261222-bwmonthly'. // 12-22 (A159 pass, Phil 12-21 17:46, GRADER row 895, C49; BW_MONTHLY_ON): once a month the app asks her bodyweight and Save overwrites it. The engine half (bw_month, bw_set_month, the setbw door) went first, build 20261222T164143Z. Reversing line: '20261222-painround'. // 12-22 (GRADER row 899, C12 C70; PAIN_EACH_ROUND_ON): the pain question is asked again at her first open of each round, the same card, never twice in a round on this phone. The week's `round` field has been on the door since 08:02. Reversing line: '20261222-holdans'. // 12-22 (A166 pass, Phil 05:03, C68 C40; STAB_SIMPLE_ON): a hold's card asks one answer, a green check or a red X (or 0 to the count); a 0 is saved as a miss, never a last load. The engine half (MISS_SAVE_ON) went first, build 20261222T162217Z. Reversing line: '20261222-beat'. // 12-22 (the monthly bodyweight card is in the file, off: BW_MONTHLY_ON false until its last clause is on the engine, GRADER 06:12 (b)) (A167 pass, Phil 12-21 18:44, row 875 (3), C48 C68; BEAT_BLANK_ON): the buzzer count opens blank ('- of N'), no verdict and no Save until she sets a number. Reversing line: '20261221-stabgoal'. // 12-21 (A164 pass 19:18, C55 C49: the Tempo button reads '▶ Tempo' lit until played, the count 'Rep 2 of 8' with the beat lit over the note, 'Play the tempo first?' on every set logged without it) (GRADER 18:43 row 873 (1), Phil's pass 19:18; C40; STAB_NO_GOAL_ON): a stability card shows no level goal; strength keeps it. Reversing line: '20261221-life'. // 12-21 (A161 pass, Phil 17:46; C51, his words of 15:54 and 16:03): Life Happens on: she picks the workouts still to do, the days not begun are re-laid to it and the rest come off the round; a pick that cannot be honoured is kept and tried again. Reversing line: '20261221-explainer'. // 12-21 (A160 pass, Phil 18:44, GRADER 18:46, C49): an ⓘ beside 'Where you stand' opens two lines on what a level means. Reversing line: '20261221-tempo'. // 12-21 (A163 pass, Phil 17:46, GRADER 17:47, C49 C55): his six Limits cards carry the Tempo button; a tap counts her reps aloud in the order his note says, 9 s a rep. Reversing line: '20261221-clips'. // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261222-musicover';   // 12-22 (A175 pass, Phil 16:48, GRADER row 941 (a), C55 C49; MUSIC_OVER_ON, the athlete named Phil only): the switch 'Play cues over my music' at the foot of the Profile; reversing line: APP_BUILD '20261222-musicoff' and MUSIC_OVER_ON = false) · 12-22 (row 936 (1): MUSIC_HAND_ON and MUSIC_SWITCH_ON false; reversing line: APP_BUILD '20261222-livemark' and both true) · 12-22 (reversing line: APP_BUILD '20261222-pauseplaces') · 12-22 (reversing line: APP_BUILD '20261222-music') · 12-22 (reversing line: APP_BUILD '20261222-sendfix') · 12-22 (reversing line: APP_BUILD '20261222-zeropair') · 12-22 (GRADER row 925 (2), C43 C68: a served each-side pair, an untouched Update writes nothing; PAIR_LINES_ON false, no pixel; reversing line: APP_BUILD '20261222-zeromiss') · 12-22 (A169, his pass 09:48, GRADER rows 918 (3) 920 921 (1), C68: ZERO_MISS_ON, a strength set logged 0 is a miss; reversing line: APP_BUILD '20261222-pauseline' and ZERO_MISS_ON = false) · 12-22 (GRADER row 912, his pass 07:03, C51 C49; PAUSE_LINE_ON): a paused athlete's calendar reads 'Your program is paused until <weekday>, <Mon> <d>. See you then!'. The engine half (PAUSE_ON, the week's paused_until) went first, build 20261222T170627Z. Reversing line: '20261222-bwmonthly'. // 12-22 (A159 pass, Phil 12-21 17:46, GRADER row 895, C49; BW_MONTHLY_ON): once a month the app asks her bodyweight and Save overwrites it. The engine half (bw_month, bw_set_month, the setbw door) went first, build 20261222T164143Z. Reversing line: '20261222-painround'. // 12-22 (GRADER row 899, C12 C70; PAIN_EACH_ROUND_ON): the pain question is asked again at her first open of each round, the same card, never twice in a round on this phone. The week's `round` field has been on the door since 08:02. Reversing line: '20261222-holdans'. // 12-22 (A166 pass, Phil 05:03, C68 C40; STAB_SIMPLE_ON): a hold's card asks one answer, a green check or a red X (or 0 to the count); a 0 is saved as a miss, never a last load. The engine half (MISS_SAVE_ON) went first, build 20261222T162217Z. Reversing line: '20261222-beat'. // 12-22 (the monthly bodyweight card is in the file, off: BW_MONTHLY_ON false until its last clause is on the engine, GRADER 06:12 (b)) (A167 pass, Phil 12-21 18:44, row 875 (3), C48 C68; BEAT_BLANK_ON): the buzzer count opens blank ('- of N'), no verdict and no Save until she sets a number. Reversing line: '20261221-stabgoal'. // 12-21 (A164 pass 19:18, C55 C49: the Tempo button reads '▶ Tempo' lit until played, the count 'Rep 2 of 8' with the beat lit over the note, 'Play the tempo first?' on every set logged without it) (GRADER 18:43 row 873 (1), Phil's pass 19:18; C40; STAB_NO_GOAL_ON): a stability card shows no level goal; strength keeps it. Reversing line: '20261221-life'. // 12-21 (A161 pass, Phil 17:46; C51, his words of 15:54 and 16:03): Life Happens on: she picks the workouts still to do, the days not begun are re-laid to it and the rest come off the round; a pick that cannot be honoured is kept and tried again. Reversing line: '20261221-explainer'. // 12-21 (A160 pass, Phil 18:44, GRADER 18:46, C49): an ⓘ beside 'Where you stand' opens two lines on what a level means. Reversing line: '20261221-tempo'. // 12-21 (A163 pass, Phil 17:46, GRADER 17:47, C49 C55): his six Limits cards carry the Tempo button; a tap counts her reps aloud in the order his note says, 9 s a rep. Reversing line: '20261221-clips'. // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -2050,70 +2050,35 @@
     // The clip is generated here as a WAV rather than shipped as a file: no second upload to forget
     // (rule 11), and nothing to 404 on a phone that cached an older build.
     var _ac = null, _cueEl = null, _cueUrl = null, _cuePrimed = false;
-    // MUSIC HAND-BACK (GRADER row 899; Phil 12-21 18:49 'the beep interrupts, the music plays on after'), ONE PHONE ONLY: a phone
-    // opened once with ?music=1 keeps localStorage bp_music_handback (no cell serves the phone a per-athlete switch; ?music=0
-    // clears it), and the hand-back RUNS only while the athlete it is drawn for is the one signed in (musicOn, the one test). On that phone the page's audio session rests at a mixing type ('ambient') so her music app
-    // plays, every cue sets it to 'playback' at its one door (cueDoor) so the cue sounds with the silent switch on, and one second
-    // after the last cue ends it is handed back. Every other phone: the door is `a.play()` and nothing else, as before. A phone
-    // with no navigator.audioSession, or one whose setter throws, plays the cue exactly as before (C55: no cue is lost).
-    // Reversing line: MUSIC_HAND_ON = false (or, on the one phone, open it once with ?music=0).
-    // OFF (GRADER 12-22 13:51 row 936 (1); Phil 13:48 'music stopped, just like it did before'): the hand-back failed on his phone. 'playback'
-    // at every cue is the type that takes the audio from other apps, and a later 'ambient' starts no other app again. With the flag false
-    // musicHis and musicOn are false whatever key a phone holds: cueDoor is `a.play()` and nothing else, primeAudio sets 'playback', for
-    // every athlete, Phil included. Reversing line: MUSIC_HAND_ON = true.
-    var MUSIC_HAND_ON = false;   // row 936 (1): off; row 899 built it for his one test @C55
-    var MUSIC = { to: '', t: null, live: [], until: 0 }, MUSIC_QUIET_MS = 1000, MUSIC_CAP_MS = 8000, MUSIC_CAP_MARGIN_MS = 2000;   // the cap: no cue holds the session past its own length (8 s when the clip gives none) plus the margin @C55
-    try { (function () { var k = 'bp_music_handback', m = /[?&]music=([a-z0-9-]+)(&|$)/.exec(location.search); if (m) { if (m[1] === '0') localStorage.removeItem(k); else localStorage.setItem(k, m[1]); try { var u = new URL(location.href); u.searchParams.delete('music'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (eU) {} } var v = localStorage.getItem(k) || ''; MUSIC.to = v === '1' ? 'ambient' : (['ambient', 'auto', 'transient'].indexOf(v) >= 0 ? v : ''); })(); } catch (eM) {} // @no
-    // THE ONE TEST (blind attack 1, find 1): this phone's athlete is Phil AND the key is on. The button and every hand-back call
-    // read it, the ?music=1 path too, so another athlete signed in on the phone where he tapped ON gets her audio exactly as on a
-    // phone never tapped.
-    function musicHis() { return MUSIC_HAND_ON && athlete === 'Phil'; }// @C55
-    function musicOn() { return musicHis() && !!MUSIC.to; }// @C55
-    function musicBack() {                     // the hand-back: only once no cue is sounding and none has for MUSIC_QUIET_MS (three beep pulses, a tempo count: one hold, no flapping)
-      MUSIC.t = null;
-      // a clip whose load failed rejects play() and never reads paused; a stalled one never ends: neither may hold his music (the error, then the cap)
-      MUSIC.live = MUSIC.live.filter(function (a) { return !a.paused && !a.ended && !a.muted && !a.error && Date.now() - a._mhAt < (a.duration > 0 && isFinite(a.duration) ? a.duration * 1000 : MUSIC_CAP_MS) + MUSIC_CAP_MARGIN_MS; });// @C55
-      if (MUSIC.live.length) MUSIC.until = Date.now() + MUSIC_QUIET_MS;// @C55
-      if (Date.now() < MUSIC.until) { MUSIC.t = setTimeout(musicBack, 250); return; }// @C55
-      if (!musicOn()) return;// @C55
-      try { navigator.audioSession.type = MUSIC.to; } catch (e) {}
+    // CUES OVER HER MUSIC (GRADER 12-22 14:21 row 938 (1); Phil 14:20 'B was always the plan'), A PER-PHONE CHOICE, OFF BY DEFAULT: one
+    // switch on the Profile's foot, 'Play cues over my music'. On a phone that turned it on the page's audio session is 'ambient' in place
+    // of 'playback', set where 'playback' is set (primeAudio, inside her tap) and never per cue: iOS mixes the cues over her music app, the
+    // music never stops, and a silenced phone loses every cue (the switch says so under itself). A phone that did not choose it is as
+    // before: 'playback', every cue sounds, silent or not. No navigator.audioSession, or a setter that throws: no switch is drawn. The 12-21
+    // hand-back (row 899: 'playback' at each cue, 'ambient' a second after) is deleted: it stopped his music at the first cue (row 936).
+    // ROLLOUT: he tests it once on his phone, so the switch is drawn for the athlete named Phil only; on his word the name test goes
+    // (musicCan's first line: `&& athlete === 'Phil'`). Reversing line: MUSIC_OVER_ON = false.
+    var MUSIC_OVER_ON = true; var _musicCan = null;   // row 938 (1) @C55
+    function musicCan() {                      // can this phone take the choice? asked once a page: the session's own type written back to it
+      if (!(MUSIC_OVER_ON && athlete === 'Phil')) return false;// @C55
+      if (_musicCan === null) { try { var s = navigator.audioSession; s.type = s.type; _musicCan = true; } catch (e) { _musicCan = false; } } // @no
+      return _musicCan;
     }
-    function cueDoor(a, ms) {                  // EVERY cue's one door: a media element `a`, or an oscillator of `ms` (a null)
-      if (musicHis()) {// @C55
-        try {
-          if (navigator.audioSession) {// @no
-            var on = musicOn();           // switch off: the cue is only noted as sounding (no session write, no timer), so a tap ON mid-cue can wait for its end @C55
-            if (on) navigator.audioSession.type = 'playback';// @C55
-            if (a) { a._mhAt = Date.now(); if (MUSIC.live.indexOf(a) < 0) MUSIC.live.push(a); }// @no
-            MUSIC.until = Math.max(MUSIC.until, Date.now() + (a ? 0 : (ms || 0)) + MUSIC_QUIET_MS); // @C55 the cue is held to its end, then his music is handed back
-            if (on && !MUSIC.t) MUSIC.t = setTimeout(musicBack, 250);// @C55
-          }
-        } catch (e) {}
-      }
-      return a ? a.play() : undefined;// @no
-    }
-    // THE SWITCH IS ONE TAP INSIDE THE APP (GRADER 12-22 09:42 row 919 (4)): his phone runs the home-screen app, whose storage a link
-    // opened in Safari never reaches, so ?music=1 could not start his test. On the Profile's foot, for the athlete named Phil ONLY
-    // (no other athlete's phone draws a pixel of it), one button sets or clears the same key ?music=1 sets, on THAT phone, and takes
-    // effect at once. Off is the phone as it was: the key gone, the session back at 'playback'. Reversing line: MUSIC_SWITCH_ON = false.
-    // OFF with the hand (row 936 (1)): a button that sets a key nothing reads is a lie on a screen. His Profile is the screen every other
-    // athlete's is, the one he passed before A171. Reversing line: MUSIC_SWITCH_ON = true (with MUSIC_HAND_ON).
-    var MUSIC_SWITCH_ON = false;   // row 936 (1): off; row 919 (4) drew it for athlete 'Phil' only @C55
+    function musicOver() { try { return localStorage.getItem('bp_music_over') === '1' && musicCan(); } catch (e) { return false; } }// @C55
+    function musicType() { try { if (navigator.audioSession) navigator.audioSession.type = musicOver() ? 'ambient' : 'playback'; } catch (e) {} } // @C55
+    if (musicOver()) musicType();              // a phone that chose it, opened again: the type is hers before any tap or cue @C55
+    window.addEventListener('storage', function (e) { if (e.key === 'bp_music_over') musicType(); });   // her tap in another tab of this phone: this one follows it @C55
     function musicSwitch() {
-      if (!MUSIC_SWITCH_ON || !musicHis()) return null;// @C55
-      var b = el('button', 'p-more music-sw'); b.type = 'button';
-      var say = function () { b.textContent = musicOn() ? 'Music plays on after each cue: ON · tap to turn off' : 'Music plays on after each cue: OFF · tap to turn on'; }; // @C55
+      if (!musicCan()) return null;// @C55
+      var w = el('div', 'music-over'), b = el('button', 'p-more music-sw'); b.type = 'button';
+      var say = function () { b.textContent = 'Play cues over my music: ' + (musicOver() ? 'ON · tap to turn off' : 'OFF · tap to turn on'); }; // @C55
       b.addEventListener('click', function () {
-        var on = !musicOn();// @C55
-        try { if (on) localStorage.setItem('bp_music_handback', '1'); else localStorage.removeItem('bp_music_handback'); } catch (e) {} // @C55
-        // ON: musicBack is the only hand that sets the mixing type, and it waits out a cue that is sounding (cueDoor notes every
-        // cue of his, switch on or off), so a tap ON mid-cue leaves the session alone to that cue's end. OFF: 'playback' at once, the
-        // type every cue sounds at, so a tap OFF mid-cue loses nothing.
-        if (on) { MUSIC.to = 'ambient'; if (!MUSIC.t) musicBack(); }// @C55
-        else { MUSIC.to = ''; if (MUSIC.t) clearTimeout(MUSIC.t); MUSIC.t = null; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }// @C55
+        try { if (musicOver()) localStorage.removeItem('bp_music_over'); else localStorage.setItem('bp_music_over', '1'); } catch (e) {} // @C55
+        musicType();                           // at once, primed or not: a tap off never leaves 'ambient' behind it for a cue to meet @C55
         say();
       });
-      say(); return b;
+      say(); w.appendChild(b); w.appendChild(el('div', 'music-note', 'Your music keeps playing. With the phone on silent you will not hear the cues.')); // @C55
+      return w;
     }
     function _cueWavUrl() {
       // three rising notes, ~0.48s total — under the 700ms repeat below, so pulses never overlap
@@ -2140,7 +2105,7 @@
     // iOS only unlocks audio inside a gesture, and the interval that needs the cue expires minutes
     // later with no gesture anywhere near it.
     function primeAudio() {
-      try { if (navigator.audioSession) navigator.audioSession.type = (musicOn() && !MUSIC.t) ? MUSIC.to : 'playback'; } catch (e) {} // the one phone rests at its mixing type unless a cue is sounding @C55
+      musicType();                             // 'playback', or 'ambient' on a phone that chose its cues over her music @C55
       // an athlete 2026-09-12 10:48, mid-session: iOS refused the audio device ("Failed to start the audio device") and the
       // unhandled promise landed in her ErrorLog as a rule-25 P0. It is a phone capability limit, not an app fault: the
       // chime cannot play on that open; nothing else is affected. Caught here, reported once as `audio_unavailable` (a
@@ -2176,7 +2141,7 @@
         if (_cueEl) {// @no
           try { _cueEl.currentTime = 0; } catch (eT) {}
           _cueEl.muted = false;
-          var pr = cueDoor(_cueEl);
+          var pr = _cueEl.play();
           fired = true;
           if (pr && pr.catch) pr.catch(function () { _waBeep(); });   // blocked -> synth, never silence @no
         }
@@ -2199,7 +2164,7 @@
         g.gain.setValueAtTime(0.0001, _ac.currentTime);
         g.gain.exponentialRampToValueAtTime(0.35, _ac.currentTime + 0.02);
         g.gain.exponentialRampToValueAtTime(0.0001, _ac.currentTime + 0.45);
-        cueDoor(null, 450); o.start(); o.stop(_ac.currentTime + 0.45);
+        o.start(); o.stop(_ac.currentTime + 0.45);
       } catch (e) {}
     }
     function tickCue() {                       // F37: a short tick, not the buzzer (higher, 60 ms, one short buzz)
@@ -2212,7 +2177,7 @@
           g.gain.setValueAtTime(0.0001, _ac.currentTime);
           g.gain.exponentialRampToValueAtTime(0.2, _ac.currentTime + 0.005);
           g.gain.exponentialRampToValueAtTime(0.0001, _ac.currentTime + 0.06);
-          cueDoor(null, 60); o.start(); o.stop(_ac.currentTime + 0.06);
+          o.start(); o.stop(_ac.currentTime + 0.06);
         }
       } catch (e) {}
       if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }// @C49
@@ -2333,7 +2298,7 @@
     if (hushMs) TCLIP.hushUntil = Date.now() + hushMs;// @A135 @A136
     try { a.currentTime = 0; } catch (e) {}
     a.muted = false;
-    try { var p = cueDoor(a); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }// @machine:error
+    try { var p = a.play(); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }// @machine:error
   }
   function tclipCut() {                        // the athlete moved the clock: a countdown in mid-word stops, the beep is hers again
     TCLIP.hushUntil = 0;
@@ -2505,7 +2470,7 @@
     var a = _tclipEl(name);
     try { a.currentTime = 0; } catch (e) {}
     a.muted = false;
-    try { var p = cueDoor(a); if (p && p.catch) p.catch(function () { beep(); }); } catch (e) { beep(); }// @machine:error
+    try { var p = a.play(); if (p && p.catch) p.catch(function () { beep(); }); } catch (e) { beep(); }// @machine:error
   }
   function tempoTap(btn, reps) {
     if (TEMPO.btn === btn || (TEMPO.key && TEMPO.key === btn.getAttribute('data-tempo-key'))) { tempoHalt(true); return; } // a second tap stops it @C49 @C55
@@ -8233,7 +8198,7 @@
     var dfSec = el('section', 'p-block defaults'); dfSec.hidden = true; app.appendChild(dfSec);
     var dfHeld = cachedDefaults(); if (dfHeld) defaultsBlock(dfSec, dfHeld);// @C49
 
-    var mSw = musicSwitch(); if (mSw) app.appendChild(mSw);   // row 919 (4): his one tap, athlete Phil only, under everything but the build line @C55
+    var mSw = musicSwitch(); if (mSw) app.appendChild(mSw);   // row 938 (1): her one switch and its line, under everything but the build line @C55
     // R607: the build this device runs, one muted line — the debug footer survives the rebuild.
     app.appendChild(el('div', 'build-id', 'build ' + APP_BUILD)); // @no
   }

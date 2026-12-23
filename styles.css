@@ -1040,6 +1040,7 @@ body.has-tbar #app { padding-bottom: 128px; }
 .p-more { width: 100%; min-height: 46px; margin-top: 16px; border: 1px solid var(--line);
   border-radius: var(--r-10); background: var(--white); font-size: var(--fs-14); font-weight: 700; color: var(--bp); }
 .p-rest[hidden] { display: none; }
+.music-note { margin-top: 6px; color: var(--muted); font-size: var(--fs-13); line-height: 1.35; }   /* row 938 (1): what the switch costs, under it */
 
 /* ---- BY QUALITY as a LADDER (Phil 2026-07-28: the radar's 9 discrete rungs "can't show anything";
    fill to the weakest lift's exact rung+fraction so 4.1 and 4.9 read differently) ---- */

@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261222-musicall';   // 12-22 (A175, his test passed 17:48, GRADER row 943 (1), C55 C49): the switch on every athlete's Profile, the choice kept per athlete; reversing line: APP_BUILD '20261222-musicover' and the name test back in musicCan) · 12-22 (A175 pass, Phil 16:48, GRADER row 941 (a), C55 C49; MUSIC_OVER_ON, the athlete named Phil only): the switch 'Play cues over my music' at the foot of the Profile; reversing line: APP_BUILD '20261222-musicoff' and MUSIC_OVER_ON = false) · 12-22 (row 936 (1): MUSIC_HAND_ON and MUSIC_SWITCH_ON false; reversing line: APP_BUILD '20261222-livemark' and both true) · 12-22 (reversing line: APP_BUILD '20261222-pauseplaces') · 12-22 (reversing line: APP_BUILD '20261222-music') · 12-22 (reversing line: APP_BUILD '20261222-sendfix') · 12-22 (reversing line: APP_BUILD '20261222-zeropair') · 12-22 (GRADER row 925 (2), C43 C68: a served each-side pair, an untouched Update writes nothing; PAIR_LINES_ON false, no pixel; reversing line: APP_BUILD '20261222-zeromiss') · 12-22 (A169, his pass 09:48, GRADER rows 918 (3) 920 921 (1), C68: ZERO_MISS_ON, a strength set logged 0 is a miss; reversing line: APP_BUILD '20261222-pauseline' and ZERO_MISS_ON = false) · 12-22 (GRADER row 912, his pass 07:03, C51 C49; PAUSE_LINE_ON): a paused athlete's calendar reads 'Your program is paused until <weekday>, <Mon> <d>. See you then!'. The engine half (PAUSE_ON, the week's paused_until) went first, build 20261222T170627Z. Reversing line: '20261222-bwmonthly'. // 12-22 (A159 pass, Phil 12-21 17:46, GRADER row 895, C49; BW_MONTHLY_ON): once a month the app asks her bodyweight and Save overwrites it. The engine half (bw_month, bw_set_month, the setbw door) went first, build 20261222T164143Z. Reversing line: '20261222-painround'. // 12-22 (GRADER row 899, C12 C70; PAIN_EACH_ROUND_ON): the pain question is asked again at her first open of each round, the same card, never twice in a round on this phone. The week's `round` field has been on the door since 08:02. Reversing line: '20261222-holdans'. // 12-22 (A166 pass, Phil 05:03, C68 C40; STAB_SIMPLE_ON): a hold's card asks one answer, a green check or a red X (or 0 to the count); a 0 is saved as a miss, never a last load. The engine half (MISS_SAVE_ON) went first, build 20261222T162217Z. Reversing line: '20261222-beat'. // 12-22 (the monthly bodyweight card is in the file, off: BW_MONTHLY_ON false until its last clause is on the engine, GRADER 06:12 (b)) (A167 pass, Phil 12-21 18:44, row 875 (3), C48 C68; BEAT_BLANK_ON): the buzzer count opens blank ('- of N'), no verdict and no Save until she sets a number. Reversing line: '20261221-stabgoal'. // 12-21 (A164 pass 19:18, C55 C49: the Tempo button reads '▶ Tempo' lit until played, the count 'Rep 2 of 8' with the beat lit over the note, 'Play the tempo first?' on every set logged without it) (GRADER 18:43 row 873 (1), Phil's pass 19:18; C40; STAB_NO_GOAL_ON): a stability card shows no level goal; strength keeps it. Reversing line: '20261221-life'. // 12-21 (A161 pass, Phil 17:46; C51, his words of 15:54 and 16:03): Life Happens on: she picks the workouts still to do, the days not begun are re-laid to it and the rest come off the round; a pick that cannot be honoured is kept and tried again. Reversing line: '20261221-explainer'. // 12-21 (A160 pass, Phil 18:44, GRADER 18:46, C49): an ⓘ beside 'Where you stand' opens two lines on what a level means. Reversing line: '20261221-tempo'. // 12-21 (A163 pass, Phil 17:46, GRADER 17:47, C49 C55): his six Limits cards carry the Tempo button; a tap counts her reps aloud in the order his note says, 9 s a rep. Reversing line: '20261221-clips'. // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
+  var APP_BUILD = '20261222-wakeclock';   // 12-22 (A175, his test passed 17:48, GRADER row 943 (1), C55 C49): the switch on every athlete's Profile, the choice kept per athlete; reversing line: APP_BUILD '20261222-musicover' and the name test back in musicCan) · 12-22 (A175 pass, Phil 16:48, GRADER row 941 (a), C55 C49; MUSIC_OVER_ON, the athlete named Phil only): the switch 'Play cues over my music' at the foot of the Profile; reversing line: APP_BUILD '20261222-musicoff' and MUSIC_OVER_ON = false) · 12-22 (row 936 (1): MUSIC_HAND_ON and MUSIC_SWITCH_ON false; reversing line: APP_BUILD '20261222-livemark' and both true) · 12-22 (reversing line: APP_BUILD '20261222-pauseplaces') · 12-22 (reversing line: APP_BUILD '20261222-music') · 12-22 (reversing line: APP_BUILD '20261222-sendfix') · 12-22 (reversing line: APP_BUILD '20261222-zeropair') · 12-22 (GRADER row 925 (2), C43 C68: a served each-side pair, an untouched Update writes nothing; PAIR_LINES_ON false, no pixel; reversing line: APP_BUILD '20261222-zeromiss') · 12-22 (A169, his pass 09:48, GRADER rows 918 (3) 920 921 (1), C68: ZERO_MISS_ON, a strength set logged 0 is a miss; reversing line: APP_BUILD '20261222-pauseline' and ZERO_MISS_ON = false) · 12-22 (GRADER row 912, his pass 07:03, C51 C49; PAUSE_LINE_ON): a paused athlete's calendar reads 'Your program is paused until <weekday>, <Mon> <d>. See you then!'. The engine half (PAUSE_ON, the week's paused_until) went first, build 20261222T170627Z. Reversing line: '20261222-bwmonthly'. // 12-22 (A159 pass, Phil 12-21 17:46, GRADER row 895, C49; BW_MONTHLY_ON): once a month the app asks her bodyweight and Save overwrites it. The engine half (bw_month, bw_set_month, the setbw door) went first, build 20261222T164143Z. Reversing line: '20261222-painround'. // 12-22 (GRADER row 899, C12 C70; PAIN_EACH_ROUND_ON): the pain question is asked again at her first open of each round, the same card, never twice in a round on this phone. The week's `round` field has been on the door since 08:02. Reversing line: '20261222-holdans'. // 12-22 (A166 pass, Phil 05:03, C68 C40; STAB_SIMPLE_ON): a hold's card asks one answer, a green check or a red X (or 0 to the count); a 0 is saved as a miss, never a last load. The engine half (MISS_SAVE_ON) went first, build 20261222T162217Z. Reversing line: '20261222-beat'. // 12-22 (the monthly bodyweight card is in the file, off: BW_MONTHLY_ON false until its last clause is on the engine, GRADER 06:12 (b)) (A167 pass, Phil 12-21 18:44, row 875 (3), C48 C68; BEAT_BLANK_ON): the buzzer count opens blank ('- of N'), no verdict and no Save until she sets a number. Reversing line: '20261221-stabgoal'. // 12-21 (A164 pass 19:18, C55 C49: the Tempo button reads '▶ Tempo' lit until played, the count 'Rep 2 of 8' with the beat lit over the note, 'Play the tempo first?' on every set logged without it) (GRADER 18:43 row 873 (1), Phil's pass 19:18; C40; STAB_NO_GOAL_ON): a stability card shows no level goal; strength keeps it. Reversing line: '20261221-life'. // 12-21 (A161 pass, Phil 17:46; C51, his words of 15:54 and 16:03): Life Happens on: she picks the workouts still to do, the days not begun are re-laid to it and the rest come off the round; a pick that cannot be honoured is kept and tried again. Reversing line: '20261221-explainer'. // 12-21 (A160 pass, Phil 18:44, GRADER 18:46, C49): an ⓘ beside 'Where you stand' opens two lines on what a level means. Reversing line: '20261221-tempo'. // 12-21 (A163 pass, Phil 17:46, GRADER 17:47, C49 C55): his six Limits cards carry the Tempo button; a tap counts her reps aloud in the order his note says, 9 s a rep. Reversing line: '20261221-clips'. // 12-21 (GRADER 15:51 lane C, 16:54 (c), C55): the timer's sounds split: a chime at a complex's start, a buzzer at its end, no spoken 3-2-1 before a complex; a hold's voice no longer hides the Next-set beep; the conditioning lead-in stays off. Nothing on screen moves. Reversing line: '20261219-show6'. // 12-19 (A157 pass 17:32, C54 C69 C60): a swapped card lays the incoming exercise by kind, its warm-ups on the warm-up rows from the heaviest down (a row its ramp has no step for opens empty), its work sets on the work rows; Sets 1-6 all show. Reversing line: '20261219-reopencopy'. // 12-19 (GRADER 13:04 P5, C67 C49 C43): Reopen opens her workout from the copy and tells the server behind the same day; another day asks the server as before, and a refusal behind puts her back on the screen she tapped from with the same line (GRADER 15:57). Reversing line: '20261219-fullcopy'. // 12-19 (GRADER 13:04 P4/P6, C43 C68 C67): on a full phone the copies make room (old copies swept, the open, on-screen, begun or calendar-listed day kept), a failed mark drops its copy, the service worker refreshes its five shell files together (v103). Reversing line: '20261219-profcopy'. // 12-19 (GRADER 13:04 P3, C69 C49): Profile paints from her copy filled behind at launch, the defaults block rides it; a Remove mark ends on the server's answer. Reversing line: '20261219-weekheld'. // 12-19 (GRADER 13:04 P1, C67 C68): after a Finish or reopen the calendar paints from her copy, the day landed on the day she tapped its sets, only on the Finish's real ok. Reversing line: '20261219-wkicon'. //   // 12-19 (GRADER 13:04 P2, C42 C14 C43): the Workout icon opens the day from her fresh week copy and saved card, the server told behind; a begun day is never moved. Reversing line: '20261219-bgtags'. // 12-19 (LANE G, GRADER 12-19 11:33 G5, KPI 4): six reads nobody waits on carry bg= (boot week painted from her copy, the two post-Finish weeks, the exercises prefetch, the defaults block, the enrol); a timing tag, no pixel. Reversing line: '20261219-defonset'. // 12-19 (GRADER 12-19 04:45 (3), C43 C68 C69): opening a day posts no default-alternate swap record; the phone keeps it owed and pays it beside her first set on that alternate. Reversing line: '20261217-nopresave'. // 12-17 (GRADER 15:55 row 765, C43): a session copy cached before a set was logged is never painted again; a line that leaves the queue drops it. Reversing line: '20261217-closedday'. // 12-17 (June 23:18Z, C42 C43 C51): a day she opened off the calendar the phone held, which the fresh week no longer lists, sends her back to the fresh calendar unless she began it. Reversing line: '20261217-novoice'. // 12-17 (GRADER 15:55 row 765): the timer's voice clips and the Limits tempo voice OFF; the beep as before. // 12-17 (A155 pass 09:38, C67): the Finish line reads 'n of m sets logged'. 12-17 (A154 pass 09:38, C68): a pain skip asks where it hurts before it saves. 12-16 (row 738 A, C68): a hold card (hold_s) carries the ▶ hold timer and saves its seconds. 12-16 (row 707 item 1, C54): a swapped card's warm-up rows take the incoming exercise's own warm-up steps (exscheme warm_loads), never its work load; a drain's give-up read (logrefused) is no tap (item 3). Reversing line: '20261216-swapback'. 12-16 (row 705 C, C69): the back tap restores the plan after a variant swap, a swap survives a redraw or reopen, the swap's dose lands on every set not logged, a movement with no dose asks her number. Reversing line: '20261213-workless'. 12-13 (R665 5a, C68): a set with no reps, time or distance above 0 is never ticked or queued; the row asks her number. Reversing line: '20261212-regen-c69'. 12-12: the weekly FUEL card and every Regen path but the pain question are gone (Phil 08:19, row 638); a swap's load box is the engine's swap dose, never her heaviest set (row 637 b). Reversing line: '20261211-off'
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -2193,6 +2193,7 @@
     // screen... way too big." A pill near the top, gone in ~2s; the chime/vibrate still fires.
     var _mini = null;
     function miniToast(text) {
+      if (PARK) return;   // row 944 find 4: a tile's clock paints nothing over another tab @C49
       try {
         if (_mini) _mini.remove();// @no
         _mini = el('div', 'mini-toast', text);
@@ -2209,6 +2210,7 @@
     // hard auto-dismiss so this can never wedge the app again whatever else breaks.
     // Phil: "Next set and go: all you need is a button. I don't know why we have tap to dismiss."
     function timerAlert(big, sub, cls, sticky) {
+      if (PARK && !sticky) return;   // row 944 find 4: a tile's banner (never sticky) is not painted over another tab; the complex's own cues are, as before @C49
       if (_talert) { _talert.remove(); _talert = null; }// @no
       var ov = el('div', 'talert' + (cls ? ' ' + cls : '') + (sticky ? ' sticky' : '')); // @no
       var btn = sticky ? el('button', 'talert-big') : el('div', 'talert-big'); // @C49
@@ -2483,7 +2485,7 @@
       try { a.muted = true; var p = a.play(), settle = function () { try { if (a.muted) { a.pause(); a.currentTime = 0; } } catch (e) {} }; if (p && p.then) p.then(settle, function () {}); else settle(); } catch (e) {}// @no
     });
     TEMPO.btn = btn; TEMPO.key = btn.getAttribute('data-tempo-key') || ''; TEMPO.side = btn._tempoSide || 1; // @C55
-    TEMPO.seq = tempoSeq(reps, btn._tempoOrder); TEMPO.k = 0; TEMPO.t0 = Date.now();
+    TEMPO.seq = tempoSeq(reps, btn._tempoOrder); TEMPO.k = 0; TEMPO.t0 = Date.now(); wakeClock();   // row 941 (2): the phone does not lock by itself mid-count
     btn.textContent = 'Stop'; btn.classList.add('tempo-on'); btn.setAttribute('aria-pressed', 'true');
     if (TEMPO_SHOW_ON) tempoShowTick();   // row 874 (1): the count on the card from this tap's t0 @C55
     (function step() {
@@ -2637,10 +2639,24 @@
   // Screen Wake Lock while the chain runs: an unattended chain on a locked phone would suspend its
   // timers (they self-correct on wake — st.end is wall-clock — but the cue would fire late, which
   // is the one thing a rest timer must not do). Progressive: absent API = silently none.
-  var WAKE = null;
-  function requestWake() { try { if (navigator.wakeLock && !WAKE) navigator.wakeLock.request('screen').then(function (w) { WAKE = w; w.addEventListener('release', function () { WAKE = null; }); }).catch(function () {}); } catch (e) {} } // @C49
+  var WAKE = null, WAKE_ASK = false;   // WAKE_ASK: one ask in flight, never two (a second sentinel was held by nothing and never released)
+  function requestWake() { try { if (navigator.wakeLock && !WAKE && !WAKE_ASK) { WAKE_ASK = true; navigator.wakeLock.request('screen').then(function (w) { WAKE_ASK = false; WAKE = w; w.addEventListener('release', function () { if (WAKE === w) WAKE = null; }); }).catch(function () { WAKE_ASK = false; }); } } catch (e) { WAKE_ASK = false; } } // @C49
   function releaseWake() { try { if (WAKE) { WAKE.release().catch(function () {}); WAKE = null; } } catch (e) {} }// @no
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && CHAIN.on) requestWake(); }); // @C49
+  // ROW 941 (2) — THE SCREEN STAYS AWAKE WHILE A CLOCK RUNS (GRADER 12-22 16:50; found by Phil: 'Tempo timer worked great but dies midway
+  // if phone sleeps so should keep going'). The answer and its sources: qa/reports/TEMPO-SLEEP/READY.md. A phone that locks by itself
+  // hides the page, and a hidden page's count dies; nothing asked the phone to stay awake unless Begin Workout ran. Now the tap that
+  // starts any clock (Start Complex, a hold's or a timed set's ▶, a work series, Tempo) asks for the screen wake lock, and it is
+  // released when no clock runs (looked at every 2 s; a paused complex clock holds nothing; Begin Workout keeps its own hold, as
+  // before). WebKit releases it whenever the page hides and refuses an ask while hidden, so it is asked again when she is back with a
+  // clock running. A press of the side button still locks the phone and the tempo still stops there (a tap restarts it). In the
+  // home-screen app the lock works from iOS 18.4; before that it is silently nothing, today's behaviour. No pixel.
+  // Reversing line: WAKE_CLOCKS_ON = false.
+  var WAKE_CLOCKS_ON = true;   // row 941 (2); reversing line: false @C55
+  function clockRuns() { var t = ACTIVE_TIMER; return !!((t && t.running() && !(t.paused && t.paused())) || CHAIN.transT || TEMPO.seq.length || (PARK ? PARK.root : app).querySelector('.holding')); } // every tile that counts reads .holding; HOLDS_RUNNING is not asked (row 944 find 2: it leaked) @C55
+  function wakeClock() { if (WAKE_CLOCKS_ON) requestWake(); }   // inside the tap that starts a clock: WebKit grants the first ask only under her tap @C55
+  function wakeSync() { if (!WAKE_CLOCKS_ON) return; if (clockRuns()) { if (!document.hidden) requestWake(); } else if (!CHAIN.on) releaseWake(); } // @C55
+  setInterval(wakeSync, 2000);// @no
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && CHAIN.on) requestWake(); wakeSync(); }); // @C49
   function chainTransition(gapS, next) {
     chainCancelTransition();
     var end = Date.now() + gapS * 1000;
@@ -2806,6 +2822,7 @@
       skip: skip,
       back: back,
       running: function () { return st.running; },
+      paused: function () { return st.paused; },   // row 941 (2): a paused clock holds no wake lock
       // R589 — WHICH SLOT THIS TIMER BELONGS TO, so a re-render can find it again. The label is not
       // an identity: complexes are RENUMBERED as the athlete meets them (:2386), so "Complex 2" can
       // name a different slot after a re-lay. The Plan's own slot id is stable.
@@ -2839,7 +2856,7 @@
         // R606: a manual start supersedes any pending between-complex transition — the chain then
         // continues from THIS slot (advance keys off whichever timer finishes), never broken.
         if (typeof chainCancelTransition === 'function') chainCancelTransition(); // @C49
-        if (typeof CHAIN === 'object' && CHAIN.on) requestWake(); // @C49
+        if (WAKE_CLOCKS_ON || (typeof CHAIN === 'object' && CHAIN.on)) requestWake(); // @C49 row 941 (2): a single Start Complex holds the screen too
         ACTIVE_TIMER = api; TIMER_SID = SESSION && (SESSION.session_id || SESSION.date);// @no
         // READER FIRST (Phil 2026-10-22, item 2 / A39 no / D28): the Begin Workout button is back exactly as it stood
         // before A22, and the freeze's first mark KEEPS its second source — a kid who skips Begin and taps Start Complex
@@ -2865,6 +2882,52 @@
     if (!TIMER_SID || TIMER_SID !== sid) return null;// @C49
     return ACTIVE_TIMER;
   }
+  // ==== ROW 941 (1) — THE TIMER STANDS THROUGH ANY TAB (GRADER 12-22 16:50; found by Phil: 'Mason navigated away by accident from workout
+  // to profile and lost his workout timer'). THE CAUSE: every clock of the workout but the complex's own lives in the workout screen. A
+  // tab tap empties #app and the Calendar and the Profile set SESSION = null, so Begin Workout's chain stopped at the next block's end
+  // (chainAdvance needs SESSION), a timed exercise's or a hold's lead-in died with its tile and its count buzzed into a row no screen
+  // held (no set saved), and the Tempo count stopped with its card. THE FIX: while a clock of hers runs, a tab tap keeps the workout
+  // screen WHOLE instead of emptying it: its nodes wait in a shadow root on the body (connected, so every clock keeps its tile; out of
+  // every document-wide lookup), SESSION stays hers, and the Workout icon or her day's tile puts the same nodes back: no redraw, no
+  // read. A screen is kept only when a clock runs at the tab tap, and until she is back on it. The cues sound on time on the other tab and a timed set logs itself at its buzzer (C68). A TAB AWAY IS NOT LEAVING (his
+  // words: the timer stands). Leaving is another day's workout opened: the kept screen is dropped, its clocks end with no beep and no
+  // set (C68 'A timer left or stopped early saves no set'). No pixel. Reversing line: TIMER_STAY_ON = false.
+  var TIMER_STAY_ON = false;  // row 941 (1); HELD OFF every phone (row 944, third brief 12-22: not shipped; the wake lock below ships alone); the line that ships it: true @C55 @C68
+  // ROW 944 (GRADER 12-22, the blind attack's six finds; qa/reports/LANE-TIMERSTAY/READY.md). THE KEPT SCREEN LIVES ONLY AS LONG AS ITS
+  // CLOCK, AND ONLY ON THE DAY IT WAS KEPT: when no clock of hers runs (and no count or held seconds wait for her on it) or the date has
+  // turned, it is dropped (looked at every 2 s and at every door) and the Workout icon opens her day as it always did, with its read
+  // (C13, C68 'a set belongs to the day the athlete trained'; a new build's reload is no longer put off). Back on a kept screen whose
+  // board her coach moved, with no set logged, the new board is painted (C13), the open's own late read included. Nothing of a tile's
+  // clock paints over another tab (no toast, no banner; the count card waits for her return: C48, C49); the sounds play. A day the
+  // week dropped is not kept (C42). A day left sets SESSION free at once, so a timer left saves no set under either day (C68).
+  var PARK = null, PARK_BACK = -1;   // the kept workout screen: { s: her SESSION, host, root, meta, y, day, owed }; PARK_BACK: the screen a kept one was put back on @C55
+  function parkBusy(box) { return !!((ACTIVE_TIMER && ACTIVE_TIMER.running()) || CHAIN.transT || TEMPO.seq.length || box.querySelector('.holding')); } // @C55
+  function parkEnd() { if (PARK) { if (SESSION === PARK.s) SESSION = null; PARK.host.remove(); PARK = null; } }   // its tiles leave the page: each clock ends silent @C68
+  function parkKept() { if (PARK && !(PARK.day === ymd(new Date()) && (PARK.owed || parkBusy(PARK.root)))) parkEnd(); return PARK; }   // find 1: no clock, nothing owed, or another day: not kept @C55 @C68
+  function parkMoved(s, fresh, box) { return !!fresh && !isDoneSession(fresh) && boardSig(fresh) !== boardSig(s) && !sessionHasLoggedSets(fresh) && !box.querySelector('.ex-row.done') && !CHAIN.on && !(ACTIVE_TIMER && ACTIVE_TIMER.running()); } // find 3: her coach moved a board with no set logged @C13
+  function parkFresh(sid) { if (isCurrent(PARK_BACK) && SESSION && String(SESSION.session_id) === String(sid) && parkMoved(SESSION, cachedSession(sid), app)) openSession(sid); }   // find 3: the open's own read landed after she was back on the kept screen @C13
+  function reloadOwed() { var pendR = null; try { pendR = sessionStorage.getItem('bp_pending_reload'); } catch (e) {} if (pendR) { try { sessionStorage.removeItem('bp_pending_reload'); } catch (e) {} versionHandshake(pendR); } } // @no
+  setInterval(function () { if (PARK && !parkKept() && NAV && NAV.querySelector('.nav-b.on[data-k="cal"]')) reloadOwed(); }, 2000);   // find 1: the kept screen ends with its clock; on the calendar a put-off reload goes (L132) @machine:save
+  function parkAway() {                        // a tab's door (Calendar, Profile, Tell coach), before it draws
+    if (parkKept()) return;   // kept until she is back on it, opens another day, or its clock ends @C55
+    if (!TIMER_STAY_ON || !SESSION || isDoneSession(SESSION) || !app.querySelector('.ex-row') || !app.attachShadow || !parkBusy(app)) return; // @C55
+    var host = el('div', 'park'), root; host.hidden = true;
+    try { root = host.attachShadow({ mode: 'open' }); } catch (e) { return; } // @machine:error
+    PARK = { s: SESSION, host: host, root: root, meta: meta.textContent, y: window.scrollY, day: ymd(new Date()), owed: null };
+    while (app.firstChild) root.appendChild(app.firstChild);
+    document.body.appendChild(host);
+  }
+  function parkBack() {                        // she is back on her workout: the same nodes, her place, her clocks as they stand
+    var p = PARK, sid = p.s.session_id;
+    if (parkMoved(p.s, cachedSession(sid), p.root)) { parkEnd(); return openSession(sid); }   // row 944 find 3 @C13
+    PARK = null; PARK_BACK = ++SCREEN_SEQ; primeAudio();
+    var hR = REOPEN_HOLD[sid]; if (hR && hR.scr && !hR.answered) hR.scr = SCREEN_SEQ;   // find 6: a refusal behind redraws this screen, as openSession adopts it @C67
+    try { sessionStorage.setItem('bp_open_session', sid); } catch (e) {}
+    SESSION = p.s; app.innerHTML = ''; while (p.root.firstChild) app.appendChild(p.root.firstChild); p.host.remove();
+    meta.textContent = p.meta; renderNav('wo'); try { window.scrollTo(0, p.y); } catch (e2) {}
+    if (TEMPO_SHOW_ON && !TEMPO.seq.length) tempoShowOff();   // a count that ended while she was away leaves no words on its card @C55
+    if (typeof p.owed === 'function') p.owed();   // find 4: the count her series owes is asked now, on her workout @C48
+  }
   // How many timed holds are counting right now. A re-render mid-hold detaches the row the athlete is
   // holding, so the countdown finishes against a node that is no longer on screen and the set silently
   // never logs — Phil: "I couldn't log sets 1 through 6." Same shape as the late calendar render that
@@ -2877,10 +2940,10 @@
   // GUARD: held off every phone until his A-id answers (REFUSALS row 27). A70 pass (Phil 2026-11-08 13:53Z) ships it.
   // Reversing line: D172_HOLD_TILE = false.
   var D172_HOLD_TILE = true;// @C49
-  function holdLeadIn(btn, go) {
+  function holdLeadIn(btn, go, dead) {   // dead: the lead-in ended with its tile gone (row 944 find 2: the series behind it ends too)
     var lead = D172_HOLD_TILE ? (Number(SESSION && SESSION.hold_lead_s) || 0) : 0;// @cell:hold_lead_in_s
     if (!(lead > 0)) { go(); return; }// @C49
-    primeAudio();                                          // unlock audio on the tap that starts it (iOS)
+    primeAudio(); wakeClock();                             // unlock audio on the tap that starts it (iOS); row 941 (2): the screen stays awake
     var rem = lead;
     HOLDS_RUNNING++;                                       // a re-render must not detach the tile mid lead-in
     btn.classList.add('holding'); btn.textContent = String(rem);
@@ -2889,7 +2952,7 @@
     if (typeof tclipPrime === 'function' && TIMER_CLIPS_ON) tclipPrime();   // under her tap: iOS unlocks the voice only in a gesture @C55
     if (typeof tclipLeadCount === 'function') tclipLeadCount(btn, rem);     // a 3 s lead-in speaks from the tap @C55
     var iv = setInterval(function () {
-      if (!btn.isConnected || btn._leadStop) { btn._leadStop = false; clearInterval(iv); HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1); if (btn._tclipSaid && typeof tclipCut === 'function') tclipCut(); return; }   // left the workout, swapped, or F36's series stopped: no beep, no set, the voice stops mid-word @C68
+      if (!btn.isConnected || btn._leadStop) { btn._leadStop = false; clearInterval(iv); HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1); if (btn._tclipSaid && typeof tclipCut === 'function') tclipCut(); if (dead) dead(); return; }   // left the workout, swapped, or F36's series stopped: no beep, no set, the voice stops mid-word @C68
       rem--;
       if (rem > 0) { btn.textContent = String(rem); if (typeof tclipLeadCount === 'function') tclipLeadCount(btn, rem); if (rem <= 3) { if (typeof tclipLeadBeep === 'function') tclipLeadBeep(btn); else beep(); } return; }// @A70
       clearInterval(iv);
@@ -2905,11 +2968,12 @@
     // tap and stop it because I should be able to log it without the timer. It forced me to do the
     // whole 60 seconds." A carry that is over at 40s should log at 40s — the athlete decides when the
     // set ended, not a countdown. Tapping again STOPS it and logs what was actually held.
-    primeAudio();                                          // unlock audio on the tap that starts it (iOS)
-    var rem = secs, held = 0;
+    primeAudio(); wakeClock();                             // unlock audio on the tap that starts it (iOS); row 941 (2)
+    var rem = secs, held = 0, sid0 = SESSION && SESSION.session_id;
     HOLDS_RUNNING++;
     btn.classList.add('holding'); btn.textContent = rem + 's';
     var iv = setInterval(function () {
+      if (TIMER_STAY_ON && !btn.isConnected && !(SESSION && SESSION.session_id === sid0)) { clearInterval(iv); iv = null; HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1); return; }   // row 941: left (another day's workout): no beep, no set @C68
       rem--; held++; btn.textContent = rem + 's';
       if (rem <= 0) { finish(); }// @C49
     }, 1000);
@@ -2926,6 +2990,7 @@
       // tap. Sound and banner now answer to the same condition.
       if (held >= secs) { beep(); timerAlert('Done', 'hold complete'); } // @C49
       done(held);// @A70
+      if (PARK && !PARK.owed) PARK.owed = 1;   // row 944: a tile's clock that ended while she was away (seconds held, a set logged) is kept for her return that day @C68
     }
     function stopEarly(ev) { ev.stopPropagation(); finish(); }
     btn.addEventListener('click', stopEarly); // @C49
@@ -4469,7 +4534,7 @@
     else timerAlert('REST', 'recover', 'rest');
   }
   function startIntervals(btn, reps, work, rest, done) {
-    primeAudio();                                          // unlock audio on the starting tap (iOS)
+    primeAudio(); wakeClock();                             // unlock audio on the starting tap (iOS); row 941 (2)
     btn.disabled = true; btn.classList.add('holding');
     var seq = [];
     for (var i = 0; i < reps; i++) { seq.push({ p: 'WORK', s: work || 0 }); if (i < reps - 1 && rest > 0) seq.push({ p: 'REST', s: rest }); } // @C49
@@ -4553,7 +4618,7 @@
           miniToast('Rest ' + r._f36.rest + ' s');
           countdown(r._f36.rest, 'rest', null, function () { if (!stopped) rep(); }); // @C48
         });
-      });
+      }, function () { if (!stopped) { stopped = true; end(); } });   // row 944 find 2: left inside the lead-in: the series ends, its count of running clocks with it @C68
     }
     rep();
   }
@@ -4641,7 +4706,7 @@
   }
   function beatOwed() {   // timed work blocks on the screen with a set logged and no count saved
     var g = {}, order = [];
-    [].slice.call(document.querySelectorAll('.ex-row.cond')).forEach(function (r) { if (!r._f36) return; // @C49
+    [].slice.call((PARK ? PARK.root : document).querySelectorAll('.ex-row.cond')).forEach(function (r) { if (!r._f36) return; // @C49
       var k = r._f36.ex; if (!g[k]) { g[k] = { f: r._f36, of: 0, done: 0 }; order.push(k); } g[k].of++; if (r.classList.contains('done')) g[k].done++; }); // @C49
     return order.map(function (k) { return g[k]; }).filter(function (b) { return b.done > 0 && !beatSaved(b.f.ex); });// @C48
   }
@@ -4658,6 +4723,7 @@
   // Reversing line: BEAT_BLANK_ON = false (today's card, byte for byte).
   var BEAT_BLANK_ON = true;   // row 875 (3); reversing line: false @C48 @C68
   function beatCount(exName, of, workS, cx, mark, nomark, then) {
+    if (PARK) { PARK.owed = function () { beatCount(exName, of, workS, cx, mark, nomark, then); }; return; }   // row 944 find 4: asked when she is back on her workout, never over another tab @C48 @C49
     var old = document.querySelector('.beat-card'); if (old) old.remove(); // @no
     var askedSid = SESSION ? SESSION.session_id : null;   // the session this card is asked for @C48
     var blank = BEAT_BLANK_ON && !nomark;   // the count starts blank until she gives it @C48 @C68
@@ -5823,7 +5889,7 @@
   }
 
   function refocus() {
-    var cards = [].slice.call(app.querySelectorAll('.slot'));
+    var box = PARK ? PARK.root : app, cards = [].slice.call(box.querySelectorAll('.slot'));   // row 944 find 4: a set logged behind another tab folds its kept rows @C55
     // First pass: per-slot done state. anyDone lets us tell a slot the athlete MOVED PAST (a later slot
     // has logged sets) from the one they're actually on now.
     var info = cards.map(function (card) {
@@ -5840,7 +5906,7 @@
     // 'done' when every row is. Stricter than the server's own rule (a standing log per complex), so
     // the phone never claims done before the server would. refocus() runs on every commit path.
     try {
-      var allRowsR = [].slice.call(app.querySelectorAll('.ex-row'));
+      var allRowsR = [].slice.call(box.querySelectorAll('.ex-row'));
       if (SESSION && SESSION.session_id && allRowsR.length) {// @C49
         var doneRowsR = allRowsR.filter(function (r) { return r.classList.contains('done'); }).length;
         if (doneRowsR === allRowsR.length) patchWeekCacheStatus(SESSION.session_id, 'done'); // @C49
@@ -6488,6 +6554,7 @@
     // SESSION = null, so the very next set they logged silently did nothing (mkLog has no session to
     // attach it to). That is Phil's "I couldn't log sets 1 through 6" and "couldn't even update and
     // log set 3": the set was not rejected, it was dropped by a screen the athlete had already left.
+    parkAway();   // row 941 (1) @C55
     var mine = newScreen(); HOME_SCREEN = mine;   // FINISH-CLOSE: completeLandedWeek repaints only this screen
     // Same instant-paint as openSession: the calendar is the FIRST thing an athlete sees, so it must
     // never sit on a spinner waiting for a cold backend build.
@@ -6529,7 +6596,7 @@
         // closed round's day. The server's week (C42: done and begun days, the open round and the next) no longer lists the day open
         // on her screen; she has not begun it (C43: 'opening it is not beginning it'): she goes back to this calendar. A Begin, a tap
         // or any slot not planned keeps her where she is (C43). Reversing line: delete this line.
-        if (!isCurrent(mine) && weekDroppedOpenDay(data)) { loadHome(); return; } // @C42 @C51
+        if (!isCurrent(mine) && weekDroppedOpenDay(data)) { SESSION = null; loadHome(); return; } // row 944 find 6: a dropped day is left, never kept @C42 @C51
         if (!isCurrent(mine)) return;// @C49
         // R601 self-heal: a REVOKED device token gets ok:false here — drop it, fall back to the
         // bookmark's link token, and retry ONCE. A genuinely dead link still shows the denial.
@@ -6764,11 +6831,10 @@
     // empty day rows and loaded scrolled into it, so the phone read as an empty app while the menu
     // sat 1000px above the fold. Boring and true beats clever and empty.
     try { sessionStorage.removeItem('bp_open_session'); } catch (e) {} // @C49
-    SESSION = null; app.innerHTML = ''; renderNav('cal');
+    SESSION = parkKept() ? PARK.s : null; app.innerHTML = ''; renderNav('cal');   // row 941 (1): a kept workout's SESSION stays hers @C55
     // L132: a reload deferred mid-workout (versionHandshake) fires HERE — the calendar, with no live
     // session, is the safe point. The mark machinery below it still guarantees once-per-version.
-    var pendR = null; try { pendR = sessionStorage.getItem('bp_pending_reload'); } catch (e) {}
-    if (pendR) { try { sessionStorage.removeItem('bp_pending_reload'); } catch (e) {} versionHandshake(pendR); } // @no
+    reloadOwed();
     meta.textContent = athlete + ' · pick a workout'; // @C42
     var open = [], nextOpen = [], logged = [];
     // FINISH-CLOSE (12-08 18:2x): a Finish still in her queue paints done, as her own tap's Finish screen does (R635); the server's
@@ -7071,6 +7137,7 @@
   function loadTellCoach() {
     var from = tellCoachFrom();
     if (from === 'msg') from = 'app'; // @no
+    parkAway();   // row 941 (1) @C55
     newScreen();
     renderNav('msg');
     app.innerHTML = '';
@@ -7290,6 +7357,7 @@
     // (openSession re-fetches it and restores every logged set). Only fall back to "today" when there is
     // no session open. (Phil, 2026-07-27 — worst bug of the launch.)
     var open = null; try { open = sessionStorage.getItem('bp_open_session'); } catch (e) {}
+    if (parkKept()) open = PARK.s.session_id;   // row 941 (1): the Workout icon returns to the workout she left with a clock running (the Calendar clears the crumb) @C55
     if (open) return openSession(open);// @C49
     if (WORKOUT_FROM_COPY && openPickedFromCopy()) return; // P2: painted from her copies; the plan request runs behind her @C42 @C14
     var mine = newScreen();
@@ -7513,6 +7581,7 @@
     } catch (e) {}
   }
   function loadProfile() {
+    parkAway();   // row 941 (1) @C55
     var mine = newScreen();
     renderNav('prof');
     refreshDefaults('defaults');   // P3: one per open, behind the paint
@@ -8084,7 +8153,7 @@
     return wrap;
   }
   function renderProfile(list, summary, categories, clocks, payload) {
-    SESSION = null; app.innerHTML = '';
+    SESSION = parkKept() ? PARK.s : null; app.innerHTML = '';   // row 941 (1) @C55
     meta.textContent = athlete + ' · your progress';
     if (!list.length) { app.appendChild(el('p', 'empty', 'No exercises yet.')); return; } // @C49
 
@@ -8423,6 +8492,7 @@
     } catch (e) {}
   }
   function openSession(sessionId, reopened) {   // reopened: the copy her reopen just wrote, painted at once; its stored copy keeps the marks, so a relaunch still reads it as none (R765)
+    if (PARK) { if (!reopened && parkKept() && String(PARK.s.session_id) === String(sessionId)) return parkBack(); parkEnd(); }   // row 941 (1): back from a tab: the screen she left; another day, a reopen, a clock long over: left (row 944: no workout is ever drawn with a screen still kept) @C55 @C68
     var _screen = newScreen();   // claims the screen: a pending calendar/profile draw must not win
     primeAudio();                // the session-start TAP is the gesture iOS unlocks audio on (L124)
     try { sessionStorage.setItem('bp_open_session', sessionId); } catch (e) {}
@@ -8498,7 +8568,7 @@
         releaseBg();   // R1245: the open's own fetch settled — the drain resumes whatever happens below
         if (reopenHeld(sessionId, _rtk) && data && data.ok && data.session && isDoneSession(data.session)) data = { ok: true, session: reopenFlip(data.session), regen: data.regen };   // r811 P5: a done answer read before her reopen landed is the reopened card, as the server will serve it; once it answered, ok or refused, only this read's own ticket (asked under the hold still current) reads the copy @C67
         if (data && data.ok && data.session) { cacheSession(sessionId, data.session); adoptFreshFlags(data.session); }   // R904: flags adopted even when the render below is skipped @no
-        if (!isCurrent(_screen)) return;   // athlete moved on; the cache above still updated @no
+        if (!isCurrent(_screen)) { parkFresh(sessionId); return; }   // athlete moved on; the cache above still updated (row 944 find 3: a kept screen put back reads it) @no
         if (data && (data.error === 'offline' || data.error === 'server')) { // @machine:error
           if (!painted && !paintMarked()) show(data.error === 'server' ? SERVER_HICCUP : 'Offline — reconnect to open this workout.', 'err'); // @machine:error
           return;

@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261226-skipside';   // 12-26 (C68, GRADER rows 1075, 1083): a skip and its undo carry side 'S', so an undone skip never erases the set's number, and a pain skip undone gives its report back
+  var APP_BUILD = '20261226-loadbox';   // 12-26 (C64 C69, GRADER row 1099 (1)): an alternate his weighted cell marks Y asks its load on any seat, a throw's too
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -3379,9 +3379,10 @@
   }
   // ATHLETE-FACING name: server sends athlete_name = shown_name override (Exercise Videos tab) ||
   // variant (Level Standards col D) || display_name. The level (3.1) is internal and hidden here.
-  function exLabel(ex, todo) {
+  function exLabel(ex, todo, as) {
     // If the athlete logged a SWAP into this slot, show what they actually DID, not the prescribed
     // name — reopening a done session should read back the real workout (Phil, 2026-07-27). todo: a set still to do, or the tap back, is the planned exercise's (C69 'tapping back restores the plan')
+    if (as && !todo) return titleName(as);   // a card that holds sets of two exercises: this set's own (C67) @C67
     if (ex.logged_as && !todo) return titleName(ex.logged_as);// @C47
     return titleName(todo && ex.logged_variant && ex.variant_name || ex.athlete_name); // @C49 @C69 athlete_name is the rung she logged where one is (logged_variant)
   }
@@ -3622,7 +3623,7 @@
       try {
         (ROW_REG[exName] || []).forEach(function (en) {// @C68
           var r = en && en.row; if (!r || !r.classList.contains('done') || !r._uncheck) return; // @C68
-          if (r._touched && r._touched()) return;// @C68
+          if (r._touched && r._touched() || r._kept) return;// @C68
           r._uncheck();
         });
       } catch (eVoid) {}
@@ -3842,15 +3843,15 @@
         // A SEARCHED swap still carries its OWN prescription (a.level_goal from exscheme) when there is one.
         level_goal: (a.level_goal || null),// @C49
         _stab: STAB_NO_GOAL_ON && a.stab === true,   // STAB-NO-GOAL: a searched stability exercise (C40) @C40
-        mode: same ? oEx.mode : (altDist != null ? 'conditioning' : 'accessory'),   // R1708 @C69
+        mode: same && !(a.wants_load === true && (oEx.mode === 'speed' || oEx.mode === 'conditioning')) ? oEx.mode /* a throw's or a run's row holds no load box (C64) */ : (altDist != null ? 'conditioning' : 'accessory'),   // R1708 @C69
         // A SEARCHED swap carries its own answer: Level Standards says whether that exercise is
         // loaded. Forcing false gave a reps-only Bent Row with nowhere to record the weight — a set
         // logged as "16 reps of Bent Row" is not a record of anything.
         // A `same` alt of a weighted lift stays weighted even though we blank the inherited load below:
         // `weighted` is otherwise inferred from target_load, so without this the blanked Front Squat
         // would read as a bodyweight lift and show reps where the load stepper belongs.
-        wants_load: same ? (oEx.wants_load || (oT.target_load !== '' && oT.target_load != null)) // @C69
-                         : (a.wants_load === true),
+        // C64 'My weighted cell says whether a card asks for a load': the alternate's own Y asks one whatever the lift it stands in for asks (12-26: 'same' alternates of a pull-up or a throw had no box)
+        wants_load: a.wants_load === true || !!(same && (oEx.wants_load || (oT.target_load !== '' && oT.target_load != null))), // @C64 @C69
         load_prefill: served != null ? served : undefined, // @C69
         // D8: the alternate's OWN sidedness wins when the payload states it (the server stamps
         // each_side on searched swaps and, since @625, on slot alternates with an exact Exercise
@@ -3873,7 +3874,7 @@
         // R1708: `altDist != null` joins L39's duration clause in the one place that matters — the
         // branch that otherwise reads oT.target_reps, the OUTGOING lift's count.
         target_reps: altMax ? 'max' : ((a.duration_s != null || altDist != null) ? '' : a.undosed ? 0 : (numReps == null ? oT.target_reps : numReps)), // @C69 ROW 704 C2: undosed shows only its last load; its reps box opens at 0 and asks her number (C68)
-        duration_s: same ? oT.duration_s : (a.duration_s != null ? a.duration_s : null),// @C69
+        duration_s: same && a.duration_s == null ? oT.duration_s : (a.duration_s != null ? a.duration_s : null),// @C69
         work_s: (F32_SAME_DOSE && same) ? oT.work_s : undefined,   // F32: the rung's seconds @C69
         wants_distance: altDist != null ? true : ((F32_SAME_DOSE && same) ? oT.wants_distance : undefined),// @C69
         distance_goal: altDist != null ? altDist : ((F32_SAME_DOSE && same) ? oT.distance_goal : undefined),// @C69
@@ -4028,11 +4029,11 @@
   function serveLoggedSwaps() {
     Object.keys(ROW_REG).forEach(function (k) {
       try {
-        var en = (ROW_REG[k] || [])[0]; if (!en || en.ex._alt_of) return;// @C69
-        var lv = String(en.ex.logged_variant || en.ex.logged_as || '').trim().toLowerCase(); if (!lv) return;   // a rung of the lift, or a different exercise (`logged_as`) @C69
+        var en = (ROW_REG[k] || [])[0]; if (!en || en.ex._alt_of || swapKept()[k]) return;// @C69
+        var lv = String(en.ex.logged_last || en.ex.logged_variant || en.ex.logged_as || '').trim().toLowerCase(); if (!lv) return;   // a rung of the lift, or a different exercise (`logged_as`) @C69
         if (!(ROW_REG[k] || []).some(function (x) { return !x.row.classList.contains('done'); })) return;   // every set is logged: each saves under its own variant (heldAs) @C69
         var hit = null; (en.ex.alternates || []).forEach(function (a) { if (!hit && a && !a.main && String(a.name || '').trim().toLowerCase() === lv) hit = a; }); // @C69
-        if (hit) swapToAlt(en.ex, hit, { noEvent: true });// @C69 @C54 ROW 707 item 1: through swapToAlt, so its warm-up rows take their own steps
+        if (hit) swapToAlt(en.ex, hit, { noEvent: true, keepSkipped: true });// @C69 @C54 ROW 707 item 1: through swapToAlt, so its warm-up rows take their own steps
       } catch (e) {}
     });
   }
@@ -4050,7 +4051,7 @@
         var en = (ROW_REG[k] || [])[0], a = m[k]; if (!en || !a) return;// @C69
         if (!(ROW_REG[k] || []).some(function (x) { return !x.row.classList.contains('done'); })) return;   // every set logged: each shows as logged @C43
         if (a.main ? !en.ex._alt_of : (en.ex._alt_of && swapShows(en.ex, a.name))) return;   // it already stands @C69
-        if (a.main) applySwapAll(k, a, { noEvent: true, restoring: true }); else swapToAlt(en.ex._alt_of || en.ex, a, { noEvent: true, restoring: true });// @C69 @C54
+        if (a.main) applySwapAll(k, a, { noEvent: true, restoring: true, keepSkipped: true }); else swapToAlt(en.ex._alt_of || en.ex, a, { noEvent: true, restoring: true, keepSkipped: true });// @C69 @C54
       } catch (e) {}
     });
   }
@@ -4809,17 +4810,18 @@
     // Same two lines and the same four columns as a lifting row (rule 6). Running's actual is the
     // DISTANCE, its secondary is the time — so it lands in column b under every other lift's weight.
     var row = el('div', 'ex-row cond');
+    var saysC = setSays(slot, ex, t);   // each set under its own name, as a lifting row @C69 @C67
     var l1 = el('div', 'l1');
     // D305 (Phil 2026-11-14, verbatim: "P0 June's Work day shows no video on any warm-up or Work tile. Exercise Videos
     // holds them. Link every tile today."): this row drew its name as a bare span, so every Work tile and, under
     // R1716, every Speed warm-up lost the clip the engine already serves. Same name as exerciseRow's: a tappable
     // `.ex-name.has-video` when there IS a clip, the plain name when there is none. Reversing line: D305_COND_VIDEO = false.
     if (D305_COND_VIDEO && ex.video_url) {// @C49
-      var nmV = el('button', 'ex-name has-video', exLabel(ex)); nmV.type = 'button';
+      var nmV = el('button', 'ex-name has-video', exLabel(ex, saysC.todo, saysC.nm)); nmV.type = 'button';
       nmV.addEventListener('click', function () { openVideo(ex.video_url); });
       l1.appendChild(nmV);
     } else {
-      l1.appendChild(el('span', 'ex-name', exLabel(ex)));
+      l1.appendChild(el('span', 'ex-name', exLabel(ex, saysC.todo, saysC.nm)));
     }
     // A conditioning row is swappable too — Depth Jump had no swap icon at all (Phil 2026-07-27:
     // "Depth jump has no swap option ... every exercise needs that swap icon"). The row registers below
@@ -5130,11 +5132,20 @@
     });
     return box;
   }
+  // whose set this row is. todo: on no saved line and not logged on this phone as the exercise that stood in, so it is named as planned (C69); rec: its saved line; nm: the name it was saved under where that is not the card's exercise (C67)
+  function setSays(slot, ex, t) {
+    var rec = null; Object.keys(ex.logged || {}).forEach(function (k) { if (k.indexOf(String(t.set_no) + '|') === 0) rec = rec || ex.logged[k]; }); var as = rec ? String(rec.as || ex.logged_as || '') : ''; // @C67
+    return { rec: rec, as: as, nm: as && rec.variant ? String(rec.variant) : as, todo: !rec && !LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.logged_as || ex.exercise, t.set_no)] }; // @C69
+  }
+  // a card that holds sets of two exercises (C67): the engine hands the swap's own lines apart (logged_more), so an older page never shows one under the planned name
+  function joinLogged(s) { ((s && s.slots) || []).forEach(function (sl) { (sl.exercises || []).forEach(function (ex) { if (ex.logged_more) ex.logged = Object.assign({}, ex.logged || {}, ex.logged_more); }); }); return s; } // @C67
   function exerciseRow(slot, ex, t, timer, isASide) {
-    if (ex.mode === 'conditioning' || (R1716_SPEED_SERVES && ex.mode === 'speed')) return conditioningRow(slot, ex, t, timer); // @A53
+    var says = setSays(slot, ex, t), todo = says.todo, setAs = says.as, svLoad = !!says.rec && (Number(says.rec.load) > 0 || (!!setAs && says.rec.load !== '' && says.rec.load != null)); // @C69 @C67 a swap saved at 0 lb keeps its box, so the athlete can correct it
+    // a saved swap's row is built from its own line, never from the seat it stood in: its reps or its seconds, none invented (C67)
+    var svRow = !!setAs && (svLoad || Number(says.rec.reps) > 0 || Number(says.rec.dur) > 0); if (svRow) t = Object.assign({}, t, { target_reps: Number(says.rec.reps) > 0 || says.rec.miss ? says.rec.reps : '', duration_s: Number(says.rec.dur) > 0 && !(Number(says.rec.reps) > 0) ? Number(says.rec.dur) : null, hold_s: null, work_s: null, wants_distance: false, distance_goal: undefined }); // @C67
+    if ((ex.mode === 'conditioning' || (R1716_SPEED_SERVES && ex.mode === 'speed')) && !svRow) return conditioningRow(slot, ex, t, timer); // @A53 @C67 a saved swap reads as the lifting row it was logged on
     var isDur = !!t.duration_s, isAcc = ex.mode === 'accessory'; // @A70
     var hm = holdMade(ex, t);   // STAB-SIMPLE: a hold (null with the flag off) @C68
-    var todo = !Object.keys(ex.logged || {}).some(function (k) { return k.indexOf(String(t.set_no) + '|') === 0; }) && !LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.logged_as || ex.exercise, t.set_no)]; // @C69 this set is on no saved line and not logged on this phone as the exercise that stood in: it is named as planned
     var row = el('div', 'ex-row' + (t.kind === 'warmup' ? ' warmup' : '')); // @C49
     if (Number(t.set_no) > 1) row.classList.add('set-n');   // R638-2: lets CSS scope icon labels to set 1 @no
     // swap target. `each_side` rides along because the LOG needs it (splitSides) and because it must
@@ -5150,10 +5161,10 @@
     // video in the Workbook, and a button that opens nothing reads as broken.
     var name;
     if (cur.video) {// @C49
-      name = el('button', 'ex-name has-video', exLabel(ex, todo)); name.type = 'button';
+      name = el('button', 'ex-name has-video', exLabel(ex, todo, says.nm)); name.type = 'button';
       name.addEventListener('click', function () { openVideo(cur.video); });
     } else {
-      name = el('span', 'ex-name', exLabel(ex, todo));
+      name = el('span', 'ex-name', exLabel(ex, todo, says.nm));
     }
     l1.appendChild(name);
     // the one-line coach note goes under the name, once per exercise (added after l1 below)
@@ -5208,7 +5219,7 @@
     var state = { load: prefill, reps: isMaxReps ? maxPrefill : t.target_reps };// @C68
     if (sh) state.reps = '';   // STAB-SIMPLE: the answer is blank until she gives it (C68) @C68
     // Weighted = has a prescribed load, a loaded accessory with a prefill, or a flagged loaded carry.
-    var weighted = (t.target_load !== '' && t.target_load != null) || (isAcc && prefill !== '') || !!ex.wants_load; // @C61
+    var weighted = (t.target_load !== '' && t.target_load != null) || (isAcc && prefill !== '') || !!ex.wants_load || svLoad; // @C61 @C67 a set saved with a weight shows it
     if (weighted && (state.load === '' || state.load == null)) state.load = 0;   // carries/blank start at 0 to bump up @C61
     var noTarget = F61_NO_TARGET && !isAcc && !!ex.wants_load && (t.target_load === '' || t.target_load == null) && !!ex.level_goal && ex.level_goal.load != null; // @C61
     // EDIT: if this set was already logged (opening a completed day), show the LOGGED actuals and start
@@ -5226,7 +5237,7 @@
     // SWAP-SAVE: a set the server holds under another variant than this card's IS that variant's set; a later commit of it never renames it
     var heldAs = null, heldEach = false;
     if (lgd && !ex._alt_of) {// @C43
-      if (ex.logged_as) heldAs = { exercise: String(ex.logged_as), variant: '' };   // a different exercise stood in: the set is that exercise's @C43
+      if (lgd.as || ex.logged_as) heldAs = { exercise: String(lgd.as || ex.logged_as), variant: String(lgd.variant || '') };   // a different exercise stood in: the set is that exercise's @C43
       else if (lgd.variant && String(lgd.variant).trim().toLowerCase() !== String(ex.variant_name || '').trim().toLowerCase()) heldAs = { exercise: ex.exercise, variant: String(lgd.variant) }; // @C43
       row._heldAs = heldAs; // @no swapHas reads it
       if (heldAs) { for (var _hk in ex.logged) { if (_hk.indexOf(String(t.set_no) + '|') === 0 && /\|[LR]$/.test(_hk)) heldEach = true; } // @C68
@@ -5284,7 +5295,7 @@
     // F61 (b), at a re-render: a set not yet logged starts at the weight of the newest earlier set of this lift, off the server's map or this device's own record
     if (noTarget && !wasLogged && !(Number(state.load) > 0)) {// @C61
       var _nb = 0, _nl = null, _nk, _nn;
-      if (ex.logged) for (_nk in ex.logged) { var _ns = parseInt(_nk, 10), _nv = Number(ex.logged[_nk] && ex.logged[_nk].load); if (_ns < Number(t.set_no) && _ns >= _nb && _nv > 0 && !missLine('', ex.logged[_nk].miss)) { _nb = _ns; _nl = _nv; } }// @C61 @C68 a set she missed is never the weight just logged
+      if (ex.logged) for (_nk in ex.logged) { var _ns = parseInt(_nk, 10), _nv = Number(ex.logged[_nk] && ex.logged[_nk].load); if (!(ex.logged[_nk] && ex.logged[_nk].as) && _ns < Number(t.set_no) && _ns >= _nb && _nv > 0 && !missLine('', ex.logged[_nk].miss)) { _nb = _ns; _nl = _nv; } }// @C61 @C68 a set she missed is never the weight just logged
       for (_nn = Number(t.set_no) - 1; _nn > _nb; _nn--) { var _nc = COMMIT_SIG[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, _nn)], _nr = _nc == null ? '' : String(_nc).split('|')[1], _nw = (_nc == null || missLine(_nr, false)) ? 0 : Number(String(_nc).split('|')[0]); if (_nw > 0) { _nl = _nw; break; } } // @C61 @C68 a set logged as 0 (a miss) is never the weight just logged
       if (_nl != null) state.load = _nl;// @C61
     }
@@ -5360,6 +5371,7 @@
     // number bolded?" — it is coach-facing context, so it is NOT bold and never competes with the
     // actual (rule 8).
     var gv = goalValue(ex, t) || (noTarget ? goalValue(ex, {}) : null);   // F61 (a): the goal is the only number on a no-target card, warm-up sets included @C61
+    if (setAs) gv = null;   // a set of another exercise: this card's level goal is not its own @C69
     if (STAB_NO_GOAL_ON && isStabCard(ex)) gv = null;   // STAB-NO-GOAL: no level goal on a stability card (C40) @C40
     if (!gv && !isMaxReps) row.classList.add('no-goal');   // "collapse set to be shorter if no goal" @C49
     // D172: THE SECONDS ARE A FIELD LIKE REPS. It opens at the prescription and reads `held` once the clock or
@@ -5544,6 +5556,8 @@
     // `.confirmed` class is set only by the athlete's own tap (touched()), never by the round button's accept-on-tap.
     row._uncheck = uncheck;
     row._touched = function () { return !!row.querySelector('.stepper.confirmed'); }; // @C49
+    // a set read back from its saved line has lost the mark of her touch: a swap's, or one whose numbers are not the card's, is the athlete's own and a pain skip never undoes it (C68, C43; the third attack of 12-26)
+    row._kept = !!says.rec && (!!setAs || Number(says.rec.reps || 0) !== Number(t.target_reps || 0) || (t.target_load !== '' && t.target_load != null && Number(says.rec.load || 0) !== Number(t.target_load))); // @C68
     if (sh) row._touched = function () { return !sh.pick.some(function (v) { return v == null; }) || !!row.querySelector('.stepper.confirmed'); };   // STAB-SIMPLE: her answer is her touch: a pain skip never undoes a hold she answered (C68) @C68
     row._critVal = function () { return critical === 'reps' ? state.reps : (critical === 'load' ? state.load : 1); }; // @C49
     row._confirmActual = confirmActual;         // round-level accept-on-tap (2026-08-06)
@@ -6032,7 +6046,10 @@
       var label = slotLabel(slot.slot);
       if (!s.from_rows && /^Comp\s*\d/i.test(String(slot.slot || ''))) { compSeen += 1; label = 'Complex ' + compSeen; } // @C49
       sec.appendChild(el('div', 'done-slot-h', label));
-      (slot.exercises || []).forEach(function (ex) {// @no
+      // C67: a card that holds sets of two exercises reads as two lines, each under its own name
+      var lines = []; (slot.exercises || []).forEach(function (ex) { var by = {}, own = {}; Object.keys(ex.logged || {}).forEach(function (k) { var v = ex.logged[k], nm = v && (v.as || (ex.logged_as && v.variant)) ? String(v.variant || v.as) : '', g = nm ? (by[nm] = by[nm] || {}) : own; g[k] = v; }); // @C67
+        var ks = Object.keys(by); if (!ks.length) lines.push(ex); else if (Object.keys(own).length || ex.skipped || ex.skipped_sets) lines.push(Object.assign({}, ex, { logged: own })); ks.forEach(function (nm) { lines.push(Object.assign({}, ex, { logged: by[nm], logged_as: nm, skipped: null, skipped_sets: null })); }); }); // @C67
+      lines.forEach(function (ex) {// @no
         var row = el('div', 'done-ex');
         var nm = el('div', 'done-ex-name', titleName(ex.logged_as || ex.athlete_name || ex.display_name || ex.exercise)); // @C49
         if (ex.logged_as) nm.appendChild(el('span', 'done-ex-as', '(swapped from ' + titleName(ex.display_name || ex.exercise) + ')')); // @C49
@@ -6059,6 +6076,7 @@
     app.appendChild(back2);
   }
   function render(s) {
+    joinLogged(s); // @C67
     if (isDoneSession(s)) return renderDone(s);// @C67
     if (SERIES && SESSION && s.session_id === SESSION.session_id && app.querySelector('.holding')) { SERIES.owed = s; return; }   // a late read never cuts a work complex's running clock: drawn when it ends @C55
     clearTimerBar(s && (s.session_id || s.date));   // same session re-rendering keeps its live timer @C49
@@ -8342,7 +8360,7 @@
   // copy or the queue's, never a pre-save one. A set is matched by its round, its exercise and its number (a swapped set's copy is not
   // kept: a cold open, never a wrong one). Reversing line: delete sessLacksLocal and its use below.
   function sessLacksLocal(sid, session) {
-    var pfx = String(sid) + '|', slots = (session && session.slots) || [];// @machine:save
+    joinLogged(session); var pfx = String(sid) + '|', slots = (session && session.slots) || [];// @machine:save
     for (var k in LOGGED_K) {   // attack 8, 10: the set lines of this phone that landed, never a skipped row's tick or a line still queued
       if (!LOGGED_K[k] || k.indexOf(pfx) !== 0) continue;// @machine:save
       var p = k.slice(pfx.length).split('|');   // a round's name holds ' | ' ('LE | Stab Anti-Rot-Ext'): read from the end

@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261226-loadbox';   // 12-26 (C64 C69, GRADER row 1099 (1)): an alternate his weighted cell marks Y asks its load on any seat, a throw's too
+  var APP_BUILD = '20261226-wholereps';   // 12-26 (C64): a rep is a whole count: an alternate his weighted cell marks Y asks its load on any seat, a throw's too
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -5138,7 +5138,9 @@
     return { rec: rec, as: as, nm: as && rec.variant ? String(rec.variant) : as, todo: !rec && !LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.logged_as || ex.exercise, t.set_no)] }; // @C69
   }
   // a card that holds sets of two exercises (C67): the engine hands the swap's own lines apart (logged_more), so an older page never shows one under the planned name
-  function joinLogged(s) { ((s && s.slots) || []).forEach(function (sl) { (sl.exercises || []).forEach(function (ex) { if (ex.logged_more) ex.logged = Object.assign({}, ex.logged || {}, ex.logged_more); }); }); return s; } // @C67
+  function joinLogged(s) { ((s && s.slots) || []).forEach(function (sl) { (sl.exercises || []).forEach(function (ex) { if (ex.logged_more) ex.logged = Object.assign({}, ex.logged || {}, ex.logged_more); wholeReps(ex); }); }); return s; } // @C67
+  // a rep is a whole count (C64): a card stamped before the engine read his Standards' fractions whole (12-26: 6 / 1.3 = 4.615) shows the nearest whole rep. Reversing line: return at the top
+  function wholeReps(ex) { var w = function (o, k) { var n = o && typeof o[k] === 'number' ? o[k] : NaN; if (n > 0 && n !== Math.floor(n)) o[k] = Math.max(1, Math.round(n)); }; (ex.sets || []).forEach(function (t) { if (!t.wants_distance) w(t, 'target_reps'); }); w(ex.level_goal, 'reps'); w(ex.today, 'reps'); (ex.alternates || []).forEach(function (a) { w(a, 'reps'); }); } // @C64
   function exerciseRow(slot, ex, t, timer, isASide) {
     var says = setSays(slot, ex, t), todo = says.todo, setAs = says.as, svLoad = !!says.rec && (Number(says.rec.load) > 0 || (!!setAs && says.rec.load !== '' && says.rec.load != null)); // @C69 @C67 a swap saved at 0 lb keeps its box, so the athlete can correct it
     // a saved swap's row is built from its own line, never from the seat it stood in: its reps or its seconds, none invented (C67)

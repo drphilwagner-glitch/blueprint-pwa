@@ -683,6 +683,7 @@ button, input, select, .step, .check, .swapbtn, .ag-move, .wo, .nav-b, .tstart, 
 .hist-row + .hist-row { border-top: 1px solid var(--line-soft); }
 .hist-date { flex: 0 0 auto; width: 50px; font-size: var(--fs-11); color: var(--muted); font-weight: 600; }
 .hist-sets { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 3px var(--sp-8); }
+.hist-var { flex: 1 0 100%; font-size: var(--fs-11); color: var(--muted); }
 .hist-set { font-size: var(--fs-12); font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* profile: the lift is the headline, the variant you're currently on is a quiet sub-label */

@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261227-setsafe';   // 12-27 (C43, C67, C68): a work clock never saves a set the morning after, nor one another phone logged, nor after a Finish; a distance or jump saved, or on its way, stands done after a tab
+  var APP_BUILD = '20261227-history';   // 12-27 (C67, C63): one History an exercise, each day under the name it was done under; a set his map renames counts at the weight logged
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -4312,22 +4312,14 @@
     // Nothing here is bold — history is reference; the only bold on screen is what he logs today.
     function paint(days) {
       body.innerHTML = '';
-      // VARIANT GRAIN (Phil 2026-08-23, his 12" Box Cossack): variants are different exercises, so
-      // the panel shows the SERVED variant's own days — a day labeled with a different variant is
-      // another exercise's history (his 18" days rendered under a "12"" header he had never done).
-      // Unlabeled legacy days (pre-variant logging) stay visible for any variant.
-      var vGrain = String(ex.variant_name || '').trim().toLowerCase(); // @C49
-      if (vGrain) days = days.filter(function (day) {// @C49
-        // STRICT (Phil 2026-08-23 L124 proof): "if my one real 12\" session is all that exists,
-        // one row is the correct render" — unlabeled legacy days are nobody's history.
-        var dv = String(day.variant || '').trim().toLowerCase(); // @C49
-        return dv === vGrain;// @C49
-      });
+      // ONE HISTORY AN EXERCISE (Phil 12-27 06:35: 'just put them all together in history ... Just make them all the same'; it replaces the variant filter of 08-23, which hid every day saved under a name he has since changed):
+      // every day of the exercise, newest first, each under the name it was done under, so a 12 inch and an 18 inch box still read apart.
       if (!days.length) { body.appendChild(el('div', 'hist-note', 'No history yet — first time.')); return; } // @C49
       days.forEach(function (day) {
         var line = el('div', 'hist-row');
         line.appendChild(el('span', 'hist-date', fmtHistDate(day.date)));
         var sets = el('div', 'hist-sets');
+        if (day.variant) sets.appendChild(el('span', 'hist-var', String(day.variant))); // @C67
         (day.sets || []).forEach(function (s) { sets.appendChild(el('span', 'hist-set', fmtHistSet(s))); }); // @no
         line.appendChild(sets);
         body.appendChild(line);
@@ -7848,7 +7840,7 @@
       });
       var mathLine = el('div', 'p-sess-math',
         (loaded ? 'Σ lb×reps ' : 'Σ reps ') + Math.round(raw * 10) / 10 + // @C49
-        ' × O' + day.coeff.o + ' × Q' + day.coeff.q + ' = ' + day.vol + (loaded ? ' lb' : '')); // @C49
+        ' × Q' + day.coeff.q + ' = ' + day.vol + (loaded ? ' lb' : '')); // @C49
       mathLine.style.display = 'none';
       volEl.classList.add('tappable');
       volEl.addEventListener('click', function () {

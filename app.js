@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261227-jumpdone';   // 12-27 (C67): a saved jump or throw stands done after a reopen: an alternate his weighted cell marks Y asks its load on any seat, a throw's too
+  var APP_BUILD = '20261227-setsafe';   // 12-27 (C43, C67, C68): a work clock never saves a set the morning after, nor one another phone logged, nor after a Finish; a distance or jump saved, or on its way, stands done after a tab
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -363,7 +363,7 @@
       // not yet queued died with the page, and the null-SESSION guard discarded the rest in silence.
       // A reload defers while any session is active and fires at the next calendar open instead.
       var inWorkout = false;
-      try { inWorkout = !!(SESSION || sessionStorage.getItem('bp_open_session')); } catch (eW) {} // @machine:save
+      try { inWorkout = !!(SESSION || sessionStorage.getItem('bp_open_session') || clockSid()); } catch (eW) {} // @machine:save
       if (inWorkout) { try { sessionStorage.setItem('bp_pending_reload', String(pwaVer)); } catch (eP) {} return; } // @machine:save
       // P4 (GRADER 12-19 13:04): the worker draws a launch from its saved files (sw.js v103), so a bare reload would draw the build
       // she already runs. Ask the worker to fetch the new files now; reload only when its saved app.js carries pwaVer, and only if
@@ -382,7 +382,7 @@
           if (fin) return; fin = true; // @no
           setTimeout(function () { HS_ASKED[ver] = 0; }, d.has ? 0 : 5 * 60000);   // not on Pages yet: ask again on a payload 5 min on, or the next launch @no
           if (!d.has) return; // @no
-          var busy = false; try { busy = !!(SESSION || sessionStorage.getItem('bp_open_session')); } catch (eB) {}// @machine:save
+          var busy = false; try { busy = !!(SESSION || sessionStorage.getItem('bp_open_session') || clockSid()); } catch (eB) {}// @machine:save
           if (busy) { try { sessionStorage.setItem('bp_pending_reload', ver); } catch (eP2) {} return; } // @machine:save
           var mk = 'bp_reloaded_' + ver;
           try { if (sessionStorage.getItem(mk)) return; sessionStorage.setItem(mk, '1'); } catch (eM) {}// @no
@@ -660,6 +660,7 @@
       if (d && !d.ok && (d.error === 'offline' || d.error === 'server' || d.timeout)) return;   // stays queued: reconnect, launch and the 20 s tick re-send it @C43
       savePendingReopens(pendingReopens().filter(function (x) { return x.sid !== sid; })); var h = REOPEN_HOLD[sid]; if (h && d && d.ok) h.answered = 1; else delete REOPEN_HOLD[sid];   // the server answered: its state stands for reads asked from here (C67); a read holding an ok's ticket still reads the copy, a refusal's reads the server @C67
       if (d && !d.ok) {   // refused behind: back to what the server holds, the day done, as a refused tap leaves her (GRADER 15:57) @C67
+        dayOver(sid);   // the day is done on the server: its clocks end @C67
         weekDrop(sid, 'done', true); var on = !!(h && h.scr && isCurrent(h.scr)), src = (h && h.copy) || (on ? SESSION : null); // @C67 redrawn only while the screen her reopen painted is current: another tab (Tell coach, Profile, the calendar) is hers, as on main
         var fin = pendingCompletes().some(function (x) { return x.sid === sid; });   // her own Finish since the tap: the screen is hers, as on main a refusal moves no screen @C67
         var dn = src ? JSON.parse(JSON.stringify(src)) : null; if (dn) { (dn.slots || []).forEach(function (sl) { sl.status = 'done'; }); dn.readonly = true; } // @C67
@@ -767,7 +768,7 @@
         // K4-FELT (KPI 5, 12-02): and the server's copy is fetched into its place at once. June 12-01 moved a session to today,
         // tapped it ~10 s later onto an empty cache and waited the whole cold read (10.8 s, KPI 5's one open); this fetch lands
         // in that gap and the open's 500 ms poll paints it. Reversing line: delete the warmMoved call.
-        if (res && res.ok) warmMoved(sessionId);// @no
+        if (res && res.ok) { warmMoved(sessionId); dayOver(key); }   // moved: its clocks end, no set under a day planned elsewhere; refused, they run on @C68
         return res; },
             function (e) { delete MOVE_INFLIGHT[key]; throw e; });// @no
     MOVE_INFLIGHT[key] = p;
@@ -1701,7 +1702,12 @@
       k: [String(r.session_id || ''), String(r.complex_name || ''), String(r.exercise || ''), r.set_no].join('|'), // @C43
       sig: String(r.actual_load) + '|' + String(r.actual_reps) + '|' + (r.duration_s == null ? '' : String(r.duration_s)) };// @machine:save
   }
-  function lineRefused(id) { var ln = LINE_SID[id]; delete LINE_SID[id]; if (ln && ln.set && COMMIT_SIG[ln.k] === ln.sig) { delete COMMIT_SIG[ln.k]; saveCommitSig(); } }   // attack 6 (C68): a refused set's numbers are not what stands // @C43
+  function lineRefused(id) {   // a set's line the server refused, or the queue lost: its numbers are not what stands (attack 6, C68), and its done mark goes with it, so a redraw asks for the set again @C43
+    var ln = LINE_SID[id]; delete LINE_SID[id]; if (!ln || !ln.set) return; // @C43
+    if (COMMIT_SIG[ln.k] === ln.sig) { delete COMMIT_SIG[ln.k]; saveCommitSig(); } // @C43
+    if (Object.keys(LINE_SID).some(function (i) { return LINE_SID[i].set && LINE_SID[i].k === ln.k; })) return;   // the other side, or a newer line of the set, is still on its way @C43
+    if (LOGGED_K[ln.k]) LOCAL_DONE[ln.k] = true; else delete LOCAL_DONE[ln.k];   // an earlier line landed: done, this number is not its @C67
+  }
   function qDel(ids) { (ids || []).forEach(function (id) { var ln = LINE_SID[id]; if (!ln) return; delete LINE_SID[id]; if (ln.set) LOGGED_K[ln.k] = ln.sig; else if (ln.undo) delete LOGGED_K[ln.k];   /* attack 10: a copy is judged only against sets that LANDED; a queued one is seedFromQueue's */ try { var key = sessCacheKey(ln.sid), raw = localStorage.getItem(key); if (!raw) return; var e = JSON.parse(raw); e.landed = (e.landed || []).filter(function (x) { return !x || x.k !== ln.k; });   /* attack 5: the newest line of a set stands; an undo that landed clears it */ if (ln.set) e.landed.push({ k: ln.k, sig: ln.sig }); else if (!ln.undo) return; localStorage.setItem(key, JSON.stringify(e)); } catch (eQd) { try { if (key) localStorage.removeItem(key); } catch (eQr) {} } });   /* P4 attack 3: a mark that cannot be written drops the copy, so a full phone never paints a landed set open */ qMirrorDrop(ids); return qStore('readwrite').then(function (s) { ids.forEach(function (id) { s['delete'](id); }); return new Promise(function (res) { s.transaction.oncomplete = res; }); }); } // @C43
   // L381 AS AMENDED (Phil 2026-09-15 04:4x, answering NEEDS PHIL 14 "yes, report and amend": "A queued row that leaves for any
   // reason but landing: the phone sends one line naming the door, and the athlete sees it — rule 25's shape."). Born from an athlete's
@@ -1740,6 +1746,7 @@
       if (!lost.length) return;// @machine:save
       lost.forEach(function (id) { queueDropped(id, 'vanished', 'the queue store no longer holds it'); });
       qMirrorDrop(lost);
+      qAll().then(function (now) { lost.forEach(function (id) { if (!now.some(function (r) { return r && r.log_id === id; })) lineRefused(id); }); }).catch(function () {});   // read again: a set queued while the first read ran is still there @C43
     } catch (e) {}
   }
   try {   // j46 seams: queue a row the mirrored way, lose it the RAW way (no door of ours), then run the check
@@ -2634,6 +2641,7 @@
       var p = v.split('|');
       if (p[0] !== String(sid)) return false;// @C49
       if (Date.now() - Number(p[1] || 0) > CHAIN_PERSIST_MS) { chainForget(); return false; }// @C49
+      CLOCK_DAY = ymd(new Date(Number(p[1])));   // the day it was begun comes back with it @C42 @C68
       return true;
     } catch (e) { return false; }
   }
@@ -2668,22 +2676,28 @@
       chainCancelTransition();
       if (typeof tclipCut === 'function') tclipCut();   // P3-TIMERS: a skipped countdown stops mid-word @A135 @A136
       beep(); timerAlert('Next complex', 'go', '', true); // @C49
-      next.start();
+      chainGo(next);
     };
     (function tickT() {
+      sleptOver();   // locked overnight: the chain is over @C68
       if (!CHAIN.on) { TRANS_SKIP = null; return; }// @C49
       var left = Math.max(0, Math.round((end - Date.now()) / 1000));
       var b = tbar(); b.hidden = false; document.body.classList.add('has-tbar');
       b._l.textContent = 'Next complex'; b._v.textContent = 'in ' + fmt(left); b._p.hidden = true;
       b._s.hidden = false;                           // R850: the same ⏭ affordance the rest timer has
       // C55 'The 3-2-1 countdown sounds only before a timed exercise, never before a complex': the next complex's countdown is silent but its beep @C55
-      if (left <= 0) { CHAIN.transT = null; TRANS_SKIP = null; beep(); timerAlert('Next complex', 'go', '', true); next.start(); return; } // @C49
+      if (left <= 0) { CHAIN.transT = null; TRANS_SKIP = null; beep(); timerAlert('Next complex', 'go', '', true); chainGo(next); return; } // @C49
       CHAIN.transT = setTimeout(tickT, 250);// @no
     })();
   }
+  function chainGo(next) {   // the next complex as the workout stands now: a redraw since the countdown began made new cards @C55
+    if (TIMER_STAY_ON) CHAIN.list.forEach(function (c) { if (c.key === next.key) next = c; }); // @C55
+    next.start();
+  }
   function chainAdvance(key, rest) {   // rest: a work complex's last rest, still owed when its clock ends @C55
     if (!CHAIN.on) return;// @C49
-    if (!SESSION || CHAIN.sid !== (SESSION.session_id || SESSION.date)) return;// @C49
+    if (SESSION ? CHAIN.sid !== (SESSION.session_id || SESSION.date) : !TIMER_STAY_ON) return;   // no workout on the screen: the athlete is on another tab, Begin Workout runs on (row 1104) @C49 @C55
+    if (TIMER_STAY_ON && !SESSION) keptRead(CHAIN.sid);   // the day may be done on another phone: asked at each complex's end @C67
     var i = -1;
     for (var x = 0; x < CHAIN.list.length; x++) if (CHAIN.list[x].key === key) { i = x; break; }// @no
     if (i < 0) return;                                            // a timer outside the chain's list @C49
@@ -2697,7 +2711,7 @@
     // live: WUp1→Comp1 nothing, Comp1→Comp2 15s (150−135 excess), Comp2→Comp3 nothing (150−150).
     var gap = (CHAIN.switchS || 0) + (rest || 0);// @cell:complex_switch_min
 
-    if (gap > 0) chainTransition(gap, next); else next.start();// @C49
+    if (gap > 0) chainTransition(gap, next); else chainGo(next);// @C49
   }
   function makeTimer(node, pauseBtn, intervals, label, roundsOf, key) {
     var seq = intervals.slice();
@@ -2737,6 +2751,7 @@
       document.body.classList.remove('has-tbar');
     }
     function tick() {
+      if (sleptOver() && !st.running) return;   // locked overnight @C68
       var left = Math.max(0, Math.round((st.end - Date.now()) / 1000));
       // C55: no spoken 3-2-1 before a complex's next set either (row 765, Phil 12-17 '3-2-1 now before complex starts'); the beep is hers @C55
       if (left <= 0) {// @C49
@@ -2859,7 +2874,7 @@
         // continues from THIS slot (advance keys off whichever timer finishes), never broken.
         if (typeof chainCancelTransition === 'function') chainCancelTransition(); // @C49
         if (WAKE_CLOCKS_ON || (typeof CHAIN === 'object' && CHAIN.on)) requestWake(); // @C49 row 941 (2): a single Start Complex holds the screen too
-        ACTIVE_TIMER = api; TIMER_SID = SESSION && (SESSION.session_id || SESSION.date);// @no
+        ACTIVE_TIMER = api; TIMER_SID = SESSION ? (SESSION.session_id || SESSION.date) : (TIMER_STAY_ON && CHAIN.on) ? CHAIN.sid : SESSION; clockDay();// @no
         // READER FIRST (Phil 2026-10-22, item 2 / A39 no / D28): the Begin Workout button is back exactly as it stood
         // before A22, and the freeze's first mark KEEPS its second source — a kid who skips Begin and taps Start Complex
         // still marks the dynamic freeze (REFUSALS row 11). reportError dedupes per message, so Begin and the first start
@@ -2884,17 +2899,35 @@
     if (!TIMER_SID || TIMER_SID !== sid) return null;// @C49
     return ACTIVE_TIMER;
   }
-  // ==== ROW 941 (1) — THE TIMER STANDS THROUGH ANY TAB (GRADER 12-22 16:50; found by Phil: 'Mason navigated away by accident from workout
-  // to profile and lost his workout timer'). THE CAUSE: every clock of the workout but the complex's own lives in the workout screen. A
-  // tab tap empties #app and the Calendar and the Profile set SESSION = null, so Begin Workout's chain stopped at the next block's end
-  // (chainAdvance needs SESSION), a timed exercise's or a hold's lead-in died with its tile and its count buzzed into a row no screen
-  // held (no set saved), and the Tempo count stopped with its card. THE FIX: while a clock of hers runs, a tab tap keeps the workout
-  // screen WHOLE instead of emptying it: its nodes wait in a shadow root on the body (connected, so every clock keeps its tile; out of
-  // every document-wide lookup), SESSION stays hers, and the Workout icon or her day's tile puts the same nodes back: no redraw, no
-  // read. A screen is kept only when a clock runs at the tab tap, and until she is back on it. The cues sound on time on the other tab and a timed set logs itself at its buzzer (C68). A TAB AWAY IS NOT LEAVING (his
-  // words: the timer stands). Leaving is another day's workout opened: the kept screen is dropped, its clocks end with no beep and no
-  // set (C68 'A timer left or stopped early saves no set'). No pixel. Reversing line: TIMER_STAY_ON = false.
-  var TIMER_STAY_ON = false;  // row 941 (1); HELD OFF every phone (row 944, third brief 12-22: not shipped; the wake lock below ships alone); the line that ships it: true @C55 @C68
+  // ==== ROWS 941 (1), 1104 (1) — THE WORKOUT TIMER STANDS THROUGH ANY TAB (found by Phil: 'Mason navigated away by accident from workout
+  // to profile and lost his workout timer'). THE CAUSE: Begin Workout asked the workout screen what comes next (chainAdvance needed
+  // SESSION, which the Calendar and the Profile set to null), so it stopped at the end of the complex she left on. THE CURE: it asks its
+  // own list, no screen; nothing of the screen is kept for it, so the return is the open of any day, its read included (C13, C43). It
+  // saves no set: a work complex, which logs its own sets, never starts behind another tab; it waits for the athlete's Start Complex (CHAIN.due).
+  // The Workout icon returns to the workout whose clock runs, that day only (clockSid): a newer day is never held back (C42). A hold's ▶,
+  // a lone timed series and ▶ Tempo end at a tab tap as they do today. All of this is seen, so it waits for his pass (C49).
+  var TIMER_STAY_ON = false;  // rows 941 (1), 1104 (1); the line that ships it: true @C55 @C49
+  // THE SAVED SETS, THEIR OWN SWITCH: no set the athlete did not do, none twice. A phone that slept wakes with no clock of an earlier day, and no
+  // work series whose last set was due while it slept: on the same day the set that was counting is saved, and no other (sleptOver, C68). A work complex, on its screen or kept behind another tab (PARK, row 1033 (B)),
+  // asks the server as each set starts, again before its buzzer, and on the return (keptRead): a set logged on another phone is not run again, a day
+  // done ends it, as a move the server accepted does (C43, C67). No answer: the set is saved. A timed set left counting for another day's workout saves
+  // nothing under either (C68). An answer that brings no such news leaves no trace. Reversing line: SET_SAFE_ON = false.
+  var SET_SAFE_ON = true;  // @C43 @C68
+  var CLOCK_DAY = '', CLOCK_BEAT = Date.now(), NIGHTS = 0, SERIES_DUE = 0, SERIES_SAVE = null;   // the day the clocks were first started; the last time any clock was looked at; sleeps that ended them; when the running work series ends if nothing stops it, and the save of its set that is counting now @C68
+  function clockDay() {   // asked as a workout clock starts: Begin Workout's later complexes keep its day; the Tempo count is no workout clock @C68 @C42
+    if (!CLOCK_DAY || !(CHAIN.on || (ACTIVE_TIMER && ACTIVE_TIMER.running()) || (PARK ? PARK.root : app).querySelector('.holding'))) CLOCK_DAY = ymd(new Date()); // @C68 @C70
+  }
+  function clockSid() {   // the workout whose own clock runs, or waits at a work complex, today @C55 @C42
+    if (!TIMER_STAY_ON || CLOCK_DAY !== ymd(new Date())) return null; // @C42
+    return (ACTIVE_TIMER && ACTIVE_TIMER.running()) ? TIMER_SID : (CHAIN.on && (CHAIN.transT || CHAIN.due)) ? CHAIN.sid : null; // @C55
+  }
+  function sleptOver() {   // asked by every workout clock before it counts, whichever wakes first: true = the phone slept and its clocks are an earlier day's, or the work series would have ended by now: every clock is over @C68
+    var now = Date.now(), was = CLOCK_BEAT; CLOCK_BEAT = now;
+    if (!SET_SAFE_ON || now - was < 90000 || ((!CLOCK_DAY || CLOCK_DAY === ymd(new Date(now))) && !(SERIES_DUE && now > SERIES_DUE))) return false;   // awake across midnight the athlete trains on (a hidden page's timers run once a minute at the least) @C68
+    if (SERIES_SAVE && CLOCK_DAY === ymd(new Date(now))) SERIES_SAVE();   // the same day: the set that was counting as the phone slept is saved, once @C68
+    NIGHTS++; if (SERIES) SERIES(); if (CHAIN.on) chainStop(); if (CHAIN.tell) CHAIN.tell(); clearTimerBar(); parkEnd(); return true; // @C68
+  }
+  setInterval(sleptOver, 2000);// @no
   // ROW 944 (GRADER 12-22, the blind attack's six finds; qa/reports/LANE-TIMERSTAY/READY.md). THE KEPT SCREEN LIVES ONLY AS LONG AS ITS
   // CLOCK, AND ONLY ON THE DAY IT WAS KEPT: when no clock of hers runs (and no count or held seconds wait for her on it) or the date has
   // turned, it is dropped (looked at every 2 s and at every door) and the Workout icon opens her day as it always did, with its read
@@ -2903,8 +2936,12 @@
   // clock paints over another tab (no toast, no banner; the count card waits for her return: C48, C49); the sounds play. A day the
   // week dropped is not kept (C42). A day left sets SESSION free at once, so a timer left saves no set under either day (C68).
   var PARK = null, PARK_BACK = -1;   // the kept workout screen: { s: her SESSION, host, root, meta, y, day, owed }; PARK_BACK: the screen a kept one was put back on @C55
-  function parkBusy(box) { return !!((ACTIVE_TIMER && ACTIVE_TIMER.running()) || CHAIN.transT || TEMPO.seq.length || box.querySelector('.holding')); } // @C55
+  function parkBusy(box) { return TIMER_STAY_ON ? !!SERIES : !!((ACTIVE_TIMER && ACTIVE_TIMER.running()) || CHAIN.transT || TEMPO.seq.length || box.querySelector('.holding')); } // @C55
   function parkEnd() { if (PARK) { if (SESSION === PARK.s) SESSION = null; PARK.host.remove(); PARK = null; } }   // its tiles leave the page: each clock ends silent @C68
+  function dayOver(sid) {   // the day is done, or planned elsewhere, on the server: its clocks end @C67 @C68
+    if (SET_SAFE_ON && PARK && String(PARK.s.session_id) === String(sid)) parkEnd(); // @C67
+    if (String(clockSid()) === String(sid)) { chainStop(); clearTimerBar(); } // @C67
+  }
   function parkKept() { if (PARK && !(PARK.day === ymd(new Date()) && (PARK.owed || parkBusy(PARK.root)))) parkEnd(); return PARK; }   // find 1: no clock, nothing owed, or another day: not kept @C55 @C68
   function parkMoved(s, fresh, box) { return !!fresh && !isDoneSession(fresh) && boardSig(fresh) !== boardSig(s) && !sessionHasLoggedSets(fresh) && !box.querySelector('.ex-row.done') && !CHAIN.on && !(ACTIVE_TIMER && ACTIVE_TIMER.running()); } // find 3: her coach moved a board with no set logged @C13
   function parkFresh(sid) { if (isCurrent(PARK_BACK) && SESSION && String(SESSION.session_id) === String(sid) && parkMoved(SESSION, cachedSession(sid), app)) openSession(sid); }   // find 3: the open's own read landed after she was back on the kept screen @C13
@@ -2912,7 +2949,7 @@
   setInterval(function () { if (PARK && !parkKept() && NAV && NAV.querySelector('.nav-b.on[data-k="cal"]')) reloadOwed(); }, 2000);   // find 1: the kept screen ends with its clock; on the calendar a put-off reload goes (L132) @machine:save
   function parkAway() {                        // a tab's door (Calendar, Profile, Tell coach), before it draws; a work complex's clock (SERIES) stands through it as the complex timer it replaced did @C55
     if (parkKept()) return;   // kept until she is back on it, opens another day, or its clock ends @C55
-    if (!(TIMER_STAY_ON || SERIES) || !SESSION || isDoneSession(SESSION) || !app.querySelector('.ex-row') || !app.attachShadow || !parkBusy(app)) return; // @C55
+    if (!SERIES || !SESSION || isDoneSession(SESSION) || !app.querySelector('.ex-row') || !app.attachShadow || !parkBusy(app)) return; // @C55
     var host = el('div', 'park'), root; host.hidden = true;
     try { root = host.attachShadow({ mode: 'open' }); } catch (e) { return; } // @machine:error
     PARK = { s: SESSION, host: host, root: root, meta: meta.textContent, y: window.scrollY, day: ymd(new Date()), owed: null };
@@ -2929,6 +2966,25 @@
     meta.textContent = p.meta; renderNav('wo'); try { window.scrollTo(0, p.y); } catch (e2) {}
     if (TEMPO_SHOW_ON && !TEMPO.seq.length) tempoShowOff();   // a count that ended while she was away leaves no words on its card @C55
     if (typeof p.owed === 'function') p.owed();   // find 4: the count her series owes is asked now, on her workout @C48
+    if (SET_SAFE_ON) keptRead(sid);   // the return reads the day, as every open does @C13 @C43
+  }
+  var KEPT_MS = 0;   // how long the last such answer took
+  function keptRead(sid) {   // the server's word on a running work complex's day: as each set starts, before its buzzer, and on the return @C43 @C67
+    var tk = reopenAsk(sid), at = Date.now();
+    fetchJson(bpTagRead(readUrl() + '?action=session&athlete=' + encodeURIComponent(athlete) + '&session_id=' + encodeURIComponent(sid) + '&token=' + encodeURIComponent(token), 'kept')).then(function (d) {
+      var s = d && d.ok && d.session; if (!s) return;   // no word: the clock runs on, its sets wait in the queue @C43
+      KEPT_MS = Date.now() - at;
+      if (isDoneSession(s) && reopenHeld(sid, tk)) s = reopenFlip(s);   // read before the reopen landed @C67
+      var on = !!SESSION && String(SESSION.session_id) === String(sid);
+      if (isDoneSession(s)) { cacheSession(sid, s); var here = on && !PARK && app.querySelector('.ex-row'); dayOver(sid); if (here) safeRender(s, sid); }   // done on another phone: the clock ends, no set after it @C67
+      else if (on) { awaySets(s); if (!SERIES) awayDrawn(); } // @C43
+    }).catch(function () {}); // @machine:error
+  }
+  function workRowsOn() { return [].slice.call((PARK ? PARK.root : app).querySelectorAll('.ex-row')).filter(function (r) { return r._f36; }); } // @C55
+  function awaySets(s) { workRowsOn().forEach(function (r) { if (loggedIn(s, r._f36)) r._away = 1; }); }   // logged on the server: not run again @C43
+  function awayDrawn() {   // drawn done in their own rows, as this phone's are (a timed work set shows no number); nothing else on the screen is touched, so what is typed stays @C43 @C67
+    var rows = workRowsOn().filter(function (r) { return r._away && !r.classList.contains('done'); });
+    rows.forEach(function (r) { r.classList.add('done'); r._f36.check.classList.add('done'); r._f36.check.textContent = '✓'; }); if (rows.length) refocus(); // @C43
   }
   // How many timed holds are counting right now. A re-render mid-hold detaches the row the athlete is
   // holding, so the countdown finishes against a node that is no longer on screen and the set silently
@@ -2945,8 +3001,8 @@
   function holdLeadIn(btn, go, dead) {   // dead: the lead-in ended with its tile gone (row 944 find 2: the series behind it ends too)
     var lead = D172_HOLD_TILE ? (Number(SESSION && SESSION.hold_lead_s) || 0) : 0;// @cell:hold_lead_in_s
     if (!(lead > 0)) { go(); return; }// @C49
-    primeAudio(); wakeClock();                             // unlock audio on the tap that starts it (iOS); row 941 (2): the screen stays awake
-    var rem = lead;
+    primeAudio(); wakeClock(); clockDay();                 // unlock audio on the tap that starts it (iOS); row 941 (2): the screen stays awake
+    var rem = lead, night = NIGHTS;
     HOLDS_RUNNING++;                                       // a re-render must not detach the tile mid lead-in
     btn.classList.add('holding'); btn.textContent = String(rem);
     miniToast('Get set');
@@ -2954,7 +3010,8 @@
     if (typeof tclipPrime === 'function' && TIMER_CLIPS_ON) tclipPrime();   // under her tap: iOS unlocks the voice only in a gesture @C55
     if (typeof tclipLeadCount === 'function') tclipLeadCount(btn, rem);     // a 3 s lead-in speaks from the tap @C55
     var iv = setInterval(function () {
-      if (!btn.isConnected || btn._leadStop) { btn._leadStop = false; clearInterval(iv); HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1); if (btn._tclipSaid && typeof tclipCut === 'function') tclipCut(); if (dead) dead(); return; }   // left the workout, swapped, or F36's series stopped: no beep, no set, the voice stops mid-word @C68
+      sleptOver(); if (night !== NIGHTS) { btn.classList.remove('holding'); btn.textContent = '▶'; }   // a night slept through: not started in the morning @C68
+      if (!btn.isConnected || btn._leadStop || night !== NIGHTS) { btn._leadStop = false; clearInterval(iv); HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1); if (btn._tclipSaid && typeof tclipCut === 'function') tclipCut(); if (dead) dead(); return; }   // left the workout, swapped, or F36's series stopped: no beep, no set, the voice stops mid-word @C68
       rem--;
       if (rem > 0) { btn.textContent = String(rem); if (typeof tclipLeadCount === 'function') tclipLeadCount(btn, rem); if (rem <= 3) { if (typeof tclipLeadBeep === 'function') tclipLeadBeep(btn); else beep(); } return; }// @A70
       clearInterval(iv);
@@ -2970,12 +3027,17 @@
     // tap and stop it because I should be able to log it without the timer. It forced me to do the
     // whole 60 seconds." A carry that is over at 40s should log at 40s — the athlete decides when the
     // set ended, not a countdown. Tapping again STOPS it and logs what was actually held.
-    primeAudio(); wakeClock();                             // unlock audio on the tap that starts it (iOS); row 941 (2)
-    var rem = secs, held = 0, sid0 = SESSION && SESSION.session_id;
+    primeAudio(); wakeClock(); clockDay();                 // unlock audio on the tap that starts it (iOS); row 941 (2)
+    var rem = secs, held = 0, sid0 = SESSION && SESSION.session_id, night = NIGHTS;
     HOLDS_RUNNING++;
     btn.classList.add('holding'); btn.textContent = rem + 's';
     var iv = setInterval(function () {
-      if (TIMER_STAY_ON && !btn.isConnected && !(SESSION && SESSION.session_id === sid0)) { clearInterval(iv); iv = null; HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1); return; }   // row 941: left (another day's workout): no beep, no set @C68
+      sleptOver();
+      var onto = null; if (SET_SAFE_ON) { try { onto = SESSION ? SESSION.session_id : sessionStorage.getItem('bp_open_session'); } catch (e) {} } // @C68
+      if (night !== NIGHTS || (onto && sid0 && String(onto) !== String(sid0))) {   // a night slept through, or another day's workout is open or opening: left, no beep, no set @C68
+        clearInterval(iv); iv = null; HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1);
+        btn.classList.remove('holding'); btn.removeEventListener('click', stopEarly); btn.textContent = '▶'; return;
+      }
       rem--; held++; btn.textContent = rem + 's';
       if (rem <= 0) { finish(); }// @C49
     }, 1000);
@@ -4584,6 +4646,9 @@
     var rows = card._comp ? [].slice.call(card.querySelectorAll('.ex-row')) : []; // @C55
     return rows.length && rows.every(function (r) { return r._f36; }) ? rows : null; // @C55
   }
+  function loggedIn(s, f) {   // does this card hold that work set as logged? @C43
+    return (s.slots || []).some(function (sl) { return (sl.complex_name || '') === f.cx && (sl.exercises || []).some(function (e) { return e.exercise === f.ex && e.logged && e.logged[f.set + '|']; }); }); // @C43
+  }
   function startTimedWork(row) {
     var host = row.closest('.slot') || row.parentNode, me = row._f36, own = workRows(host), sb = host.querySelector('.tstart'); // @C55
     var series = [].slice.call(host.querySelectorAll('.ex-row.cond')).filter(function (r) {
@@ -4591,21 +4656,22 @@
     }).sort(function (a, b) { return a._f36.set - b._f36.set; });// @C49
     if (!series.length) return;// @no
     primeAudio(); requestWake();
-    var i = 0, iv = null, stopped = false, btn = null, inLead = false;
+    var i = 0, iv = null, stopped = false, btn = null, inLead = false, night = NIGHTS, sid0 = SESSION && SESSION.session_id, lead = (Number(SESSION && SESSION.hold_lead_s) || 0) * 1000;// @cell:hold_lead_in_s
     if (own) {   // what the complex timer's start did: one clock at a time, the freeze's first mark, the chime @C55 @C52
       if (SERIES) SERIES();// @C55
       clearTimerBar(); chainCancelTransition(); markBegin(SESSION && (SESSION.session_id || SESSION.date));// @C55
-      SERIES = stop; sb.hidden = true; tclipRound(host._comp, 0, 'start');
+      SERIES = stop; sb.hidden = true; CHAIN.due = false; tclipRound(host._comp, 0, 'start');
     }
+    clockDay();
     HOLDS_RUNNING++;                                       // a re-render must not detach the series mid-set @no
     function end() {
       if (iv) { clearInterval(iv); iv = null; }// @no
       if (btn) { btn.classList.remove('holding'); btn.removeEventListener('click', stop); delete btn.dataset.phase; if (!btn.classList.contains('done')) btn.textContent = '▶'; } // @no
-      HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1);
-      if (own) { SERIES = null; sb.hidden = !own.some(undone); // @C55
+      HOLDS_RUNNING = Math.max(0, HOLDS_RUNNING - 1); SERIES_DUE = 0; SERIES_SAVE = null;
+      if (own) { SERIES = null; awayDrawn(); sb.hidden = !own.some(undone); // @C55
         var owed = stop.owed; if (owed) setTimeout(function () { if (!PARK && SESSION && SESSION.session_id === owed.session_id && host.isConnected) render(owed); }, 0); } // the redraw render() put off @C55
     }
-    function undone(r) { return !r.classList.contains('done'); }// @C68
+    function undone(r) { return !r.classList.contains('done') && !r._away; }   // nor logged on another phone @C68 @C43
     function finish() {
       end();
       if (own) chainAdvance(host._comp, me.rest);   // Begin Workout goes on; before the count, so the card is on top @C55
@@ -4625,8 +4691,9 @@
       btn.dataset.phase = phase;
       btn.textContent = secs.toFixed(secs % 1 ? 1 : 0) + 's'; // @no
       iv = setInterval(function () {
+        sleptOver(); if (SET_SAFE_ON && PARK) parkKept();   // whichever timer wakes first after a night, no set is saved @C68
         if (stopped) return;// @no
-        if (!btn.isConnected) { stopped = true; end(); return; }   // left the workout: no beep, no set @C68
+        if (night !== NIGHTS || !btn.isConnected) { stopped = true; end(); return; }   // left the workout: no beep, no set @C68
         var left = Math.max(0, ms - (Date.now() - t0));
         btn.textContent = (secs % 1 ? (left / 1000).toFixed(1) : String(Math.ceil(left / 1000))) + 's'; // @no
         if (tick) tick(left);// @no
@@ -4637,18 +4704,26 @@
       while (i < series.length && !undone(series[i])) i++;    // a set she logged by hand while the clock ran is not run again @C68
       if (i >= series.length) { finish(); return; }// @C48
       var r = series[i]; arm(r._f36.check);
+      SERIES_DUE = series.slice(i).filter(undone).reduce(function (ms, q) { return ms + lead + (q._f36.work + q._f36.rest) * 1000; }, Date.now()); // @C68
+      var asked = false, ask = function () { if (SET_SAFE_ON && own) keptRead(sid0); }; ask();   // done or logged elsewhere? @C43 @C67
       inLead = true;
       holdLeadIn(btn, function () {// @cell:hold_lead_in_s
         inLead = false;
         btn.classList.add('holding');
+        SERIES_SAVE = function () {
+          if (!undone(r)) {}                                      // logged on another phone while it counted: not saved twice @C43
+          else if (r._f36.commit) r._f36.commit();                // F41: a Run/Bike set logs its interval's time @C68
+          else if (r._commit) r._commit();                        // logs this set (x1), same row Log Set posts @C68
+        };
+        if (!series.slice(i + 1).some(undone)) SERIES_DUE = 0;    // the last set: nothing after it to stop, it buzzes on waking @C68
         var ticks = F37_BEAT_COUNT ? [1000, 667, 333] : [];     // F37: 3 ticks in the last second before the buzzer @C49
-        countdown(r._f36.work, 'go', ticks.length ? function (left) { // @C49
+        countdown(r._f36.work, 'go', function (left) { // @C49
+          if (!asked && left <= KEPT_MS + lead) { asked = true; ask(); }   // and again before the buzzer, as long before as the last answer took and his lead-in more @C43 @C67
           if (ticks.length && left <= ticks[0]) { ticks.shift(); tickCue(); }   // one per 100 ms frame: three apart, never stacked @C49
-        } : null, function () {
+        }, function () {
           if (own && i >= series.length - 1) tclipEnd(host._comp);   // 'a buzzer ends it' (the beep below then only vibrates) @C55
           beep(); timerAlert('Time', 'set ' + r._f36.set);        // the buzzer at his time @C49
-          if (r._f36.commit) r._f36.commit();                     // F41: a Run/Bike set logs its interval's time @C68
-          else if (r._commit) r._commit();                        // logs this set (x1), same row Log Set posts @C68
+          SERIES_SAVE(); SERIES_SAVE = null;
           i++;
           if (i >= series.length) { finish(); return; } // @C48
           if (!(r._f36.rest > 0)) { rep(); return; }// @C49
@@ -4810,7 +4885,7 @@
     // Same two lines and the same four columns as a lifting row (rule 6). Running's actual is the
     // DISTANCE, its secondary is the time — so it lands in column b under every other lift's weight.
     var row = el('div', 'ex-row cond');
-    var saysC = setSays(slot, ex, t), svReps = !!saysC.rec && !saysC.as && !ex.logged_as && Number(saysC.rec.reps) > 0 && !(Number(saysC.rec.dur) > 0);   // each set under its own name, as a lifting row @C69 @C67
+    var saysC = setSays(slot, ex, t), sentN = saysC.rec && saysC.rec.reps !== '' && saysC.rec.reps != null ? Number(saysC.rec.reps) : typeof saysC.mine === 'string' ? Number(saysC.mine) : null;   // each set under its own name, as a lifting row @C69; sentN: the reps logged, the server's line or, still on its way, this phone's own @C67 @C43
     var l1 = el('div', 'l1');
     // D305 (Phil 2026-11-14, verbatim: "P0 June's Work day shows no video on any warm-up or Work tile. Exercise Videos
     // holds them. Link every tile today."): this row drew its name as a bare span, so every Work tile and, under
@@ -4895,8 +4970,8 @@
       var lastReps = Number(ex.best_reps) || 0;// @C49
       var repState = { reps: isMaxLift ? (lastReps ? lastReps + 1 : 0)// @C49
                                        : ((tr != null && tr !== '') ? Number(tr) : '') }; // @C68
-      // C67 'A logged set always shows what the athlete logged': a jump or throw read back from its saved line stands done at the reps logged, as a lift does; its count changed is saved again by Update (C43 'a correction is a new line'). Only a line the server holds: a set still on this phone reads as before
-      if (svReps) { repState.reps = Number(saysC.rec.reps); repsOut.v = repState.reps; } // @C67
+      // C67 'A logged set always shows what the athlete logged': a jump or throw read back from its saved line stands done at the reps logged, as a lift does; its count changed is saved again by Update (C43 'a correction is a new line').
+      if (sentN != null) { repState.reps = sentN; repsOut.v = sentN; } // @C67
       var st = stepper(repState, 'reps', 1, '', 'unconfirmed', // @C49
         // R1297: TYPING IS TOUCHING. The round's Log button was armed only by the stepper's own click
         // listener below; a thumb that taps the field and types a number fires click too, but a typed
@@ -4913,6 +4988,7 @@
     di.placeholder = wantsDist ? (distGoal ? String(t.distance_goal) : '—') : String(t.target_reps || ''); // @C49
     di.inputMode = wantsDist ? 'decimal' : 'numeric'; // @C49
     di.addEventListener('input', function () { if (wantsDist) dist.v = di.value; else repsOut.v = di.value; }); // @machine:save
+    if (!wantsDist && sentN > 0 && sentN !== Number(t.target_reps)) di.value = repsOut.v = sentN; // @C67
     l2.appendChild(lane('c-goal', 'prescribed', el('span', 'cv goal-v', scheme))); // @C49
     l2.appendChild(lane('c-actual', wantsDist ? 'distance' : (ex.mode === 'conditioning' ? 'reps done' : 'reps'), di));   // F43: REPS is his field above @C49
     }
@@ -4958,8 +5034,8 @@
       // puts log set." A pure rep count has no timer to start, so it is an ordinary row — the round's
       // one Log button should record it along with everything else in that round (rule 2b). Timed and
       // interval rows keep their own Start control, because there the timer IS the exercise.
-      var sentReps = svReps ? repState.reps : null; row._edited = function () { return sentReps != null && Number(repState.reps) !== Number(sentReps); }; // @C43
-      row._commit = function () { if (row.classList.contains('done') && (sentReps == null || Number(repState.reps) === Number(sentReps))) return; logIt(0); if (row.classList.contains('done') && sentReps != null) sentReps = repState.reps; }; // @machine:save
+      var sentReps = sentN; row._edited = function () { return sentReps != null && Number(repState.reps) !== Number(sentReps); }; // @C43
+      row._commit = function () { if (row.classList.contains('done') && !row._edited()) return; logIt(0); if (row.classList.contains('done')) sentReps = repState.reps; }; // @machine:save
       row._isDur = false;
       st.addEventListener('click', function () { row._confirmed = true; syncRound(row.closest('.round')); });
       row._sum = function () {
@@ -4975,11 +5051,15 @@
     // GUARD: F31_DIST_LOGS=false, held off every phone until his A-id answers (REFUSALS row 27).
     // BP_FLAGS=F31_DIST_LOGS=true arms it for qa/journeys/f2-speedlog.mjs. Reversing line: F31_DIST_LOGS = false.
     if (F31_DIST_LOGS && wantsDist && !t.duration_s && !t.work_s) {// @C49
-      row._commit = function () { if (!row.classList.contains('done')) logIt(0); }; // @machine:save
+      // the yards this phone sent for the set (null: not logged; '': logged by another phone or an earlier launch, so not known here and none are named). A number
+      // typed over them is a correction, saved by Update as a reps row's is; an unchanged one writes nothing @C67 @C43
+      var sentYd = saysC.todo ? null : typeof saysC.mine === 'string' ? saysC.mine : '', yards = function () { return String(dist.v || (sentYd === '' ? '' : t.distance_goal) || ''); }; // @C67
+      if (sentYd === '') di.placeholder = '—'; else if (sentYd && sentYd !== yards()) dist.v = di.value = sentYd; // @C67
+      row._edited = function () { return sentYd != null && yards() !== sentYd; }; // @C43
+      row._commit = function () { if (row.classList.contains('done') && !row._edited()) return; logIt(0); if (row.classList.contains('done')) sentYd = yards(); }; // @machine:save
       row._isDur = false; row._needs = 'distance'; row._confirmed = false; row._blocks = false; // @C68
       row._sum = function () {
-        var v = dist.v || t.distance_goal;// @C49
-        return { name: (ex.athlete_name || ex.display_name || ex.exercise), val: (v === '' || v == null ? '—' : v) + ' ' + (t.distance_unit || 'yd') }; // @C49
+        return { name: (ex.athlete_name || ex.display_name || ex.exercise), val: sentYd === '' && !dist.v ? '' : (yards() || '—') + ' ' + (t.distance_unit || 'yd') }; // @C49
       };
       di.addEventListener('input', function () { row._confirmed = true; syncRound(row.closest('.round')); });
     }
@@ -5005,7 +5085,7 @@
       if (!l) return;                         // athlete left the workout mid-interval; nothing to log @machine:save
       l.duration_s = w.duration_s; l.distance = w.distance; // @C68
       if (w.duration_s2 !== '') l.duration_s2 = w.duration_s2;// @C68
-      LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)] = true;
+      LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)] = String(w.distance || w.actual_reps || '') || true;   // its number: a redraw shows it before the server's line, which never holds the yards @C67 @C43
       if (!row.classList.contains('skipped')) logRows(splitSides(l, freshEachSide(slot, ex.exercise, ex.each_side)), (ex._alt_of || ex).exercise); row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';   // a set she skipped is never saved (the round's Log, the ▶ series) @C45
       // COLLAPSE. refocus() is what recomputes a round and folds it away once every row in it is done,
       // and the lifting commit() has always called it — this one never did. So a complex collapsed and
@@ -5044,9 +5124,9 @@
       }
     });
     l1.appendChild(check);   // same as a lifting row: the action rides with the name
-    // A timed work set already logged (the server's row, or this phone's own) reads done after a redraw, as a lift's does: Start Complex
-    // goes on from the first set she has not done, never from set 1 again @C43 @C55
-    if ((isPureReps && !oneEffort && svReps) || timedWork && ((ex.logged && ex.logged[t.set_no + '|']) || LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)])) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; } // @C43
+    // A set already logged (the server's row, or this phone's own, sent or still queued) reads done after a redraw, of every kind, as a lift's
+    // does: Start Complex goes on from the first set not done, and no set is asked for twice @C43 @C55
+    if (!saysC.todo) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; } // @C43
     regRow({ row: row, slot: slot, ex: ex, t: t, timer: timer, isASide: false });   // so a swap reaches it (QA-05)
     return row;
   }
@@ -5138,7 +5218,8 @@
   // whose set this row is. todo: on no saved line and not logged on this phone as the exercise that stood in, so it is named as planned (C69); rec: its saved line; nm: the name it was saved under where that is not the card's exercise (C67)
   function setSays(slot, ex, t) {
     var rec = null; Object.keys(ex.logged || {}).forEach(function (k) { if (k.indexOf(String(t.set_no) + '|') === 0) rec = rec || ex.logged[k]; }); var as = rec ? String(rec.as || ex.logged_as || '') : ''; // @C67
-    return { rec: rec, as: as, nm: as && rec.variant ? String(rec.variant) : as, todo: !rec && !LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.logged_as || ex.exercise, t.set_no)] }; // @C69
+    var mine = LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.logged_as || ex.exercise, t.set_no)];   // this phone's own: what it sent, where the row keeps it @C67
+    return { rec: rec, as: as, nm: as && rec.variant ? String(rec.variant) : as, mine: mine, todo: !rec && !mine }; // @C69
   }
   // a card that holds sets of two exercises (C67): the engine hands the swap's own lines apart (logged_more), so an older page never shows one under the planned name
   function joinLogged(s) { ((s && s.slots) || []).forEach(function (sl) { (sl.exercises || []).forEach(function (ex) { if (ex.logged_more) ex.logged = Object.assign({}, ex.logged || {}, ex.logged_more); wholeReps(ex); }); }); return s; } // @C67
@@ -6032,7 +6113,7 @@
   function renderDone(s) {
     // R1208 (Phil 2026-09-21 A1: "The timer dies at completion, always."): the sid-matched early return of clearTimerBar kept his complex
     // timer counting on a workout the server had just marked done (09-20 23:1x). A done screen has no timer — stopped unconditionally.
-    clearTimerBar();// @C49
+    clearTimerBar(); if (TIMER_STAY_ON) chainCancelTransition();// @C49
     SESSION = s; ROW_REG = {}; SHOWN_NOTE = {};
     renderNav('wo');
     meta.textContent = woTitle(s) + ' · ' + s.date;
@@ -6086,7 +6167,7 @@
   function render(s) {
     joinLogged(s); // @C67
     if (isDoneSession(s)) return renderDone(s);// @C67
-    if (SERIES && SESSION && s.session_id === SESSION.session_id && app.querySelector('.holding')) { SERIES.owed = s; return; }   // a late read never cuts a work complex's running clock: drawn when it ends @C55
+    if (SERIES && SESSION && s.session_id === SESSION.session_id && app.querySelector('.holding')) { SERIES.owed = s; if (SET_SAFE_ON) awaySets(s); return; }   // a late read never cuts a work complex's running clock: drawn when it ends @C55
     clearTimerBar(s && (s.session_id || s.date));   // same session re-rendering keeps its live timer @C49
     SESSION = s;
     if (PAIN_TILES_LR) painAreas();   // PAIN-WORDS: keep his Regions words for a Tell coach opened before any workout @C12
@@ -6119,7 +6200,7 @@
     // list is rebuilt every render (fresh start closures over fresh cards); on/sid survive, so a
     // post-log refresh never kills a running chain (the R589 adoption keeps the live timer too).
     if (CHAIN.on && CHAIN.sid !== (s.session_id || s.date)) chainStop();// @C49
-    CHAIN.list = [];
+    CHAIN.list = []; CHAIN.due = false;
     CHAIN.switchS = Number(s.switch_s);   // his Thresholds complex_switch_min x 60, on every session payload (small/Serve.gs)
     // R685: a reload killed the chain silently — re-adopt a remembered running chain for THIS
     // session (bounded 3h; the athlete restarts the current complex, advances chain from there).
@@ -6140,7 +6221,7 @@
     }
     beginWo.addEventListener('click', function () {
       if (!CHAIN.list.length) return;// @C49
-      CHAIN.on = true; CHAIN.sid = s.session_id || s.date; requestWake(); chainRemember();// @C49
+      CHAIN.on = true; CHAIN.sid = s.session_id || s.date; CLOCK_DAY = ymd(new Date()); requestWake(); chainRemember();// @C49
       try { localStorage.setItem('bp_begun_' + CHAIN.sid, '1'); } catch (eBg) {} // the day is begun at her Begin tap, in every later page life (C43) @C43
       // RESET 10-13 (REFUSALS.md row 11): the Begin tap is the dynamic freeze's first mark — one fire-and-forget event_begin row, never an error
       try { reportError('event_begin', 'Begin Workout ' + (s.session_id || s.date), 'begin-wo', '', false); } catch (eBegin) {} // @C52
@@ -6150,7 +6231,7 @@
       (target || CHAIN.list[0]).start();// @C49
       chainTell();
     });
-    chainTell();
+    chainTell(); CHAIN.tell = chainTell;   // a sleep that ends the workout's clock gives the button back (sleptOver) @C49
     app.appendChild(beginWo);
     // Moving a workout lives on the CALENDAR (S16), not here. Phil: "We don't need to move to
     // another day on the workout that's shown. I would remove it." You decide what to shuffle while
@@ -6243,7 +6324,9 @@
       // authority).
       CHAIN.list.push({
         key: slotKey,
-        start: function () { card.classList.add('open'); if (workRows(card) && this.doneAll()) chainAdvance(slotKey); else if (!startBtn.hidden) startBtn.click(); }, // @C49 @C55
+        start: function () { card.classList.add('open'); if (workRows(card) && this.doneAll()) chainAdvance(slotKey); // @C55
+          else if (TIMER_STAY_ON && workRows(card) && (PARK || !card.isConnected)) { clearTimerBar(); CHAIN.due = true; }   // a work complex logs its own sets: it never starts behind another tab, it waits for the athlete's Start Complex @C68
+          else if (!startBtn.hidden) startBtn.click(); }, // @C49 @C55
         doneAll: function () {
           var rows = card.querySelectorAll('.ex-row');
           return rows.length > 0 && card.querySelectorAll('.ex-row:not(.done)').length === 0; // @C49
@@ -6375,7 +6458,7 @@
       // Phil, after a full session: "i logged the workout, but complex 1 timer still going so that
       // should end if workout is ended". A rest timer counting down for a workout that is over is
       // just noise that follows you out of the gym.
-      clearTimerBar();// @C49
+      clearTimerBar(); if (TIMER_STAY_ON) chainCancelTransition();   // the countdown to a next complex too @C49
       // Mark done → reopening advances to the next session. On the server's ACK, drop the locally
       // cached week and silently re-warm it with post-complete truth — otherwise the calendar's
       // instant-paint shows the workout un-done "for a while" (Phil 2026-08-08: same race as the
@@ -7436,6 +7519,8 @@
     // no session open. (Phil, 2026-07-27 — worst bug of the launch.)
     var open = null; try { open = sessionStorage.getItem('bp_open_session'); } catch (e) {}
     if (parkKept()) open = PARK.s.session_id;   // row 941 (1): the Workout icon returns to the workout she left with a clock running (the Calendar clears the crumb) @C55
+    if (!open) open = clockSid();   // the Calendar cleared the crumb: the workout whose clock runs, not the plan's pick @C55
+    if (TIMER_STAY_ON && SERIES && !PARK && SESSION && String(SESSION.session_id) === String(open) && app.querySelector('.holding')) return;   // the icon tapped again on a counting work complex: already on it, nothing is redrawn under it @C55
     if (open) return openSession(open);// @C49
     if (WORKOUT_FROM_COPY && openPickedFromCopy()) return; // P2: painted from her copies; the plan request runs behind her @C42 @C14
     var mine = newScreen();
@@ -7589,7 +7674,7 @@
       (rows || []).forEach(function (r) {// @no
         if (!r || isMarkerFlag(r.flag)) return;         // a marker RECORDS something; it is not a set @machine:save
         var k = [String(r.session_id || ''), String(r.complex_name || ''), String(r.exercise || ''), r.set_no].join('|'); // @no
-        LOCAL_DONE[k] = true;   // ":1739 — a queued-but-unconfirmed set is still a set the athlete did" @machine:save
+        LOCAL_DONE[k] = String(r.distance || r.actual_reps || '') || true;   // ":1739 — a queued-but-unconfirmed set is still a set the athlete did" @machine:save
         if (COMMIT_SIG[k] == null) {// @machine:save
           COMMIT_SIG[k] = String(r.actual_load) + '|' + String(r.actual_reps) + '|' +
                           (r.duration_s == null ? '' : String(r.duration_s)); // @machine:save
@@ -8578,7 +8663,7 @@
     REGEN_OPEN_T0 = t0Open; REGEN_OPEN_REPORTED = false; REGEN_LOGS_SINCE_OPEN = 0;   // R1071 §0: the REGEN card is inside the open number; R1078: a card after the first logged set is skipped
     var cached = reopened || cachedSession(sessionId);   // R765: online, a copy marked by a line that left the queue reads as none (the fetch paints); the reopen opens at once from the copy it just wrote @C67
     var hR = REOPEN_HOLD[sessionId]; if (hR && hR.scr && !hR.answered && !(cached && isDoneSession(cached))) hR.scr = _screen;   // she is back on the workout her reopen opened, never a done screen: a refusal behind redraws this screen @C67
-    function seedLanded() { var landed = cachedLanded(sessionId); if (landed) { landed.forEach(function (x) { if (!x || !x.k) return; LOCAL_DONE[x.k] = true; if (COMMIT_SIG[x.k] == null) COMMIT_SIG[x.k] = x.sig; }); saveCommitSig(); } } // @C43
+    function seedLanded() { var landed = cachedLanded(sessionId); if (landed) { landed.forEach(function (x) { if (!x || !x.k) return; LOCAL_DONE[x.k] = String(x.sig || '').split('|')[1] || true; if (COMMIT_SIG[x.k] == null) COMMIT_SIG[x.k] = x.sig; }); saveCommitSig(); } } // @C43
     // R765 attack 4 (C43): a fetch that failed with nothing painted paints the marked copy, its landed sets done, as offline does
     function paintMarked() { if (painted) return true; var m = cachedSession(sessionId, true); if (!m) return false; seedLanded(); painted = safeRender(m, sessionId); if (painted) PAINTED_SESSION[sessionId] = m; return painted; } // @C43
     if (cached) {// @C43

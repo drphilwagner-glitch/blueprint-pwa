@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261226-wholereps';   // 12-26 (C64): a rep is a whole count: an alternate his weighted cell marks Y asks its load on any seat, a throw's too
+  var APP_BUILD = '20261227-jumpdone';   // 12-27 (C67): a saved jump or throw stands done after a reopen: an alternate his weighted cell marks Y asks its load on any seat, a throw's too
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -4810,7 +4810,7 @@
     // Same two lines and the same four columns as a lifting row (rule 6). Running's actual is the
     // DISTANCE, its secondary is the time — so it lands in column b under every other lift's weight.
     var row = el('div', 'ex-row cond');
-    var saysC = setSays(slot, ex, t);   // each set under its own name, as a lifting row @C69 @C67
+    var saysC = setSays(slot, ex, t), svReps = !!saysC.rec && !saysC.as && !ex.logged_as && Number(saysC.rec.reps) > 0 && !(Number(saysC.rec.dur) > 0);   // each set under its own name, as a lifting row @C69 @C67
     var l1 = el('div', 'l1');
     // D305 (Phil 2026-11-14, verbatim: "P0 June's Work day shows no video on any warm-up or Work tile. Exercise Videos
     // holds them. Link every tile today."): this row drew its name as a bare span, so every Work tile and, under
@@ -4895,6 +4895,8 @@
       var lastReps = Number(ex.best_reps) || 0;// @C49
       var repState = { reps: isMaxLift ? (lastReps ? lastReps + 1 : 0)// @C49
                                        : ((tr != null && tr !== '') ? Number(tr) : '') }; // @C68
+      // C67 'A logged set always shows what the athlete logged': a jump or throw read back from its saved line stands done at the reps logged, as a lift does; its count changed is saved again by Update (C43 'a correction is a new line'). Only a line the server holds: a set still on this phone reads as before
+      if (svReps) { repState.reps = Number(saysC.rec.reps); repsOut.v = repState.reps; } // @C67
       var st = stepper(repState, 'reps', 1, '', 'unconfirmed', // @C49
         // R1297: TYPING IS TOUCHING. The round's Log button was armed only by the stepper's own click
         // listener below; a thumb that taps the field and types a number fires click too, but a typed
@@ -4956,7 +4958,8 @@
       // puts log set." A pure rep count has no timer to start, so it is an ordinary row — the round's
       // one Log button should record it along with everything else in that round (rule 2b). Timed and
       // interval rows keep their own Start control, because there the timer IS the exercise.
-      row._commit = function () { if (!row.classList.contains('done')) logIt(0); }; // @machine:save
+      var sentReps = svReps ? repState.reps : null; row._edited = function () { return sentReps != null && Number(repState.reps) !== Number(sentReps); }; // @C43
+      row._commit = function () { if (row.classList.contains('done') && (sentReps == null || Number(repState.reps) === Number(sentReps))) return; logIt(0); if (row.classList.contains('done') && sentReps != null) sentReps = repState.reps; }; // @machine:save
       row._isDur = false;
       st.addEventListener('click', function () { row._confirmed = true; syncRound(row.closest('.round')); });
       row._sum = function () {
@@ -5043,7 +5046,7 @@
     l1.appendChild(check);   // same as a lifting row: the action rides with the name
     // A timed work set already logged (the server's row, or this phone's own) reads done after a redraw, as a lift's does: Start Complex
     // goes on from the first set she has not done, never from set 1 again @C43 @C55
-    if (timedWork && ((ex.logged && ex.logged[t.set_no + '|']) || LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)])) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; } // @C43
+    if ((isPureReps && !oneEffort && svReps) || timedWork && ((ex.logged && ex.logged[t.set_no + '|']) || LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)])) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; } // @C43
     regRow({ row: row, slot: slot, ex: ex, t: t, timer: timer, isASide: false });   // so a swap reaches it (QA-05)
     return row;
   }
@@ -5437,6 +5440,9 @@
     }
     var lastLogId = null;
     var lastSig = null;   // L167 writer guard: what this row last appended, so an identical re-fire is a no-op
+    // what this set last stood saved as, on this row: the round's tap saves a done set again only where the athlete has changed it since; a box touched and left, or a weight box cleared, changes nothing (C43)
+    var nowSays = function () { return { l: state.load === '' || state.load == null ? '' : String(Number(state.load)), r: String(state.reps == null ? '' : state.reps), a: sh ? sh.pick.join(',') : '', h: state.heldSet ? String(state.held) : '' }; }, saw0 = wasLogged ? nowSays() : null; // @C43
+    row._edited = function () { var n = nowSays(); return !!saw0 && n.r !== '' && ((n.l !== '' && n.l !== saw0.l && !(Number(n.l) === 0 && saw0.l === '')) || n.r !== saw0.r || n.a !== saw0.a || n.h !== saw0.h); }; // @C43
     function commit(heldS) {   // checking = "already did it" — the timer is its own Start button, not tied to this
       // R381 — THE WRITER GUARD USED TO DIE WITH THE RENDER. `lastSig` is a per-row CLOSURE, so every
       // re-render (back to the calendar and reopen, a swap, a session refresh) rebuilt the rows with
@@ -5492,7 +5498,7 @@
       lastLogId = log.log_id;
       lastSig = sig;
       if (LOG_CHECK_ON && !isDur && !isMiss) logCheckNote(cur.exercise, t, state, row, function (n) { state.load = n; try { if (wStep && wStep._draw) wStep._draw(); } catch (eLc) {} commit(); });   // LOG-CHECK @A145
-      COMMIT_SIG[sigK] = sig; saveCommitSig();   // R381: outlives this render
+      COMMIT_SIG[sigK] = sig; saveCommitSig(); saw0 = nowSays();   // R381: outlives this render
       LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, t.set_no)] = true;
       // R904: the FRESH payload's flag wins over the render-time `cur` (a swapped alternate has no fresh
       // entry under its own name and keeps the swap's flag)
@@ -6334,7 +6340,9 @@
               // is now the ONLY way to fix a set you mis-entered — it has to re-commit everything.
               // Re-committing appends a fresh log_id; the server keeps the latest per set (hard rule 1:
               // Sessions is append-only, corrections append).
-              (pending.length ? pending : all).forEach(function (r) { r._commit(); });// @C43
+              // A set already done whose number the athlete has changed is saved by this tap too, with its partners still open: the button is the round's one door, and a change it left behind stood on the screen and nowhere else (C43 'a correction is a new line'; the attack of 12-26). An unchanged one writes nothing (its own commit reads the last numbers sent). Reversing line: pending alone @C43
+              var edited = !pending.length ? [] : all.filter(function (r) { return r.classList.contains('done') && !r.classList.contains('skipped') && !!r._edited && r._edited(); }); // @C43
+              (pending.length ? pending.concat(edited) : all).forEach(function (r) { r._commit(); });// @C43
               // COLLAPSE ON UPDATE, like a first-time log (#23). Reaching this round to edit it added
               // `.open` (round-sum click), and CSS only folds a done round when `is-done:not(.open)`.
               // A fresh log never had `.open`, so it collapsed; an edit left it set and the round stayed

@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261227-oneprofile';   // 12-27 (A181, C67): an exercise in Profile opens one graph and one list of every day, each under the name it was done under; holds, carries and hops show their seconds and yards
+  var APP_BUILD = '20261228-runclock';   // 12-28 (C31, C55): on a running day the clock's last round is the set alone and the switch is its rest, as the card counts it; a Limits exercise keeps its Tempo button when swapped to its own variant
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -2694,7 +2694,9 @@
     if (TIMER_STAY_ON) CHAIN.list.forEach(function (c) { if (c.key === next.key) next = c; }); // @C55
     next.start();
   }
-  function chainAdvance(key, rest) {   // rest: a work complex's last rest, still owed when its clock ends @C55
+  // C31 'a drill's last set counts work_day_set_s and no rest; the switch is its rest': the seconds the engine names (last_rest_s) come off a slot's last round; the clock ran the rest AND the switch, 5 minutes longer than the card (audits B and E 12-27) @C31
+  function clockRounds(ivs, last) { var a = (ivs || []).slice(); if (a.length && last > 0) a[a.length - 1] = Math.max(0, a[a.length - 1] - last); return a; } // @C31 @C55
+  function chainAdvance(key) {
     if (!CHAIN.on) return;// @C49
     if (SESSION ? CHAIN.sid !== (SESSION.session_id || SESSION.date) : !TIMER_STAY_ON) return;   // no workout on the screen: the athlete is on another tab, Begin Workout runs on (row 1104) @C49 @C55
     if (TIMER_STAY_ON && !SESSION) keptRead(CHAIN.sid);   // the day may be done on another phone: asked at each complex's end @C67
@@ -2709,7 +2711,7 @@
     // "5 blocks = 4 transitions"): every rendered block takes one, warm-up blocks included — the
     // isComp gate was the same dead 08-28 reading. Phil's 08-31 session convicted all three faces
     // live: WUp1→Comp1 nothing, Comp1→Comp2 15s (150−135 excess), Comp2→Comp3 nothing (150−150).
-    var gap = (CHAIN.switchS || 0) + (rest || 0);// @cell:complex_switch_min
+    var gap = CHAIN.switchS || 0;// @cell:complex_switch_min
 
     if (gap > 0) chainTransition(gap, next); else chainGo(next);// @C49
   }
@@ -3897,6 +3899,7 @@
     var R = {
       ex: { exercise: isVariant ? vRoot : a.name, display_name: a.name, athlete_name: a.name,// @C69
         variant_name: isVariant ? a.name : '', // @C69
+        tier_class: isVariant && vRoot === oEx.exercise ? oEx.tier_class : undefined,   // a variant of a Limits exercise is that exercise: its Tempo button stays (audit B 12-27) @C55
         video_url: a.video_url || '', note: a.note || '', best_reps: a.best_reps,   // best_reps -> "Max" last+1 (#29) @C49
         alternates: oEx.alternates,
         // NO ALTERNATE carries a level goal (Phil, 2026-07-28: "no alternates have level goal"). A
@@ -4374,13 +4377,13 @@
   function swapTimer(key, toName) {
     if (!SWAP_OWN_TIMER) return;// @C55
     var ents = ROW_REG[key] || [], tm = ents[0] && ents[0].timer, sl = ents[0] && ents[0].slot; if (!tm || !tm.reprice || !sl || !SESSION) return;// @no
-    var base = sl._plan_ivs || (sl._plan_ivs = (sl.round_intervals_s || []).slice()); // @C55
+    var base = sl._plan_ivs || (sl._plan_ivs = clockRounds(sl.round_intervals_s, sl.last_rest_s)); // @C55 @C31
     if (!toName || String(toName).toLowerCase() === String(key).toLowerCase()) { tm.reprice(base); return; }// @C69
     var from = 0; ents.forEach(function (en, i) { if (i === from && en.row.classList.contains('done')) from++; });// @C69
     fetch(bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(toName) + '&sets=3' +
       '&session_id=' + encodeURIComponent(SESSION.session_id || '') + '&slot=' + encodeURIComponent(sl.slot || '') + '&planned=' + encodeURIComponent(key) + '&from=' + from, 'exscheme')) // @no
       .then(function (r) { return r.json(); })
-      .then(function (d) { var sr = d && d.ok && d.swap_rounds; if (!sr || !sr.round_intervals_s) return; if (!(ROW_REG[key] || []).some(function (en) { return en.ex._alt_of && swapShows(en.ex, toName); })) return; tm.reprice(sr.round_intervals_s); }) // @C55 @C69
+      .then(function (d) { var sr = d && d.ok && d.swap_rounds; if (!sr || !sr.round_intervals_s) return; if (!(ROW_REG[key] || []).some(function (en) { return en.ex._alt_of && swapShows(en.ex, toName); })) return; tm.reprice(clockRounds(sr.round_intervals_s, sr.last_rest_s)); }) // @C55 @C69
       .catch(function () {});
   }
   // ROW 707 item 1: the card's warm-up set numbers, lightest first (C54); the engine doses that many warm-up rows of the incoming exercise (exscheme &warm=)
@@ -4686,7 +4689,7 @@
     function undone(r) { return !r.classList.contains('done') && !r._away; }   // nor logged on another phone @C68 @C43
     function finish() {
       end();
-      if (own) chainAdvance(host._comp, me.rest);   // Begin Workout goes on; before the count, so the card is on top @C55
+      if (own) chainAdvance(host._comp);   // Begin Workout goes on; before the count, so the card is on top @C55
       if (F37_BEAT_COUNT) beatCount(me.ex, F38_LEVEL_PASS ? blockSets(host, me.ex) : series.length, me.work, me.cx, me.mark, me.nomark); else timerAlert('Done', 'all sets logged'); // @C48
     }
     function stop(ev) {
@@ -6280,7 +6283,7 @@
       // "Begin complex · 3:00" — a check means "I already did that set", so the timer can't
       // auto-start off one; it needs an explicit "I'm starting now". The label says what it does
       // and how long the complex runs, so it reads without a coach standing there.
-      var ivs = (slot.round_intervals_s && slot.round_intervals_s.length) ? slot.round_intervals_s : [slot.interval_s || 0];// @C55
+      var ivs = (slot.round_intervals_s && slot.round_intervals_s.length) ? clockRounds(slot.round_intervals_s, slot.last_rest_s) : [slot.interval_s || 0];// @C55 @C31
       // R606 (Phil 2026-08-28): "Begin" alone is ambiguous next to Begin Workout — every complex's
       // independent start is labeled "Start Complex"; a warm-up slot says what IT is.
       var isComp = /^Comp\s*\d/i.test(String(slot.slot || '')); // @C49

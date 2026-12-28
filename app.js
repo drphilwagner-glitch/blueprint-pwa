@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261227-swapcard';   // 12-27 (C61, C69, C60, C55): a swapped set opens at the weight just logged, its reps blank until the exercise's own answer; Begin Workout keeps going through a tab (A180)
+  var APP_BUILD = '20261227-oneprofile';   // 12-27 (A181, C67): an exercise in Profile opens one graph and one list of every day, each under the name it was done under; holds, carries and hops show their seconds and yards
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -7299,7 +7299,7 @@
   var LIFE_SENT = 'Sent. Your workouts will change in 15 minutes';   // his words, exactly (12-08 07:19) @A139
   var LIFE_REFUSED = 'Could not rebuild — nothing was changed. Your coach has been told why.';   // the card's refusal words (A139, A161), no new words @A139
   function lifeGrey(picks, ask, dst) {
-    fetchJson(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token))
+    fetchJson(bpTagRead(readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token), 'painted'))   // the card is up and usable: this read greys a button behind it, no wait of hers (12-27: 3 of 15 booked waits)
       .then(function (d) { if (!d || !d.ok) return;// @A139
         // C51: her number is the workouts still to do, so the grey is her days left (the engine's life_left: days of this round not begun) and up; 0 left greys every button
         var cur = typeof d.life_left === 'number' ? d.life_left : null; // @C51
@@ -7829,18 +7829,20 @@
     var st = el('span', 'p-sess-s');
     // C26 (withdrawing C23): NO labels — 'short session' was an internal rule name and 'imported'
     // a provenance detail; excluded days no longer render at all, and legacy days carry no marker.
-    var loaded = (day.vol_unit || unit) === 'lb'; // @C49
+    var loaded = PROFILE_ONE_ON ? day.vol_unit === 'lb' || sets.some(function (s2) { return Number(s2.load) > 0; }) : (day.vol_unit || unit) === 'lb'; // @C49 @C67 a set's pounds always show
     // C5: a computed volume is never labelled with a raw unit it is not; C9: the volume is the
     // TAP-THROUGH into its arithmetic (below) — tap the number, see the math.
     var volEl = null;
-    if (Number(day.vol) > 0) { volEl = el('span', 'p-sess-vol', 'volume ' + day.vol + (loaded ? ' lb' : '')); st.appendChild(volEl); } // @C49
+    if (Number(day.vol) > 0) { volEl = el('span', 'p-sess-vol', (PROFILE_ONE_ON && /^(s|yd)$/.test(day.vol_unit) ? 'total ' : 'volume ') + day.vol + (PROFILE_ONE_ON ? { lb: ' lb', s: ' s', yd: ' yd' }[day.vol_unit] || '' : loaded ? ' lb' : '')); st.appendChild(volEl); } // @C49
     head.appendChild(st);
     c.appendChild(head);
+    if (PROFILE_ONE_ON && day.variant) c.appendChild(el('div', 'hist-var', String(day.variant))); // @C67
     var tbl = el('table', 'p-sess-tbl');
     var htr = el('tr', 'p-sess-thr');
     htr.appendChild(el('th', '', 'Set'));
     if (loaded) htr.appendChild(el('th', '', 'lb')); // @C49
-    htr.appendChild(el('th', '', 'reps'));
+    var hasT = function (k) { return PROFILE_ONE_ON && sets.some(function (s2) { return Number(s2[k]) > 0; }); }, more = [['s', 'sec'], ['yd', 'yd']].filter(function (m) { return hasT(m[0]); }), reps1 = !more.length || hasT('reps'); // @C67 a timed set shows its seconds, a measured one its yards
+    if (reps1) htr.appendChild(el('th', '', 'reps')); more.forEach(function (m) { htr.appendChild(el('th', '', m[1])); });   // @C67
     tbl.appendChild(htr);
     // C10: on the star day, the row holding the best e1RM wears the star (server-computed set.e1
     // against the day's best_e1 — first matching row on a within-day tie, the earliest set).
@@ -7855,7 +7857,8 @@
       var tr = el('tr', i === starRow ? 'set-star' : ''); // @C49
       tr.appendChild(el('td', '', (i === starRow ? '★ ' : '') + String(s2.set || (i + 1)) + (s2.side ? ' ' + s2.side : ''))); // @C49
       if (loaded) tr.appendChild(el('td', '', (s2.load !== '' && s2.load != null && !isNaN(l)) ? String(l) : '—')); // @C49
-      tr.appendChild(el('td', '', (s2.reps !== '' && s2.reps != null && !isNaN(rp)) ? String(rp) : '—')); // @C49
+      if (reps1) tr.appendChild(el('td', '', (s2.reps !== '' && s2.reps != null && !isNaN(rp)) ? String(rp) : '—')); // @C49
+      more.forEach(function (m) { tr.appendChild(el('td', '', Number(s2[m[0]]) > 0 ? String(s2[m[0]]) : '—')); });   // @C67
       tbl.appendChild(tr);
     });
     c.appendChild(tbl);
@@ -7871,7 +7874,7 @@
     // C9 (Phil): the arithmetic comes OFF the card face — no athlete reads sheet column letters.
     // It lives UNCHANGED behind the tap-through: tap the volume, see the math. Decomposable by
     // tapping was always the requirement; printing internals never was.
-    if (day.coeff && Number(day.vol) > 0 && volEl) {// @C49
+    if (day.coeff && Number(day.vol) > 0 && volEl && !/^(s|yd)$/.test(day.vol_unit)) {// @C49
       var raw = 0, anyW2 = sets.some(function (s2) { return s2 && s2.w != null; });   // R1109: the Σ reads the same work sets the volume did
       sets.forEach(function (s2) {
         if (anyW2 && !s2.w) return;// @C49
@@ -7890,13 +7893,18 @@
     }
     return c;
   }
+  // ONE PAGE AN EXERCISE (Phil 12-27 06:35 'just put them all together in history ... Just make them all the same'): the lift page is one title, one graph and one list of every day, each under the name it was done under; no menu of names, no 'Other work'.
+  // The graph has one measure: pounds or reps (or seconds, or yards), whichever most of the newest 12 days carry (a band day and a weighted day share no axis); a day in another measure is in the list alone. The star and the shade are the best of all her days in it, one day each: the graph draws the newest 12, so a star can be older.
+  // The goal bar is the Profile row's own (a goal is met at its own variant, C59, never by an easier one). A short day is in the list, in no graph and no record.
+  // KID SCREEN (C49): his pass of 12-27 17:33 on qa/for-phil/PROFILE-ONE-1227-*.png (A181). Reversing line: false.
+  var PROFILE_ONE_ON = true; // @C49 A181, Phil 12-27 17:33 'Pass'
   function loadProfileDetail(x, panel) {
     // R661 item 1 (Phil 2026-08-28: "bar tap → detail takes ~10s; near-instant, same
     // optimistic/cache pattern as swaps"): the last payload for this exercise paints INSTANTLY
     // from localStorage; the fresh fetch lands in the background and repaints only while the
     // panel is UNTOUCHED (the D3 law — a late repaint must never tear an open panel out from
     // under the athlete). The key carries CACHE_V so client cache bumps invalidate history too.
-    var hkey = 'bp_hist_' + CACHE_V + '_' + athlete + '_' + x.exercise;
+    var hkey = 'bp_hist_' + CACHE_V + (PROFILE_ONE_ON ? '_one' : '') + '_' + athlete + '_' + x.exercise; // the one page's answer is its own, never an older page's @C67
     var cachedStr = null, cachedAt = 0;
     try { var rawH = localStorage.getItem(hkey); if (rawH) { var pH = JSON.parse(rawH); cachedStr = JSON.stringify(pH.data); cachedAt = Number(pH.at) || 0; } } catch (eC0) { cachedStr = null; cachedAt = 0; }// @no
     var painted = false;
@@ -7907,7 +7915,7 @@
         var all = (d && d.ok && d.days) || [];   // newest-first; server already dropped flagged outliers @C49
         // F-E (Phil 2026-08-12): ZERO-REP rows are not history.
         all = all.map(function (day) {
-          var sets = (day.sets || []).filter(function (s) { return Number(s.reps) > 0; });// @C49
+          var sets = (day.sets || []).filter(function (s) { return Number(s.reps) > 0 || (PROFILE_ONE_ON && (s.s > 0 || s.yd > 0)); });// @C49 @C67
           return Object.assign({}, day, { sets: sets });
         }).filter(function (day) { return (day.sets || []).length > 0; });// @C49
         if (!all.length) { panel.appendChild(el('div', 'p-detail-note', 'No history yet.')); return; } // @C49
@@ -7932,24 +7940,29 @@
             sel.appendChild(o);
           });
           sel.addEventListener('change', function () { renderSeries(sel.value); });
-          head.appendChild(sel);
+          head.appendChild(sel); // @C49
           if (x.level) head.appendChild(el('span', 'p-dt-lvl', 'L' + x.level)); // @C49
-          panel.appendChild(head);
+          if (!PROFILE_ONE_ON) panel.appendChild(head); // @C49 the row she tapped, just above, is the title and the level
           var days = all.filter(function (day) {
             var dv = String(day.variant || '').trim().toLowerCase(); // @C49
-            return !dv || dv === sKey;   // generic/parent-named Blueprint logs count as the series @C49
+            return PROFILE_ONE_ON || !dv || dv === sKey;   // generic/parent-named Blueprint logs count as the series @C49
           });
           if (!days.length) days = all;// @C49
           // C26 (withdrawing C23): an excluded day is BAD DATA, not a short workout — it does not
           // render at all. The soft-delete overlay keeps every row; the restore list is an ADMIN
           // surface (the shortlist diag), never the profile.
-          days = days.filter(function (day) { return !day.short; });// @C49
+          if (!PROFILE_ONE_ON) days = days.filter(function (day) { return !day.short; });// @C49
           if (!days.length) { panel.appendChild(el('div', 'p-detail-note', 'No history yet.')); return; } // @C49
           var unit = null;
           days.forEach(function (day) { if (!unit && day.vol_unit) unit = day.vol_unit; });// @C49
           unit = unit || 'lb'; // @C49
           var mk = (d && d.marks && d.marks[sKey]) || {};// @C49
-          var live = days.filter(function (day) { return !day.short; });   // C13: shorts hold no records @C49
+          if (PROFILE_ONE_ON) { // @C49 @C67
+            var vols = days.filter(function (day) { return !day.short && Number(day.vol) > 0; }), cntU = {}; vols.slice(0, 12).forEach(function (day) { cntU[day.vol_unit] = (cntU[day.vol_unit] || 0) + 1; }); // @C49
+            if (vols.length) unit = Object.keys(cntU).sort(function (p, q) { return cntU[q] - cntU[p]; })[0]; // @C49 a tie: the newest day's (its key came first)
+            mk = {}; vols.forEach(function (day) { if (day.vol_unit !== unit) return; if (day.best_e1 != null && (!mk.star || Number(day.best_e1) > Number(mk.star.best_e1))) mk.star = day; if (!mk.shade || Number(day.vol) > Number(mk.shade.vol)) mk.shade = day; }); // @C49
+          }
+          var live = days.filter(function (day) { return !day.short && (!PROFILE_ONE_ON || day.vol_unit === unit); });   // C13: shorts hold no records @C49
           // 2. THE GRAPH — ONE POINT PER SESSION at that session's own volume (R661 item 3, Phil
           // 2026-08-28, superseding C19's "volume per round": on his own device Aug 22 (6,600) and
           // Aug 24 (6,200) shared a round and rendered as one 12,800 point — "No summing, ever").
@@ -7967,7 +7980,7 @@
           if (days.length >= 2 && rpts.length >= 2) {// @C49
             panel.appendChild(bigChart(
               rpts.map(function (pp) { return { date: pp.date, v: pp.v, lbl: fmtHistDate(pp.date) }; }),
-              unit === 'lb' ? 'lb' : '', null, { onTap: function (i2) { showRound(rpts[i2]); } })); // @C49
+              unit === 'lb' || (PROFILE_ONE_ON && /^(s|yd)$/.test(unit)) ? unit : '', null, { onTap: function (i2) { showRound(rpts[i2]); } })); // @C49
             panel.appendChild(breakdown);
           }
           // 3. THE GOAL BAR — the one forward-looking thing on the page (from the profile row the
@@ -7994,6 +8007,7 @@
                 bestRaw = Math.max(bestRaw, Number(s2.reps) || 0);// @C49
               }); });
             }
+            if (PROFILE_ONE_ON && x.progress != null) { goalRaw = 1; bestRaw = Number(x.progress); } // @C59 the row's own bar
             if (goalRaw > 0) {// @C49
               var bar = el('div', 'p-dt-bar');
               var fill = el('div', 'p-dt-fill');
@@ -8006,6 +8020,7 @@
           // short sessions greyed and visible (C13: history is evidence, the graph is a claim).
           function seriesOpts(day) {
             var d10 = String(day.date).slice(0, 10);
+            if (PROFILE_ONE_ON) return { shade: mk.shade === day, star: mk.star === day, short: !!day.short }; // @C49
             return { shade: mk.shade_date === d10 && !day.short, star: mk.star_date === d10 && !day.short, short: !!day.short };// @C49
           }
           var hwrap = el('div', 'p-dt-hist'); hwrap.style.display = 'none'; // @A129
@@ -8056,7 +8071,7 @@
             row.addEventListener('click', function () { renderSeries(v2); });
             osec.appendChild(row); oN++;
           });
-          if (oN) panel.appendChild(osec);// @C49
+          if (oN && !PROFILE_ONE_ON) panel.appendChild(osec);// @C49
         }
         renderSeries(String((d && d.series_variant) || x.variant || '').trim()); // @C49
     }
@@ -8076,7 +8091,7 @@
     // load-time stamp feeds the 2-second budget check (measured, never guessed).
     var tH0 = Date.now();
     fetchJson(readUrl() + '?action=history&athlete=' + encodeURIComponent(athlete) +
-          '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(x.exercise) + (painted ? '&bg=histrefresh' : ''))   // P7: a painted panel's refresh is behind her // @C69
+          '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(x.exercise) + (PROFILE_ONE_ON ? '&one=1' : '') + (painted ? '&bg=histrefresh' : ''))   // P7: a painted panel's refresh is behind her // @C69
       .then(function (d) {
         try { window.BP_lastHistMs = Date.now() - tH0; } catch (eT) {}
         if (d && (d.error === 'server' || d.error === 'offline')) { // @machine:error
@@ -8117,7 +8132,7 @@
   function bigChart(pts, unit, metric, opts) {
     opts = opts || {};// @no
     // C5: '' means a computed volume with no honest raw unit — print the number bare.
-    var u = unit === 'lb' ? ' lb' : (/rep/i.test(String(unit || '')) ? ' reps' : ''); // @C49
+    var u = /^(lb|s|yd)$/.test(unit) ? ' ' + unit : (/rep/i.test(String(unit || '')) ? ' reps' : ''); // @C49
     var vs = pts.map(function (p) { return p.v; });
     var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
     if (hi === lo) hi = lo + 1;// @no
@@ -8135,7 +8150,7 @@
       // C18f/C21: the graph carries NO record glyphs — the star belongs to a set row and the shade
       // to a session card; the graph is a clean line whose points decompose by tap.
       add('circle', { class: i === n - 1 ? 'bc-dot bc-now' : 'bc-dot', cx: c[0].toFixed(1), cy: c[1].toFixed(1), r: i === n - 1 ? 4 : 2.6 }); // @C49
-      if (p.lbl && (n <= 6 || i === 0 || i === n - 1 || i % 2 === (n - 1) % 2)) add('text', { class: 'bc-xlbl', x: c[0].toFixed(1), y: (H - 4).toFixed(1), 'text-anchor': 'middle' }, p.lbl); // @C49
+      if (p.lbl && (n <= 6 || i === 0 || i === n - 1 || ((i > 1 || !PROFILE_ONE_ON) && i % 2 === (n - 1) % 2))) add('text', { class: 'bc-xlbl', x: (PROFILE_ONE_ON && i === 0 ? 0 : PROFILE_ONE_ON && i === n - 1 ? W : c[0]).toFixed(1), y: (H - 4).toFixed(1), 'text-anchor': PROFILE_ONE_ON && i === 0 ? 'start' : PROFILE_ONE_ON && i === n - 1 ? 'end' : 'middle' }, p.lbl); // @C49
       // EVERY point is tappable (spec: no number that can't be decomposed) — a wide invisible hit
       // target over each dot, because a 2.6px circle is not a tap target on a phone.
       if (opts.onTap) {// @no

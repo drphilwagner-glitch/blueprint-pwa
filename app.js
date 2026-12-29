@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261229-blankwarm';   // 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
+  var APP_BUILD = '20261229-tempo';   // 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -2261,7 +2261,7 @@
   var TIMER_CLIPS_ON = true;   // GRADER 12-21 15:51 LANE C: on again with the clips split (C55: chime at a complex's start, buzzer at its end, 3-2-1 only before a timed card); sounds only, the screen is unchanged. Was: A135 PASS, shipped on GRADER 12-16 11:53 row 724; OFF 12-17 (GRADER 15:55 row 765, Phil 15:54 'timer says 3-2-1 now before complex starts. That's new and never asked for that': his pass was guarded until a person records the clips; they are placeholders); reversing line: false// @C55
   var TIMER_BAR_C_SET_ON = true;   // A134 PASS, shipped on GRADER 12-16 11:53 row 724 ('until Phase 2 closes' named no Canon id); reversing line: false// @C49
   var TCLIP = { el: {}, hushUntil: 0 };
-  var TCLIP_FILE = { 'count-321-go': 'clip-count-321-go.m4a', 'count-in': 'clip-count-in.m4a', 'down-2-3': 'clip-down-2-3.m4a', 'hold-2-3': 'clip-hold-2-3.m4a', 'up-2-3': 'clip-up-2-3.m4a' }; // @A135 row 856
+  var TCLIP_FILE = { 'count-321-go': 'clip-count-321-go.m4a', 'count-in': 'clip-count-in.m4a' }; // @A135 row 856
   var TCLIP_COUNT_HUSH_MS = 5600, TCLIP_END_HUSH_MS = 2400;// @A135
   function _tclipSynth(kind) {                 // the chime (two bright notes) or the buzzer (two low squares beating), as a WAV
     var sr = 22050, buzz = kind === 'buzzer', notes = buzz ? [[196, 0.8]] : [[1046.5, 0.16], [1568, 0.6]], total = 0, i, j; // @A135 @A136
@@ -2342,75 +2342,39 @@
     if (how === 'stop') return; // @A135
     if (how === 'start') { tclipPrime(); if (tclipIsComplex(key)) tclipPlay('chime'); } // @C55
   }
-  // ==== ROW 856 — THE LIMITS TEMPO BUTTON (GRADER 12-21 15:57, its correction 16:04 binds). One path: nothing speaks without her tap.
-  // Every Limits card (payload tier_class LimUE or LimLE, the Exercise Library's Tier Class), leading its round or a B-side, carries a
-  // Tempo button on its line 1 beside the ✓, where a hold's ▶ sits (C68). She starts the complex as today, then taps Tempo: "three, two,
-  // one", then each rep "down 2 3", "hold 2 3", "up 2 3" (or up first when his note says so: tempoOrder), one word a second, 9 s a rep, fixed (5 reps = 45 s after the count-in). It
-  // counts that card's own reps (her reps box, else the target); a second tap stops it. Each side: one tap plays one side, the button
-  // re-arms "Side 2". The complex's clock (chime, buzzer, roll, pause, skip, back) never cuts it off or restarts it: this block owns its
-  // own timer and its own clip elements, and no tclip* function touches them. It stops on its own tap, another card's Tempo tap, the
-  // card leaving the screen (back to the calendar) or the page going to the background (a locked screen freezes the timers, so a
-  // resumed count would be out of step; a tap restarts it). Clips: pwa/clip-count-in|down-2-3|hold-2-3|up-2-3.m4a, computer voice
-  // (macOS say, Samantha), 3.0 s each, one word a second. HELD OFF EVERY PHONE until his 390px yes (C49). Reversing line: false.
+  // ==== THE TEMPO BUTTON, its clock and its voice (row 856; since 12-29 his Exercise Videos tempo cell alone decides it, below). Nothing speaks without her tap: "three, two, one", then each rep's parts, one word a second.
+  // It counts that card's own reps (her reps box, else the target); a second tap stops it. Each side: one tap plays one side, the button re-arms "Side 2". The complex's clock never cuts it off or restarts it: this block owns its own
+  // timer and its own clip elements, and no tclip* function touches them. Clips: pwa/clip-count-in and clip-tempo-*.m4a, computer voice (macOS say, Samantha). Reversing line: false.
   var LIMITS_TEMPO_BUTTON_ON = true;   // A163 PASS (Phil 17:46, GRADER 17:47: his six Limits only); row 856; reversing line: false// @C49 @C55
-  var TEMPO_COUNT_IN_MS = 3000, TEMPO_CLIP_MS = 3000, TEMPO_REP_CLIPS = ['down-2-3', 'hold-2-3', 'up-2-3']; // row 856: 9 s a rep, fixed (C55 'counted aloud for 9 seconds') @C49 @C55
+  var TEMPO_COUNT_IN_MS = 3000; // @C55
   var TEMPO_WORDS = ['tempo-down', 'tempo-hold', 'tempo-up'];   // the word, then 2 to 9, one a second: a part plays its first seconds and the next part cuts it @C55
-  var TEMPO = { btn: null, key: '', seq: [], k: 0, t0: 0, t: null, side: 1, sides: {}, show: null, played: {} };   // sides: each-side progress by card key, kept across a redraw; played: a set whose count-in ended (TEMPO_SHOW_ON)
-  // ==== ROW 874 / 875 (2) — TEMPO, SECOND SHOT (GRADER 12-21 18:43, 18:46). Three changes, one flag, held off every phone until his
-  // 390px yes (C49); the live row 856 button stays as it is with the flag off (today's screens byte for byte).
-  // (1) THE COUNT ON THE SCREEN, for a phone with no sound: while the tempo plays, the card's note line (or, on a set row that carries
-  //     no note, its reps line) shows 'Rep 2 of 5' and the three words with the beat lit (DOWN 2 3 · HOLD 2 3 · UP 2 3; up first when
-  //     his note says so). Drawn from the tempo's own start (Date.now() - t0), the clock the voice steps on, never a counted interval:
+  var TEMPO = { btn: null, key: '', seq: [], k: 0, t0: 0, t: null, side: 1, sides: {}, show: null };   // sides: each-side progress by card key, kept across a redraw
+  // THE COUNT ON THE SCREEN (row 874 (1)), for a phone with no sound: while the tempo plays, the card's note line (or, on a set row that carries
+  //     no note, its reps line) shows 'Rep 2 of 5' and the parts with the second lit. Drawn from the tempo's own start (Date.now() - t0), the clock the voice steps on, never a counted interval:
   //     the sound off, offline or a frozen timer cannot put it out of step. A page hide stops the tempo (row 856) and the count with it.
   //     It lies over the row (no new row of height) and the note comes back when it stops.
-  // (2) THE BUTTON READS '▶ Tempo' and is lit until a tempo has played for that set (its count-in ended).
-  // (3) THE ASK, every set: a Log tap whose round holds a Limits set with no tempo played asks 'Play the tempo first?': Play tempo
-  //     starts it and logs nothing; Log anyway logs exactly what Log Set logs. Never a lost set: the ask holds no set, the queue is
-  //     untouched. Reversing line: false.
+  // THE BUTTON READS '▶ Tempo' and is lit until its tempo is done (row 874 (2)).
   var TEMPO_SHOW_ON = true;   // A164 PASS (Phil 19:18, GRADER 19:18), row 874/875 (2); reversing line: false// @C49 @C55
-  // GRADER 16:54: THE WORDS FOLLOW HIS NOTE. The rep's order is read from the card's note (payload ex.note = his Exercise Videos
-  // "note in app" cell), never a list of names. The direction is read only from the phrases that time the motion ("3 sec to raise",
-  // "3sec lower", "3 seconds to slowly lower"), never from a stray word ("set up on a step", "lower back", "face down"): the first
-  // timed phrase whose verb goes up (raise, rise, lift, press, climb, up, upward) makes the rep "up 2 3, hold 2 3, down 2 3"
-  // (SingleLeg Calf Raise: "3 sec to raise, 3 sec hold at top, 3 sec to lower"); one that goes down (lower, descend, drop, sink,
-  // down, downward) or a note that times neither ("3 sec to go as far as you can"), or no note, goes down first. He changes the
-  // cell, the order follows at the next serve. Reversing line: return TEMPO_REP_CLIPS.
-  var TEMPO_UP_RE = /^(rais|rise|rising|lift|press|climb|up$|upward)/, TEMPO_DOWN_RE = /^(lower|descend|drop|sink|down$|downward)/;// @cell:Exercise_Videos_note @C55
-  function tempoOrder(note) {
-    var re = /\d+\s*(?:s|secs?|seconds?)\b\s*(?:to\s+)?([a-z]+)(?:\s+([a-z]+))?/g, m, n = String(note || '').toLowerCase();// @cell:Exercise_Videos_note @C55
-    while ((m = re.exec(n))) {
-      var v = /ly$/.test(m[1]) && m[2] ? m[2] : m[1];   // "3 sec to slowly lower": the verb after the adverb // @C55
-      if (TEMPO_UP_RE.test(v)) return ['up-2-3', 'hold-2-3', 'down-2-3'];// @cell:Exercise_Videos_note @C55
-      if (TEMPO_DOWN_RE.test(v)) return TEMPO_REP_CLIPS;// @cell:Exercise_Videos_note @C55
-    }
-    return TEMPO_REP_CLIPS;                       // neither timed: down first
-  }
-  // ==== TEMPO FROM HIS CELL (Phil 12-29 06:22, 06:30; C55). TEMPO_CELL_ON: the card's `tempo` (his Exercise Videos `tempo` cell for this variant, read by the engine: SmallBook.tempo) alone decides the
-  // button, the order and the seconds: [['up', 'X'], ['hold', 3], ['down', 3]], X one second. No tempo served, no button. LOG IS LOCKED until the tempo has played to its end (both sides), or was stopped with a rep
-  // finished. THE LOCK NEVER TRAPS A SET: the count runs on the clock, never on the sound or the signal; a page hidden mid-count (a locked phone, a call), a reload or a crash mid-count opens Log; TEMPO.mark is kept on
-  // the phone, so what was opened stays open. Reversing line: false (the six Limits buttons, their note and their ask, as live 12-21).
-  var TEMPO_CELL_ON = false;   // HELD OFF EVERY PHONE until his 390px pass (C49) @C49 @C55
-  if (TEMPO_CELL_ON) TEMPO_WORDS.forEach(function (n) { TCLIP_FILE[n] = 'clip-' + n + '.m4a'; }); // @C55
-  TEMPO.mark = {};   // '<sid>|<card key>' -> { p: 1 } counting · { s: 2 } side 1 done · { o: 1, r: reps finished when stopped early } Log is open
-  if (TEMPO_CELL_ON) try { TEMPO.mark = JSON.parse(localStorage.getItem('bp_tempo') || '{}') || {}; Object.keys(TEMPO.mark).forEach(function (k) { if (TEMPO.mark[k].p) TEMPO.mark[k] = { o: 1 }; }); } catch (eTM) { TEMPO.mark = {}; } // a count this page never saw end: the phone's doing, Log is open @C43
+  // ==== TEMPO FROM HIS CELL (Phil 12-29 06:22, 06:30; his pass of the screens 09:08; C55 in his words of 09:17: 'An exercise with a tempo in my Exercise Videos has a Tempo button: each rep is counted aloud and on the card by its four
+  // numbers, lower, bottom hold, up, top hold. Log Set stays locked until the tempo has played on each side; stopping early fills in the reps finished. A locked phone, a call or a reload opens it.'). The card's `tempo` (the engine's read
+  // of the cell, SmallBook.tempo) alone decides the button, the order and the seconds: [['up', 'X'], ['hold', 3], ['down', 3]], X one second. THE LOCK NEVER TRAPS A SET: the count runs on the clock, never on the sound or the signal;
+  // TEMPO.mark is kept on the phone, so what was opened stays open. Reversing line: git revert (the note reader, the Limits class and the ask of 12-21 are out: GRADER 12-29 10:09).
+  var TEMPO_CELL_ON = true;   // his pass 12-29 09:08 (A182) @A182 @C49 @C55
+  TEMPO_WORDS.forEach(function (n) { TCLIP_FILE[n] = 'clip-' + n + '.m4a'; }); // @C55
+  TEMPO.mark = {};   // '<sid>|<card key>' -> { p: 1 } counting · { s: 2, r: reps when stopped early } side 1 done · { o: 1, r: reps finished when stopped early } Log is open
+  if (TEMPO_CELL_ON) try { TEMPO.mark = JSON.parse(localStorage.getItem('bp_tempo') || '{}') || {}; Object.keys(TEMPO.mark).forEach(function (k) { if (TEMPO.mark[k].p) TEMPO.mark[k] = { o: 1, r: TEMPO.mark[k].r }; }); } catch (eTM) { TEMPO.mark = {}; } // a count this page never saw end: the phone's doing, Log is open @C43
   function tempoMark(k, v) {
     if (v) TEMPO.mark[k] = v; else delete TEMPO.mark[k]; // @no
     var ks = Object.keys(TEMPO.mark); while (ks.length > 200) delete TEMPO.mark[ks.shift()]; // @no
     try { localStorage.setItem('bp_tempo', JSON.stringify(TEMPO.mark)); } catch (eS) {} }
   function tempoParts(ex) {                    // [{ w: 'down', s: seconds, x: as fast as possible }] in the order counted
-    if (!TEMPO_CELL_ON) return tempoOrder(ex.note || (ex._alt_of && ex._alt_of.note)).map(function (c) { return { w: c.split('-')[0], s: 3, clip: c }; }); // @C55
-    return (Array.isArray(ex.tempo) ? ex.tempo : []).filter(function (p) { return Array.isArray(p) && /^(down|hold|up)$/.test(p[0]) && (p[1] === 'X' || (p[1] >= 1 && p[1] <= 9)); }).map(function (p) { return { w: p[0], s: p[1] === 'X' ? 1 : Number(p[1]), x: p[1] === 'X', clip: 'tempo-' + p[0] }; }); } // @C55
+    return (TEMPO_CELL_ON && Array.isArray(ex.tempo) ? ex.tempo : []).filter(function (p) { return Array.isArray(p) && /^(down|hold|up)$/.test(p[0]) && (p[1] === 'X' || (p[1] >= 1 && p[1] <= 9)); }).map(function (p) { return { w: p[0], s: p[1] === 'X' ? 1 : Number(p[1]), x: p[1] === 'X', clip: 'tempo-' + p[0] }; }); } // @C55
   function tempoSeq(reps, parts) {             // [{at ms after the tap, clip, p: which part}]: the count-in, then each rep's parts; seq.end = its last second's end
     var s = [{ at: 0, clip: 'count-in', p: -1 }], at = TEMPO_COUNT_IN_MS, r; // @C55
     for (r = 0; r < reps; r++) parts.forEach(function (q, p) { s.push({ at: at, clip: q.clip, p: p, rep: r + 1 }); at += q.s * 1000; });
     s.reps = reps; s.parts = parts; s.end = at; s.repMs = (at - TEMPO_COUNT_IN_MS) / reps; return s;
   }
   function tempoRepsDone() { var q = TEMPO.seq; return q.length ? Math.max(0, Math.min(q.reps, Math.floor((Date.now() - TEMPO.t0 - TEMPO_COUNT_IN_MS) / q.repMs))) : 0; } // @C55
-  // GRADER 12-21 17:47 (A163): the button shows ONLY on his six Limits exercises, read from the card's own Library class, which the
-  // engine already serves on every card (Serve.gs: tier_class = his Exercise Library 'Tier Class' cell; today LimLE: SingleLeg Calf
-  // Raise, Windmill, Jefferson Curl; LimUE: Ab Wheel, DB Pullover, Seated External Rotation). Exactly LimLE or LimUE: no name list,
-  // no prefix match, and a swapped-in alternate carries its own class (blank), never the seat's. Reversing line: /^Lim/ on ex.tier_class.
-  function tempoIsLimits(ex) { return /^(LimLE|LimUE)$/.test(String((ex && ex.tier_class) || '').trim()); } // @C49 @C55
   function tempoLabel(btn) { btn.textContent = btn._tempoEach && btn._tempoSide === 2 ? 'Side 2' : 'Tempo'; btn.classList.remove('tempo-on'); btn.setAttribute('aria-pressed', 'false'); // @C55
     if (TEMPO_SHOW_ON) { btn.textContent = '▶ ' + btn.textContent; btn.classList.add('tempo-v2'); btn.classList.toggle('tempo-lit', !tempoDone(btn)); } } // row 874 (2): lit until played @C49 @C55
   // row 874 (1): the count, read off the tempo's own clock. Count-in: 'Get ready' 3 2 1; then 'Rep r of n' and the three words, the
@@ -2426,9 +2390,8 @@
   function tempoShowTick() {
     if (!TEMPO_SHOW_ON || !TEMPO.seq.length) { tempoShowOff(); return; }// @C49
     var e = Date.now() - TEMPO.t0, n = tempoNow(e, TEMPO.seq), b = tempoBtnLive(), row = b && b.closest('.ex-row');
-    if (TEMPO_CELL_ON && row && row.classList.contains('skipped')) { tempoHalt(); return; }   // she skipped it: the voice stops @C68
+    if (TEMPO_CELL_ON && row && row.classList.contains('skipped')) { tempoHalt('skip'); return; }   // she skipped it: the voice stops @C68
     if (TEMPO_CELL_ON && !n) { tempoHalt(true); return; }   // played to its end: the clock's word, whatever became of the voice @C55
-    if (!TEMPO_CELL_ON && e >= TEMPO_COUNT_IN_MS) TEMPO.played[TEMPO.key] = true;   // the count-in ended: this set has had its tempo (the ask stands down) @C55
     if (!n || !row) { tempoShowOff(); return; }// @no
     var c = row.querySelector(':scope > .tempo-count');
     if (!c) {// @C55
@@ -2451,7 +2414,7 @@
     c.appendChild(w);
   }
   // row 874 (3) + 875 (2): the ask. Owed = a Limits set about to be logged whose tempo has not played (its count-in never ended).
-  function tempoDone(b) { var k = b.getAttribute('data-tempo-key') || ''; return TEMPO_CELL_ON ? !!(TEMPO.mark[k] || {}).o : !!TEMPO.played[k]; } // @C55
+  function tempoDone(b) { var k = b.getAttribute('data-tempo-key') || ''; return !!(TEMPO.mark[k] || {}).o; } // @C55
   function tempoOwed(rows) {
     var on = TEMPO_CELL_ON && TEMPO.key ? rows.map(function (r) { return r.querySelector('.tempo-btn'); }).filter(function (b) { return b && b.getAttribute('data-tempo-key') === TEMPO.key; })[0] : null; if (on && !tempoDone(on)) return on; // @C55 the one that plays is the one Log waits for
     for (var i = 0; i < rows.length; i++) {
@@ -2461,22 +2424,6 @@
     return null;
   }
   function tempoWhy(b) { return TEMPO.key && TEMPO.key === b.getAttribute('data-tempo-key') ? 'Finish the tempo first' : b._tempoEach && b._tempoSide === 2 ? 'Play side 2 first' : 'Play the tempo first'; } // @C55
-  function tempoAsk(b, logAnyway) {
-    var old = document.querySelector('.tq-ov'); if (old) old.remove();   // one ask on the screen, never two @no
-    var ov = el('div', 'lc-ov tq-ov'), card = el('div', 'lc-card tq-card'), done = false, nm = b.closest('.ex-row') && b.closest('.ex-row').querySelector('.ex-name');
-    card.appendChild(el('div', 'lc-h', 'Play the tempo first?'));
-    card.appendChild(el('div', 'lc-p', (nm ? nm.textContent + ': ' : '') + 'each rep counted, 9 seconds.'));// @C55
-    var go = el('button', 'finish tq-play', '▶ Play tempo'), skip = el('button', 'tq-skip', 'Log anyway'); go.type = skip.type = 'button';
-    go.addEventListener('click', function () {   // starts the tempo inside this tap (iOS plays only in a gesture); logs nothing @C55
-      if (done) return; done = true; ov.remove();// @no
-      var live = b.isConnected ? b : tempoFind(b.getAttribute('data-tempo-key'));// @C55
-      if (!live) return;// @no
-      if (TEMPO.key !== live.getAttribute('data-tempo-key')) live.click();   // already counting: leave it running @C55
-      try { live.closest('.ex-row').scrollIntoView({ block: 'center' }); } catch (e) {}
-    });
-    skip.addEventListener('click', function () { if (done) return; done = true; ov.remove(); logAnyway(); }); // the set, exactly as Log Set logs it @C43
-    card.appendChild(go); card.appendChild(skip); ov.appendChild(card); document.body.appendChild(ov);
-  }
   function tempoFind(key) { return key ? document.querySelector('.tempo-btn[data-tempo-key="' + key.replace(/["\\]/g, '') + '"]') : null; }// @no
   function tempoBtnLive() {                    // a redraw (a swap, a log) replaces the row: follow the card by its key, or stop
     if (TEMPO.btn && TEMPO.btn.isConnected) return TEMPO.btn; // @C55
@@ -2487,9 +2434,8 @@
   // why: true = played to its end, or her tap on Stop · 'other' = another card's Tempo · 'hidden' = the page left the screen · none = the card is gone
   function tempoHalt(done) {                   // her second tap, another card's tap, the card gone, the page hidden; never the complex's clock
     if (TEMPO.t) { clearTimeout(TEMPO.t); TEMPO.t = null; }// @no
-    ['count-in'].concat(TEMPO_CELL_ON ? TEMPO_WORDS : TEMPO_REP_CLIPS).forEach(function (n) { var a = TCLIP.el[n]; if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} } }); // @no
+    ['count-in'].concat(TEMPO_WORDS).forEach(function (n) { var a = TCLIP.el[n]; if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} } }); // @no
     var b = TEMPO.btn;
-    if (TEMPO_SHOW_ON && TEMPO.seq.length && Date.now() - TEMPO.t0 >= TEMPO_COUNT_IN_MS) TEMPO.played[TEMPO.key] = true; // @C55
     // each side: a side played, or stopped by her own tap, re-arms the OTHER side (stopping side 1 by hand moves her on to "Side 2";
     // a tap on Side 2 then plays side 2). The side is kept by the card's key, so a redraw between sides still reads "Side 2". @C49 @C55
     if (TEMPO_CELL_ON && TEMPO.seq.length) { tempoEnd(done); return; } // @C55
@@ -2500,15 +2446,16 @@
   function tempoEnd(why) {                     // TEMPO_CELL_ON: what the count earned
     var k = TEMPO.key, b = TEMPO.btn, q = TEMPO.seq, side = TEMPO.side, fin = tempoRepsDone(), was = TEMPO.was, whole = Date.now() - TEMPO.t0 >= q.end, one = TEMPO.each && side === 1, hers = why === true || why === 'other'; // @C55
     TEMPO.btn = null; TEMPO.key = ''; TEMPO.seq = []; TEMPO.k = 0; tempoShowOff();
-    if (hers && !whole && fin > 0) tempoMark(k, { o: 1, r: fin });      // stopped early: the reps finished @C55
-    else if (whole) tempoMark(k, one && !(was && was.o) ? { s: 2 } : { o: 1 });   // its end: each side owes the other side; the reps of an earlier stop are gone, this count was whole @C55 @C68
+    var stop = hers && !whole && fin > 0; if (stop && b && b._tempoFill) b._tempoFill(fin); // the reps finished, before the mark is written @C55
+    var box = b && b._tempoBox ? b._tempoBox() : whole ? q.reps : fin;    // the number in the box now is what a redraw shows: the reps counted, or hers @C68
+    if (stop || whole) tempoMark(k, one && !(was && was.o) ? { s: 2, r: box } : { o: 1, r: box });   // its end, or stopped early: each side owes the other side, played or stopped too (GRADER 12-29 09:07 (d)) @C55
+    else if (why === 'skip') tempoMark(k, was);                       // skipped mid-count: the skip taken back owes it again @C68
     else if (was && was.o) tempoMark(k, was);                              // Log stood open before this count: it stays open @C43
-    else if (why === 'hidden') tempoMark(k, { o: 1 });                // a locked phone, a call: never a set that cannot be logged; her reps stand as the card has them @C43
-    else if (fin > 0) tempoMark(k, { o: 1 });                         // the card left the screen after a rep: her reps stand @C55
+    else if (why === 'hidden') tempoMark(k, { o: 1, r: was && was.r });                // a locked phone, a call: never a set that cannot be logged; her reps stand as the card has them @C43
+    else if (fin > 0) tempoMark(k, { o: 1, r: was && was.r });                         // the card left the screen after a rep: her reps stand @C55
     else tempoMark(k, was);                                           // not one rep: nothing was played, the button starts it again @C55
     if (TEMPO.each && (whole || (hers && fin > 0))) TEMPO.sides[k] = one ? 2 : 1; // @C55
     if (!b || !b.isConnected) return; // @no
-    if (hers && !whole && fin > 0 && b._tempoFill) b._tempoFill(fin); // @C55
     b._tempoSide = TEMPO.sides[k] || side; tempoLabel(b); syncRound(b.closest('.round')); }   // @C55
   function tempoPlay(name) {                   // its own clip element; a clip that will not play is a beep, never silence
     if (TEMPO_CELL_ON) TEMPO_WORDS.forEach(function (n) { var o = TCLIP.el[n]; if (o && n !== name && !o.paused && !o.muted) { try { o.pause(); } catch (e) {} } }); // @C55
@@ -2522,12 +2469,12 @@
     if (TEMPO.seq.length) tempoHalt('other');         // one voice at a time: another card's Tempo stops // @C55
     if (!(reps > 0)) { miniToast('Set your reps first'); return; }// @C49 @C55
     // iOS unlocks a media element only inside a gesture: this tap plays the count-in and primes the rep clips, muted, unheard
-    (TEMPO_CELL_ON ? TEMPO_WORDS : TEMPO_REP_CLIPS).forEach(function (n) {   // @C55
+    TEMPO_WORDS.forEach(function (n) {   // @C55
       var a = _tclipEl(n); if (a._primed) return; a._primed = true;// @no
       try { a.muted = true; var p = a.play(), settle = function () { try { if (a.muted) { a.pause(); a.currentTime = 0; } } catch (e) {} }; if (p && p.then) p.then(settle, function () {}); else settle(); } catch (e) {}// @no
     });
     TEMPO.btn = btn; TEMPO.key = btn.getAttribute('data-tempo-key') || ''; TEMPO.side = btn._tempoSide || 1; // @C55
-    TEMPO.each = btn._tempoEach; if (TEMPO_CELL_ON) { TEMPO.was = TEMPO.mark[TEMPO.key]; tempoMark(TEMPO.key, { p: 1 }); } // kept on the phone from the first second: a page that dies mid-count opens Log @C43
+    TEMPO.each = btn._tempoEach; if (TEMPO_CELL_ON) { TEMPO.was = TEMPO.mark[TEMPO.key]; tempoMark(TEMPO.key, { p: 1, r: TEMPO.was && TEMPO.was.r }); } // kept on the phone from the first second: a page that dies mid-count opens Log @C43
     TEMPO.seq = tempoSeq(reps, btn._tempoParts); TEMPO.k = 0; TEMPO.t0 = Date.now(); wakeClock();   // row 941 (2): the phone does not lock by itself mid-count
     btn.textContent = 'Stop'; btn.classList.add('tempo-on'); btn.setAttribute('aria-pressed', 'true');
     if (TEMPO_SHOW_ON) tempoShowTick();   // row 874 (1): the count on the card from this tap's t0 @C55
@@ -2554,10 +2501,10 @@
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden && TEMPO.seq.length) tempoHalt('hidden'); }); // a locked screen freezes the timers @C49 @C55
   function tempoButton(slot, ex, t, row, state) { // the card's Tempo button, or null (flag off, not Limits, a hold or a time, no reps)
-    var parts = !TEMPO_CELL_ON && !tempoIsLimits(ex) ? [] : tempoParts(ex); if (!LIMITS_TEMPO_BUTTON_ON || !parts.length) return null;// @C49 @C55
+    var parts = tempoParts(ex); if (!LIMITS_TEMPO_BUTTON_ON || !parts.length) return null;// @C49 @C55
     if (t.duration_s > 0 || t.hold_s > 0 || !(Number(t.target_reps) > 0)) return null;// @C49 @C55
     var b = el('button', 'tempo-btn', 'Tempo'); b.type = 'button';
-    b.setAttribute('data-tempo-key', (TEMPO_CELL_ON ? [(SESSION && SESSION.session_id) || '', slot.complex_name || slot.slot || '', ex.exercise, ex.variant_name || '', t.set_no] : [slot.complex_name || slot.slot || '', (ex._alt_of || ex).exercise, t.set_no]).join('|').replace(/["\\]/g, ''));// @no
+    b.setAttribute('data-tempo-key', [(SESSION && SESSION.session_id) || '', slot.complex_name || slot.slot || '', ex.exercise, ex.variant_name || '', t.set_no].join('|').replace(/["\\]/g, ''));// @no
     b._tempoEach = !!ex.each_side; b._tempoSide = (b._tempoEach && (TEMPO.sides[b.getAttribute('data-tempo-key')] || (TEMPO.mark[b.getAttribute('data-tempo-key')] || {}).s)) || 1; if (b._tempoSide === 2) tempoLabel(b); b._tempoParts = parts; // @C49 @C55
     b.setAttribute('data-tempo-first', parts[0].clip);
     if (TEMPO_SHOW_ON) tempoLabel(b);   // row 874 (2): '▶ Tempo', lit until played @C49
@@ -3434,16 +3381,10 @@
       // they actually did — adjusting it, typing it, or tapping to confirm the prescribed value stands.
       // All count." The third gesture was true of every stepper until R1297 (2026-09-28) made the
       // number an editable field; from that day a tap only ARMED an edit, and the only surviving ways
-      // to assert a set were changing it or typing it. What that cost a kid is R997's void: he taps
-      // "Log Set 1" and "Log Set 2" for two rounds he really did at the card's numbers, feels his knee
-      // on set 3 and skips it for pain — and the two sets he DID are voided off the sheet and read back
-      // not-done. Reproduced before this line was written (j40 ARM C, rule 12): three uncheck markers
-      // at Roller Leg Curl set 1 and `done` gone from the row he had tapped.
-      // The tap still arms the edit, so R1297's own tap-to-type law is untouched; what is added is
-      // `.confirmed`, which is read in exactly one place — R997's `_touched` discriminator.
+      // to assert a set were changing it or typing it. The tap still arms the edit, so R1297's own
+      // tap-to-type law is untouched; what is added is `.confirmed`.
       // A FOCUS alone is deliberately NOT a touch: the app moves focus itself when a set finishes
-      // (refocus(), rule 1), and the app confirming on the athlete's behalf is the echo R997 exists to
-      // stop. Reversing line: drop the touched() call and put `armEdit` back as the click handler.
+      // (refocus(), rule 1). Reversing line: drop the touched() call and put `armEdit` back as the click handler.
       val.addEventListener('click', function () { armEdit(); touched(); }); // @C49
       val.addEventListener('beforeinput', function (ev) {
         if (!freshEdit) return;// @C49
@@ -3686,8 +3627,9 @@
           actual_load: '', actual_reps: '', flag: 'uncheck', variant_name: '' }; }));
       }
       try { delete SKIPPED_LOCAL[exName]; } catch (eSL2) {}   // R993: un-skipped — eligible again @C49
+      skipHeld(slot, exName, setNo, null);
       skipRows(exName, setNo).forEach(function (en2) {
-        en2.row.classList.remove('skipped');
+        en2.row.classList.remove('skipped'); if (en2.row._passed) en2.row._passed(); // @C68
         var l2 = en2.row.querySelector('.skiplab'); if (l2) l2.remove(); // @C49
       });
       if (!skipRows(exName, setNo).length) {   // reload render: the row may not be in ROW_REG yet @C49
@@ -3697,6 +3639,19 @@
       refocus();
     });
     row.appendChild(lab);
+  }
+  // A set skipped, then its round's Log tapped for the others: nothing is saved for it (C45) and its row only LOOKS passed, so the round folds. It keeps no number and no done mark, and the skip taken back opens
+  // it again (C68 'Undoing a skip clears what that skip covered'): it read done with nothing saved, and Update sent nothing (12-29). @C68 @C43
+  function skipPass(row, check) {
+    if (row.classList.contains('done')) return; var was = check.textContent; row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; // @C68
+    row._passed = function () { row._passed = null; row.classList.remove('done'); check.classList.remove('done'); check.textContent = was; }; refocus(); // @C68
+  }
+  // The skips this phone made, kept on it: a page opened again before the skip reached the engine (no signal), or on a copy older than it, drew the set open, and the round's Log saved a set nobody did (12-29).
+  // why: a reason keeps it, null drops it, nothing asks. Reversing line: return null at the top. @C68
+  function skipHeld(slot, exName, setNo, why) {
+    var k = [SESSION && SESSION.session_id, slot && slot.complex_name, exName, setNo].join('|'), m = []; try { m = JSON.parse(localStorage.getItem('bp_skips') || '[]'); } catch (e) {} // @C68
+    if (why === undefined) { var h = m.filter(function (x) { return x[0] === k; })[0]; return h && (h[2] === todayISO() || !(SESSION && SESSION.date > h[2])) ? h[1] : null; } // @C68 'A mark tapped before its session's day is refused': on a later day it is gone here too
+    m = m.filter(function (x) { return x[0] !== k; }); if (why) m.push([k, why, todayISO()]); try { localStorage.setItem('bp_skips', JSON.stringify(m.slice(-80))); } catch (e) {} // @C68
   }
   function markRowsSkipped(exName, reason, slot, setNo) {
     skipRows(exName, setNo).forEach(function (en) {
@@ -3714,23 +3669,10 @@
       exercise: exName, set_no: (setNo == null ? '' : setNo), side: 'S', target_load: (reason === 'missed' && tLoad > 0) ? tLoad : '', target_reps: '', // @C68
       actual_load: '', actual_reps: '', flag: flag };
     qAdd(marker).then(function () { drain(); }).catch(function () {});
-    try { SKIPPED_LOCAL[exName] = reason; } catch (eSL) {}   // R993: a skipped lift is never celebrated @C68
+    try { SKIPPED_LOCAL[exName] = reason; } catch (eSL) {}   // R993 @C68
     try { PAIN_SCORE[exName] = (reason === 'pain' && pain && pain.score >= 1) ? pain.score : null; } catch (ePS) {}   // R1001: the label shows "pain 7" @C49
-    markRowsSkipped(exName, reason, slot, setNo);
-    // R997 (Phil 2026-09-12, red 3: "a … skip must never write the prescribed sets as logged"): a PAIN skip on this
-    // lift also voids every row of it in this session that a round tap committed at its prescription WITHOUT the
-    // athlete touching the row (his Friday: six 1 Leg Leg Press rows at the prescribed 10 reps, then the pain skip on
-    // set 3 alone). Each voided row's own undo runs — uncheck markers at its coordinates (R016), the row re-armed.
-    // A row the athlete touched keeps its numbers: that is evidence, not an echo.
-    if (reason === 'pain') { // @C68
-      try {
-        (ROW_REG[exName] || []).forEach(function (en) {// @C68
-          var r = en && en.row; if (!r || !r.classList.contains('done') || !r._uncheck) return; // @C68
-          if (r._touched && r._touched() || r._kept) return;// @C68
-          r._uncheck();
-        });
-      } catch (eVoid) {}
-    }
+    markRowsSkipped(exName, reason, slot, setNo); skipHeld(slot, exName, setNo, reason); // @C68
+    // Phil 12-29 06:17 'If I log a set, they should be kept': a skip, for pain too, writes its own mark and undoes no set (it was R997, 09-12: the untouched ones were undone) @C68
   }
   // F15 (Phil RESET 10-13: "Missed weight as an option on a set (or under Skip)") — under Skip, as a FOURTH reason, and
   // only on a set that carries a load (a bodyweight set has no weight to miss). It is a skip in every reader's eyes: the
@@ -4306,6 +4248,7 @@
         if (pr.reps != null) a2.reps = pr.reps; if (pr.duration_s != null) a2.duration_s = pr.duration_s;// @C69
         tgt = swapTarget(a2, oEx, oT2, wiP); tgt.ex._alt_t = oT; tgt.t.rest_s = pr.rest_s != null ? pr.rest_s : null;// @C69 @C55 the back tap restores the planned set
       } else tgt = swapTarget(a, oEx, oT, warmNos.indexOf(String(oT.set_no)));// @C69 @C54
+      if (fromRow) skipHeld(en.slot, oEx.exercise, oT.set_no, null);   // the athlete's own swap takes the set she skipped, as before @C69
       if (!noteFreed) { delete SHOWN_NOTE[tgt.ex.exercise]; noteFreed = true; }   // D5: see above @C49
       var newRow = exerciseRow(en.slot, tgt.ex, tgt.t, en.timer, en.isASide);
       if (early(en) && newRow._keepLoad && en.row._typedLoad() != null) newRow._keepLoad(en.row._typedLoad()); // @C69
@@ -5155,6 +5098,7 @@
     }
     row._workless = function () { return !setHasWork(workOf(0)); };   // R665 5a: the round's Log asks this before it ticks @C68
     function logIt(dur) {
+      if (row.classList.contains('skipped')) { skipPass(row, check); return; } // @C68 @C45
       var w = workOf(dur, arguments.length > 1 ? arguments[1] : null);// @C68
       if (!setHasWork(w)) { askForWork(row); return; }   // R665 5a (C68): no ✓, no queue; the row stays open and asks her number @C68
       var l = mkLog(slot, ex.exercise, t, { load: '', reps: w.actual_reps }, ex.variant_name);
@@ -5162,7 +5106,7 @@
       l.duration_s = w.duration_s; l.distance = w.distance; // @C68
       if (w.duration_s2 !== '') l.duration_s2 = w.duration_s2;// @C68
       LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)] = String(w.distance || w.actual_reps || '') || true;   // its number: a redraw shows it before the server's line, which never holds the yards @C67 @C43
-      if (!row.classList.contains('skipped')) logRows(splitSides(l, freshEachSide(slot, ex.exercise, ex.each_side)), (ex._alt_of || ex).exercise); row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';   // a set she skipped is never saved (the round's Log, the ▶ series) @C45
+      logRows(splitSides(l, freshEachSide(slot, ex.exercise, ex.each_side)), (ex._alt_of || ex).exercise); row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';   // @C43 @C45
       // COLLAPSE. refocus() is what recomputes a round and folds it away once every row in it is done,
       // and the lifting commit() has always called it — this one never did. So a complex collapsed and
       // a warm-up containing a carry or a Depth Jump did not, which is exactly the split Phil saw:
@@ -5365,12 +5309,12 @@
     // R632: read the skip state from the PRESCRIBED exercise — a swapped row's `ex` is the
     // alternate, whose object never carries the payload's skipped/skipped_sets.
     var skBase = ex._alt_of || ex;// @C68
-    var skReason = (skBase.skipped_sets && skBase.skipped_sets[String(t.set_no)]) || skBase.skipped;// @C49
+    var skSet = (skBase.skipped_sets && skBase.skipped_sets[String(t.set_no)]) || (todo ? skipHeld(slot, skBase.exercise, t.set_no) : null), skReason = skSet || skBase.skipped;// @C49 @C68
     if (skReason) {// @C49
       row.classList.add('skipped');
       // A LEGACY whole-exercise skip voids with a blank set_no; a per-set skip voids at its own set.
       attachSkipLabel(row, skBase.exercise, skReason, slot,// @C68
-                      (skBase.skipped_sets && skBase.skipped_sets[String(t.set_no)]) ? t.set_no : null);// @C68
+                      skSet ? t.set_no : null);// @C68
     }
     noteUnder(row, ex, isMaxVal(t.target_reps));// @C49
 
@@ -5613,6 +5557,7 @@
     var nowSays = function () { return { l: state.load === '' || state.load == null ? '' : String(Number(state.load)), r: String(state.reps == null ? '' : state.reps), a: sh ? sh.pick.join(',') : '', h: state.heldSet ? String(state.held) : '' }; }, saw0 = wasLogged ? nowSays() : null; // @C43
     row._edited = function () { var n = nowSays(); return !!saw0 && n.r !== '' && ((n.l !== '' && n.l !== saw0.l && !(Number(n.l) === 0 && saw0.l === '')) || n.r !== saw0.r || n.a !== saw0.a || n.h !== saw0.h); }; // @C43
     function commit(heldS) {   // checking = "already did it" — the timer is its own Start button, not tied to this
+      if (row.classList.contains('skipped')) { skipPass(row, check); return; } // @C68 @C45
       // R381 — THE WRITER GUARD USED TO DIE WITH THE RENDER. `lastSig` is a per-row CLOSURE, so every
       // re-render (back to the calendar and reopen, a swap, a session refresh) rebuilt the rows with
       // lastSig = null and re-armed a re-commit that changes nothing. Reproduced deterministically in
@@ -5638,7 +5583,7 @@
       var sig = String(state.load) + '|' + String(state.reps) + '|' + (isDur ? String(heldS == null ? '' : heldS) : (heldV != null ? String(heldV) : '')); // @machine:save
       var isMiss = false;   // STAB-SIMPLE: a hold answered 0 is a miss (C68), set below; no other row sends one @C68
       if (sh) {   // STAB-SIMPLE: no answer, no set (C68 'the set does not log without it'); the answer is part of the set @C68
-        if (!row.classList.contains('skipped') && sh.pick.some(function (v) { return v == null; })) { row._askAnswer(); return; } // @C68 a skipped row is never saved (below) and never asks
+        if (sh.pick.some(function (v) { return v == null; })) { row._askAnswer(); return; } // @C68
         isMiss = sh.pick.every(function (v) { return v === 0; }); sig += '|a' + sh.pick.join(',') + '|c' + sh.clk.map(function (v) { return v == null ? '' : v; }).join(','); // @C68 her answer and the clock's seconds are part of the set
       }
       if (sideHeld && !sideTouch) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; zeroMark(); return; } // @C43 EACH-SIDE PAIR: a line she did not change is never written again
@@ -5676,7 +5621,7 @@
       var outRows = splitSides(log, held ? heldEach : freshEachSide(slot, cur.exercise, cur.each_side)); // @machine:save
       if (sideHeld) { var _sh = sideHeld; sideHeld = null; sideTouch = false;   // EACH-SIDE PAIR: a side whose line already says this is not written again (C43); from here the set is one number again @C43
         outRows = outRows.filter(function (r) { var h = _sh[r.side]; if (!h) return true; var hmz = sideMiss(h), rmz = Number(r.actual_reps) === 0; return !(hmz === rmz && Number(h.load || 0) === Number(r.actual_load || 0) && (hmz || Number(h.reps) === Number(r.actual_reps))); }); } // @C43
-      if (!row.classList.contains('skipped')) logRows(outRows, (cur._alt_of || ex._alt_of || ex).exercise);   // a set she skipped is never saved (the round's Log, a hold): the row looks as before @C45
+      logRows(outRows, (cur._alt_of || ex._alt_of || ex).exercise);   // @C43 @C45
       row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';
       if (zr) zeroMark(); // @C68 ZERO-MISS: the row says plainly it was saved as a miss
       if (openLoad && Number(state.load) > 0 && !isMiss) ntCarry(row, ntName, Number(t.set_no), Number(state.load), fixing);   // F61 (b) @A130 @C61
@@ -5736,13 +5681,6 @@
       row._ntTake = function (v) { if (row.classList.contains('done') || (wStep && wStep.classList.contains('confirmed')) || (Number(state.load) > 0 && Number(state.load) !== ntTook)) return; state.load = ntTook = v; if (wStep && wStep._draw) wStep._draw(); }; } // @A130
     row._repsOwn = function () { return !!(rStep && rStep._set); }; row._typedLoad = function () { return wStep && wStep._set && state.load !== '' ? state.load : null; }; row._keepLoad = function (v) { if (!wStep) return; state.load = v; wStep._set = true; wStep.classList.remove('unconfirmed'); wStep.classList.add('confirmed'); wStep._draw(); }; // @C69
     row._ntLoad = function () { return row.classList.contains('done') && Number(state.load) > 0 && state.reps !== 0 ? Number(state.load) : 0; }; // @C61 @C68 a set she missed gives none
-    // R997: a pain skip voids this row when it was committed by a round tap WITHOUT a real touch — the stepper's
-    // `.confirmed` class is set only by the athlete's own tap (touched()), never by the round button's accept-on-tap.
-    row._uncheck = uncheck;
-    row._touched = function () { return !!row.querySelector('.stepper.confirmed'); }; // @C49
-    // a set read back from its saved line has lost the mark of her touch: a swap's, or one whose numbers are not the card's, is the athlete's own and a pain skip never undoes it (C68, C43; the third attack of 12-26)
-    row._kept = (!says.rec && wasLogged) /* logged before this page opened and not answered yet: hers until the server says otherwise (C43) */ || !!says.rec && (!!setAs || Number(says.rec.reps || 0) !== Number(t.target_reps || 0) || (t.target_load !== '' && t.target_load != null && Number(says.rec.load || 0) !== Number(t.target_load))); // @C68
-    if (sh) row._touched = function () { return !sh.pick.some(function (v) { return v == null; }) || !!row.querySelector('.stepper.confirmed'); };   // STAB-SIMPLE: her answer is her touch: a pain skip never undoes a hold she answered (C68) @C68
     row._critVal = function () { return critical === 'reps' ? state.reps : (critical === 'load' ? state.load : 1); }; // @C49
     row._confirmActual = confirmActual;         // round-level accept-on-tap (2026-08-06)
     row._sum = function () {
@@ -5826,15 +5764,16 @@
     // to be same row as exercise name and swap icon". So line 1 carries name + swap + ✓, and the
     // value line is down to three lanes.
     var tempoB = tempoButton(slot, ex, t, row, state); if (tempoB) { l1.appendChild(tempoB); row.classList.add('has-tempo');   // @C55
-      tempoB._tempoFill = function (n) { if (!(n < Number(state.reps)) || row.classList.contains('done')) return; state.reps = n; if (rStep) { rStep._set = true; rStep.classList.remove('unconfirmed'); rStep.classList.add('confirmed'); rStep._draw(); } row._confirmed = true; }; // @C55 @C68 the reps she finished are hers, as if typed
-      var tm = TEMPO_CELL_ON && TEMPO.mark[tempoB.getAttribute('data-tempo-key')]; if (tm && tm.r && !wasLogged) tempoB._tempoFill(tm.r);   // @C55
-      if (TEMPO_CELL_ON) ['click', 'input', 'change'].forEach(function (ev) { row.addEventListener(ev, function () { var k = tempoB.getAttribute('data-tempo-key'), m = TEMPO.mark[k]; if (m && m.r && TEMPO.key !== k && Number(state.reps) !== m.r) tempoMark(k, { o: 1, r: Number(state.reps) || 0 }); }); }); }   // the number she sets after the stop is hers, a redraw keeps it @C68   // a set already saved shows what was saved, never the count's reps @C43   // row 856: every Limits card, A or B-side @C49 @C55
+      tempoB._tempoBox = function () { return Number(state.reps) || 0; };   // @C68
+      tempoB._tempoFill = function (n, hers) { if ((hers ? n === Number(state.reps) : !(n < Number(state.reps))) || row.classList.contains('done')) return; state.reps = n; if (rStep) { rStep._set = true; rStep.classList.remove('unconfirmed'); rStep.classList.add('confirmed'); rStep._draw(); } row._confirmed = true; }; // @C55 @C68 the reps she finished are hers, as if typed
+      var tm = TEMPO_CELL_ON && TEMPO.mark[tempoB.getAttribute('data-tempo-key')]; if (tm && tm.r && !wasLogged) tempoB._tempoFill(tm.r, true);   // @C55
+      if (TEMPO_CELL_ON) ['click', 'input', 'change'].forEach(function (ev) { row.addEventListener(ev, function () { var k = tempoB.getAttribute('data-tempo-key'), m = TEMPO.mark[k]; if (m && (m.o || m.s) && TEMPO.key !== k && Number(state.reps) !== m.r) tempoMark(k, Object.assign({}, m, { r: Number(state.reps) || 0 })); }); }); }   // the number she sets after the stop is hers, a redraw keeps it @C68   // a set already saved shows what was saved, never the count's reps @C43   // row 856: every Limits card, A or B-side @C49 @C55
     l1.appendChild(check);
     row.appendChild(l2);
     // L290: a set with a STANDING skip never renders a checkmark — the skip wins the render even
     // when an older logged state survives locally (LOCAL_DONE); the server's evidence readers
     // already refuse to count it.
-    if (wasLogged && !skReason) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; if (zr) zeroMark(); }   // show as logged; tap to edit @C49 @C68
+    if (wasLogged) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; if (zr) zeroMark(); }   // show as logged, a skip on it or not (C68 'A skip never erases a logged set'); tap to edit @C49 @C68
     regRow({ row: row, slot: slot, ex: ex, t: t, timer: timer, isASide: isASide });   // so a swap can reach every set (QA-05)
     return row;
   }
@@ -5970,7 +5909,6 @@
           if (k.indexOf(pref) !== 0) return;// @C49
           var kp = k.split('|'); if (kp.length < 4) return; // @no
           var ex = kp[kp.length - 2];             // complex names may carry '|'; the exercise is 2nd-from-end
-          if (SKIPPED_LOCAL[ex]) return;          // R993: a lift skipped this session is never celebrated @C49
           var sv = String(COMMIT_SIG[k]).split('|');
           var load = Number(sv[0]), reps = Number(sv[1]);
           if (!(reps > 0)) return;// @C49
@@ -6485,7 +6423,7 @@
           // log it" on a button that was visibly blue and enabled.
           // Capture THIS button explicitly, and read state off the event target as well.
           act.addEventListener('click', (function (rb, btn) {
-            return function logTap(asked) {
+            return function logTap() {
               if (btn.disabled) return;// @C49
               var late = [].slice.call(rb.querySelectorAll('.ex-row')).filter(function (r) { return r._later; }); if (late.length) { late.forEach(function (r) { if (r._later) r._later(true); }); miniToast('Tap Log again'); return; }   // the dose that waited is laid and seen before the set is logged: a blank set does not log (Phil 12-27) @C69 @C68
               var all = [].slice.call(rb.querySelectorAll('.ex-row')).filter(function (r) { return r._commit && !r._isDur; }); // @C49
@@ -6519,7 +6457,6 @@
                 return;
               }
               // ROW 874 (3) / 875 (2): every set logged without its tempo asks first; Log anyway re-runs this tap past the ask (C55).
-              if (TEMPO_SHOW_ON && !TEMPO_CELL_ON && asked !== true && pending.length) { var owedT = tempoOwed(pending); if (owedT) { tempoAsk(owedT, function () { if (!rb.isConnected) { miniToast('Tap Log again'); return; } logTap(true); }); return; } } // a redraw under the sheet: her tap re-reads the new round, never a detached one @C43 @C55
               // UPDATE vs LOG. Skipping rows that are already `.done` made the "Update" button a
               // no-op: an already-logged round has no pending rows, so nothing was committed and the
               // correction never reached the server. Since the per-row checkmark is gone, that button
@@ -7726,7 +7663,7 @@
   // NOT seeded from the server's logged map: an extra append is lawful debris under hard rule 1,
   // while suppressing a real correction loses work the athlete performed (rule 40's direction). @C43
   var SIG_STORE = 'bp_commit_sig'; // @machine:save
-  // R993 (Phil 2026-09-12): the lifts skipped THIS session on this phone — the instant-paint highlights and the
+  // R993 (Phil 2026-09-12): the lifts skipped THIS session on this phone — the instant-paint per-lift list and the
   // skipped line read it before the server answers; postSkip writes it, the skip label's undo clears it.
   var SKIPPED_LOCAL = {};
   var PAIN_SCORE = {};   // R1001: exercise → the 1–10 score the athlete tapped on this phone's pain skip (the label shows it)

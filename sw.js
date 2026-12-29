@@ -1,13 +1,13 @@
 /* Service worker: caches the app shell for offline + installability.
  * Cross-origin API calls (the Apps Script Web App) are left to the app / offline queue (S10).
  */
-var CACHE = 'bp-shell-v104';   // v104: the spoken clips are saved at install and served from her phone (GRADER 12-21 18:38 (1)); prev v103: P4 the shell is drawn from her saved copy, the new build fetched behind (below); prev v102 R674 hiccuped-detail re-arm
+var CACHE = 'bp-shell-v105';   // v105: the tempo's three words, 1 to 9 seconds, saved at install (Phil 12-29); prev v104: the spoken clips are saved at install and served from her phone (GRADER 12-21 18:38 (1)); prev v103: P4 the shell is drawn from her saved copy, the new build fetched behind (below); prev v102 R674 hiccuped-detail re-arm
 var SHELL = ['./', './index.html', './app.js', './config.js', './tokens.css', './styles.css',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 // GRADER 12-21 18:38 (1), C55 'each rep is counted aloud': THE SPOKEN CLIPS WORK WITH NO SIGNAL. A gym with no signal heard a beep a word,
 // since a clip was saved only after it had once played online. Now the clips app.js names (TCLIP_FILE) are saved at install with the
 // shell and answered from this cache first; a media element's Range request gets the 206 slice WebKit needs. Reversing line: CLIPS = [].
-var CLIPS = ['./clip-count-321-go.m4a', './clip-count-in.m4a', './clip-down-2-3.m4a', './clip-hold-2-3.m4a', './clip-up-2-3.m4a'];
+var CLIPS = ['./clip-count-321-go.m4a', './clip-count-in.m4a', './clip-down-2-3.m4a', './clip-hold-2-3.m4a', './clip-up-2-3.m4a', './clip-tempo-down.m4a', './clip-tempo-hold.m4a', './clip-tempo-up.m4a'];
 // P4 (GRADER 12-19 13:04, KPI 4): LAUNCH DRAWS FROM THE SAVED APP FILES. Network-first made every launch fetch ~730 KB
 // (index + app.js + config + both css) from GitHub Pages before the first paint, and used this cache only when that fetch
 // FAILED: on bad gym Wi-Fi the launch waited the whole slow download (measured qa/reports/r811/P4-P6.md). Now the five

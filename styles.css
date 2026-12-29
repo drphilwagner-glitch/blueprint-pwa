@@ -845,6 +845,7 @@ body.has-tbar #app { padding-bottom: 128px; }
   font-variant-numeric: tabular-nums; padding: 0 12px;
 }
 .roundlog[disabled] { background: var(--control-flat); color: var(--muted); font-weight: 700; }
+.roundlog.tempo-locked { background: var(--control-flat); color: var(--muted); font-weight: 700; }   /* C55: Log waits for the tempo; it says so */
 .roundlog[hidden] { display: none; }
 
 /* NOW = one primary action: the per-row ✓ steps aside for the round button. A timed hold keeps its
@@ -1402,7 +1403,8 @@ body #app { padding-bottom: 108px; }
 .ex-row > .tempo-count { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; padding: 0 8px; background: var(--ink, #111); color: var(--white, #fff); border-radius: 0 0 var(--r-9) var(--r-9); overflow: hidden; white-space: nowrap; line-height: 1.15; }
 .tempo-count .tq-rep { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.tempo-count .tq-words { display: flex; gap: 12px; font-size: 19px; font-variant-numeric: tabular-nums; }
+.tempo-count .tq-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; font-size: 19px; font-variant-numeric: tabular-nums; }
+.tempo-count .tq-words.tight { font-size: 16.5px; gap: 0 9px; }   /* 'UP FAST' keeps the three parts on one line */
 .tempo-count .tq-part { opacity: .45; display: flex; gap: 4px; }
 .tempo-count .tq-part.on { opacity: 1; }
 .tempo-count .tq-beat { font-weight: 700; padding: 0 2px; border-radius: 5px; }

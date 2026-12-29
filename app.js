@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261228-runclock';   // 12-28 (C31, C55): on a running day the clock's last round is the set alone and the switch is its rest, as the card counts it; a Limits exercise keeps its Tempo button when swapped to its own variant
+  var APP_BUILD = '20261228-twocards';   // 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -1692,14 +1692,14 @@
   // seedFromQueue keeps for a queued set (its key and its numbers): online the open does not paint a marked copy (the fetch paints);
   // offline it paints it with those sets done, so a dropped connection never strands her (attack 3). Reversing line: delete
   // lineRemember, LINE_SID, the forEach below and the `landed` branch in openSession.
-  var LINE_SID = {}, LOGGED_K = {};
+  var LINE_SID = {}, LOGGED_K = {}, MARKED = {}, TIMER_ASK = {};   // MARKED: the exercises of a day a skip or its undo landed on in this page's life; TIMER_ASK: a card's newest ask of its rounds @C55
   function lineRemember(r) {
     if (!r || !r.log_id || !r.session_id) return;// @machine:save
-    var kq = [String(r.session_id || ''), String(r.complex_name || ''), String(r.exercise || ''), r.set_no].join('|'); // @C43
+    var kq = lineKey(r); // @C43
     if (r.flag === 'uncheck' && r.side !== 'S') { delete LOGGED_K[kq]; try { var ku = sessCacheKey(String(r.session_id)), ru = localStorage.getItem(ku); if (ru) { var eu = JSON.parse(ru); if (eu.landed) { eu.landed = eu.landed.filter(function (x) { return !x || x.k !== kq; }); localStorage.setItem(ku, JSON.stringify(eu)); } } } catch (eUn) { try { if (ku) localStorage.removeItem(ku); } catch (eUr) {} } }   /* P4 attack 3: a mark that cannot be written drops the copy (a remove never hits the quota): a cold open, never a wrong one */   // attack 12: an undo clears the set's mark when it is QUEUED, so a page that dies before it lands never paints the undone set done @C43
     var isSet = (!r.flag || r.flag === 'recovered') && String(r.set_no == null ? '' : r.set_no) !== '';   // attack 9: a set line has no flag and a set number (a regen, swap, skip or count row is none) // @C43
-    LINE_SID[r.log_id] = { sid: String(r.session_id), set: isSet, undo: r.flag === 'uncheck' && r.side !== 'S',
-      k: [String(r.session_id || ''), String(r.complex_name || ''), String(r.exercise || ''), r.set_no].join('|'), // @C43
+    LINE_SID[r.log_id] = { sid: String(r.session_id), set: isSet, undo: r.flag === 'uncheck' && r.side !== 'S', mark: /^skip:/.test(String(r.flag || '')) || (r.flag === 'uncheck' && r.side === 'S') ? String(r.exercise || '') : '', // @C68
+      k: lineKey(r), // @C43
       sig: String(r.actual_load) + '|' + String(r.actual_reps) + '|' + (r.duration_s == null ? '' : String(r.duration_s)) };// @machine:save
   }
   function lineRefused(id) {   // a set's line the server refused, or the queue lost: its numbers are not what stands (attack 6, C68), and its done mark goes with it, so a redraw asks for the set again @C43
@@ -1708,7 +1708,7 @@
     if (Object.keys(LINE_SID).some(function (i) { return LINE_SID[i].set && LINE_SID[i].k === ln.k; })) return;   // the other side, or a newer line of the set, is still on its way @C43
     if (LOGGED_K[ln.k]) LOCAL_DONE[ln.k] = true; else delete LOCAL_DONE[ln.k];   // an earlier line landed: done, this number is not its @C67
   }
-  function qDel(ids) { (ids || []).forEach(function (id) { var ln = LINE_SID[id]; if (!ln) return; delete LINE_SID[id]; if (ln.set) LOGGED_K[ln.k] = ln.sig; else if (ln.undo) delete LOGGED_K[ln.k];   /* attack 10: a copy is judged only against sets that LANDED; a queued one is seedFromQueue's */ try { var key = sessCacheKey(ln.sid), raw = localStorage.getItem(key); if (!raw) return; var e = JSON.parse(raw); e.landed = (e.landed || []).filter(function (x) { return !x || x.k !== ln.k; });   /* attack 5: the newest line of a set stands; an undo that landed clears it */ if (ln.set) e.landed.push({ k: ln.k, sig: ln.sig }); else if (!ln.undo) return; localStorage.setItem(key, JSON.stringify(e)); } catch (eQd) { try { if (key) localStorage.removeItem(key); } catch (eQr) {} } });   /* P4 attack 3: a mark that cannot be written drops the copy, so a full phone never paints a landed set open */ qMirrorDrop(ids); return qStore('readwrite').then(function (s) { ids.forEach(function (id) { s['delete'](id); }); return new Promise(function (res) { s.transaction.oncomplete = res; }); }); } // @C43
+  function qDel(ids) { var mk = {}; (ids || []).forEach(function (id) { var ln = LINE_SID[id]; if (!ln) return; delete LINE_SID[id]; if (ln.mark) { (MARKED[ln.sid] = MARKED[ln.sid] || {})[ln.mark] = 1; (mk[ln.sid] = mk[ln.sid] || []).push(ln.mark); } if (ln.set) LOGGED_K[ln.k] = ln.sig; else if (ln.undo) delete LOGGED_K[ln.k];   /* attack 10: a copy is judged only against sets that LANDED; a queued one is seedFromQueue's */ try { var key = sessCacheKey(ln.sid), raw = localStorage.getItem(key); if (!raw) return; var e = JSON.parse(raw); e.landed = (e.landed || []).filter(function (x) { return !x || x.k !== ln.k; });   /* attack 5: the newest line of a set stands; an undo that landed clears it */ if (ln.set) e.landed.push({ k: ln.k, sig: ln.sig }); else if (!ln.undo) return; localStorage.setItem(key, JSON.stringify(e)); } catch (eQd) { try { if (key) localStorage.removeItem(key); } catch (eQr) {} } });   /* P4 attack 3: a mark that cannot be written drops the copy, so a full phone never paints a landed set open */ Object.keys(mk).forEach(function (d) { skipTimer(d, mk[d]); }); qMirrorDrop(ids); return qStore('readwrite').then(function (s) { ids.forEach(function (id) { s['delete'](id); }); return new Promise(function (res) { s.transaction.oncomplete = res; }); }); } // @C43
   // L381 AS AMENDED (Phil 2026-09-15 04:4x, answering NEEDS PHIL 14 "yes, report and amend": "A queued row that leaves for any
   // reason but landing: the phone sends one line naming the door, and the athlete sees it — rule 25's shape."). Born from an athlete's
   // Sunday Regen answer, which left the queue without reaching the Workbook and without a record (R1019). Every queued log_id is
@@ -2835,7 +2835,7 @@
     pauseBtn.addEventListener('click', toggle);
     api = {
       // ROW 706 item 5 (OFF, SWAP_OWN_TIMER): the rounds not yet started take a swap's re-priced seconds; the round running keeps its own @C55
-      reprice: function (arr) { var f = idx + ((st.running || st.paused) ? 1 : 0); arr = arr || []; for (var i = f; i < arr.length; i++) if (arr[i] > 0) seq[i] = arr[i]; if (arr.length >= f + 1) seq.length = arr.length; if (!(st.running || st.paused)) { interval = seq[idx]; st.rem = interval; } }, // @C55 row 721: the rounds a swap no longer fills are gone, a back tap's plan puts them back
+      reprice: function (arr, all) { var f = all ? 0 : idx + ((st.running || st.paused) ? 1 : 0); arr = arr || []; for (var i = f; i < arr.length; i++) if (arr[i] >= 0) seq[i] = arr[i]; if (all || arr.length >= f + 1) seq.length = Math.max(arr.length, idx + 1); while (seq.length > idx + 1 && !(seq[seq.length - 1] > 0)) seq.length--; if (!(st.running || st.paused)) { interval = seq[idx]; st.rem = interval; } }, // @C55 row 721: the rounds a swap no longer fills are gone, a back tap's plan puts them back
       toggle: toggle,
       skip: skip,
       back: back,
@@ -2969,6 +2969,7 @@
     if (TEMPO_SHOW_ON && !TEMPO.seq.length) tempoShowOff();   // a count that ended while she was away leaves no words on its card @C55
     if (typeof p.owed === 'function') p.owed();   // find 4: the count her series owes is asked now, on her workout @C48
     if (SET_SAFE_ON) keptRead(sid);   // the return reads the day, as every open does @C13 @C43
+    skipTimer(String(sid), Object.keys(MARKED[String(sid)] || {}));   // a skip that landed while the athlete was away @C55
   }
   var KEPT_MS = 0;   // how long the last such answer took
   function keptRead(sid) {   // the server's word on a running work complex's day: as each set starts, before its buzzer, and on the return @C43 @C67
@@ -3130,7 +3131,7 @@
     // and either way the athlete SEES it and the coach gets an ErrorLog row.
     if (!SESSION) {// @machine:save
       var sid = ''; try { sid = sessionStorage.getItem('bp_open_session') || ''; } catch (e) {} // @machine:save
-      var row = { log_id: uuid(), session_id: sid, complex_name: slot.complex_name, exercise: exName,
+      var row = { log_id: seatId(seatOf(slot, exName)), session_id: sid, complex_name: slot.complex_name, exercise: exName,
         set_no: t.set_no, side: '', target_load: t.target_load, target_reps: t.target_reps,
         actual_load: state.load, actual_reps: state.reps, flag: 'recovered', variant_name: variant || '' }; // @machine:save
       if (sid) {// @machine:save
@@ -3148,7 +3149,7 @@
         'ex=' + exName + ' set=' + t.set_no);
       return null;
     }
-    return { log_id: uuid(), session_id: SESSION.session_id, complex_name: slot.complex_name, exercise: exName,
+    return { log_id: seatId(seatOf(slot, exName)), session_id: SESSION.session_id, complex_name: slot.complex_name, exercise: exName,
       set_no: t.set_no, side: '', target_load: t.target_load, target_reps: t.target_reps,
       actual_load: state.load, actual_reps: state.reps, flag: '', variant_name: variant || '' }; // @machine:save
   }
@@ -3169,7 +3170,7 @@
     if (row.actual_reps2 !== undefined) { R.actual_reps = row.actual_reps2; delete row.actual_reps2; delete R.actual_reps2; }// @C68 an each-side hold's right side made its own count
     // A SEPARATE log_id. Idempotency is keyed on log_id (HARD rule 4), so sharing one would make the
     // server ack the R row as a duplicate and drop it — a silent half-log with no error anywhere.
-    R.log_id = uuid();// @machine:save
+    R.log_id = seatId(idTag(row.log_id));// @machine:save @C69
     return [row, R];
   }
   // LEVEL GOAL (rung pass standard), muted, on line 1 next to the name. ONE value only — the weight, or
@@ -3964,7 +3965,7 @@
     if (!sid) { try { sid = sessionStorage.getItem('bp_open_session') || ''; } catch (eS) {} } // @machine:save
     if (!sid) return;// @machine:save
     try {
-      qAdd({ log_id: uuid(), session_id: sid, complex_name: (slot && slot.complex_name) || '', // @machine:save
+      qAdd({ log_id: seatId(slot && slot._lift ? seatTag(slot, slot._lift) : ''), session_id: sid, complex_name: (slot && slot.complex_name) || '', // @machine:save @C69
         exercise: fromEx, set_no: '', side: '', target_load: '', target_reps: '',
         actual_load: '', actual_reps: '', flag: 'swap:' + fromEx + ' -> ' + toEx, variant_name: '', _q_at: at || null }) // @machine:save
         .then(function () { drain(); }).catch(function () {});
@@ -4126,7 +4127,7 @@
   function defaultOwedPay(sid, cx, test) {
     var pre = 'bp_f24_owed|' + sid + '|', ks = []; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(pre) === 0) ks.push(k); } } catch (eK) {} // @C69
     ks.forEach(function (k) { var o = { lift: k.slice(pre.length), alt: '' }; try { o.alt = localStorage.getItem(k) || ''; } catch (eG) {} if (!o.alt || !test(o)) return; // @C69
-      try { localStorage.removeItem(k); localStorage.setItem('bp_f24_served|' + sid + '|' + o.lift, '1'); } catch (eL) {} postSwapEvent({ complex_name: cx || '' }, o.lift, o.alt, Date.now() - 1); }); // @C69 @C68 a millisecond before what paid it: Sessions keeps her order (C68)
+      try { localStorage.removeItem(k); localStorage.setItem('bp_f24_served|' + sid + '|' + o.lift, '1'); } catch (eL) {} postSwapEvent(seatSlot(((SESSION && SESSION.slots) || []).filter(function (s) { return s.complex_name === cx && seatTag(s, o.lift); })[0] || { complex_name: cx || '' }, o.lift), o.lift, o.alt, Date.now() - 1); }); // @C69 @C68 a millisecond before what paid it: Sessions keeps her order (C68)
   }
   function serveDefaultAlts(s) {
     var sid = (s && (s.session_id || s.date)) || ''; // @no
@@ -4184,7 +4185,7 @@
         var sidO = (SESSION && (SESSION.session_id || SESSION.date)) || '', liftO = (e0.ex._alt_of || e0.ex).exercise, owed = false; try { owed = !(opts && opts.noEvent) && !inPlace && !!localStorage.getItem('bp_f24_owed|' + sidO + '|' + liftO); } catch (eO) {} // @C69
         if (owed && a && a.main) { try { localStorage.removeItem('bp_f24_owed|' + sidO + '|' + liftO); } catch (eR) {} }   // back to the lift before any set on its default: nothing was recorded, nothing to undo @C69
         else if (owed) defaultOwedPay(sidO, e0.slot && e0.slot.complex_name, function (o) { return o.lift === liftO; });   // on to another alternate: the default's record first @C69
-        if (!(opts && opts.noEvent) && !inPlace && !(owed && a && a.main)) postSwapEvent(e0.slot, fromN, toN || ''); // @C47
+        if (!(opts && opts.noEvent) && !inPlace && !(owed && a && a.main)) postSwapEvent(seatSlot(e0.slot, liftO), fromN, toN || ''); // @C47
         // F24: the athlete tapping back to the lift itself holds the default off for this workout
         if (a && a.main && !(opts && opts.byDefault)) { try { var o24 = e0.ex._alt_of || e0.ex; if (o24.default_alt) localStorage.setItem('bp_f24_off|' + ((SESSION && (SESSION.session_id || SESSION.date)) || '') + '|' + o24.exercise, '1'); } catch (eO24) {} } // @C69
       }
@@ -4245,7 +4246,7 @@
       // C69 'never more sets than are not yet logged': on a card with no skipped set the whole dose is laid less its work sets the card already holds, logged or typed (a warm-up she did costs none), and a set only this phone knows is logged keeps its row
       var lastK = pWk[pWk.length - 1] || null, here = []; if (less) pWk = pWk.slice(Math.min(pWk.length, entries.filter(function (en) { return kept(en) && swapHas(en, a.name || a.exercise) && !(ups && en.t.kind === 'warmup'); }).length)); // @C69
       var useW = Math.max(0, fW.length - Math.max(0, pWk.length - fK.length)); fK = fW.slice(useW).concat(fK).sort(function (x, y) { return x - y; }); fW = fW.slice(0, useW); // @C69 @C30 a dose with more work sets than the card has work rows (singles) lays the extra work sets on the warm-up rows, the warm-ups taking only the rows left: never a work set of her dose dropped for a warm-up the engine trimmed (ATTACK-SHOW6 case 1); the dose is asked for the sets not yet logged, so its work sets are counted against the work rows still free (ATTACK-SHOW6-2)
-      if (less) here = fK.filter(function (i) { var en = entries[i], t0 = en.ex._alt_t || en.t; return !!LOCAL_DONE[doneKey(SESSION && SESSION.session_id, en.slot, swapTarget(a, en.ex._alt_of || en.ex, t0, -1).ex.exercise, t0.set_no)]; }); // @C43
+      if (less) here = fK.filter(function (i) { var en = entries[i], t0 = en.ex._alt_t || en.t; return !!LOCAL_DONE[doneKey(SESSION && SESSION.session_id, seatSlot(en.slot, (en.ex._alt_of || en.ex).exercise), swapTarget(a, en.ex._alt_of || en.ex, t0, -1).ex.exercise, t0.set_no)]; }); // @C43
       here.concat(fK.filter(function (i) { return here.indexOf(i) < 0; }).slice(0, Math.max(0, pWk.length - here.length))).sort(function (x, y) { return x - y; }).forEach(function (i, k) { sLay[i] = pWk[k] || lastK; }); // @C69
       fW.forEach(function (i, k) { var j = pWu.length - fW.length + k, wi = warmNos.indexOf(String((entries[i].ex._alt_t || entries[i].t).set_no)), wl = a.warm_loads && wi >= 0 ? a.warm_loads[wi] : null; // @C54
         sLay[i] = j >= 0 ? pWu[j] : { kind: 'warmup', load: wl != null ? wl : null, reps: p0.reps, duration_s: p0.duration_s, rest_s: p0.rest_s }; }); } // @C54 @C60
@@ -4377,14 +4378,35 @@
   function swapTimer(key, toName) {
     if (!SWAP_OWN_TIMER) return;// @C55
     var ents = ROW_REG[key] || [], tm = ents[0] && ents[0].timer, sl = ents[0] && ents[0].slot; if (!tm || !tm.reprice || !sl || !SESSION) return;// @no
-    var base = sl._plan_ivs || (sl._plan_ivs = clockRounds(sl.round_intervals_s, sl.last_rest_s)); // @C55 @C31
-    if (!toName || String(toName).toLowerCase() === String(key).toLowerCase()) { tm.reprice(base); return; }// @C69
+    var base = sl._plan_ivs || (sl._plan_ivs = clockRounds(sl.round_intervals_s, sl.last_rest_s)), back = !toName || String(toName).toLowerCase() === String(key).toLowerCase(); // @C55 @C31
+    sl._swapped = back ? '' : key; if (back) { roundsNo(sl); tm.reprice(base); if (MARKED[String(SESSION.session_id)]) skipTimer(String(SESSION.session_id), [key]); return; }// @C69 the plan's seconds at once; with a skip on the day, the engine's behind them @C55
     var from = 0; ents.forEach(function (en, i) { if (i === from && en.row.classList.contains('done')) from++; });// @C69
+    roundsAsk(key, toName, from, sl);
+  }
+  function roundsNo(sl) { var k = SESSION.session_id + '|' + sl.slot; return (TIMER_ASK[k] = (TIMER_ASK[k] || 0) + 1); }   // the card's newest ask alone is heard @C55
+  function swapNow(key, sl) {   // the exercise standing on a card in place of the plan's, by its last set still to do; '' where the plan's stands @C69
+    var e = (ROW_REG[key] || []).filter(function (en) { return en.slot && en.slot.slot === sl.slot; }), sk = function (en) { return en.row.classList.contains('skipped'); }, l = e.filter(function (en) { return !sk(en) && !en.row.classList.contains('done'); }); // @C68
+    if (!l.length) l = e.filter(function (en) { return !sk(en); }); l = (l.length ? l : e).pop(); return l && l.ex._alt_of ? String(l.ex.display_name || l.ex.variant_name || l.ex.exercise || '').trim() : ''; // @C69
+  }
+  function roundsAsk(key, toName, from, sl, all) {   // the engine's rounds for a card as it stands; no answer, or one that is late, broken, or for another day, card or swap: the clock keeps what it has @C55 @C43
+    var sid = String(SESSION.session_id || ''), n = roundsNo(sl), back = toName === key; // @C55
     fetch(bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(toName) + '&sets=3' +
-      '&session_id=' + encodeURIComponent(SESSION.session_id || '') + '&slot=' + encodeURIComponent(sl.slot || '') + '&planned=' + encodeURIComponent(key) + '&from=' + from, 'exscheme')) // @no
+      '&session_id=' + encodeURIComponent(sid) + '&slot=' + encodeURIComponent(sl.slot || '') + '&planned=' + encodeURIComponent(key) + '&from=' + from, 'exscheme')) // @no
       .then(function (r) { return r.json(); })
-      .then(function (d) { var sr = d && d.ok && d.swap_rounds; if (!sr || !sr.round_intervals_s) return; if (!(ROW_REG[key] || []).some(function (en) { return en.ex._alt_of && swapShows(en.ex, toName); })) return; tm.reprice(clockRounds(sr.round_intervals_s, sr.last_rest_s)); }) // @C55 @C69
+      .then(function (d) { var sr = d && d.ok && d.swap_rounds, iv = sr && sr.round_intervals_s; if (!Array.isArray(iv) || (all && !(iv.length && iv.every(function (x) { return typeof x === 'number' && x >= 0; })))) return; // @machine:error
+        if (!SESSION || String(SESSION.session_id || '') !== sid || TIMER_ASK[sid + '|' + sl.slot] !== n) return; // @C55 @C43
+        var es = (ROW_REG[key] || []).filter(function (en) { return en.slot && en.slot.slot === sl.slot; }); if (!es.length || !es[0].timer || (back ? swapNow(key, sl) : !es.some(function (en) { return en.ex._alt_of && swapShows(en.ex, toName); }))) return; // @C69
+        iv = clockRounds(iv, sr.last_rest_s); if (back) es[0].slot._plan_ivs = iv; es[0].timer.reprice(iv, all); }) // @C55 @C69 @C31
       .catch(function () {});
+  }
+  // C55 'A skipped set adds no rest: a round rests only for the sets it asks for': the engine holds a skip (or its undo) once its line has landed; its card's rounds are asked again then, never on the tap (C43: nothing waits, no set is
+  // touched), and after a redraw of the day. The round that is running keeps its end, as at a swap. Asked with the swap that stands on the card, else for the plan's exercise. Reversing line: skipTimer returns at once.
+  function skipTimer(sid, names) {
+    if (!SESSION || String(SESSION.session_id) !== sid) return; var seen = {}; // @C43
+    try { names.forEach(function (nm) { (ROW_REG[nm] || []).slice().forEach(function (en) { var sl = en.slot; if (!sl || !sl.slot || seen[sl.slot]) return; seen[sl.slot] = 1; // @C55
+      var on = (sl.exercises || []).map(function (e) { return e.exercise; }).filter(function (x) { return swapNow(x, sl); }), key = on.indexOf(sl._swapped) >= 0 ? sl._swapped : on[0] || nm, to = swapNow(key, sl), from = 0; // @C69
+      if (to) (ROW_REG[key] || []).forEach(function (e2, i) { if (i === from && e2.row.classList.contains('done') && !swapHas(e2, to)) from++; }); // @C69 the sets logged before the swap are the plan's
+      roundsAsk(key, to || key, from, sl, true); }); }); } catch (e) {}   // a clock never stops a set's line from leaving the queue, or a day from being drawn @C55 @C43
   }
   // ROW 707 item 1: the card's warm-up set numbers, lightest first (C54); the engine doses that many warm-up rows of the incoming exercise (exscheme &warm=)
   function swapWarmNos(ents) { var o = []; (ents || []).forEach(function (en) { var t = en.ex._alt_t || en.t; if (t && t.kind === 'warmup' && o.indexOf(String(t.set_no)) < 0) o.push(String(t.set_no)); }); return o; } // @C54
@@ -5242,6 +5264,7 @@
   // a rep is a whole count (C64): a card stamped before the engine read his Standards' fractions whole (12-26: 6 / 1.3 = 4.615) shows the nearest whole rep. Reversing line: return at the top
   function wholeReps(ex) { var w = function (o, k) { var n = o && typeof o[k] === 'number' ? o[k] : NaN; if (n > 0 && n !== Math.floor(n)) o[k] = Math.max(1, Math.round(n)); }; (ex.sets || []).forEach(function (t) { if (!t.wants_distance) w(t, 'target_reps'); }); w(ex.level_goal, 'reps'); w(ex.today, 'reps'); (ex.alternates || []).forEach(function (a) { w(a, 'reps'); }); } // @C64
   function exerciseRow(slot, ex, t, timer, isASide) {
+    slot = seatSlot(slot, (ex._alt_of || ex).exercise); // @C69
     var says = setSays(slot, ex, t), todo = says.todo, setAs = says.as, svLoad = !!says.rec && (Number(says.rec.load) > 0 || (!!setAs && says.rec.load !== '' && says.rec.load != null)); // @C69 @C67 a swap saved at 0 lb keeps its box, so the athlete can correct it
     // a saved swap's row is built from its own line, never from the seat it stood in: its reps or its seconds, none invented (C67)
     var svRow = !!setAs && (svLoad || Number(says.rec.reps) > 0 || Number(says.rec.dur) > 0); if (svRow) t = Object.assign({}, t, { target_reps: Number(says.rec.reps) > 0 || says.rec.miss ? says.rec.reps : '', duration_s: Number(says.rec.dur) > 0 && !(Number(says.rec.reps) > 0) ? Number(says.rec.dur) : null, hold_s: null, work_s: null, wants_distance: false, distance_goal: undefined }); // @C67
@@ -5638,8 +5661,8 @@
           // shape they were logged in — a swap or re-render that changes sidedness must not strand
           // old-shape rows immune to undo. So the undo voids ALL THREE shapes of this set; a marker
           // for a shape the sheet never received voids nothing (harmless by construction).
-          var mkUn = function (side) { return { log_id: uuid(), session_id: uSid, complex_name: slot.complex_name,
-            exercise: (heldAs && cur.exercise === ex.exercise) ? heldAs.exercise : cur.exercise, set_no: t.set_no, side: side, target_load: '', target_reps: '', // @machine:save
+          var unEx = (heldAs && cur.exercise === ex.exercise) ? heldAs.exercise : cur.exercise, mkUn = function (side) { return { log_id: seatId(seatOf(slot, unEx)), session_id: uSid, complex_name: slot.complex_name, // @C69 an undo takes its own card's set alone
+            exercise: unEx, set_no: t.set_no, side: side, target_load: '', target_reps: '', // @machine:save
             actual_load: '', actual_reps: '', flag: 'uncheck', variant_name: '' }; };
           logRows([mkUn(''), mkUn('L'), mkUn('R')]); // @C43
         }
@@ -6322,8 +6345,8 @@
       var timer = liveTimerFor(slotKey, s.session_id || s.date);// @C49
       if (timer) { timer.adopt(timerNode, pauseBtn); startBtn.hidden = true; }// @C49
       function clock() { return timer || (timer = makeTimer(timerNode, pauseBtn, ivs, sLabel, roundTitles, slotKey)); }   // made when asked for: a work complex never asks (workRows) @C55
-      var swapClock = { reprice: function (arr) {   // a swap re-prices the complex timer; back on timed work there is none @C55
-        if (!workRows(card)) { clock().reprice(arr); return; }// @C55
+      var swapClock = { reprice: function (arr, all) {   // a swap re-prices the complex timer; back on timed work there is none @C55
+        if (!workRows(card)) { clock().reprice(arr, all); if (all) startBtn.textContent = startWord + ' · ' + fmt(arr[0]); return; }// @C55 a skip: the button says the clock's first round, as a reopen does
         if (timer && ACTIVE_TIMER === timer) { clearTimerBar(); startBtn.hidden = false; }// @C55
       } };
       startBtn.addEventListener('click', function () {
@@ -6477,6 +6500,7 @@
     serveLoggedSwaps();    // SWAP-SAVE: a lift whose logged sets are a swapped variant's opens on that card again @C69
     serveDefaultAlts(s);   // F24: a lift with the athlete's default alternate opens already on it @C69
     serveKeptSwaps();      // ROW 704 C1: the athlete's newest swap or back on this phone stands over a redraw @C69
+    skipTimer(String(s.session_id), Object.keys(MARKED[String(s.session_id)] || {}));   // a copy older than a skip draws its old rounds @C55
     LC_SETS = {};   // LOG-CHECK: a fresh render reads only its own checks @no
     var finish = el('button', 'finish', 'Finish workout'); // @C49
     finish.addEventListener('click', function () {
@@ -7590,8 +7614,17 @@
   // Cleared per session render only when the server's own logged-map has caught up.
   var LOCAL_DONE = {};
   function doneKey(sid, slot, exName, setNo) {
-    return [sid, slot && slot.complex_name, exName, setNo].join('|'); // @machine:save
+    var g = seatOf(slot, exName); return [sid, slot && slot.complex_name, exName + (g ? '#' + g : ''), setNo].join('|'); // @machine:save @C69
   }
+  // TWO SEATS (C69 'A set saves under the exercise the athlete actually did'; C43): an exercise swapped in on one card and laid on another of the same workout holds two sets of one number. A line saved from
+  // a card under a name that is not the card's own carries that card at the end of its log_id (-c4b1: Comp4's B1, -e1a: WUp1's A), and the phone keeps its done mark by it, so neither card's set is taken for the
+  // other's. The engine reads the same word (SmallBook.tag, Route.gs). A card on its own exercise, or on a variant of it, writes what it always did. Reversing line: seatTag returns ''.
+  function seatTag(slot, lift) { var m = /^(WUp|Comp)(\d{1,2})$/.exec(String((slot && slot.slot) || '')), e = ((slot && slot.exercises) || []).filter(function (x) { return x && (x._alt_of || x).exercise === lift; })[0]; return m && e && e.role ? (m[1] === 'WUp' ? 'e' : 'c') + m[2] + String(e.role).toLowerCase() : ''; } // @C69
+  function seatSlot(slot, lift) { var s = Object.create(slot || {}); s._lift = lift; return s; } // the slot as one card of it sees it: the exercise laid on that card @C69
+  function seatOf(slot, exName) { return slot && slot._lift && exName !== slot._lift ? seatTag(slot, slot._lift) : ''; } // @C69
+  function idTag(id) { var m = /-([ce]\d{1,2}(?:a|b1|b2))$/.exec(String(id || '')); return m ? m[1] : ''; } // @C69
+  function seatId(g) { return uuid() + (g ? '-' + g : ''); } // @C69
+  function lineKey(r) { var g = idTag(r.log_id); return [String(r.session_id || ''), String(r.complex_name || ''), String(r.exercise || '') + (g ? '#' + g : ''), r.set_no].join('|'); } // a queued or landed line's doneKey @C43 @C69
   // R904 RE-OPENED (Phil 2026-09-06): his phone painted a CACHED session from before his 09-03 Workbook
   // flip (Hanging Leg Raise each_side true) and, because he was already logging, the fresh payload's
   // re-render was lawfully skipped (R685) — so every row he committed split L/R against a server that
@@ -7707,7 +7740,7 @@
       var seeded = 0;
       (rows || []).forEach(function (r) {// @no
         if (!r || isMarkerFlag(r.flag)) return;         // a marker RECORDS something; it is not a set @machine:save
-        var k = [String(r.session_id || ''), String(r.complex_name || ''), String(r.exercise || ''), r.set_no].join('|'); // @no
+        var k = lineKey(r); // @C43 @C69
         LOCAL_DONE[k] = String(r.distance || r.actual_reps || '') || true;   // ":1739 — a queued-but-unconfirmed set is still a set the athlete did" @machine:save
         if (COMMIT_SIG[k] == null) {// @machine:save
           SIG_VAR[k] = [String(r.variant_name || '').trim(), r.side === 'L' || r.side === 'R' ? 1 : 0]; // @C69 @C68
@@ -8509,12 +8542,12 @@
     for (var k in LOGGED_K) {   // attack 8, 10: the set lines of this phone that landed, never a skipped row's tick or a line still queued
       if (!LOGGED_K[k] || k.indexOf(pfx) !== 0) continue;// @machine:save
       var p = k.slice(pfx.length).split('|');   // a round's name holds ' | ' ('LE | Stab Anti-Rot-Ext'): read from the end
-      var setNo = p.pop(), exN = String(p.pop() || '').toLowerCase(), cx = p.join('|'), setPfx = String(setNo) + '|', found = false; // @C43
+      var setNo = p.pop(), exN = String(p.pop() || '').toLowerCase(), tg = (/#(\w+)$/.exec(exN) || [])[1], cx = p.join('|'), setPfx = String(setNo) + '|', found = false; // @C43
       for (var i = 0; i < slots.length && !found; i++) {
         if (String(slots[i].complex_name) !== cx) continue;// @machine:save
         var exs = slots[i].exercises || [];// @machine:save
         var named = exs.some(function (x) { return String(x.exercise || '').toLowerCase() === exN; });   // attack 7: a swapped-in name is on no row of the round; its set is matched by round and number // @C43
-        for (var j = 0; j < exs.length && !found; j++) { var lg = exs[j].logged; if (lg && (!named || String(exs[j].exercise || '').toLowerCase() === exN)) for (var q in lg) { if (q.indexOf(setPfx) === 0) { found = true; break; } } }// @machine:save
+        for (var j = 0; j < exs.length && !found; j++) { var lg = exs[j].logged; if (lg && (tg ? seatTag(slots[i], exs[j].exercise) === tg : !named || String(exs[j].exercise || '').toLowerCase() === exN)) for (var q in lg) { if (q.indexOf(setPfx) === 0) { found = true; break; } } }// @machine:save
       }
       if (!found) return true;// @machine:save
     }

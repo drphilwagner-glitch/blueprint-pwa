@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261229-pushc';   // 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
+  var APP_BUILD = '20261230-pushd';   // 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -3822,6 +3822,8 @@
   // goal on the floor and demoted it to an accessory. Anything else really is a different movement
   // with its own rep scheme, and keeps the old behaviour.
   function altIsSame(a) { return String(a && a.reps || '').trim().toLowerCase() === 'same'; } // @C69
+  // C64 'My weighted cell says whether a card asks for a load': a 'same' alternate whose Alternates cell says N (Trunk Side Raise Arms Crossed) has no weight box and takes no load, whatever the lift it stands in for asks; a rung of the ladder is no Alternates row. no_load: said once, for a dose lays its own reps over 'same'
+  function altNoLoad(a) { return !!a && (a.no_load === true || (altIsSame(a) && a.reason !== 'rung' && a.wants_load === false)); } // @C64 @cell:Alternates_wtd
   // R1708 — ON SINCE 2026-10-28: A49 PASS, PHIL'S OWN WORD IN THE DECISIONS TAB AT 13:55. A swapped
   // row that shows a distance goal and a distance box instead of a rep count is a kid's screen
   // (REFUSALS row 27), so this shipped false from 2026-10-27 until he answered — with it off, his
@@ -3872,7 +3874,7 @@
     // GRADER 12-12 08:12 row 637 b (C69 C61 C63): a swap's load box shows what her card would serve for that exercise, ONE reader, the card's own:
     // the engine's swap dose (exscheme: its first work set, else her last load), handed in as a.prefill_load; none until it answers. The lift's
     // load is never carried over, her heaviest set is never read, and the phone keeps no last-load map of its own. A warm-up set opens empty.
-    var served = (a.prefill_load != null && a.prefill_load !== '') ? a.prefill_load : null; // @C69
+    var noLoad = altNoLoad(a), served = (!noLoad && a.prefill_load != null && a.prefill_load !== '') ? a.prefill_load : null; // @C69 @C64
     // A "max" alternate (Alternates `reps` = max) must carry 'max' THROUGH the swap. The old code ran
     // isNaN('max') -> numReps null -> target_reps fell back to the ORIGINAL exercise's reps, which is
     // Phil's "single-leg calf raise bodyweight gave me 10 reps instead of max" (#29).
@@ -3916,7 +3918,7 @@
         // `weighted` is otherwise inferred from target_load, so without this the blanked Front Squat
         // would read as a bodyweight lift and show reps where the load stepper belongs.
         // C64 'My weighted cell says whether a card asks for a load': the alternate's own Y asks one whatever the lift it stands in for asks (12-26: 'same' alternates of a pull-up or a throw had no box)
-        wants_load: a.wants_load === true || !!(same && (oEx.wants_load || (oT.target_load !== '' && oT.target_load != null))), // @C64 @C69
+        wants_load: a.wants_load === true || !!(same && !noLoad && (oEx.wants_load || (oT.target_load !== '' && oT.target_load != null))), // @C64 @C69
         load_prefill: served != null ? served : undefined, // @C69
         _no_target: a.no_target === true, // @C61 the engine doses no load: the box shows the last load, never a target
         // D8: the alternate's OWN sidedness wins when the payload states it (the server stamps
@@ -3935,7 +3937,7 @@
         // the rung's exact numbers — the sanctioned path clears with them, the mercy path just doses.
         // ROW 707 item 1 (C54 'Warm-up loads from Dose Conventions'): a warm-up row takes the swapped-in exercise's own warm-up step (exscheme warm_loads,
         // lightest first), never its work load; none until the engine answers (C60). Reversing line: the old `(served != null && !(same && ...)) ? served : ''`.
-        target_load: oT.kind === 'warmup' ? ((a.warm_loads && a.warm_loads[wi] != null) ? a.warm_loads[wi] : '') : (served != null ? served : ''), // @C69 @C54 @C60
+        target_load: oT.kind === 'warmup' ? ((!noLoad && a.warm_loads && a.warm_loads[wi] != null) ? a.warm_loads[wi] : '') : (served != null ? served : ''), // @C69 @C54 @C60
         // L39 (Phil 2026-08-08, Resisted Drag): a duration-prescribed alternate ('60s') must never
         // fall back to the ORIGINAL exercise's reps — duration is the prescription.
         // R1708: `altDist != null` joins L39's duration clause in the one place that matters — the
@@ -4083,7 +4085,7 @@
     var hit = null; (ex.alternates || []).forEach(function (a) { if (!hit && a && !a.main && String(a.name || '').toLowerCase() === String(d.name).toLowerCase()) hit = a; }); // @C69
     if (!hit) return null;// @C69
     var a2 = {}; Object.keys(hit).forEach(function (k) { a2[k] = hit[k]; });
-    if (d.load != null) a2.prefill_load = d.load;// @C69
+    a2.no_load = altNoLoad(hit); if (d.load != null) a2.prefill_load = d.load;// @C69 @C64
     if (d.reps != null) a2.reps = d.reps;// @C69
     if (d.step_lb) a2.step_lb = d.step_lb;// @C62
     return a2;
@@ -4457,7 +4459,7 @@
           // back over the plan). Each set she logged or set her own number on stands (C69 'The athlete's own number on a swapped set stands
           // over a later dose'); every other set takes the dose.
           if (!ents.some(function (en) { return en.ex._alt_of && swapShows(en.ex, a.name); })) return;// @C69
-          if (!needs) { var a3 = {}; Object.keys(a).forEach(function (k) { a3[k] = a[k]; }); a3.prefill_load = d.load != null ? d.load : a.prefill_load; a3.warm_loads = d.warm_loads || null; a3.sets_plan = d.sets_plan || null; a3.left = left; a3.wants_load = (a.wants_load === true) || !!d.wants_load; a3.no_target = d.scheme_load == null; a3.step_lb = d.step_lb; /* @C62 */ if (d.each_side != null) a3.each_side = d.each_side; if (d.per_hand != null) a3.per_hand = d.per_hand; /* @C70 */ if ('tempo' in d) a3.tempo = d.tempo; // @C55 @C69 @C64 @C61
+          if (!needs) { var a3 = {}; Object.keys(a).forEach(function (k) { a3[k] = a[k]; }); a3.prefill_load = d.load != null ? d.load : a.prefill_load; a3.warm_loads = d.warm_loads || null; a3.sets_plan = d.sets_plan || null; a3.left = left; a3.no_load = altNoLoad(a); a3.wants_load = (a.wants_load === true) || (!a3.no_load && !!d.wants_load); a3.no_target = d.scheme_load == null; a3.step_lb = d.step_lb; /* @C62 */ if (d.each_side != null) a3.each_side = d.each_side; if (d.per_hand != null) a3.per_hand = d.per_hand; /* @C70 */ if ('tempo' in d) a3.tempo = d.tempo; // @C55 @C69 @C64 @C61
             applySwapAll(origEx.exercise, a3, { keepSkipped: !!(opts && opts.keepSkipped), keepTouched: true }); return; }   // his reps cell stands; the box is the engine's dose @C69
           applySwapAll(origEx.exercise, {
             name: a.name, root: a.root || '', video_url: a.video_url || '', note: a.note || '', reason: a.reason, tempo: 'tempo' in d ? d.tempo : a.tempo, // @C69 @C55
@@ -5382,7 +5384,8 @@
     var state = { load: prefill, reps: isMaxReps ? maxPrefill : t.target_reps };// @C68
     if (sh) state.reps = '';   // STAB-SIMPLE: the answer is blank until she gives it (C68) @C68
     // Weighted = has a prescribed load, a loaded accessory with a prefill, or a flagged loaded carry.
-    var weighted = (t.target_load !== '' && t.target_load != null) || (isAcc && prefill !== '') || !!ex.wants_load || svLoad; // @C61 @C67 a set saved with a weight shows it
+    var asNone = !!setAs && !svLoad && (ex.alternates || []).some(function (a) { return altNoLoad(a) && a.name === says.nm; }); // @C64 a set saved as an alternate his cell gives no weight has no box on a reopened day either
+    var weighted = !asNone && ((t.target_load !== '' && t.target_load != null) || (isAcc && prefill !== '') || !!ex.wants_load || svLoad); // @C61 @C67 a set saved with a weight shows it
     if (weighted && (state.load === '' || state.load == null)) state.load = 0;   // carries/blank start at 0 to bump up @C61
     var noTarget = F61_NO_TARGET && !isAcc && !!ex.wants_load && (t.target_load === '' || t.target_load == null) && !!ex.level_goal && ex.level_goal.load != null; // @C61
     // A WEIGHT BOX SERVED EMPTY, whatever card it is on (Ryan 12-27: Goblet Squat and 1 Leg RDL, swapped in, no history): C61's 'the athlete's next set opens at the weight just logged' was asked of a

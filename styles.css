@@ -1417,6 +1417,12 @@ body #app { padding-bottom: 108px; }
 .ex-row.stab-hold .c-goal { display: none; }
 .ex-row.stab-hold .l2 { grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr); }
 .ex-row.stab-hold .c-second .lane-l { white-space: normal; overflow: visible; line-height: 1.2; }
+/* A138: Jefferson Curl's line of rungs */
+.ex-row .jc-rungs { display: flex; align-items: center; gap: var(--sp-6); margin-top: 6px; flex-wrap: wrap; }
+.ex-row .jc-rungs .lane-l { text-align: left; }
+.ex-row .jc-rung { font: inherit; font-size: var(--fs-13); min-height: 32px; padding: 0 10px; border-radius: var(--r-12);
+  border: 1px solid var(--bp-line); background: var(--white); color: var(--ink); }
+.ex-row .jc-rung.on { background: var(--bp); border-color: var(--bp); color: var(--white); font-weight: 700; }
 .hold-ans { display: flex; flex-direction: column; gap: 4px; border-radius: var(--r-12); align-self: stretch; width: 100%; }
 .hold-ans .ha-line { display: flex; align-items: center; gap: 6px; }
 .hold-ans .ha-b { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; font: inherit; font-size: var(--fs-14); font-weight: 700;

@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261229-tempo';   // 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
+  var APP_BUILD = '20261229-swapsides';   // 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -3906,6 +3906,7 @@
         // Library row). Inheriting the original's flag split a bilateral swap-in into phantom L/R
         // rows and logged a two-sided swap-in as ONE row — half its evidence.
         each_side: (a.each_side != null ? !!a.each_side : oEx.each_side),// @C70
+        _own_side: a.each_side != null && isVariant && vRoot === oEx.exercise, per_hand: a.per_hand != null ? !!a.per_hand : (isVariant && vRoot === oEx.exercise ? oEx.per_hand : undefined), // @C70 a variant of the card's exercise: its own Standards row's side stands over the card's flag; its load is told per hand where it is @C62
         _alt_of: oEx, _alt_t: oT },
       t: { set_no: oT.set_no, kind: oT.kind,
         // A `same` alternate serves the CURRENT RUNG'S DOSE VERBATIM — reps, %BW load, ramp — per set
@@ -4403,6 +4404,22 @@
   // an alternate on no Standards row answers his Alternates reps cell as it reads (exscheme alt_cell): 'same' keeps the card's reps, 'max' is max, a time a time, a distance a distance; an engine that sends no cell: the card's reps, as before @C69
   function altCell(d) { var o = { same: false, max: false, sec: null, yd: null, unit: undefined }, c = d && d.mode === 'alternate' && d.reps == null ? String(d.alt_cell == null ? 'same' : d.alt_cell).trim() : '', m; if (!c) return o; // @C69
     if (isMaxVal(c)) o.max = true; else if ((m = /^(\d+)\s*(s|sec|secs|seconds)$/i.exec(c))) o.sec = Number(m[1]); else if ((m = /^(\d+)\s*(y|yd|yds|yards|m)$/i.exec(c))) { o.yd = Number(m[1]); o.unit = /^m/i.test(m[2]) ? 'm' : 'yd'; } else o.same = true; return o; } // @C69
+  // A SWAP'S ASK THAT WAS CUT IS ASKED AGAIN (12-29: Linnea LaFortune's Assisted Dips asked the ladder's goal, 6, after 3, 3, 3: the app went to the background, the ask died and nobody asked again; C69, C64). A lost line or an engine that stopped, never an answer:
+  // every 3 s, then slower, to 30 s, for as long as that swap stands on the card of the open day, at most 40 times, 3 where the engine itself stopped. What it answers is laid as ever: a set logged or a number typed stands. Reversing line: `return go();` with no catch.
+  // One ask a card: a newer one (the day opened again, another tap) ends the older. An answer that had to be asked again waits, at most 2 minutes, while the athlete is in a box or a panel of that card, and the card's rest is asked again with it (C55; the attack of 12-29).
+  var SWAP_ASK = {};
+  function swapAsk(key, name, url) {
+    var sid = String((SESSION && SESSION.session_id) || ''), k = sid + '|' + key, me = SWAP_ASK[k] = (SWAP_ASK[k] || 0) + 1, n = 0, w = 0; // @no
+    var stands = function () { return SWAP_ASK[k] === me && !!SESSION && String(SESSION.session_id || '') === sid && (ROW_REG[key] || []).some(function (en) { return en.ex._alt_of && swapShows(en.ex, name); }); }; // @C69
+    var busy = function () { return (ROW_REG[key] || []).some(function (en) { return en.row.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || !!en.row.querySelector('.skip-panel, .swap-panel'); }); }; // @C69 @C43
+    var free = function (d) { if (n && busy() && ++w <= 120) return later(1000).then(function () { return free(d); }); if (n && !stands()) throw new Error('gone'); if (n) swapTimer(key, name); return d; }; // @C69 @C55
+    var later = function (ms) { return new Promise(function (yes) { setTimeout(yes, ms); }); }; // @machine:error
+    var go = function () { return fetch(url).then(function (r) { return r.json(); }).then(function (d) { if (d && !d.ok && d.error === 'server') throw new Error('server'); return d; }).catch(function (e) { // @machine:error
+      return later(Math.min(3000 * (n + 1), 30000)).then(function () { if (++n > (e && e.message === 'server' ? 3 : 40) || !stands()) throw e; return go(); }); }); }; // @C69 @machine:error
+    return go().then(free); }
+  // C70 'a swapped-in exercise its own seat, else the original. A variant the athlete logs in place of the one laid reads each side from its own Standards row': only a variant of the card's own exercise takes the engine's side.
+  function swapOwnRow(o, a) { return !!a && (a.reason === 'rung' || (!!a.root && String(a.root).trim().toLowerCase() === String(o.exercise).trim().toLowerCase())); } // @C70
+  function rowSides(slot, ex, name, each) { return ex._own_side ? !!ex.each_side : freshEachSide(slot, name, each); } // @C70
   function swapToAlt(origEx, a, opts) {
     applySwapAll(origEx.exercise, a, opts);
     swapTimer(origEx.exercise, a && a.main ? origEx.exercise : (a && (a.name || a.exercise)));   // ROW 706 item 5, OFF @C55   // R1489: the tapped row — a logged one stays, and the tap must still read
@@ -4412,9 +4429,8 @@
     var needs = altNeedsScheme(a), nWarm = swapWarmNos(ROW_REG[origEx.exercise]).length;// @C69 @C54
     var left = swapSkips(ROW_REG[origEx.exercise]) ? 0 : swapLeft(origEx.exercise); // @C69 0: asked with a skipped set on the card, laid as it is
     if (a && !a.main && (needs || a.prefill_load == null || (nWarm && !a.warm_loads) || !altIsSame(a))) {// @C69 @C54 row 721: every swap that is not the rung itself asks its own sets
-      fetch(bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) +
+      swapAsk(origEx.exercise, a.name, bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) +
             '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(a.name) + swapOwnQ(origEx.exercise) + (nWarm ? '&warm=' + nWarm : ''), 'exscheme'))   // R1724: the swap is ALREADY on the screen (applySwapAll above) and this read reconciles untouched rows behind it — nobody is waiting on it, so it never claims the device word @C49
-        .then(function (r) { return r.json(); })
         .then(function (d) {
           var undosed = d && d.ok && d.mode === 'untested' && d.reps == null && d.duration_s == null;   // ROW 704 C2: C69 'cannot be dosed shows only its last load' @C69
           if (!d || !d.ok || (!(d.sets_plan && d.sets_plan.length) && (needs ? (d.reps == null && !undosed && d.mode !== 'alternate') : (d.load == null && !d.warm_loads)))) return;          // nothing better than what stands @C69 @C54
@@ -4423,7 +4439,7 @@
           // back over the plan). Each set she logged or set her own number on stands (C69 'The athlete's own number on a swapped set stands
           // over a later dose'); every other set takes the dose.
           if (!ents.some(function (en) { return en.ex._alt_of && swapShows(en.ex, a.name); })) return;// @C69
-          if (!needs) { var a3 = {}; Object.keys(a).forEach(function (k) { a3[k] = a[k]; }); a3.prefill_load = d.load != null ? d.load : a.prefill_load; a3.warm_loads = d.warm_loads || null; a3.sets_plan = d.sets_plan || null; a3.left = left; a3.wants_load = (a.wants_load === true) || !!d.wants_load; a3.no_target = d.scheme_load == null; if ('tempo' in d) a3.tempo = d.tempo; // @C55 @C69 @C64 @C61
+          if (!needs) { var a3 = {}; Object.keys(a).forEach(function (k) { a3[k] = a[k]; }); a3.prefill_load = d.load != null ? d.load : a.prefill_load; a3.warm_loads = d.warm_loads || null; a3.sets_plan = d.sets_plan || null; a3.left = left; a3.wants_load = (a.wants_load === true) || !!d.wants_load; a3.no_target = d.scheme_load == null; if (swapOwnRow(origEx, a)) { if (d.each_side != null) a3.each_side = d.each_side; if (d.per_hand != null) a3.per_hand = d.per_hand; } /* @C70 */ if ('tempo' in d) a3.tempo = d.tempo; // @C55 @C69 @C64 @C61
             applySwapAll(origEx.exercise, a3, { keepSkipped: !!(opts && opts.keepSkipped), keepTouched: true }); return; }   // his reps cell stands; the box is the engine's dose @C69
           applySwapAll(origEx.exercise, {
             name: a.name, root: a.root || '', video_url: a.video_url || '', note: a.note || '', reason: a.reason, tempo: 'tempo' in d ? d.tempo : a.tempo, // @C69 @C55
@@ -4435,7 +4451,7 @@
             undosed: undosed, no_target: d.scheme_load == null,// @C69 @C61
             warm_loads: d.warm_loads || null,// @C54
             sets_plan: d.sets_plan || null, left: left,// @C69 row 721
-            each_side: a.each_side
+            each_side: swapOwnRow(origEx, a) && d.each_side != null ? d.each_side : a.each_side, per_hand: swapOwnRow(origEx, a) && d.per_hand != null ? d.per_hand : a.per_hand // @C70
           }, { keepSkipped: !!(opts && opts.keepSkipped), keepTouched: true });// @C69
         })
         .catch(function () {});
@@ -4536,9 +4552,8 @@
           applySwapAll(origEx.exercise, fallback, { fromRow: row });   // R1489 @C69
           swapTimer(origEx.exercise, x.exercise);   // ROW 706 item 5, OFF @C55
           var nWarmS = swapWarmNos(ROW_REG[origEx.exercise]).length, left = swapSkips(ROW_REG[origEx.exercise]) ? 0 : swapLeft(origEx.exercise);// @C54 @C69
-          fetch(bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) +
+          swapAsk(origEx.exercise, x.exercise, bpTagRead(cfg.WEBAPP_URL + '?action=exscheme&athlete=' + encodeURIComponent(athlete) +
                 '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(x.exercise) + swapOwnQ(origEx.exercise) + (nWarmS ? '&warm=' + nWarmS : ''), 'exscheme'))   // R1724: same reconcile, searched path — the fallback already serves the screen (R633), so this trip is behind the athlete's back @C54
-            .then(function (r) { return r.json(); })
             .then(function (d) {
               if (!d || !d.ok) return;                       // the fallback already serves @no
               var ents = ROW_REG[origEx.exercise] || [];// @no
@@ -4556,7 +4571,8 @@
                 level_goal: d.level_goal || null,// @C69
                 stab: d.mode === 'stab-rung',   // STAB-NO-GOAL: the engine doses it as a stability exercise: its card shows no level goal (C40) @C40
                 warm_loads: d.warm_loads || null,// @C54
-                sets_plan: d.sets_plan || null, left: left,// @C69 row 721
+                sets_plan: d.sets_plan || null, left: left, each_side: swapOwnRow(origEx, x) && d.each_side != null ? d.each_side : undefined, per_hand: swapOwnRow(origEx, x) && d.per_hand != null ? d.per_hand : undefined, // @C70
+                // @C69 row 721
                 duration_s: (d.duration_s != null ? d.duration_s : ac.sec)// @C69
               }, { keepTouched: true });   // ROW 704 C2: her own number on a set stands (C69) @C69
             })
@@ -5106,7 +5122,7 @@
       l.duration_s = w.duration_s; l.distance = w.distance; // @C68
       if (w.duration_s2 !== '') l.duration_s2 = w.duration_s2;// @C68
       LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)] = String(w.distance || w.actual_reps || '') || true;   // its number: a redraw shows it before the server's line, which never holds the yards @C67 @C43
-      logRows(splitSides(l, freshEachSide(slot, ex.exercise, ex.each_side)), (ex._alt_of || ex).exercise); row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';   // @C43 @C45
+      logRows(splitSides(l, rowSides(slot, ex, ex.exercise, ex.each_side)), (ex._alt_of || ex).exercise); row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';   // @C43 @C45
       // COLLAPSE. refocus() is what recomputes a round and folds it away once every row in it is done,
       // and the lifting commit() has always called it — this one never did. So a complex collapsed and
       // a warm-up containing a carry or a Depth Jump did not, which is exactly the split Phil saw:
@@ -5614,11 +5630,11 @@
       var fixing = wasLogged || lastSig !== null; // @C43 this set stood saved before: a correction
       lastSig = sig;
       if (LOG_CHECK_ON && !isDur && !isMiss) logCheckNote(cur.exercise, t, state, row, function (n) { state.load = n; try { if (wStep && wStep._draw) wStep._draw(); } catch (eLc) {} commit(); });   // LOG-CHECK @A145
-      COMMIT_SIG[sigK] = sig; SIG_VAR[sigK] = [String((held ? held.variant : ex.variant_name) || '').trim(), (held ? heldEach : freshEachSide(slot, cur.exercise, cur.each_side)) ? 1 : 0]; try { sessionStorage.setItem('bp_sig_var', JSON.stringify(SIG_VAR)); } catch (eSV) {} saveCommitSig(); saw0 = nowSays();   // R381: outlives this render @machine:save
+      COMMIT_SIG[sigK] = sig; SIG_VAR[sigK] = [String((held ? held.variant : ex.variant_name) || '').trim(), (held ? heldEach : rowSides(slot, ex, cur.exercise, cur.each_side)) ? 1 : 0]; try { sessionStorage.setItem('bp_sig_var', JSON.stringify(SIG_VAR)); } catch (eSV) {} saveCommitSig(); saw0 = nowSays();   // R381: outlives this render @machine:save
       LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, cur.exercise, t.set_no)] = true;
       // R904: the FRESH payload's flag wins over the render-time `cur` (a swapped alternate has no fresh
       // entry under its own name and keeps the swap's flag)
-      var outRows = splitSides(log, held ? heldEach : freshEachSide(slot, cur.exercise, cur.each_side)); // @machine:save
+      var outRows = splitSides(log, held ? heldEach : rowSides(slot, ex, cur.exercise, cur.each_side)); // @machine:save
       if (sideHeld) { var _sh = sideHeld; sideHeld = null; sideTouch = false;   // EACH-SIDE PAIR: a side whose line already says this is not written again (C43); from here the set is one number again @C43
         outRows = outRows.filter(function (r) { var h = _sh[r.side]; if (!h) return true; var hmz = sideMiss(h), rmz = Number(r.actual_reps) === 0; return !(hmz === rmz && Number(h.load || 0) === Number(r.actual_load || 0) && (hmz || Number(h.reps) === Number(r.actual_reps))); }); } // @C43
       logRows(outRows, (cur._alt_of || ex._alt_of || ex).exercise);   // @C43 @C45

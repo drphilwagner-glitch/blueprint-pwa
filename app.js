@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261230-pushf';   // 12-30 (C69, C67): a swap tapped back stays back when its late answer comes; each set of a reopened day by the variant it was logged at. Before: 20261230-pushd, 12-30 (C64): no weight box where his cell says N. Before: 20261229-pushc, 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
+  var APP_BUILD = '20261230-pushg';   // 12-30 (C67): the summary shows yards and seconds where a set has no reps. Before: 20261230-pushf, 12-30 (C69, C67): a swap tapped back stays back when its late answer comes; each set of a reopened day by the variant it was logged at. Before: 20261230-pushd, 12-30 (C64): no weight box where his cell says N. Before: 20261229-pushc, 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -5872,7 +5872,7 @@
     }
     function setsText(sets) {
       if (!sets || !sets.length) return ''; // @no
-      var parts = sets.map(function (s) { return (s.load != null && s.load > 0) ? (s.load + '×' + s.reps) : ((s.reps != null ? s.reps : '') + ' reps'); }); // @C49
+      var parts = sets.map(function (s) { var n = s.reps > 0 ? null : s.yd > 0 ? s.yd + ' yd' : s.dur > 0 ? s.dur + ' s' : null; return (s.load != null && s.load > 0) ? (s.load + '×' + (n || s.reps)) : (n || (s.reps != null ? s.reps : '') + ' reps'); }); // @C49 @C67 a set saved in yards or seconds, with no reps, shows them
       var uniq = parts.filter(function (p, i) { return parts.indexOf(p) === i; });
       return uniq.length === 1 ? uniq[0] : parts.join(', '); // @C49
     }
@@ -5924,13 +5924,14 @@
         var ex = kp[kp.length - 2], setNo = Number(kp[kp.length - 1]), sv = String(COMMIT_SIG[k]).split('|');
         var ans = /\|a([0-9,]+)\|c[0-9,.]*$/.exec(String(COMMIT_SIG[k]));   // a hold's answer (commit()'s sig); a miss is every side answered 0, else reps saved as 0 with no seconds
         if (ans ? ans[1].split(',').every(function (v) { return Number(v) === 0; }) : (sv[1] === '0' && !(Number(sv[2]) > 0))) missBy[ex] = (missBy[ex] || 0) + 1; // @C68 'A set has reps, time or distance above 0': a miss is a line saved and no set logged, as the engine's summary counts it (small/Serve.gs)
-        (setsBy[ex] = setsBy[ex] || []).push({ set_no: setNo, load: Number(sv[0]) || null, reps: Number(sv[1]) || null });// @no
+        (setsBy[ex] = setsBy[ex] || []).push({ set_no: setNo, load: Number(sv[0]) || null, reps: Number(sv[1]) || null, dur: (ans && Number(/\|c([0-9.]*)/.exec(String(COMMIT_SIG[k]))[1])) || Number(sv[2]) || null });// @no
       });
       var altOf = {};
       Object.keys(ROW_REG || {}).forEach(function (k0) { (ROW_REG[k0] || []).forEach(function (en) { var o = en && en.ex && en.ex._alt_of; if (o && en.ex.exercise !== o.exercise) altOf[o.exercise] = en.ex.exercise; }); });// @C49
       var total = 0;
       ((SESSION && SESSION.slots) || []).forEach(function (sl) { (sl.exercises || []).forEach(function (e2) {// @no
         var ex = e2.exercise, own = (setsBy[ex] || []).sort(function (a, b) { return a.set_no - b.set_no; }), alt = altOf[ex] || '', altSets = alt ? (setsBy[alt] || []) : []; // @C49
+        own.forEach(function (s) { var hm = holdMade(e2, (e2.sets || []).filter(function (t) { return t.set_no === s.set_no; })[0]); if (hm && !hm.reps && s.reps) { s.reps = null; s.dur = s.dur || hm.secs; } }); // @C67 a hold asked for no reps shows its seconds, as the engine's line does, never the answer
         var state = SKIPPED_LOCAL[ex] ? 'skipped' : (own.length ? 'done' : (alt ? 'alternate' : 'open')); // @C49
         total += own.length + altSets.length - (missBy[ex] || 0) - (alt ? (missBy[alt] || 0) : 0); // @C67 'The summary counts sets logged' @C68 a miss is none
         out.push({ exercise: ex, state: state, reason: SKIPPED_LOCAL[ex] || '', sets: own, target: null, met: false, alt_name: alt, alt_sets: altSets }); // @C67

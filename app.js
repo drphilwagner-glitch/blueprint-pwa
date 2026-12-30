@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261230-setkeep';   // 12-30 (C67, C43, C69): a set logged on another movement stands done with no signal and is corrected as itself. Before: 20261230-pushg, 12-30 (C67): the summary shows yards and seconds where a set has no reps. Before: 20261230-pushf, 12-30 (C69, C67): a swap tapped back stays back when its late answer comes; each set of a reopened day by the variant it was logged at. Before: 20261230-pushd, 12-30 (C64): no weight box where his cell says N. Before: 20261229-pushc, 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
+  var APP_BUILD = '20261230-openwake';   // 12-30 (C49): the opening's 20 s card counts only the seconds its page is in view. Before: 20261230-setkeep, 12-30 (C67, C43, C69): a set logged on another movement stands done with no signal and is corrected as itself. Before: 20261230-pushg, 12-30 (C67): the summary shows yards and seconds where a set has no reps. Before: 20261230-pushf, 12-30 (C69, C67): a swap tapped back stays back when its late answer comes; each set of a reopened day by the variant it was logged at. Before: 20261230-pushd, 12-30 (C64): no weight box where his cell says N. Before: 20261229-pushc, 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -8815,7 +8815,7 @@
     var _screen = newScreen();   // claims the screen: a pending calendar/profile draw must not win
     primeAudio();                // the session-start TAP is the gesture iOS unlocks audio on (L124)
     try { sessionStorage.setItem('bp_open_session', sessionId); } catch (e) {}
-    var t0Open = Date.now(), openReported = false;
+    var t0Open = Date.now(), h0Open = _hiddenMs(), openReported = false;
     REGEN_OPEN_T0 = t0Open; REGEN_OPEN_REPORTED = false; REGEN_LOGS_SINCE_OPEN = 0;   // R1071 §0: the REGEN card is inside the open number; R1078: a card after the first logged set is skipped
     var cached = reopened || cachedSession(sessionId);   // R765: online, a copy marked by a line that left the queue reads as none (the fetch paints); the reopen opens at once from the copy it just wrote @C67
     var hR = REOPEN_HOLD[sessionId]; if (hR && hR.scr && !hR.answered && !(cached && isDoneSession(cached))) hR.scr = _screen;   // she is back on the workout her reopen opened, never a done screen: a refusal behind redraws this screen @C67
@@ -8854,15 +8854,16 @@
         PAINTED_SESSION[sessionId] = late;   // R1490
         firstPaintWasCached = true;   // the athlete's first board came from the cache, not our fetch
         try { regenCardMaybe(late); } catch (eRc3) {}
-        var msLate9 = Date.now() - t0Open;
+        var msLate9 = Date.now() - t0Open - (_hiddenMs() - h0Open);
         if (msLate9 > OPEN_SLOW_REPORT_MS && !openReported) {// @machine:error
           openReported = true;
           reportError('workout_open_slow', 'opened from the prefetched copy after ' + (msLate9 / 1000).toFixed(1) + 's (own fetch still pending; over the 8 s cell workout_open_max_s)', sessionId, 'open_ms=' + msLate9);
         }
         reportOpenClock(sessionId, msLate9, 'open');   // K5-CLOCKUNWRITTEN: the clock BESIDE the error row, at every duration
       }, 500);
-      setTimeout(function () {
+      setTimeout(function late20() {
         if (settled || painted || !isCurrent(_screen)) { releaseBg(); return; }// @machine:error
+        var seen20 = Date.now() - t0Open - (_hiddenMs() - h0Open); if (seen20 < OPEN_WATCHDOG_MS - 50) { releaseBg(); setTimeout(late20, OPEN_WATCHDOG_MS - seen20); return; }   // only the seconds the page was in view count: a phone asleep with the read still out woke to this card 1.5 s before its page came (Taylor Lockwood 12-30 12:26, GRADER 14:32 (3)). Reversing line: delete it. @machine:error
         releaseBg();   // R1245: the card is the bound — a hopeless open never starves background sends
         openReported = true;
         reportError('workout_open_slow', 'session fetch still pending after ' + OPEN_WATCHDOG_MS + 'ms', sessionId, '');
@@ -8927,7 +8928,7 @@
           if (okPaint) { try { regenCardMaybe(data.session, data.regen); } catch (eRc2) {} }   // R1000: the card over the network paint, once per date; R1612: with the status that rode this very answer @C49
           // R996: the first paint of this open came from the network — time it against the 8 s line
           if (okPaint && !firstPaintWasCached) {// @machine:error
-            var msOpen = Date.now() - t0Open;
+            var msOpen = Date.now() - t0Open - (_hiddenMs() - h0Open);   // the wait felt: a phone asleep is none, as completion_slow counts it @machine:error
             reportOpenClock(sessionId, msOpen, 'open');   // K5-CLOCKUNWRITTEN: written whether or not the slow row below fires, and from the SAME number
             if (msOpen > OPEN_SLOW_REPORT_MS && !openReported) {// @machine:error
               openReported = true;

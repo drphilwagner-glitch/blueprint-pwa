@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261230-pushd';   // 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
+  var APP_BUILD = '20261230-pushf';   // 12-30 (C69, C67): a swap tapped back stays back when its late answer comes; each set of a reopened day by the variant it was logged at. Before: 20261230-pushd, 12-30 (C64): no weight box where his cell says N. Before: 20261229-pushc, 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -4428,10 +4428,12 @@
   // A SWAP'S ASK THAT WAS CUT IS ASKED AGAIN (12-29: Linnea LaFortune's Assisted Dips asked the ladder's goal, 6, after 3, 3, 3: the app went to the background, the ask died and nobody asked again; C69, C64). A lost line or an engine that stopped, never an answer:
   // every 3 s, then slower, to 30 s, for as long as that swap stands on the card of the open day, at most 40 times, 3 where the engine itself stopped. What it answers is laid as ever: a set logged or a number typed stands. Reversing line: `return go();` with no catch.
   // One ask a card: a newer one (the day opened again, another tap) ends the older. An answer that had to be asked again waits, at most 2 minutes, while the athlete is in a box or a panel of that card, and the card's rest is asked again with it (C55; the attack of 12-29).
+  // It stands only on a set still to do: a set logged on it keeps its name for good, and after a tap back that set alone laid the swap over the plan again (Ryan's Bent Row, the rehearsal of 12-30; C69 'tapping back restores the plan')
+  function swapOpen(key, name) { return (ROW_REG[key] || []).some(function (en) { return en.ex._alt_of && !en.row.classList.contains('done') && swapShows(en.ex, name); }); } // @C69
   var SWAP_ASK = {};
   function swapAsk(key, name, url) {
     var sid = String((SESSION && SESSION.session_id) || ''), k = sid + '|' + key, me = SWAP_ASK[k] = (SWAP_ASK[k] || 0) + 1, n = 0, w = 0; // @no
-    var stands = function () { return SWAP_ASK[k] === me && !!SESSION && String(SESSION.session_id || '') === sid && (ROW_REG[key] || []).some(function (en) { return en.ex._alt_of && swapShows(en.ex, name); }); }; // @C69
+    var stands = function () { return SWAP_ASK[k] === me && !!SESSION && String(SESSION.session_id || '') === sid && swapOpen(key, name); }; // @C69
     var busy = function () { return (ROW_REG[key] || []).some(function (en) { return en.row.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || !!en.row.querySelector('.skip-panel, .swap-panel'); }); }; // @C69 @C43
     var free = function (d) { if (n && busy() && ++w <= 120) return later(1000).then(function () { return free(d); }); if (n && !stands()) throw new Error('gone'); if (n) swapTimer(key, name); return d; }; // @C69 @C55
     var later = function (ms) { return new Promise(function (yes) { setTimeout(yes, ms); }); }; // @machine:error
@@ -4454,11 +4456,10 @@
         .then(function (d) {
           var undosed = d && d.ok && d.mode === 'untested' && d.reps == null && d.duration_s == null;   // ROW 704 C2: C69 'cannot be dosed shows only its last load' @C69
           if (!d || !d.ok || (!(d.sets_plan && d.sets_plan.length) && (needs ? (d.reps == null && !undosed && d.mode !== 'alternate') : (d.load == null && !d.warm_loads)))) return;          // nothing better than what stands @C69 @C54
-          var ents = ROW_REG[origEx.exercise] || [];// @no
           // ROW 704 C1/C2: the answer is for THIS alternate: tapped back or on to another, it changes nothing (it used to put the alternate
           // back over the plan). Each set she logged or set her own number on stands (C69 'The athlete's own number on a swapped set stands
           // over a later dose'); every other set takes the dose.
-          if (!ents.some(function (en) { return en.ex._alt_of && swapShows(en.ex, a.name); })) return;// @C69
+          if (!swapOpen(origEx.exercise, a.name)) return;// @C69
           if (!needs) { var a3 = {}; Object.keys(a).forEach(function (k) { a3[k] = a[k]; }); a3.prefill_load = d.load != null ? d.load : a.prefill_load; a3.warm_loads = d.warm_loads || null; a3.sets_plan = d.sets_plan || null; a3.left = left; a3.no_load = altNoLoad(a); a3.wants_load = (a.wants_load === true) || (!a3.no_load && !!d.wants_load); a3.no_target = d.scheme_load == null; a3.step_lb = d.step_lb; /* @C62 */ if (d.each_side != null) a3.each_side = d.each_side; if (d.per_hand != null) a3.per_hand = d.per_hand; /* @C70 */ if ('tempo' in d) a3.tempo = d.tempo; // @C55 @C69 @C64 @C61
             applySwapAll(origEx.exercise, a3, { keepSkipped: !!(opts && opts.keepSkipped), keepTouched: true }); return; }   // his reps cell stands; the box is the engine's dose @C69
           applySwapAll(origEx.exercise, {
@@ -4576,8 +4577,7 @@
                 '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(x.exercise) + swapOwnQ(origEx.exercise) + (nWarmS ? '&warm=' + nWarmS : ''), 'exscheme'))   // R1724: same reconcile, searched path — the fallback already serves the screen (R633), so this trip is behind the athlete's back @C54
             .then(function (d) {
               if (!d || !d.ok) return;                       // the fallback already serves @no
-              var ents = ROW_REG[origEx.exercise] || [];// @no
-              if (!ents.some(function (en) { return en.ex._alt_of && swapShows(en.ex, x.exercise); })) return;   // ROW 704 C1: tapped back or on: not this card's answer @C69
+              if (!swapOpen(origEx.exercise, x.exercise)) return;   // ROW 704 C1: tapped back or on: not this card's answer @C69
               // an alternate on no Standards row, his Alternates reps cell as it reads: 'same' keeps the card's reps, 'max' is max, a time is a time, a distance a distance (C69); an engine that does not send the cell: the card's reps, as before
               var ac = altCell(d); // @C69
               applySwapAll(origEx.exercise, {
@@ -5414,6 +5414,7 @@
     }
     // a set of this exercise this phone logged at another variant and has not heard back about is that variant's: its correction saves there @C69 @C43
     if (!heldAs && !lgd && !ex._alt_of) { var hv = SIG_VAR[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)]; if (hv && hv[0] && LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, ex.exercise, t.set_no)] && hv[0].toLowerCase() !== String(ex.variant_name || '').trim().toLowerCase()) { row._heldAs = heldAs = { exercise: ex.exercise, variant: hv[0] }; heldEach = !!hv[1]; } } // @C69
+    if (!setAs && heldAs) name.textContent = titleName(heldAs.variant || heldAs.exercise); else if (lgd && ex.logged_variant && !setAs && !ex._alt_of) name.textContent = exLabel(ex, true); // each logged set by the variant it was logged at: all of them took the newest set's name @C67 @C69
     var jr = jcRungs(ex, t); if (jr && (lgd || heldAs)) { jr.picked = (heldAs || lgd).variant || jr.picked; name.textContent = titleName(jr.picked); } // @A138 @C67 a logged set shows the rung it was logged at
     // whose set this row holds: the swap on the card, the exercise a reopened set was saved as, else the card's own. A weight goes only to sets of the same one @C69
     var ntName = ex._alt_of ? 'swap|' + String(ex.variant_name || ex.exercise).trim().toLowerCase() : heldAs ? 'swap|' + String(heldAs.variant || heldAs.exercise).trim().toLowerCase() : cur.exercise, ntSeed = null; // @C61 @C69
@@ -5451,7 +5452,7 @@
       var _cs = COMMIT_SIG[_sk];
       if (_cs != null) {// @C67
         var _p = String(_cs).split('|');
-        if ((!lgd || lgd.load === '' || lgd.load == null) && _p[0] !== '' && _p[0] !== 'undefined') state.load = isNaN(Number(_p[0])) ? _p[0] : Number(_p[0]); // @C67
+        if ((!lgd || lgd.load === '' || lgd.load == null) && _p[0] !== '' && _p[0] !== 'undefined') state.load = isNaN(Number(_p[0])) ? _p[0] : Number(_p[0]); else if (!lgd && heldAs) state.load = ''; // @C67 logged with no weight at another variant: the plan's is not its own
         if ((!lgd || lgd.reps === '' || lgd.reps == null) && _p[1] !== '' && _p[1] !== 'undefined') state.reps = isNaN(Number(_p[1])) ? _p[1] : Number(_p[1]); // @C67
         if (D172_HOLD_TILE && !state.heldSet && Number(_p[2]) > 0) { state.held = Number(_p[2]); state.heldSet = true; }// @C67
       }

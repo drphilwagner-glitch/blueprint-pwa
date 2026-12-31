@@ -1436,3 +1436,41 @@ body #app { padding-bottom: 108px; }
 /* GRADER 21:31 (A166 shot): the mark is drawn inside each answer button, never outside the box, so it never crosses the label above */
 .ex-row.ans-need .hold-ans .ha-b { box-shadow: inset 0 0 0 2px var(--warn); }
 .ex-row.ans-need .c-second .lane-l { color: var(--warn); }
+
+/* THE FINISH SCREEN (GRADER 12-30 09:26 (8)): drawn only with FINISH_ON (app.js) */
+.fin { margin: 12px 0 14px; }
+.fin-card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--bp-line); border-radius: var(--r-12); padding: 10px 14px; margin-bottom: 8px; }
+.fin-card.win { border-left-color: var(--ok); background: var(--ok-bg); }
+.fin-card.next { border-left-color: var(--bp); }
+.fin-lab { font-size: var(--fs-12); font-weight: 700; color: var(--muted); }
+.fin-card.win .fin-lab { color: var(--ok); }
+.fin-card.next .fin-lab { color: var(--bp); }
+.fin-name { font-size: var(--fs-18); font-weight: 700; margin: 1px 0 3px; }
+.fin-row { display: flex; gap: 10px; font-size: var(--fs-15); line-height: 1.4; color: var(--muted); }
+.fin-row.up, .fin-card.plain .fin-row, .fin-card.next .fin-row { color: var(--ink); }
+.fin-row.up { font-weight: 700; }
+.fin-card .sum-line3 { text-align: left; color: var(--ink); font-size: var(--fs-15); line-height: 1.4; margin: 2px 0 0; }
+.fin-when { flex: 0 0 52px; white-space: nowrap; }
+.fin-also { font-size: var(--fs-13); color: var(--muted); margin: 0 2px 8px; }
+.fin-h { font-size: var(--fs-15); font-weight: 700; margin: 14px 2px 0; }
+.fin-sub { font-size: var(--fs-12); color: var(--muted); margin: 10px 2px 6px; }
+.fin-map { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.fin-t { min-height: 52px; padding: 5px 5px; border: 0; border-radius: var(--r-8); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; font: inherit; line-height: 1.15; background: var(--control-flat); color: var(--muted); }
+.fin-t.fl0 { background: transparent; box-shadow: inset 0 0 0 1px var(--line-hard); }
+.fin-tn { font-size: var(--fs-11); overflow-wrap: anywhere; }
+.fin-tl { font-size: var(--fs-13); font-weight: 700; }
+.fin-t.fl1, .fin-k.fl1::before { background: var(--bp-line); color: var(--ink); }
+.fin-t.fl2, .fin-k.fl2::before { background: var(--bp-alt); color: var(--white); }
+.fin-t.fl3, .fin-k.fl3::before { background: var(--bp); color: var(--white); }
+.fin-t.now { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ok); }
+.fin-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 10px 2px 0; font-size: var(--fs-11); color: var(--muted); }
+.fin-k::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; background: var(--control-flat); }
+.fin-k.fl0::before { background: transparent; box-shadow: inset 0 0 0 1px var(--line-hard); }
+.fin-k.fl9::before { background: transparent; box-shadow: inset 0 0 0 2px var(--ok); }
+/* the places kept where the Finish came before its facts: a card and its blank ones share one cell (finRoom) */
+.fin-room { display: grid; margin-bottom: 8px; }
+.fin-room > * { grid-area: 1 / 1; margin-bottom: 0; min-width: 0; }
+.fin-room > .fin-ghost { align-self: start; }
+.fin-ghost, .fin-gs { visibility: hidden; }
+.fin-gl { font-size: var(--fs-15); line-height: 1.4; margin: 2px 0 0; }
+.fin-gs { text-align: center; font-size: var(--fs-14); margin: 0 0 12px; }

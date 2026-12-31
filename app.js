@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261230-swapcarry';   // 12-30 (C61, C43, C67): a swap's weight stands in the sets after it and goes in after a reopen; 40 typed over 4 is 40. Before: 20261230-swapbox, 20261230-setkeep, 12-30 (C67, C43, C69): a set logged on another movement stands done with no signal and is corrected as itself. Before: 20261230-pushg, 12-30 (C67): the summary shows yards and seconds where a set has no reps. Before: 20261230-pushf, 12-30 (C69, C67): a swap tapped back stays back when its late answer comes; each set of a reopened day by the variant it was logged at. Before: 20261230-pushd, 12-30 (C64): no weight box where his cell says N. Before: 20261229-pushc, 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
+  var APP_BUILD = '20261231-morning';   // 12-31 (C38, C44): the setup asks trained or not; three first-week cards. Before: 20261231-finds4, 12-31 (C67, C62, C40): the finish's Focus on a weighted stability exercise asks his Standards goal, and tells the weight to the half pound. Before: 20261230-swapcarry, 12-30 (C61, C43, C67): a swap's weight stands in the sets after it and goes in after a reopen; 40 typed over 4 is 40. Before: 20261230-swapbox, 20261230-setkeep, 12-30 (C67, C43, C69): a set logged on another movement stands done with no signal and is corrected as itself. Before: 20261230-pushg, 12-30 (C67): the summary shows yards and seconds where a set has no reps. Before: 20261230-pushf, 12-30 (C69, C67): a swap tapped back stays back when its late answer comes; each set of a reopened day by the variant it was logged at. Before: 20261230-pushd, 12-30 (C64): no weight box where his cell says N. Before: 20261229-pushc, 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -6206,6 +6206,10 @@
   function finSay(q) { var n = q[1] > 0 ? (q[0] > 0 ? ' × ' + q[1] : q[1] + ' rep' + (q[1] === 1 ? '' : 's')) : q[2] > 0 ? (q[0] > 0 ? ' × ' : '') + q[2] + ' s' : (q[0] > 0 ? ' × ' : '') + q[3] + ' yd'; return (q[0] > 0 ? q[0] + ' lb' : '') + n; } // @C67
   function finVar(ex, v) { v = String(v || ''); if (!v || finLow(v) === finLow(ex)) return ''; return finLow(v).indexOf(finLow(ex) + ' ') === 0 ? v.slice(ex.length + 1).replace(/^\s*-\s*/, '').trim() : v; } // @C67
   function finDay(iso) { return iso === todayISO() ? 'Today' : fmtHistDate(iso); } // @C67
+  function finHalf(n) { return Math.floor(n * 2 + 1e-6) / 2; } // @C67 a weight as it is, to the half pound
+  // the goal at the level: the card's own, but a stability card's load is the card's and no goal (C40): there his Standards' own, from the facts; none told until they are here @C40 @C67
+  function finGoal(c, kn) { var G = c && c.level_goal; if (!G || !(G.load > 0) || !/^stab/.test(String(c.mode))) return G; var g = ((kn && kn.rungs) || []).filter(function (r) { return r.l.slice(0, 3) === String(c.level).slice(0, 3) && finLow(r.v) === finLow(c.variant_name || c.exercise); })[0]; return g ? { load: g.w, reps: g.u ? 0 : g.r, duration_s: g.u ? g.r : 0 } : null; } // @C40 @C67
+  function finFit(r) { for (var z = 14; z > 11 && r.scrollHeight > 30; z--) r.style.cssText = 'line-height: 21px; font-size: ' + z + 'px'; if (r.scrollHeight > 30) r.style.cssText = ''; }   // the half pound takes smaller letters, never a line more; a line two long at any size stands as it was @C67
   function finNum(n) { return String(Math.floor(n * 10 + 1e-6) / 10); }
   function finDraw(box, sid, d) {
     var f = finHeld(sid), any = f || finAny(), keep = FIN_ROOM[sid], cards = finCards(), T = finToday(sid, d, f, cards), names = Object.keys(cards), ep = (any && any.ep) || 30, runs = names.filter(function (n) { return cards[n].mode === 'conditioning'; }); // @C48 @C67
@@ -6227,17 +6231,17 @@
       if (win) { var a = finSets(win.from), b = finSets(T[win.ex]), all = win.k < 2 && finE(a, 0, 30) >= finE(b, 0, 30), cutN = [win.from, T[win.ex]].every(function (x) { return !x.v || finLow(x.v) === finLow(win.ex) || finVar(win.ex, x.v) !== x.v; }), told = function (x, q) { var v = cutN ? finVar(win.ex, x.v) : x.v, s = all ? x.s.map(function (y) { return finSay(y); }).join(', ') : finSay(q); return v ? v + (q[0] > 0 || q[1] <= 0 || all ? ' · ' + s : ' × ' + q[1]) : s; }; // @C67
         win = { n: win.ex, rows: [[fmtHistDate(win.from.d), told(win.from, a)], [finDay(day), told(T[win.ex], b), 'up']] }; }
       // LINE 2: the exercise logged today, at the variant its card asked, whose average is nearest its level's goal and under it (C57 C59). Pounds and reps meet in the Epley: how much more of today's average the goal asks.
-      Object.keys(T).forEach(function (n) { var c = cards[n], G = c && c.level_goal, x = T[n], kn = any && any.lifts[n], bw = (kn && kn.bw) || 0; if (!G || !c.level || (x.v && finLow(x.v) !== finLow(c.variant_name) && finOn(x) !== finLow(c.variant_name))) return; var sec = Number(G.duration_s) || 0, r = Number(G.reps) || 0, w = Number(G.load) || 0; if (!kn && w > 0 && !/^Max/.test(String(c.tier_class)) && !x.s.every(function (q) { return q[1] === r; })) return;   // no facts yet: whether the bodyweight is in this load (C61) is not known here, so no number is told that it could change @C70 @C61
+      Object.keys(T).forEach(function (n) { var c = cards[n], kn = any && any.lifts[n], G = finGoal(c, kn), x = T[n], bw = (kn && kn.bw) || 0; if (!G || !c.level || (x.v && finLow(x.v) !== finLow(c.variant_name) && finOn(x) !== finLow(c.variant_name))) return; var sec = Number(G.duration_s) || 0, r = Number(G.reps) || 0, w = Number(G.load) || 0; if (!kn && w > 0 && !/^Max/.test(String(c.tier_class)) && !x.s.every(function (q) { return q[1] === r; })) return;   // no facts yet: whether the bodyweight is in this load (C61) is not known here, so no number is told that it could change @C70 @C61
         var have = finAvg(x, w > 0 ? bw : 0, ep), gap = sec ? Math.max(sec / (finMean(x, 2) || 1), w > 0 ? w / (finMean(x, 0) || 1) : 0) - 1 : finE([w, r, 0, 0], w > 0 ? bw : 0, ep) / have - 1; if ((w > 0 && !(finMean(x, 0) > 0)) || (sec && !(finMean(x, 2) > 0))) return; if (!(gap > 1e-6) || (next && next.gap <= gap)) return; // @C61 @C67
         var lv = String(c.level).slice(0, 3), v = finVar(n, c.variant_name), nowAt = have / (1 + r / ep) - (w > 0 ? bw : 0); // @C67
-        next = { n: n, gap: gap, t: sec ? 'Average ' + finSay([Math.floor(finMean(x, 0)), 0, Math.floor(finMean(x, 2)), 0]) + ' today. ' + finSay([w, 0, sec, 0]) + ' clears ' + lv + '.' : w > 0 ? 'Average ' + (r > 1 ? Math.floor(nowAt + 1e-6) + ' lb × ' + r : Math.floor(nowAt + 1e-6) + ' lb') + ' today. ' + (r > 1 ? w + ' lb × ' + r : w + ' lb') + ' clears ' + lv + '.' : (v ? v + ': a' : 'A') + 'verage ' + finNum(finMean(x, 1)) + (finNum(finMean(x, 1)) === '1' ? ' rep' : ' reps') + ' today. ' + r + ' clears ' + lv + '.' }; }); // @C61 @C67
+        next = { n: n, gap: gap, w: w, t: sec ? 'Average ' + finSay([finHalf(finMean(x, 0)), 0, Math.floor(finMean(x, 2)), 0]) + ' today. ' + finSay([w, 0, sec, 0]) + ' clears ' + lv + '.' : w > 0 ? 'Average ' + (r > 1 ? finHalf(nowAt) + ' lb × ' + r : finHalf(nowAt) + ' lb') + ' today. ' + (r > 1 ? w + ' lb × ' + r : w + ' lb') + ' clears ' + lv + '.' : (v ? v + ': a' : 'A') + 'verage ' + finNum(finMean(x, 1)) + (finNum(finMean(x, 1)) === '1' ? ' rep' : ' reps') + ' today. ' + r + ' clears ' + lv + '.' }; }); // @C61 @C67
     }
     if (win) line(win.none ? 'plain' : 'win', win.none ? 'Today' : 'Your win', win.n, win.rows); // @C67
     else if (d || nL || Object.keys(SKIPPED_LOCAL).length) { var nS = (d && d.sets_logged != null) ? d.sets_logged : nL; line('plain', 'Today', '', []); if (!l3) l3 = el('p', 'sum-line3', nS + ' set' + (nS === 1 ? '' : 's') + ' logged'); box.lastChild.appendChild(l3); inBox = false; } // @C67 no gain: no win is claimed, and the line of the sets logged stands here, once (renderLifts writes it where it finds it)
     if (keep) { if (!box.lastChild) box.appendChild(el('div', 'fin-none')); place(box.lastChild, [ghost(['Your win', 'Win', 'Then', 'Today']), ghost(['Today', '', null])]); } // @C67
     if (inBox) app.insertBefore(l3, box.nextSibling);   // a win came with the facts: the line goes back under them @C67
-    if (next) line('next', 'Focus', next.n, [['', next.t]]); // @C67
-    if (keep && runDay) { if (!next) box.appendChild(el('div', 'fin-none')); place(box.lastChild, [ghost(['Focus', 'Next', 'Today'])]); }   // what the next card asks comes with the facts @C48 @C67
+    if (next) { line('next', 'Focus', next.n, [['', next.t]]); if (next.w > 0) finFit(box.lastChild.lastChild); } // @C67
+    if (keep && (runDay || Object.keys(T).some(function (n) { return cards[n] && !!cards[n].level_goal && finGoal(cards[n], null) === null; }))) { if (!next) box.appendChild(el('div', 'fin-none')); place(box.lastChild, [ghost(['Focus', 'Next', 'Today'])]); }   // what the next card asks, and a stability exercise's goal, come with the facts @C48 @C67
     if (runDay) { var also = names.filter(function (n) { return runs.indexOf(n) < 0 && did[n] && cards[n].tier_class !== 'PowerLE'; }); if (also.length) box.appendChild(el('p', 'fin-also', 'Also done: ' + also.join(', ') + '.')); }   // C6 a throw or a drill never levels on its own logs: named, no claim. A jump is not on this screen (Phil 12-30 16:00): it stands in the list below @C48 @C67
     var tiles = any ? (runDay ? any.runs : any.tiles) : [], wrap = el('div', 'fin-levels'), blank = !tiles.length && keep === 2; if (!tiles.length && !blank) return; box.appendChild(wrap); // @C48 @C67
     if (blank) { wrap.className += ' fin-ghost'; wrap.setAttribute('aria-hidden', 'true'); for (var z = runDay ? 12 : 18; z--;) tiles.push({ ex: 'Exercise', at: runDay ? (z % 2 ? 'Lin' : 'Multi') : z % 2 ? 'LE' : 'UE' }); }   // the first facts this phone ever asked are still on their way: the map's place is kept, blank @C67
@@ -7027,6 +7031,7 @@
   // server kills its own week key on the same flip (_statusFlipKeys_); this is the phone's half.
   // Never downgrades: a session the server already reports done stays done.
   function patchWeekCacheStatus(sessionId, status) {
+    if (FIRST_WEEK_ON) try { localStorage.setItem('bp_fw_began_' + athlete, '1'); } catch (eFw) {} // @C43 a set logged on this phone: she has started, whatever the week read says yet
     try {
       var k = 'bp_week_' + CACHE_V + '_' + athlete;
       var raw = localStorage.getItem(k); if (!raw) return;// @no
@@ -7089,6 +7094,7 @@
         if (data.ok && data.sessions && data.sessions.length) {// @no
           try { if (!copyPut('bp_week_' + CACHE_V + '_' + athlete, JSON.stringify({ at: Date.now(), plain: weekPlain(data), sessions: data.sessions }))) localStorage.removeItem('bp_week_' + CACHE_V + '_' + athlete); } catch (e) {}   // P6; P4 attack 3: never leave the older week in its place @C43
         }
+        firstWeekTake(data); // @C44 her Start Date, for the first-week cards
         pausedTake(data); // @C51 taken where the week is kept, before the 'still here' test: a read that answers while she is on another screen moves the one paused state too, so a cleared cell's line goes with that read (ATTACK-1 find 4: it was taken after the return below, and the fresh copy then painted the old date for 5 minutes)
         // 12-17 (June 23:18Z, C41/C42/C51): she tapped a day on the calendar the phone held, 1.8 s before this answer, and began a
         // closed round's day. The server's week (C42: done and begun days, the open round and the next) no longer lists the day open
@@ -7134,6 +7140,7 @@
         // the flag from the next week payload).
         if (data.bw_missing) renderBwIntake(data);// @A120
         else if (BW_MONTHLY_ON) renderBwMonthly(data);   // A159: the monthly check-in (BW_MONTHLY_ON) @C49
+        if (document.querySelector('.bw-intake')) firstWeekDown();   // one card at a time: a card that asks for a number goes first @C49
       });
   }
   // R796 HALF 2 (2026-09-02): the THREE-FIELD intake screen — Phil's spec verbatim: BW (required,
@@ -7194,6 +7201,17 @@
       if (data.start_date) body.appendChild(el('div', 'ex-note', String(data.start_date) + ' — set by your coach')); // @C49
       else { startIn = document.createElement('input'); startIn.type = 'date'; startIn.className = 'bw-in'; body.appendChild(startIn); }
     }
+    var trSel = null;
+    if (SETUP_TRAINED_ON && threeField && data.intake_trained) {// @C38
+      body.appendChild(el('div', 'ex-note', 'Have you done strength training in the last 3 months?'));
+      var trOpts = [['trained', 'Yes'], ['untrained', 'No, or hardly at all']];
+      if (pf.trained) body.appendChild(el('div', 'ex-note', trOpts[pf.trained === 'untrained' ? 1 : 0][1] + ' — set by your coach')); // @C49
+      else {
+        trSel = document.createElement('select'); trSel.className = 'bw-in';
+        [['', 'Choose…']].concat(trOpts).forEach(function (o) { var opT = document.createElement('option'); opT.value = o[0]; opT.textContent = o[1]; trSel.appendChild(opT); });
+        body.appendChild(trSel);
+      }
+    }
     var injRows = [];   // F49-INJURY (A119b): one injury at a time; a region picked asks its pain now, 0 to 10; up to three
     if (F49_INJURY_INTAKE && threeField && data.intake_regions && data.intake_regions.length) {// @C12
       body.appendChild(el('div', 'ex-note', 'Any past injury?'));
@@ -7223,10 +7241,11 @@
       if (threeField && !pf.sport && !sportV) { note.textContent = 'Choose your sport & position.'; return; } // @C60
       if (daysSel && !daysSel.value) { note.textContent = 'Choose how many days a week you train.'; return; } // @C60
       if (startIn && !startIn.value) { note.textContent = 'Choose the day you start.'; return; } // @C60
+      if (trSel && !trSel.value) { note.textContent = 'Choose yes or no for strength training.'; return; } // @C38
       save.disabled = true; note.textContent = 'Saving…';
       var url = cfg.WEBAPP_URL + '?action=setintake&athlete=' + encodeURIComponent(athlete) + // @machine:save
           '&token=' + encodeURIComponent(token) + '&bw=' + encodeURIComponent(v2) +
-          '&sex=' + encodeURIComponent(sexV) + '&sport=' + encodeURIComponent(sportV) + (daysSel ? '&days=' + encodeURIComponent(daysSel.value) : '') + (startIn ? '&start=' + encodeURIComponent(startIn.value) : '') + // @machine:save
+          '&sex=' + encodeURIComponent(sexV) + '&sport=' + encodeURIComponent(sportV) + (daysSel ? '&days=' + encodeURIComponent(daysSel.value) : '') + (startIn ? '&start=' + encodeURIComponent(startIn.value) : '') + (trSel ? '&trained=' + encodeURIComponent(trSel.value) : '') + // @machine:save
           injRows.filter(function (q) { return q.sel.value; }).map(function (q, n) { return '&inj' + (n + 1) + '=' + encodeURIComponent(q.sel.value) + '&pain' + (n + 1) + '=' + encodeURIComponent(q.pain.value); }).join(''); // @machine:save
       fetchJson(url)
         .then(function (r2) {
@@ -7476,7 +7495,7 @@
       rNote.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:39;background:var(--white);color:var(--ink);border-top:1px solid var(--line);' +
         'padding:8px 14px;font-size:var(--fs-12);line-height:1.35;';
       var rdN = WEEK_ROUND_DAYS > 0 ? WEEK_ROUND_DAYS + ' days' : ''; // @C41
-      rNote.appendChild(el('div', 'crn-move', 'You can move the days to any days you want, as long as you get these in ' + (rdN || 'the round') + ', and then the new round starts.')); // @C41
+      rNote.appendChild(el('div', 'crn-move', moveDaysLine())); // @C41
       var rLine = el('div', 'crn-round', rdN ? 'A round is up to ' + rdN + '. It ends early when every day in it is logged.' + (pzSay ? (pzTop ? '' : ' ' + pzSay) : ' After ' + rdN + ' a new one starts, whatever was logged.') : 'A round ends early when every day in it is logged.' + (pzSay && !pzTop ? ' ' + pzSay : '')); // @C41 @C51 @C49 (row 918 (2): his line after this sentence for a paused athlete, unless the grid above already says it)
       rLine.style.cssText = 'margin-top:4px;color:var(--muted);';
       rNote.appendChild(rLine);
@@ -7489,8 +7508,60 @@
     // HARDENED (Phil 2026-08-14, an athlete opening at 7/27): when every dated row is history — no today
     // row, no future row — the anchor previously never fired and the view sat at the OLDEST row.
     // The anchor law has no exception: with nothing current, anchor at the newest content instead.
-    var anchorEl = todayRow || (menu.childNodes.length ? menu : grid.lastElementChild);// @C49
+    var fwCard = firstWeekDraw(sessions); // @C44 null unless a first-week card is owed
+    var anchorEl = fwCard || todayRow || (menu.childNodes.length ? menu : grid.lastElementChild);// @C49
     if (anchorEl) requestAnimationFrame(function () { try { anchorEl.scrollIntoView({ block: 'start' }); } catch (e) {} }); // @C49
+  }
+  // THE FIRST-WEEK CARDS (GRADER 12-30 09:26 (9), 17:01 (2); C44 'A new athlete's first board shows 7 days before the Start Date'): three cards at the top of the calendar,
+  // one at a time, in this order: the timer, moving days, swapping. Got it marks the card in this phone's own storage (bp_fw_<card>_<athlete>) and draws the next; a marked card
+  // is never drawn again on this phone. A card is owed only in the 7 days before her Start Date (the week answer's start_date), and never once a day of hers is begun (C43), so an
+  // athlete who has started sees none; with no Start Date the phone can read she counts as started (C44). Drawn by the calendar alone, into its page and over nothing, never while a
+  // workout is kept running behind it, and never beside a card that asks for her bodyweight. The pictures are the app's own rows, drawn from her first workout, with no tap in them.
+  // KID SCREEN (C49): on since 12-31, his pass of 05:37 of qa/for-phil/FIRSTWEEK-1.png to -3.png. Reversing line: FIRST_WEEK_ON = false.
+  var FIRST_WEEK_ON = true; // @C49 @C44
+  var FIRST_WEEK = [['timer', 'First week · The timer'], ['move', 'First week · Moving days'], ['swap', 'First week · Swapping an exercise']]; // @C49
+  var FW_SEEN = {};   // marked in this page's life, for a phone whose storage is full @machine:save
+  var FW_DATES = (function () { try { return (FIRST_WEEK_ON && JSON.parse(localStorage.getItem('bp_fw_dates_' + athlete))) || {}; } catch (e) { return {}; } })(); // her Start Date and the round's end as the last week answer said them: the card is there at the first paint @C44
+  function firstWeekTake(data) { if (!FIRST_WEEK_ON || !data || !data.ok) return; // @C44
+    FW_DATES = { start: pausedDay(data.start_date), end: String(data.round_window_end || '') }; try { localStorage.setItem('bp_fw_dates_' + athlete, JSON.stringify(FW_DATES)); } catch (e) {} } // @C44
+  function firstWeekDown() { var c = app.querySelector('.fw-card'); if (c) c.remove(); } // @C44 one card at a time
+  function firstWeekOwed(sessions) {   // the card owed now, or null
+    var st = FW_DATES.start, today = todayISO(); if (!FIRST_WEEK_ON || !st || today >= st || today < addDays(st, -7)) return null; // @C44
+    if (!sessions || !sessions.length || parkKept() || document.querySelector('.bw-intake')) return null; // @C49
+    try { if (localStorage.getItem('bp_fw_began_' + athlete)) return null; } catch (eB) { return null; } // @C43
+    if (sessions.some(function (s) { return s.status === 'done' || s.status === 'started' || dayHeldHere(s.session_id); })) return null; // @C43 a day begun, on the server's word or on this phone's: she has started
+    try { return FIRST_WEEK.filter(function (f) { var k = 'bp_fw_' + f[0] + '_' + athlete; return !FW_SEEN[k] && !localStorage.getItem(k); })[0] || null; } catch (e) { return null; } // no storage: never shown, as the monthly card @C49
+  }
+  function firstWeekDraw(sessions) {
+    firstWeekDown(); var f = firstWeekOwed(sessions); if (!f) return null; // @C44
+    var card = el('section', 'slot open fw-card fw-' + f[0]), body = el('div', 'sets'), pic = null; // @no
+    card.appendChild(el('h2', 'slot-title', f[1]));
+    var first = sessions.filter(function (s) { return s.open_round && s.date; }).sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; })[0]; // @C42 the day the calendar marks next
+    try { pic = first ? firstWeekPic(f[0], first) : null; } catch (eP) { pic = null; }   // a picture that cannot be drawn is left out; the words stand @C44 @C49
+    var say = function (t) { body.appendChild(el('div', 'ex-note', t)); }, show9 = function () { if (pic) body.appendChild(pic); }; // @C44 @C49 the card he passed
+    if (f[0] === 'timer') { show9(); say(COMPLEX_TIMER_LESSON_A91); say('A timed exercise has its own ▶. It counts 3-2-1, and a buzzer ends it.'); } // @C55
+    else if (f[0] === 'move') { say(moveDaysLine()); show9(); say('Tap ⇄ beside a workout to move it to another day: Today, or pick a date and tap Move.'); } // @C41 @C42
+    else { show9(); say('No rack, or something hurts? Tap ⇄ on any exercise to change it. Coach’s picks come first; you can also search any exercise.'); // @C69 @C47
+      say('Your sets save under the exercise you actually did. Tap ↩ to go back to the plan.'); } // @C69
+    var ok = el('button', 'roundlog', 'Got it'); ok.type = 'button';
+    ok.addEventListener('click', function () { var k = 'bp_fw_' + f[0] + '_' + athlete; FW_SEEN[k] = 1; try { localStorage.setItem(k, todayISO()); } catch (eK) {} // @C49
+      var nx = firstWeekDraw(sessions); try { (nx || app).scrollIntoView({ block: 'start' }); } catch (eS) {} }); // @C44 the next card in its place
+    body.appendChild(ok); card.appendChild(body); app.insertBefore(card, app.firstChild); return card;
+  }
+  // her first workout's own row, copied with no handler on it: the calendar tile with its open move panel; the first complex's head; that complex's first exercise with its open swap
+  // list, cut to its first two picks. The last two are read from the workout the phone already holds; none held yet: the head with no time, and no swap picture.
+  function firstWeekPic(k, s) {
+    var pic = el('div', 'fw-pic'), S = k === 'move' ? null : cachedSession(s.session_id), cx = ((S && S.slots) || []).filter(function (x) { return /^Comp\s*\d/i.test(String(x.slot || '')); })[0], ex = cx && cx.exercises && cx.exercises[0]; // @C49
+    pic.setAttribute('aria-hidden', 'true'); pic.setAttribute('inert', '');
+    if (k === 'move') { if (!WEEK_WIN_END && FW_DATES.end) WEEK_WIN_END = FW_DATES.end; // @C41 the last answer's own, until this page's read lands
+      var t = [].slice.call(app.querySelectorAll('.wo')).filter(function (w) { return w.dataset.session === s.session_id; })[0], line = t && t.closest('.wo-line'), wrap = el('div', 'wo-wrap'); if (!line) return null; // @no
+      line = line.cloneNode(true); line.querySelector('.wo').removeAttribute('data-session'); wrap.appendChild(line); toggleMove(wrap, s); pic.appendChild(wrap); return pic; } // @C42
+    if (k === 'timer') { var hd = el('div', 'slot-head has-info'), iv = cx && !((ex && ex.sets) || []).some(function (q) { return q.work_s; }) ? ((cx.round_intervals_s || [])[0] || cx.interval_s) : 0; // @C55 a work complex has no complex timer
+      hd.appendChild(el('h2', 'slot-title', cx ? slotLabel(cx.slot) : 'Complex 1')); hd.appendChild(el('button', 'p-info', 'ⓘ')); hd.appendChild(el('button', 'tstart', 'Start Complex' + (iv > 0 ? ' · ' + fmt(iv) : ''))); pic.appendChild(hd); return pic; } // @C49
+    if (!ex) return null; // @C44 @C69 no exercise, no picture
+    var row = el('div', 'fw-row'), l1 = el('div', 'l1'), sw = el('button', 'swapbtn'); sw.innerHTML = '⇄'; sw.appendChild(el('span', 'btn-lbl', 'Swap')); // @C49
+    l1.appendChild(el('span', 'ex-name', exLabel(ex, true))); l1.appendChild(sw); row.appendChild(l1); toggleSwap(row, ex, function () {}); // @C69
+    [].slice.call(row.querySelectorAll('.swap-panel > .swap-opt')).slice(3).forEach(function (o) { o.remove(); }); pic.appendChild(row); return pic; // @C49
   }
   // THE PAUSED ATHLETE'S CALENDAR LINE (GRADER 12-22 07:03, Phil 07:03 'pass'; C51 'No round is built for an athlete before the date in the athlete's Paused until cell'):
   // his words, the date her own cell's (the week answer's paused_until, Serve.gs), in place of 'After N days a new one starts, whatever was logged' and of 'Nice work ... Your
@@ -7514,6 +7585,7 @@
   function pausedLine() { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(WEEK_PAUSED); if (!PAUSE_LINE_ON || !m) return ''; if (!WEEK_PAUSED_WORD && WEEK_PAUSED <= todayISO()) return ''; var dd = new Date(+m[1], +m[2] - 1, +m[3]); // @C51 @C70
     return 'Your program is paused until ' + ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dd.getDay()] + ', ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][dd.getMonth()] + ' ' + dd.getDate() + '. See you then!'; } // @C51 @C49
   var CAL_NOTE_BOTTOM = true;   // ANYDAY-NOTE (row 568 item 2): the any-day note and the round line at the calendar's bottom, the i at the top gone. Off until his pass (C49). Reversing line: false @C49
+  function moveDaysLine() { return 'You can move the days to any days you want, as long as you get these in ' + (WEEK_ROUND_DAYS > 0 ? WEEK_ROUND_DAYS + ' days' : 'the round') + ', and then the new round starts.'; } // @C41 his sentence, one home
   function dowName(d) { return ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()]; }
   function dowLabel(iso) { var p = String(iso).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return dowName(d) + ' ' + (d.getMonth() + 1) + '/' + d.getDate(); }
   function addDays(iso, n) {
@@ -7625,6 +7697,9 @@
   // starts; each is written only into a blank cell (a value the coach typed reads 'set by your coach'). KID SCREEN: false until his pass of the 390px
   // shots. Reversing line: delete the flag, the daysSel/startIn block in renderBwIntake and the &days/&start params.
   var G3_SETUP_DAYS_START = true;   // his A124 pass, ORDERS TAB 2026-11-28 14:55 ('Option 1. Pass on all.'); the engine half is at the doors since 15:35 @C49
+  // SETUPASK (GRADER 12-30 06:21 (3)(b); C38 'and for an athlete marked untrained'): the setup card asks one question more, trained or not, where the engine says it is asked (intake_trained: his Athletes tab
+  // holds the row and the athlete was never set up). On since 12-31, his pass of 05:37. Reversing line: SETUP_TRAINED_ON = false.
+  var SETUP_TRAINED_ON = true; // @C38 @C49
   var F49_INJURY_INTAKE = true;   // his A120 pass, ORDERS TAB 2026-11-27 12:15 ('pass on the attached card'); the engine half is at the doors since 22:40 @C49
   function tellCoachFrom() {
     var scr = 'app';

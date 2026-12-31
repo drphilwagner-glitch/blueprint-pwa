@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261231-morning';   // 12-31 (C38, C44): the setup asks trained or not; three first-week cards. Before: 20261231-finds4, 12-31 (C67, C62, C40): the finish's Focus on a weighted stability exercise asks his Standards goal, and tells the weight to the half pound. Before: 20261230-swapcarry, 12-30 (C61, C43, C67): a swap's weight stands in the sets after it and goes in after a reopen; 40 typed over 4 is 40. Before: 20261230-swapbox, 20261230-setkeep, 12-30 (C67, C43, C69): a set logged on another movement stands done with no signal and is corrected as itself. Before: 20261230-pushg, 12-30 (C67): the summary shows yards and seconds where a set has no reps. Before: 20261230-pushf, 12-30 (C69, C67): a swap tapped back stays back when its late answer comes; each set of a reopened day by the variant it was logged at. Before: 20261230-pushd, 12-30 (C64): no weight box where his cell says N. Before: 20261229-pushc, 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
+  var APP_BUILD = '20261231-monthly';   // 12-31 (C49, A186): one card a month asks bodyweight, train days and sport days; setup asks sport days. Before: 20261231-morning, 12-31 (C38, C44): the setup asks trained or not; three first-week cards. Before: 20261231-finds4, 12-31 (C67, C62, C40): the finish's Focus on a weighted stability exercise asks his Standards goal, and tells the weight to the half pound. Before: 20261230-swapcarry, 12-30 (C61, C43, C67): a swap's weight stands in the sets after it and goes in after a reopen; 40 typed over 4 is 40. Before: 20261230-swapbox, 20261230-setkeep, 12-30 (C67, C43, C69): a set logged on another movement stands done with no signal and is corrected as itself. Before: 20261230-pushg, 12-30 (C67): the summary shows yards and seconds where a set has no reps. Before: 20261230-pushf, 12-30 (C69, C67): a swap tapped back stays back when its late answer comes; each set of a reopened day by the variant it was logged at. Before: 20261230-pushd, 12-30 (C64): no weight box where his cell says N. Before: 20261229-pushc, 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -3243,6 +3243,14 @@
   // bp_bw_month_<athlete>), never while her one-time setup card is up, never where the engine says her bodyweight was set this month. Save sends her number
   // on the setbw door (C49 'Setup overwrites bodyweight') and nothing else. Reversing line: BW_MONTHLY_ON = false.
   var BW_MONTHLY_ON = true;   // A159 pass; on 12-22 (engine build 20261222T164143Z first); reversing line: false @C49
+  // THREE NUMBERS ON THE CARD (GRADER 12-31 07:44 (3), Phil 07:41): bodyweight, train days a week, sport days a week, each showing what stands now (the engine's `checkin`); Save sends the three with what the card showed, so a number left
+  // alone never writes over one typed since. An engine that names no checkin gets the bodyweight card below, as before. The setup card asks sport days where the engine says it takes them (intake_sportdays); left alone it saves 0. OFF until his pass of the
+  // two 390px shots. Reversing line: MONTHLY3_ON = false.
+  var MONTHLY3_ON = true; // @C49 his pass, A186, 12-31 09:39
+  function pickIn(from, to, now, choose) { // a small pick of whole numbers; `choose`: the first line where no number of the list stands @C49
+    var s = document.createElement('select'), add = function (v, w) { var o = document.createElement('option'); o.value = v; o.textContent = w; s.appendChild(o); }; s.className = 'bw-in'; if (choose) add('', 'Choose…'); // @C49
+    for (var n = from; n <= to; n++) add(String(n), String(n)); s.value = choose ? '' : String(now); return s; // @C49
+  }
   function bwMonthKey() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
   // Row 895 'an athlete whose weight was typed this month is not asked': a phone that has not asked this month says so on its calendar read (bwq=1), and the engine answers
   // bw_set_month: true where his Write-Back Log dates a write of her bodyweight this month in his Workbook's zone (her Save on any phone, her setup card; Serve.gs
@@ -3272,11 +3280,18 @@
     if (data && data.bw_set_month === true) { mark(); return; }   // her bodyweight was set this month (the engine's word): not asked @C49 @C70
     var card = el('section', 'slot open bw-intake bw-monthly');
     card.appendChild(el('h2', 'slot-title', 'Monthly check-in'));
+    var ck = MONTHLY3_ON && data.checkin ? data.checkin : null, inList = function (v, lo, hi) { return /^\d+$/.test(String(v)) && +v >= lo && +v <= hi; }, dIn = null, sIn = null; // @C49
     var body = el('div', 'sets');
-    body.appendChild(el('div', 'ex-note', 'What do you weigh today (lb)? Your levels and loads use it.')); // @C49
+    body.appendChild(el('div', 'ex-note', ck ? 'What do you weigh today (lb)?' : 'What do you weigh today (lb)? Your levels and loads use it.')); // @C49
     var inp = document.createElement('input');
     inp.type = 'number'; inp.inputMode = 'decimal'; inp.className = 'bw-in'; inp.min = 60; inp.max = 400; inp.placeholder = 'lb'; // @C49
+    if (ck && Number(ck.bw) > 0) inp.value = String(ck.bw); // @C49
     body.appendChild(inp);
+    if (ck) { // @C49
+      body.appendChild(el('div', 'ex-note', 'Days a week you train:')); body.appendChild(dIn = pickIn(1, Number(ck.days_max), ck.days, !inList(ck.days, 1, Number(ck.days_max)))); // @C49
+      body.appendChild(el('div', 'ex-note', 'Days a week you play your sport:')); body.appendChild(sIn = pickIn(0, 7, ck.sportdays === '' ? 0 : ck.sportdays, ck.sportdays !== '' && !inList(ck.sportdays, 0, 7))); // @C49 a blank reads as 0
+      body.appendChild(el('div', 'ex-note', 'New numbers count from your next round.')); // @C49 @C14
+    }
     var row = el('div', 'bw-monthly-btns');
     var save = el('button', 'roundlog', 'Save'); save.type = 'button';
     var later = el('button', 'p-more', 'Not now'); later.type = 'button';
@@ -3285,15 +3300,20 @@
     save.addEventListener('click', function () {
       var t2 = String(inp.value == null ? '' : inp.value).trim(), v2 = /^\d+(\.\d+)?$/.test(t2) ? Number(t2) : NaN;   // plain decimal digits, as the door reads them: '1e2' is no weight (attack on 21b748634 (5)) @C49
       if (!v2 || v2 < 60 || v2 > 400) { note.textContent = 'Enter your weight in pounds (60–400).'; return; } // @C49
+      if (dIn && !dIn.value) { note.textContent = 'Choose how many days a week you train.'; return; } // @C49
+      if (sIn && !sIn.value) { note.textContent = 'Choose how many days a week you play your sport.'; return; } // @C49
       save.disabled = true; note.textContent = 'Saving…';
-      fetchJson(cfg.WEBAPP_URL + '?action=setbw&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&bw=' + encodeURIComponent(v2)) // @machine:save
+      fetchJson(cfg.WEBAPP_URL + '?action=setbw&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token) + '&bw=' + encodeURIComponent(v2) + // @machine:save
+          (ck ? '&bwsaw=' + encodeURIComponent(ck.bw) + '&days=' + dIn.value + '&dayssaw=' + encodeURIComponent(ck.days) + '&sportdays=' + sIn.value + '&sportdayssaw=' + encodeURIComponent(ck.sportdays === '' ? 0 : ck.sportdays) : '')) // @machine:save
         .then(function (r2) { if (r2 && r2.ok) { mark(); card.remove(); } else { save.disabled = false; note.textContent = 'Could not save — try again.'; } }) // @machine:save
         .catch(function () { save.disabled = false; note.textContent = 'Could not save — try again.'; });
     });
     row.appendChild(save); row.appendChild(later);
     body.appendChild(row); body.appendChild(note);
     card.appendChild(body);
-    app.insertBefore(card, app.firstChild);// @C49
+    // the card of three numbers stands on today's own row: above it the calendar keeps every finished day since the athlete's first, and it opens on today, so a card at the very top stood off the screen (seen on the engine's own calendar, 12-31) @C49
+    var nx = app.querySelector('.wo-next'), td = ck ? app.querySelector('.days > .today') || (nx && nx.closest('.day-row')) || app.querySelector('.days > .day-row:last-child') : null; /* no row for today (every open day behind, or the next round not laid): on the next workout's row, else the newest */ if (td) td.parentNode.insertBefore(card, td); else app.insertBefore(card, app.firstChild); // @C49
+    if (ck) requestAnimationFrame(function () { try { card.scrollIntoView({ block: 'start' }); } catch (eS) {} }); // after the calendar's own turn to today, in the same frame @C49
   }
   var F14_TIMER_INFO = true;   // A63 pass 2026-11-04; reversing line: false @C49
   // F45 (A102 pass, Phil 2026-11-17) opened the lesson by itself on Complex 1 until a first Start Complex tap. RETIRED by
@@ -7079,7 +7099,7 @@
     WEEK_BOOTED = true;
     var wkUrl = readUrl() + '?action=week&athlete=' + encodeURIComponent(athlete) + '&token=' + encodeURIComponent(token);// @no
     bwLaterDrain();   // a Not now this phone could not send leaves now @machine:save
-    if (bwMonthOwed()) wkUrl += '&bwq=1';   // row 895: the monthly card would ask on this answer, so the engine is asked whether her bodyweight was set this month @C49
+    if (bwMonthOwed()) wkUrl += MONTHLY3_ON ? '&bwq=3' : '&bwq=1';   // row 895: the monthly card would ask on this answer, so the engine is asked whether her bodyweight was set this month @C49
     if (cachedWk && cachedWk.length) wkUrl = bpTagRead(wkUrl, WEEK_HELD_PAINT ? 'week-held' : 'painted');   // LANE G (G5): her calendar is painted from her copy above, so this read is behind her   // ROW 707 item 4 (OFF): she is looking at her painted calendar @C49
     fetchJson(wkUrl)
       .then(function (data) {
@@ -7187,7 +7207,7 @@
         body.appendChild(sportSel);
       }
     }
-    var daysSel = null, startIn = null;
+    var daysSel = null, startIn = null, spSel = null;
     if (G3_SETUP_DAYS_START && threeField && Number(data.intake_days) > 0) {// @A124
       body.appendChild(el('div', 'ex-note', 'Days a week you train:'));
       if (pf.days) body.appendChild(el('div', 'ex-note', pf.days + ' days a week — set by your coach')); // @C49
@@ -7196,6 +7216,11 @@
         var opD = document.createElement('option'); opD.value = ''; opD.textContent = 'Choose…'; daysSel.appendChild(opD);
         for (var dn = 1; dn <= Number(data.intake_days); dn++) { var opN2 = document.createElement('option'); opN2.value = String(dn); opN2.textContent = String(dn); daysSel.appendChild(opN2); } // @C60
         body.appendChild(daysSel);
+      }
+      if (MONTHLY3_ON && data.intake_sportdays) { // @C49
+        body.appendChild(el('div', 'ex-note', 'Days a week you play your sport:')); // @C49
+        if (pf.sportdays) body.appendChild(el('div', 'ex-note', pf.sportdays + ' days a week — set by your coach')); // @C49
+        else body.appendChild(spSel = pickIn(0, 7, 0)); // left alone it saves 0 and is refused nothing (C60 names four picks, not this one) @C60
       }
       body.appendChild(el('div', 'ex-note', 'The day you start:'));
       if (data.start_date) body.appendChild(el('div', 'ex-note', String(data.start_date) + ' — set by your coach')); // @C49
@@ -7245,7 +7270,7 @@
       save.disabled = true; note.textContent = 'Saving…';
       var url = cfg.WEBAPP_URL + '?action=setintake&athlete=' + encodeURIComponent(athlete) + // @machine:save
           '&token=' + encodeURIComponent(token) + '&bw=' + encodeURIComponent(v2) +
-          '&sex=' + encodeURIComponent(sexV) + '&sport=' + encodeURIComponent(sportV) + (daysSel ? '&days=' + encodeURIComponent(daysSel.value) : '') + (startIn ? '&start=' + encodeURIComponent(startIn.value) : '') + (trSel ? '&trained=' + encodeURIComponent(trSel.value) : '') + // @machine:save
+          '&sex=' + encodeURIComponent(sexV) + '&sport=' + encodeURIComponent(sportV) + (daysSel ? '&days=' + encodeURIComponent(daysSel.value) : '') + (spSel ? '&sportdays=' + spSel.value : '') + (startIn ? '&start=' + encodeURIComponent(startIn.value) : '') + (trSel ? '&trained=' + encodeURIComponent(trSel.value) : '') + // @machine:save
           injRows.filter(function (q) { return q.sel.value; }).map(function (q, n) { return '&inj' + (n + 1) + '=' + encodeURIComponent(q.sel.value) + '&pain' + (n + 1) + '=' + encodeURIComponent(q.pain.value); }).join(''); // @machine:save
       fetchJson(url)
         .then(function (r2) {

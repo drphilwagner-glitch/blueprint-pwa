@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261230-swapbox';   // 12-30 (C49): the opening's 20 s card counts only the seconds its page is in view. Before: 20261230-setkeep, 12-30 (C67, C43, C69): a set logged on another movement stands done with no signal and is corrected as itself. Before: 20261230-pushg, 12-30 (C67): the summary shows yards and seconds where a set has no reps. Before: 20261230-pushf, 12-30 (C69, C67): a swap tapped back stays back when its late answer comes; each set of a reopened day by the variant it was logged at. Before: 20261230-pushd, 12-30 (C64): no weight box where his cell says N. Before: 20261229-pushc, 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
+  var APP_BUILD = '20261230-swapcarry';   // 12-30 (C61, C43, C67): a swap's weight stands in the sets after it and goes in after a reopen; 40 typed over 4 is 40. Before: 20261230-swapbox, 20261230-setkeep, 12-30 (C67, C43, C69): a set logged on another movement stands done with no signal and is corrected as itself. Before: 20261230-pushg, 12-30 (C67): the summary shows yards and seconds where a set has no reps. Before: 20261230-pushf, 12-30 (C69, C67): a swap tapped back stays back when its late answer comes; each set of a reopened day by the variant it was logged at. Before: 20261230-pushd, 12-30 (C64): no weight box where his cell says N. Before: 20261229-pushc, 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -3134,7 +3134,7 @@
           if (!fresh) return;// @C49
           if (!ev || typeof ev.inputType !== 'string' || ev.inputType.indexOf('insert') !== 0) { fresh = false; return; } // @C49
           if (ev.data == null) return;// @C49
-          fresh = false; ev.preventDefault(); inp.value = ev.data; inp.dispatchEvent(new Event('input', { bubbles: true })); // @A145
+          fresh = false; ev.preventDefault(); inp.value = ev.data; try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (eC) {} inp.dispatchEvent(new Event('input', { bubbles: true })); // @A145
         });
         r.appendChild(inp); r.appendChild(el('span', 'lc-u', 'lb × ' + e.state.reps));
         card.appendChild(r); ins.push({ e: e, inp: inp });
@@ -3444,7 +3444,7 @@
         if (ev.data == null) return;                       // composition/dictation — leave it to the browser @C49
         freshEdit = false;
         ev.preventDefault();
-        val.value = ev.data;
+        val.value = ev.data; try { val.setSelectionRange(val.value.length, val.value.length); } catch (eC) {} // @C67 the same digit typed over itself (4, then 40) moved no caret, and the next digit went in before it: 40 read 04 and saved 4
         val.dispatchEvent(new Event('input', { bubbles: true }));   // keeps state[key] and `touched` honest
       });
       val.addEventListener('blur', function () { freshEdit = false; draw(); });
@@ -3918,7 +3918,7 @@
     // GRADER 12-12 08:12 row 637 b (C69 C61 C63): a swap's load box shows what her card would serve for that exercise, ONE reader, the card's own:
     // the engine's swap dose (exscheme: its first work set, else her last load), handed in as a.prefill_load; none until it answers. The lift's
     // load is never carried over, her heaviest set is never read, and the phone keeps no last-load map of its own. A warm-up set opens empty.
-    var noLoad = altNoLoad(a), served = (!noLoad && a.prefill_load != null && a.prefill_load !== '') ? a.prefill_load : null; // @C69 @C64
+    var noLoad = altNoLoad(a), served = noLoad ? null : clk && a.timed_load > 0 ? a.timed_load : (a.prefill_load != null && a.prefill_load !== '') ? a.prefill_load : null; // @C69 @C64 @C61 timed_load: the last weight logged on this swap by the clock (exscheme last_timed)
     // A "max" alternate (Alternates `reps` = max) must carry 'max' THROUGH the swap. The old code ran
     // isNaN('max') -> numReps null -> target_reps fell back to the ORIGINAL exercise's reps, which is
     // Phil's "single-leg calf raise bodyweight gave me 10 reps instead of max" (#29).
@@ -4212,7 +4212,8 @@
     var firstNew = null;
     // the engine's answer came while the card's own clock runs on this swap: the rows stand (a row drawn anew under the clock ended it with no set saved); its side and its load, where none is typed, are told to the sets still to do @C55 @C43
     if (opts && opts.keepTouched && a && !a.main && entries.some(function (en) { return en.row._f36 && en.row._f36.alt && en.row._f36.check.dataset.phase; })) { // @C55
-      entries.forEach(function (en) { if (en.row.classList.contains('done') || !en.ex._alt_of) return; if (a.each_side != null) { en.ex.each_side = !!a.each_side; en.ex._own_side = true; } if (a.prefill_load > 0 && en.row._ntTake) en.row._ntTake(Number(a.prefill_load)); }); return; } // @C70 @C69
+      var justL = 0, openL = Number(a.timed_load) > 0 ? Number(a.timed_load) : Number(a.prefill_load) || 0; // @C61
+      entries.forEach(function (en) { if (en.row.classList.contains('done')) { if (en.row._ntLoad && swapHas(en, a.name || a.exercise)) justL = en.row._ntLoad() || justL; return; } if (!en.ex._alt_of) return; if (a.each_side != null) { en.ex.each_side = !!a.each_side; en.ex._own_side = true; } if ((justL || openL) > 0 && en.row._ntTake) en.row._ntTake(justL || openL); }); return; } // @C70 @C69 @C61 the weight just logged stands over the last day's
     try {
       var e0 = eLive ? eLive : entries[0];// @C47
       var offPlan = function (en) { return !!en.ex._alt_of || !!en.row._heldAs; }; if (eLive && a && a.main) entries.forEach(function (en) { if (!offPlan(e0) && offPlan(en) && !en.row.classList.contains('done') && !en.row.classList.contains('skipped')) e0 = en; });   // a saved swap undone stands open under its own name: the tap back restores the plan there too @C69
@@ -4505,19 +4506,19 @@
             '&token=' + encodeURIComponent(token) + '&exercise=' + encodeURIComponent(a.name) + swapOwnQ(origEx.exercise) + (nWarm ? '&warm=' + nWarm : ''), 'exscheme'))   // R1724: the swap is ALREADY on the screen (applySwapAll above) and this read reconciles untouched rows behind it — nobody is waiting on it, so it never claims the device word @C49
         .then(function (d) {
           var undosed = d && d.ok && d.mode === 'untested' && d.reps == null && d.duration_s == null;   // ROW 704 C2: C69 'cannot be dosed shows only its last load' @C69
-          if (!d || !d.ok || (!(d.sets_plan && d.sets_plan.length) && (needs ? (d.reps == null && !undosed && d.mode !== 'alternate') : (d.load == null && !d.warm_loads)))) return;          // nothing better than what stands @C69 @C54
+          if (!d || !d.ok || (!(d.sets_plan && d.sets_plan.length) && (needs ? (d.reps == null && !undosed && d.mode !== 'alternate') : (d.load == null && !d.warm_loads && !(d.last_timed > 0))))) return;          // nothing better than what stands @C69 @C54
           // ROW 704 C1/C2: the answer is for THIS alternate: tapped back or on to another, it changes nothing (it used to put the alternate
           // back over the plan). Each set she logged or set her own number on stands (C69 'The athlete's own number on a swapped set stands
           // over a later dose'); every other set takes the dose.
           if (!swapOpen(origEx.exercise, a.name)) return;// @C69
-          if (!needs) { var a3 = {}; Object.keys(a).forEach(function (k) { a3[k] = a[k]; }); a3.prefill_load = d.load != null ? d.load : a.prefill_load; a3.warm_loads = d.warm_loads || null; a3.sets_plan = d.sets_plan || null; a3.left = left; a3.no_load = altNoLoad(a); a3.wants_load = (a.wants_load === true) || (!a3.no_load && !!d.wants_load); a3.no_target = d.scheme_load == null; a3.step_lb = d.step_lb; /* @C62 */ if (d.each_side != null) a3.each_side = d.each_side; if (d.per_hand != null) a3.per_hand = d.per_hand; /* @C70 */ if ('tempo' in d) a3.tempo = d.tempo; // @C55 @C69 @C64 @C61
+          if (!needs) { var a3 = {}; Object.keys(a).forEach(function (k) { a3[k] = a[k]; }); a3.prefill_load = d.load != null ? d.load : a.prefill_load; a3.timed_load = d.last_timed; /* @C61 */ a3.warm_loads = d.warm_loads || null; a3.sets_plan = d.sets_plan || null; a3.left = left; a3.no_load = altNoLoad(a); a3.wants_load = (a.wants_load === true) || (!a3.no_load && !!d.wants_load); a3.no_target = d.scheme_load == null; a3.step_lb = d.step_lb; /* @C62 */ if (d.each_side != null) a3.each_side = d.each_side; if (d.per_hand != null) a3.per_hand = d.per_hand; /* @C70 */ if ('tempo' in d) a3.tempo = d.tempo; // @C55 @C69 @C64 @C61
             applySwapAll(origEx.exercise, a3, { keepSkipped: !!(opts && opts.keepSkipped), keepTouched: true }); return; }   // his reps cell stands; the box is the engine's dose @C69
           applySwapAll(origEx.exercise, {
             name: a.name, root: a.root || '', video_url: a.video_url || '', note: a.note || '', reason: a.reason, tempo: 'tempo' in d ? d.tempo : a.tempo, // @C69 @C55
             best_reps: (d.best_reps != null ? d.best_reps : a.best_reps),// @C49
             reps: d.reps != null ? d.reps : altCell(d).max ? 'max' : d.reps, same_reps: altCell(d).same, distance: altCell(d).yd, distance_unit: altCell(d).unit, // @C69
             wants_load: (a.wants_load === true) || !!d.wants_load,// @C64
-            prefill_load: (d.load != null ? d.load : (a.prefill_load != null ? a.prefill_load : null)),// @C69
+            prefill_load: (d.load != null ? d.load : (a.prefill_load != null ? a.prefill_load : null)), timed_load: d.last_timed,// @C69 @C61
             duration_s: (d.duration_s != null ? d.duration_s : altCell(d).sec), own_dose: d.mode !== 'alternate',// @C69
             step_lb: d.step_lb, undosed: undosed, no_target: d.scheme_load == null,// @C69 @C61
             warm_loads: d.warm_loads || null,// @C54
@@ -4637,7 +4638,7 @@
                 reps: (d.reps != null ? d.reps : ac.max ? 'max' : x.default_reps),// @C49 @C69
                 step_lb: d.step_lb, no_target: d.scheme_load == null, undosed: d.mode === 'untested' && d.reps == null && d.duration_s == null,   // ROW 704 C2: C69 'cannot be dosed shows only its last load' @C69
                 wants_load: (x.wants_load === true) || !!d.wants_load,   // weighted column OR Level Standards @A142
-                prefill_load: (d.load != null ? d.load : null),// @C63
+                prefill_load: (d.load != null ? d.load : null), timed_load: d.last_timed,// @C63 @C61
                 level_goal: d.level_goal || null,// @C69
                 stab: d.mode === 'stab-rung',   // STAB-NO-GOAL: the engine doses it as a stability exercise: its card shows no level goal (C40) @C40
                 warm_loads: d.warm_loads || null,// @C54
@@ -5069,6 +5070,8 @@
           && !/\d\s*:\s*\d|\d\s*(s|sec|min)\b/i.test(exNm))))); // @C70
     var oneEffort = F2_ONE_EFFORT && oneEffortShape && ex.mode === 'conditioning' && Number(t.target_reps) === 1; // @C68
     var wt = { load: loaded && t.target_load !== '' && t.target_load != null ? t.target_load : '' }, wtSent = null, wtTook = wt.load, wtStep = null; // @C69
+    var wtSay = function () { return Number(wt.load) > 0 ? Number(wt.load) : ''; }; // blank stays blank, a 0 is never saved @C60
+    if (loaded && !saysC.todo) { var wtOwn = COMMIT_SIG[doneKey(SESSION && SESSION.session_id, slot, saysC.as || ex.exercise, t.set_no)]; wt.load = wtTook = saysC.rec ? saysC.rec.load : String(wtOwn == null ? '' : wtOwn).split('|')[0]; wt.load = wtTook = wtSay(); wtSent = String(wt.load); } // @C67 a set logged shows its own weight, or none
     if (loaded) { // @C64
       wtStep = stepper(wt, 'load', 2.5, '', '', function () { syncRound(row.closest('.round')); }, null, true, false, function () { return plateStep(ex); }); // @C49 @C62
       l2.appendChild(lane('c-actual', ex.per_hand ? 'lb per hand' : 'lb', wtStep)); // @C64 @C62
@@ -5140,13 +5143,13 @@
       mark: '', nomark: noMark, // @A84
       commit: markRow ? function () { if (!row.classList.contains('done')) logIt(Number(t.work_s)); } : null };   // F41: logs the interval's time; the round's Log button is untouched @C68
     if (swapRun) {   // Log Set logs it with no clock too, as the run's own card does; a weight changed on a set logged is saved again by Update @C68 @C43
-      row._edited = function () { return loaded && wtSent != null && String(wt.load) !== wtSent; }; // @C43
-      row._commit = function () { if (row.classList.contains('done') && !row._edited()) return; logIt(Number(t.work_s)); }; // @machine:save @C68
+      row._edited = function () { return loaded && wtSent != null && wtSay() !== '' && String(wtSay()) !== wtSent; }; // @C43 a box cleared, or a 0, changes nothing, as on a lift
+      row._commit = function () { if (row.classList.contains('done') && !row._edited()) { if (loaded && wtSent != null) { wt.load = wtSent; wtStep._draw(); } return; } logIt(Number(t.work_s)); }; // @machine:save @C68 @C67 the box shows the weight that stands
       row._isDur = false; row._confirmed = true; // @C68
       row._sum = function () { return { name: (ex.athlete_name || ex.display_name || ex.exercise), val: (Number(wt.load) > 0 ? wt.load + ' lb · ' : '') + t.work_s + ' s' }; }; // @C49 @C67
       if (loaded) { row._ntKey = 'swap|' + String(ex.variant_name || ex.exercise).trim().toLowerCase(); row._ntSet = Number(t.set_no); // the next set opens at the weight just logged @C61
         row._ntTake = function (v) { if (row.classList.contains('done') || wtStep.classList.contains('confirmed') || (Number(wt.load) > 0 && Number(wt.load) !== Number(wtTook))) return; wt.load = wtTook = v; wtStep._draw(); }; // @C61 @C69
-        row._ntLoad = function () { return row.classList.contains('done') && Number(wt.load) > 0 ? Number(wt.load) : 0; }; } // @C61
+        row._ntLoad = function () { return row.classList.contains('done') && Number(wt.load) > 0 ? Number(wt.load) : 0; }; row._ntNone = function () { return !(Number(wtSent) > 0); }; } // @C61 _ntNone: logged with no weight
     } else if (oneEffort) {   // no number to pass through (rule 2b), so the row is confirmed as drawn @C49
       row._commit = function () { if (!row.classList.contains('done')) logIt(0); }; // @machine:save
       row._isDur = false; row._confirmed = true;// @C68
@@ -5204,11 +5207,11 @@
       if (row.classList.contains('skipped')) { skipPass(row, check); return; } // @C68 @C45
       var w = workOf(dur, arguments.length > 1 ? arguments[1] : null);// @C68
       if (!setHasWork(w)) { askForWork(row); return; }   // R665 5a (C68): no ✓, no queue; the row stays open and asks her number @C68
-      var as = saysC.as, nmL = as || ex.exercise, l = mkLog(slot, nmL, as ? { set_no: t.set_no, target_load: '', target_reps: '' } : t, { load: loaded ? wt.load : '', reps: w.actual_reps }, as ? String(saysC.rec.variant || '') : ex.variant_name);   // a set logged on another movement is corrected under that one, never the card's @C69 @C43
+      var as = saysC.as, nmL = as || ex.exercise, l = mkLog(slot, nmL, as ? { set_no: t.set_no, target_load: '', target_reps: '' } : t, { load: loaded ? wtSay() : '', reps: w.actual_reps }, as ? String(saysC.rec.variant || '') : ex.variant_name);   // a set logged on another movement is corrected under that one, never the card's @C69 @C43
       if (!l) return;                         // athlete left the workout mid-interval; nothing to log @machine:save
       l.duration_s = w.duration_s; l.distance = w.distance; // @C68
-      if (swapRun) { var kSw = doneKey(SESSION && SESSION.session_id, slot, nmL, t.set_no); COMMIT_SIG[kSw] = (loaded ? wt.load : '') + '||' + w.duration_s; SIG_VAR[kSw] = [String(ex.variant_name || '').trim(), rowSides(slot, ex, ex.exercise, ex.each_side) ? 1 : 0]; saveCommitSig(); } // its seconds on this phone, as a timed set's: a finish with no signal counts it @C67 @C43
-      if (loaded) { var fixW = row.classList.contains('done'); wtSent = String(wt.load); if (Number(wt.load) > 0) ntCarry(row, row._ntKey, Number(t.set_no), Number(wt.load), fixW); } // @C61 @C43
+      if (swapRun) { var kSw = doneKey(SESSION && SESSION.session_id, slot, nmL, t.set_no); COMMIT_SIG[kSw] = (loaded ? wtSay() : '') + '||' + w.duration_s; SIG_VAR[kSw] = [String(ex.variant_name || '').trim(), rowSides(slot, ex, ex.exercise, ex.each_side) ? 1 : 0]; saveCommitSig(); } // its seconds on this phone, as a timed set's: a finish with no signal counts it @C67 @C43
+      if (loaded) { var fixW = row.classList.contains('done'); wtSent = String(wtSay()); if (Number(wt.load) > 0) ntCarry(row, row._ntKey, Number(t.set_no), Number(wt.load), fixW); } // @C61 @C43
       if (w.duration_s2 !== '') l.duration_s2 = w.duration_s2;// @C68
       LOCAL_DONE[doneKey(SESSION && SESSION.session_id, slot, nmL, t.set_no)] = String(w.distance || w.actual_reps || '') || true;   // its number: a redraw shows it before the server's line, which never holds the yards @C67 @C43
       logRows(splitSides(l, as ? !!(ex.logged || {})[t.set_no + '|L'] : rowSides(slot, ex, ex.exercise, ex.each_side)), (ex._alt_of || ex).exercise); row.classList.add('done'); check.classList.add('done'); check.textContent = '✓';   // @C43 @C45
@@ -5253,7 +5256,7 @@
     // A set already logged (the server's row, or this phone's own, sent or still queued) reads done after a redraw, of every kind, as a lift's
     // does: Start Complex goes on from the first set not done, and no set is asked for twice @C43 @C55
     if (!saysC.todo) { row.classList.add('done'); check.classList.add('done'); check.textContent = '✓'; } // @C43
-    regRow({ row: row, slot: slot, ex: ex, t: t, timer: timer, isASide: false });   // so a swap reaches it (QA-05)
+    regRow({ row: row, slot: slot, ex: ex._saved_on || ex, t: ex._saved_on ? ex._alt_t : t, timer: timer, isASide: false });   // so a swap reaches it (QA-05); _saved_on: runSaved @C69
     return row;
   }
 
@@ -5287,7 +5290,7 @@
   var F61_NO_TARGET = true;// @C61
   function ntCarry(row, exName, setNo, v, fixing) {
     var card = row.closest ? row.closest('.slot') : null; if (!card) return; // @no
-    if (fixing && [].slice.call(card.querySelectorAll('.ex-row')).some(function (r) { return r._ntKey === exName && r._ntSet > setNo && r.classList.contains('done'); })) return; // @C43 'A correction ... is never the newest set': a later set logged is the weight just logged
+    if (fixing && [].slice.call(card.querySelectorAll('.ex-row')).some(function (r) { return r._ntKey === exName && r._ntSet > setNo && r.classList.contains('done') && !(r._ntNone && r._ntNone()); })) return; // @C43 'A correction ... is never the newest set': a later set logged is the weight just logged; one the buzzer logged with no weight is none (_ntNone) @C61
     [].slice.call(card.querySelectorAll('.ex-row')).forEach(function (r) { if (r !== row && r._ntKey === exName && r._ntSet > setNo && r._ntTake) r._ntTake(v); }); // @A130
   }
   // A HOLD (C68): a set served with seconds: a timed set (duration_s: his Stability Standards "sec" rows, the carries) or a hold rung (hold_s: the seconds in his
@@ -5373,9 +5376,18 @@
     });
     return line;
   }
+  // A SET OF A RUN'S SWAP, SAVED BY THE CLOCK, ON THE DAY OPENED AGAIN (GRADER 12-30 18:07 (2)): it was drawn as a lift's timed set, its seconds alone where no weight was logged, so the weight could not be put in. Where the swap's weighted
+  // cell says Y (C64) it is drawn as it stood under the clock: its box, its seconds, Update. The row is the plan's still in the registry, as any saved swap's (_heldAs). Reversing line: return null at the top. @C67 @C43 @C64
+  function runSaved(slot, ex, t, says) {
+    var rec = says.rec; if (!SWAP_RUN_BOX || !says.as || ex._alt_of || ex.mode !== 'conditioning' || !(Number(rec.dur) > 0) || Number(rec.reps) > 0) return null; // @C67
+    var kept = swapKept()[ex.exercise], a = (ex.alternates || []).concat(kept || []).filter(function (x) { return x && !x.main && x.wants_load === true && swapShows({ exercise: says.nm }, x.name); })[0], g = a && swapTarget(a, ex, t, -1); // @C64
+    if (!g || g.ex.mode !== 'conditioning' || !g.ex.wants_load || !(Number(g.t.work_s) > 0)) return null; // @C64
+    g.ex.logged = ex.logged; g.ex.logged_as = ex.logged_as; g.ex._saved_on = ex; g.t.work_s = Number(rec.dur); return g; // @C67 its own seconds
+  }
   function exerciseRow(slot, ex, t, timer, isASide) {
     slot = seatSlot(slot, (ex._alt_of || ex).exercise); // @C69
-    var says = setSays(slot, ex, t), todo = says.todo, setAs = says.as, svLoad = !!says.rec && (Number(says.rec.load) > 0 || (!!setAs && says.rec.load !== '' && says.rec.load != null)); // @C69 @C67 a swap saved at 0 lb keeps its box, so the athlete can correct it
+    var says = setSays(slot, ex, t), onRun = runSaved(slot, ex, t, says); if (onRun) { var rowR = conditioningRow(slot, onRun.ex, onRun.t, timer); rowR._heldAs = { exercise: says.as, variant: String(says.rec.variant || '') }; return rowR; } // @C67
+    var todo = says.todo, setAs = says.as, svLoad = !!says.rec && (Number(says.rec.load) > 0 || (!!setAs && says.rec.load !== '' && says.rec.load != null)); // @C69 @C67 a swap saved at 0 lb keeps its box, so the athlete can correct it
     // a saved swap's row is built from its own line, never from the seat it stood in: its reps or its seconds, none invented (C67)
     var planT = t, svRow = !!setAs && (svLoad || Number(says.rec.reps) > 0 || Number(says.rec.dur) > 0); if (svRow) t = Object.assign({}, t, { target_reps: Number(says.rec.reps) > 0 || says.rec.miss ? says.rec.reps : '', duration_s: Number(says.rec.dur) > 0 && !(Number(says.rec.reps) > 0) ? Number(says.rec.dur) : null, hold_s: null, work_s: null, wants_distance: false, distance_goal: undefined }); // @C67
     var ydRow = !!setAs && !svRow && !!says.rec._yd; if (ydRow && !t.wants_distance) t = Object.assign({}, t, { wants_distance: true, distance_goal: says.rec._yd, duration_s: null, work_s: null, target_reps: '' });   // yards logged on a card of another kind: the distance box, not the card's @C67 @C69

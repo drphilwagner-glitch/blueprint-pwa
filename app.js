@@ -353,7 +353,7 @@
   // (pwa_ver). Mismatch => force the service worker to update and reload ONCE per version.
   // The payload fetch fires at every open — the one channel that reaches a warm-recalled
   // standalone PWA, which never cold-relaunches and so never re-checks sw.js on its own.
-  var APP_BUILD = '20261231-monthly';   // 12-31 (C49, A186): one card a month asks bodyweight, train days and sport days; setup asks sport days. Before: 20261231-morning, 12-31 (C38, C44): the setup asks trained or not; three first-week cards. Before: 20261231-finds4, 12-31 (C67, C62, C40): the finish's Focus on a weighted stability exercise asks his Standards goal, and tells the weight to the half pound. Before: 20261230-swapcarry, 12-30 (C61, C43, C67): a swap's weight stands in the sets after it and goes in after a reopen; 40 typed over 4 is 40. Before: 20261230-swapbox, 20261230-setkeep, 12-30 (C67, C43, C69): a set logged on another movement stands done with no signal and is corrected as itself. Before: 20261230-pushg, 12-30 (C67): the summary shows yards and seconds where a set has no reps. Before: 20261230-pushf, 12-30 (C69, C67): a swap tapped back stays back when its late answer comes; each set of a reopened day by the variant it was logged at. Before: 20261230-pushd, 12-30 (C64): no weight box where his cell says N. Before: 20261229-pushc, 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
+  var APP_BUILD = '20270101-dayfollows';   // 1-1 (C13): a day saved on the phone is asked again when its board moved. Before: 20261231-monthly, 12-31 (C49, A186): one card a month asks bodyweight, train days and sport days; setup asks sport days. Before: 20261231-morning, 12-31 (C38, C44): the setup asks trained or not; three first-week cards. Before: 20261231-finds4, 12-31 (C67, C62, C40): the finish's Focus on a weighted stability exercise asks his Standards goal, and tells the weight to the half pound. Before: 20261230-swapcarry, 12-30 (C61, C43, C67): a swap's weight stands in the sets after it and goes in after a reopen; 40 typed over 4 is 40. Before: 20261230-swapbox, 20261230-setkeep, 12-30 (C67, C43, C69): a set logged on another movement stands done with no signal and is corrected as itself. Before: 20261230-pushg, 12-30 (C67): the summary shows yards and seconds where a set has no reps. Before: 20261230-pushf, 12-30 (C69, C67): a swap tapped back stays back when its late answer comes; each set of a reopened day by the variant it was logged at. Before: 20261230-pushd, 12-30 (C64): no weight box where his cell says N. Before: 20261229-pushc, 12-29 (C69): a swap tapped back is the plan's again on any phone. Before: 20261229-pushb, 12-29 (C62 A183, A138): plus and minus by the plate; Jefferson Curl's rung. Before: 20261229-pusha, 12-29 (C60, C68): an empty weight box saves no 0 lb. Before: 20261229-ownrow, 12-29 (C70): every swap is each side by its own Standards row. Before: 20261229-swapsides, 12-29 (C70): a swap to a variant of the same exercise is each side, and per hand, by its own Standards row. Before: 20261229-swapask, 12-29 (C69, C64): a swap whose answer was cut asks again while it stands. Before: 20261229-tempo, 12-29 (C55, C68, C49 A182): the tempo by his cell, Log locked until it has played; a skip keeps every logged set. Before: 20261229-blankwarm, 12-29 (C60): a warm-up with no weight saves none; the tempo behind TEMPO_CELL_ON, off, its clips saved at install (C55). Before: 20261228-twocards, 12-28 (C43, C69, C68, C55): a set done on a second card of the same exercise is sent under its own card and shows there; the running rest follows a skip
   var HANDSHAKE_ASKS_SW = true, HS_ASKED = {};   // P4: see versionHandshake
   function versionHandshake(pwaVer) {
     try {
@@ -7293,7 +7293,7 @@
   // R1067's PHONE HALF (2026-09-17; the SLOW OPENS red on an athlete and Phil — a first open of a fresh round has no cached copy, so the tap
   // waits for the whole cold build): the calendar PREFETCHES the next workout the moment it renders, into the same cache the open
   // paints from (`cacheSession`), so the first tap of a round paints instantly like a second tap does. One request per calendar load,
-  // only when no cached copy exists, never over a tap in flight, silently (no render, no card, no report). The next workout is the
+  // only when no copy of the day as it is served now exists, never over a tap in flight, silently (no render, no card, no report). The next workout is the
   // tile the calendar itself marks next (`wo-next`: the first open-round session not done). Reversing line: the two
   // `prefetchNext(...)` calls at the calendar's render sites.
   // ORPHANSID-PURGEUP (2026-11-03): A LIST OLDER THAN AN HOUR IS NEVER PREFETCHED FROM. A session id dies when a mint or a
@@ -7303,7 +7303,7 @@
   // x3, 11-03 Phil) came 5-10 h after the death, so every one rode a list over an hour old. `at` = when the server served
   // the list (the week cache's own `at`; omitted = served just now). Cost: an open on a stale cache warms the next workout
   // one week round trip later, off the fresh week. Reversing line: PREFETCH_TRUST_MS = Infinity.
-  var PREFETCH_INFLIGHT = {}, PREFETCH_LAST = null, PREFETCH_LAST_AT = 0;   // K4-BGROT: the list the re-warm below re-asks with
+  var PREFETCH_MARK = {}, PREFETCH_INFLIGHT = {}, PREFETCH_LAST = null, PREFETCH_LAST_AT = 0;   // K4-BGROT: the list the re-warm below re-asks with
   var PREFETCH_TRUST_MS = 60 * 60 * 1000;// @no
   function prefetchNext(sessions, at) {
     try {
@@ -7311,7 +7311,7 @@
       if (!(servedAt > 0 && Date.now() - servedAt <= PREFETCH_TRUST_MS)) return;// @no
       if (sessions && sessions.length) { PREFETCH_LAST = sessions; PREFETCH_LAST_AT = servedAt; }   // K4-BGROT: so the wake can re-ask the same question @no
       var todo = [];
-      (sessions || []).forEach(function (s) { if (s && s.open_round && s.status !== 'done' && s.session_id) todo.push(s.session_id); }); // @C41 @C49
+      (sessions || []).forEach(function (s) { if (s && s.open_round && s.status !== 'done' && s.session_id) { PREFETCH_MARK[s.session_id] = s.mark || ''; todo.push(s.session_id); } }); // @C41 @C49
       if (!todo.length) return;// @no
       prefetchChain(PREFETCH_ROUND_ON ? todo : todo.slice(0, 1), 0);// @no
     } catch (ePf) {}
@@ -7320,10 +7320,9 @@
   // tile it marks next. A tap on any other day of the open round found no copy and waited the whole server build (3.3-10.8 s
   // on 9 of 15 athlete-days since 12-01, qa/for-phil/PHONE-FELT.md). Flag on: after the next one lands, the chain warms the
   // round's other unstarted days, ONE AT A TIME (never more than one warm read in flight, the same footprint as today), each
-  // only when the phone has no copy, and it stops the moment a workout is open (her saves own the connection then) or a
+  // only when the phone has no copy of it as it is served now (copyStands), and it stops the moment a workout is open (her saves own the connection then) or a
   // warm read fails (the wake re-warm below starts it again). Flag off: the list is the next workout alone, so this is
-  // byte-for-byte the old single warm. No pixel moves.
-  // Reversing line: PREFETCH_ROUND_ON = false.
+  // byte-for-byte the old single warm. No pixel moves. Reversing line: PREFETCH_ROUND_ON = false.
   var PREFETCH_ROUND_ON = true;    // ON 12-08 19:3x (GRADER 19:03 row 522; A140, A141 pass Phil 19:02)
   function prefetchChain(list, i) {
     try {
@@ -7331,7 +7330,7 @@
       for (; i < list.length; i++) {
         sid = list[i];
         if (PREFETCH_INFLIGHT[sid]) return;   // a warm of this list is already running; it walks on by itself (one in flight, never two) @no
-        if (cachedSession(sid)) { if (!PREFETCH_ROUND_ON) return; continue; }// @no
+        if (copyStands(sid)) { if (!PREFETCH_ROUND_ON) return; continue; } // @C13
         try { if (sessionStorage.getItem('bp_open_session') === sid) { if (!PREFETCH_ROUND_ON) return; continue; } } catch (eO) {} // @no
         break;
       }
@@ -7346,7 +7345,7 @@
       // the param on both, the pair differs by `&bg=prefetch` alone — the one thing the join key ignores
       // — so the tap joins this trip and is handed the status the card paints from, with no second read.
       fetchJson(readUrl() + '?action=session&athlete=' + encodeURIComponent(athlete) + '&session_id=' + encodeURIComponent(sid) + '&token=' + encodeURIComponent(token) + '&bg=prefetch' + regenAskParam(), 0)   // K4-BGROT: `0` tries. A prefetch is a cache warm and its retry is the kid's own tap, and the default two would re-enter `fetchJson` 1200 ms after the hide abort — on a page that is already freezing, which is the very call this row ends. bg=prefetch: a background call — its slowness reports as such, never as a wait (Phil 09-18 item 2) @no
-        .then(function (data) { delete PREFETCH_INFLIGHT[sid]; if (data && data.ok && data.session && !cachedSession(sid) && !(reopenHeld(sid, _pk) && isDoneSession(data.session))) cacheSession(sid, data.session); if (data && data.ok) next(); })   // r811 P5: a done answer under her unanswered reopen never replaces the reopened copy @C67
+        .then(function (data) { delete PREFETCH_INFLIGHT[sid]; if (data && data.ok && data.session && !copyStands(sid) && !(reopenHeld(sid, _pk) && isDoneSession(data.session))) cacheSession(sid, data.session); if (data && data.ok) next(); })   // r811 P5: a done answer under her unanswered reopen never replaces the reopened copy @C67
         .catch(function () { delete PREFETCH_INFLIGHT[sid]; });
     } catch (ePc) {}
   }
@@ -8936,7 +8935,7 @@
   }
   function cacheSession(sid, session) {
     if (sessLacksLocal(sid, session)) { try { var pf = String(sid) + '|', ld = []; for (var kl in LOGGED_K) if (LOGGED_K[kl] && kl.indexOf(pf) === 0) ld.push(landMark(LOGGED_K[kl])); if (!copyPut(sessCacheKey(sid), JSON.stringify({ at: Date.now(), session: session, landed: ld }))) localStorage.removeItem(sessCacheKey(sid)); } catch (eL) {} return; }   // attack 11: kept MARKED with every landed set, never dropped (offline paints it right)   // R765 @C43
-    try { if (!copyPut(sessCacheKey(sid), JSON.stringify({ at: Date.now(), session: session }))) localStorage.removeItem(sessCacheKey(sid)); } catch (e) {}   // P4 attack 3: a copy that cannot be replaced is dropped, never left older than the answer @no
+    try { if (!copyPut(sessCacheKey(sid), JSON.stringify({ at: Date.now(), mk: PREFETCH_MARK[sid], session: session }))) localStorage.removeItem(sessCacheKey(sid)); } catch (e) {}   // P4 attack 3: a copy that cannot be replaced is dropped, never left older than the answer @no
   }
   function cachedLanded(sid) {
     try { var raw = localStorage.getItem(sessCacheKey(sid)); var e = raw ? JSON.parse(raw) : null; return (e && e.landed && e.landed.length) ? e.landed : null; } catch (e2) { return null; }// @no
@@ -8944,6 +8943,7 @@
   function cachedSession(sid, marked) {   // marked: the open's fallback when its fetch failed (R765 attack 4: Wi-Fi with no data reads onLine true)
     try { var raw = localStorage.getItem(sessCacheKey(sid)); var e = raw ? JSON.parse(raw) : null; if (!e) return null; if (e.landed && e.landed.length && navigator.onLine !== false && !marked) return null; return e.session; } catch (e3) { return null; }// @C43
   }
+  function copyStands(sid) { if (!cachedSession(sid) || !PREFETCH_MARK[sid] || dayHeldHere(sid)) return !!cachedSession(sid); try { return JSON.parse(localStorage.getItem(sessCacheKey(sid))).mk === PREFETCH_MARK[sid]; } catch (e) { return true; } } // C13 'The athlete's phone redraws a day not begun whenever its board changes': a saved day stands while the calendar's mark of it does, a day begun here whatever the mark @C13 @C43
   function screenTouched() {
     // "Is there in-progress work the fresh network render must not wipe?" — a logged row, or a stepper
     // the athlete actually touched. It used to test `.stepper:not(.unconfirmed)`, which a WARM-UP
